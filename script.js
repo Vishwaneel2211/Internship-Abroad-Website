@@ -138,6 +138,7 @@
     });
   }
 
+  
   /* ---- Shared branding and contact details ---- */
   $$('[data-brand-name]').forEach(el => el.textContent = config.brandName || 'InternAbroad');
   $$('[data-email]').forEach(el => el.textContent = config.email || '');
