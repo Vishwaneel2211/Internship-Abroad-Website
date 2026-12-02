@@ -13,6 +13,7 @@
     { label: 'Partner Employers', value: 50, suffix: '+' }
   ];
 
+  
   /* ---- Internship program placeholders: EDIT THIS ARRAY ---- */
   const INTERNSHIP_PROGRAMS = [
     {
