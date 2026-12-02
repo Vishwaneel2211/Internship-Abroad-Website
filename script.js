@@ -14,8 +14,8 @@
   ];
 
   
-  /* ---- Internship program placeholders: EDIT THIS ARRAY ---- */
-  const INTERNSHIP_PROGRAMS = [
+  /* ---- Timeline duration cards: edit these plans separately ---- */
+  const INTERNSHIP_TIMELINES = [
     {
       name: 'Short Internship',
       duration: '4-8 weeks',
@@ -36,6 +36,247 @@
       intakes: 'Jan / May / Sept',
       eligibility: 'Graduates and young professionals',
       included: ['Placement matching', 'Long-term career guidance', 'Completion certificate support']
+    }
+  ];
+
+  // TODO: Confirm listing and detailed program information with program owners before publishing.
+  const PROGRAM_CARD_DATA = [
+    {
+      id: 'business-management',
+      title: 'Business Management',
+      field: 'business',
+      category: 'business',
+      categoryLabel: 'Business',
+      description: 'Support day-to-day operations, strategy projects and administrative work.',
+      duration: '3-6 months',
+      intakeMonths: 'Jan / May / Sept',
+      eligibility: 'Students and graduates; relevant background to be confirmed.',
+      applyDomain: 'Business Management',
+      destinations: ['germany', 'uae', 'singapore', 'gcc'],
+      level: 'Students / Graduates',
+      image: 'assets/images/program-cards/business-team.webp',
+      imageAlt: 'Colleagues reviewing charts and documents during a business meeting',
+      imageSource: 'https://www.pexels.com/photo/businesspeople-brainstorming-in-a-meeting-7693692/',
+      overview: 'Explore a potential business placement supporting operational and project work. Specific responsibilities depend on the host organization and are placeholders pending confirmation.',
+      activities: ['Assist with day-to-day operational tasks.', 'Organize information for internal projects.', 'Support basic market or competitor research.', 'Prepare notes and summaries for team discussions.'],
+      skills: ['Business communication', 'Research and information organization', 'Team collaboration'],
+      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
+      related: ['finance-accounting', 'digital-marketing', 'human-resources']
+    },
+    {
+      id: 'finance-accounting',
+      title: 'Finance & Accounting',
+      field: 'business',
+      category: 'finance',
+      categoryLabel: 'Finance',
+      description: 'Assist with reporting, financial analysis and day-to-day bookkeeping.',
+      duration: '3-6 months',
+      intakeMonths: 'Jan / May / Sept',
+      eligibility: 'Graduates; relevant background and role requirements to be confirmed.',
+      applyDomain: 'Finance & Accounting',
+      destinations: ['germany', 'uae', 'singapore', 'gcc'],
+      level: 'Graduates',
+      image: 'assets/images/program-cards/finance-accounting.webp',
+      imageAlt: 'Accountant using a calculator beside financial documents and a laptop',
+      imageSource: 'https://www.pexels.com/photo/a-man-sitting-at-the-table-7821716/',
+      overview: 'Explore potential finance and accounting support work in a host organization. Tasks, systems access and supervision arrangements must be confirmed for each opening.',
+      activities: ['Organize source documents and basic records.', 'Assist with spreadsheet updates under supervision.', 'Support preparation of routine reports.', 'Summarize publicly available financial or market information.'],
+      skills: ['Spreadsheet and data handling', 'Attention to detail', 'Business reporting'],
+      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
+      related: ['business-management', 'human-resources', 'digital-marketing']
+    },
+    {
+      id: 'information-technology',
+      title: 'Information Technology',
+      field: 'technology',
+      category: 'technology',
+      categoryLabel: 'Technology',
+      description: 'Support systems, networks, data tools and technical service requests.',
+      duration: '3-6 months',
+      intakeMonths: 'Jan / May / Sept',
+      eligibility: 'Students and graduates; role-specific criteria to be confirmed.',
+      applyDomain: 'Information Technology',
+      destinations: ['germany', 'uae', 'singapore', 'gcc'],
+      level: 'Students / Graduates',
+      image: 'assets/images/program-cards/technology-it.webp',
+      imageAlt: 'Developer typing code at a computer workstation',
+      imageSource: 'https://www.pexels.com/photo/office-worker-using-a-computer-in-an-office-12902862/',
+      overview: 'Explore potential IT support and systems-related work. The exact tools, level of access and project scope depend on the host organization.',
+      activities: ['Help document basic technical support requests.', 'Assist with quality checks for internal systems.', 'Organize technical documentation and knowledge-base content.', 'Observe supervised troubleshooting workflows.'],
+      skills: ['Technical documentation', 'Structured problem-solving', 'IT service communication'],
+      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
+      related: ['software-development', 'engineering', 'business-management']
+    },
+    {
+      id: 'software-development',
+      title: 'Software Development',
+      field: 'technology',
+      category: 'technology',
+      categoryLabel: 'Technology',
+      description: 'Contribute to building, testing and maintaining real-world software.',
+      duration: '3-6 months',
+      intakeMonths: 'Jan / May / Sept',
+      eligibility: 'Students; technical background and role-specific criteria to be confirmed.',
+      applyDomain: 'Software Development',
+      destinations: ['germany', 'uae', 'singapore', 'gcc'],
+      level: 'Students',
+      image: 'assets/images/program-cards/technology-software.webp',
+      imageAlt: 'Software developer working at a computer in a modern office',
+      imageSource: 'https://www.pexels.com/photo/employee-working-in-html-editor-6804610/',
+      overview: 'Explore a potential software development placement involving supervised implementation, testing or documentation tasks. Languages and project requirements vary by employer.',
+      activities: ['Assist with small, well-scoped development tasks.', 'Write or update tests as directed by a supervisor.', 'Review and document code changes.', 'Participate in team planning and code-review discussions.'],
+      skills: ['Programming practice', 'Software testing fundamentals', 'Version-control workflows'],
+      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
+      related: ['information-technology', 'engineering', 'digital-marketing']
+    },
+    {
+      id: 'digital-marketing',
+      title: 'Digital Marketing',
+      field: 'creative',
+      category: 'marketing',
+      categoryLabel: 'Marketing',
+      description: 'Help create social content, SEO improvements and campaign materials.',
+      duration: '4-8 weeks',
+      intakeMonths: 'Jan / May / Sept',
+      eligibility: 'Students; relevant experience and language requirements to be confirmed.',
+      applyDomain: 'Digital Marketing',
+      destinations: ['germany', 'uae', 'singapore', 'gcc'],
+      level: 'Students',
+      image: 'assets/images/program-cards/marketing-team.webp',
+      imageAlt: 'Marketing teammates collaborating around campaign materials and a computer',
+      imageSource: 'https://www.pexels.com/photo/people-sitting-at-the-table-6476785/',
+      overview: 'Explore potential digital marketing work supporting content, audience research or campaign reporting. Channels and responsibilities depend on the host organization.',
+      activities: ['Research audiences and relevant industry topics.', 'Assist with drafting or organizing content.', 'Support campaign calendars and asset coordination.', 'Review basic engagement metrics with the team.'],
+      skills: ['Content planning', 'Digital audience research', 'Marketing analytics fundamentals'],
+      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
+      related: ['human-resources', 'business-management', 'hospitality-tourism']
+    },
+    {
+      id: 'human-resources',
+      title: 'Human Resources',
+      field: 'people',
+      category: 'people',
+      categoryLabel: 'People & Careers',
+      description: 'Support recruitment, onboarding and employee experience initiatives.',
+      duration: '3-6 months',
+      intakeMonths: 'Jan / May / Sept',
+      eligibility: 'Graduates; relevant background and role-specific criteria to be confirmed.',
+      applyDomain: 'Human Resources',
+      destinations: ['germany', 'uae', 'singapore', 'gcc'],
+      level: 'Graduates',
+      image: 'assets/images/program-cards/human-resources.webp',
+      imageAlt: 'Candidate meeting with an interviewer across an office desk',
+      imageSource: 'https://www.pexels.com/photo/candidate-having-an-interview-5439152/',
+      overview: 'Explore potential people-operations work supporting recruitment, onboarding or employee experience. Access to personal information and duties vary by employer.',
+      activities: ['Help organize recruitment materials and schedules.', 'Assist with onboarding document preparation.', 'Support employee engagement activities.', 'Summarize anonymized feedback for internal review.'],
+      skills: ['Professional communication', 'Organization and coordination', 'People-operations fundamentals'],
+      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
+      related: ['business-management', 'digital-marketing', 'finance-accounting']
+    },
+    {
+      id: 'engineering',
+      title: 'Engineering',
+      field: 'technical',
+      category: 'engineering',
+      categoryLabel: 'Engineering',
+      description: 'Contribute to technical design, planning and practical project work.',
+      duration: '6-12 months',
+      intakeMonths: 'Jan / May / Sept',
+      eligibility: 'Students and graduates; technical background and safety requirements to be confirmed.',
+      applyDomain: 'Engineering',
+      destinations: ['germany', 'uae', 'singapore', 'gcc'],
+      level: 'Students / Graduates',
+      image: 'assets/images/program-cards/engineering-site.webp',
+      imageAlt: 'Engineers in safety helmets reviewing plans at a construction site',
+      imageSource: 'https://www.pexels.com/photo/a-man-and-woman-wearing-safety-helmets-8961146/',
+      overview: 'Explore potential engineering project support in a supervised workplace. Discipline, site access, safety training and technical requirements must be confirmed for each role.',
+      activities: ['Assist with organizing project documentation.', 'Support basic measurements or data collection as directed.', 'Review drawings and technical specifications with a supervisor.', 'Observe workplace safety and project coordination practices.'],
+      skills: ['Technical documentation', 'Engineering problem-solving', 'Workplace safety awareness'],
+      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
+      related: ['information-technology', 'software-development', 'hospitality-tourism']
+    },
+    {
+      id: 'healthcare-life-sciences',
+      title: 'Healthcare & Life Sciences',
+      field: 'healthcare',
+      category: 'healthcare',
+      categoryLabel: 'Healthcare',
+      description: 'Explore supervised clinical, research and healthcare operations placements.',
+      duration: '3-6 months',
+      intakeMonths: 'Jan / May / Sept',
+      eligibility: 'Students and graduates; qualifications, clearances and role limits to be confirmed.',
+      applyDomain: 'Healthcare & Life Sciences',
+      destinations: ['germany', 'uae', 'singapore', 'gcc'],
+      level: 'Students / Graduates',
+      image: 'assets/images/program-cards/healthcare-clinical.webp',
+      imageAlt: "Doctor discussing a patient's health records during a clinical consultation",
+      imageSource: 'https://www.pexels.com/photo/male-doctor-talking-to-a-patient-6129444/',
+      overview: 'Potential placements may involve supervised research or non-clinical healthcare support. Duties, patient contact, qualifications and local requirements must be confirmed before a placement is offered.',
+      activities: ['Assist with non-clinical administrative tasks where permitted.', 'Support supervised research or information review.', 'Help organize approved educational materials.', 'Follow privacy, safety and supervision requirements at all times.'],
+      skills: ['Research and information handling', 'Professional communication', 'Privacy and safety awareness'],
+      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
+      related: ['information-technology', 'human-resources', 'engineering']
+    },
+    {
+      id: 'hospitality-tourism',
+      title: 'Hospitality & Tourism',
+      field: 'technical',
+      category: 'hospitality',
+      categoryLabel: 'Hospitality',
+      description: 'Build guest-service skills across hospitality, tourism and travel.',
+      duration: '4-8 weeks',
+      intakeMonths: 'Jan / May / Sept',
+      eligibility: 'Students and graduates; language and role requirements to be confirmed.',
+      applyDomain: 'Hospitality & Tourism',
+      destinations: ['germany', 'uae', 'singapore', 'gcc'],
+      level: 'Students / Graduates',
+      image: 'assets/images/program-cards/hospitality-service.webp',
+      imageAlt: 'Restaurant server presenting drinks to guests during table service',
+      imageSource: 'https://www.pexels.com/photo/couple-sitting-at-the-table-6816376/',
+      overview: 'Explore potential guest-service or tourism support work in a supervised setting. Tasks, shift patterns, language needs and location vary by host organization.',
+      activities: ['Observe guest-service standards and team workflows.', 'Assist with approved front-desk or service support tasks.', 'Help organize reservation or visitor information.', 'Participate in service briefings and team handovers.'],
+      skills: ['Guest communication', 'Service operations', 'Cross-cultural teamwork'],
+      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
+      related: ['digital-marketing', 'business-management', 'engineering']
+    }
+  ];
+
+  const PROGRAM_FIELD_SECTIONS = [
+    {
+      id: 'business',
+      title: 'Business',
+      icon: 'fa-solid fa-briefcase',
+      intro: 'Build commercial awareness through work in operations, strategy, finance and global markets.'
+    },
+    {
+      id: 'technology',
+      title: 'Technology',
+      icon: 'fa-solid fa-laptop-code',
+      intro: 'Turn technical study into practical experience across infrastructure, applications and digital systems.'
+    },
+    {
+      id: 'creative',
+      title: 'Creative & Marketing',
+      icon: 'fa-solid fa-bullhorn',
+      intro: 'Develop campaign, content and audience skills in fast-moving international workplaces.'
+    },
+    {
+      id: 'people',
+      title: 'People & Careers',
+      icon: 'fa-solid fa-users',
+      intro: 'Gain experience supporting teams, recruitment and professional development.'
+    },
+    {
+      id: 'technical',
+      title: 'Engineering & Hospitality',
+      icon: 'fa-solid fa-gears',
+      intro: 'Explore hands-on technical projects and international guest-service environments.'
+    },
+    {
+      id: 'healthcare',
+      title: 'Healthcare & Life Sciences',
+      icon: 'fa-solid fa-user-doctor',
+      intro: 'Explore potential supervised clinical, research and healthcare operations placements.'
     }
   ];
 
@@ -81,7 +322,7 @@
 
   const internshipGrid = $('#internship-program-grid');
   if (internshipGrid) {
-    internshipGrid.innerHTML = INTERNSHIP_PROGRAMS.map(program => `
+    internshipGrid.innerHTML = INTERNSHIP_TIMELINES.map(program => `
       <article class="card internship-card">
         <h3>${program.name}</h3>
         <dl class="internship-details">
@@ -103,6 +344,237 @@
     statsGrid.innerHTML = STATS.map(stat => `
       <div><b class="count" data-count="${stat.value}" data-suffix="${stat.suffix}">0</b><span>${stat.label}</span></div>
     `).join('');
+  }
+
+  const programResults = $('#program-results');
+  if (programResults) {
+    const categoryButtons = $$('.program-category');
+    const destinationFilter = $('#program-destination');
+    const durationFilter = $('#program-duration');
+    const searchFilter = $('#program-search');
+    const resultCount = $('#program-results-count');
+    const emptyState = $('#program-empty-state');
+    const resetFilters = $('#reset-program-filters');
+    const destinationNames = {
+      germany: 'Germany',
+      uae: 'UAE',
+      singapore: 'Singapore',
+      gcc: 'GCC Countries'
+    };
+    const programDurations = [...new Set(PROGRAM_CARD_DATA.map(program => program.duration))];
+    const programCards = PROGRAM_CARD_DATA.map(program => {
+      const card = document.createElement('article');
+      card.className = 'program-card';
+      card.dataset.field = program.field;
+      card.dataset.category = program.category;
+      card.dataset.destinations = program.destinations.join(' ');
+      card.dataset.duration = program.duration;
+      card.innerHTML = `
+        <div class="program-card-image">
+          <img src="${program.image}" alt="${program.imageAlt}" loading="lazy">
+          <span class="program-category-tag">${program.categoryLabel}</span>
+        </div>
+        <div class="program-card-copy">
+          <h3>${program.title}</h3>
+          <p>${program.description}</p>
+          <div class="program-card-meta" aria-label="Program details">
+            <div class="program-card-meta-item">
+              <i class="fa-regular fa-clock" aria-hidden="true"></i>
+              <div><span>Duration</span><strong>${program.duration}</strong></div>
+            </div>
+            <div class="program-card-meta-item">
+              <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+              <div><span>Destinations</span><strong>${program.destinations.map(name => destinationNames[name] || name).join(', ')}</strong></div>
+            </div>
+            <div class="program-card-meta-item">
+              <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
+              <div><span>Level</span><strong>${program.level}</strong></div>
+            </div>
+          </div>
+          <div class="program-card-footer">
+            <a class="program-card-details" href="program-details.html?program=${encodeURIComponent(program.id)}">View details <span aria-hidden="true">→</span></a>
+            <a class="program-card-apply" href="apply.html?domain=${encodeURIComponent(program.applyDomain)}">Apply</a>
+          </div>
+        </div>
+      `;
+      return card;
+    });
+    const programSections = PROGRAM_FIELD_SECTIONS.map(field => {
+      const section = document.createElement('section');
+      const fieldCards = programCards.filter(card => card.dataset.field === field.id);
+      section.className = 'program-section';
+      section.id = `field-${field.id}`;
+      section.innerHTML = `
+        <div class="container">
+          <div class="program-section-heading">
+            <div class="program-section-copy">
+              <p class="program-field-label"><i class="${field.icon}" aria-hidden="true"></i> Career field</p>
+              <div class="program-section-title-row">
+                <h2>${field.title}</h2>
+                <span class="program-field-count">${fieldCards.length} ${fieldCards.length === 1 ? 'program' : 'programs'}</span>
+              </div>
+              <p class="program-section-intro">${field.intro}</p>
+            </div>
+            <a class="program-view-all" href="#field-${field.id}-programs">
+              View all ${field.title} programs <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+          <div class="program-card-grid" id="field-${field.id}-programs"></div>
+        </div>
+      `;
+      section.querySelector('.program-card-grid').append(...fieldCards);
+      return section;
+    });
+    let activeCategory = 'all';
+
+    programResults.replaceChildren(...programSections);
+    programDurations.forEach(duration => {
+      const option = document.createElement('option');
+      option.value = duration;
+      option.textContent = duration;
+      durationFilter.append(option);
+    });
+
+    const updateProgramResults = () => {
+      const query = searchFilter.value.trim().toLowerCase();
+      const destination = destinationFilter.value;
+      const duration = durationFilter.value;
+      let visibleCount = 0;
+
+      programCards.forEach(card => {
+        const destinations = card.dataset.destinations.split(/\s+/);
+        const searchableText = `${card.textContent} ${destinations.map(name => destinationNames[name] || name).join(' ')}`.toLowerCase();
+        const matches = (activeCategory === 'all' || card.dataset.category === activeCategory)
+          && (!destination || destinations.includes(destination))
+          && (!duration || card.dataset.duration === duration)
+          && (!query || searchableText.includes(query));
+
+        card.hidden = !matches;
+        if (matches) visibleCount++;
+      });
+
+      let visibleSectionIndex = 0;
+      programSections.forEach(section => {
+        const visibleFieldCount = section.querySelectorAll('.program-card:not([hidden])').length;
+        section.hidden = visibleFieldCount === 0;
+        section.classList.toggle('is-alt', !section.hidden && visibleSectionIndex % 2 === 1);
+        if (!section.hidden) visibleSectionIndex++;
+        section.querySelector('.program-field-count').textContent = `${visibleFieldCount} ${visibleFieldCount === 1 ? 'program' : 'programs'}`;
+      });
+      resultCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'program' : 'programs'} found`;
+      emptyState.hidden = visibleCount > 0;
+    };
+
+    categoryButtons.forEach(button => button.addEventListener('click', () => {
+      activeCategory = button.dataset.category;
+      categoryButtons.forEach(categoryButton => {
+        const isActive = categoryButton === button;
+        categoryButton.classList.toggle('is-active', isActive);
+        categoryButton.setAttribute('aria-pressed', String(isActive));
+      });
+      updateProgramResults();
+    }));
+    destinationFilter.addEventListener('change', updateProgramResults);
+    durationFilter.addEventListener('change', updateProgramResults);
+    searchFilter.addEventListener('input', updateProgramResults);
+    resetFilters.addEventListener('click', () => {
+      activeCategory = 'all';
+      categoryButtons.forEach(button => {
+        const isActive = button.dataset.category === 'all';
+        button.classList.toggle('is-active', isActive);
+        button.setAttribute('aria-pressed', String(isActive));
+      });
+      destinationFilter.value = '';
+      durationFilter.value = '';
+      searchFilter.value = '';
+      updateProgramResults();
+    });
+    updateProgramResults();
+  }
+
+  const programDetailView = $('#program-detail-view');
+  if (programDetailView) {
+    const programDetailNotFound = $('#program-detail-not-found');
+    const requestedProgram = new URLSearchParams(location.search).get('program');
+    const program = PROGRAM_CARD_DATA.find(item => item.id === requestedProgram);
+
+    if (!program) {
+      programDetailNotFound.hidden = false;
+    } else {
+      const destinationNames = {
+        germany: 'Germany',
+        uae: 'UAE',
+        singapore: 'Singapore',
+        gcc: 'GCC Countries'
+      };
+      const setText = (selector, value) => {
+        $(selector).textContent = value;
+      };
+      const fillList = (selector, items) => {
+        const list = $(selector);
+        list.replaceChildren(...items.map(text => {
+          const item = document.createElement('li');
+          item.textContent = text;
+          return item;
+        }));
+      };
+
+      document.title = `${program.title} Internship Program | InternAbroad`;
+      const metaDescription = $('meta[name="description"]');
+      if (metaDescription) metaDescription.content = program.description;
+      const ogTitle = $('meta[property="og:title"]');
+      if (ogTitle) ogTitle.content = document.title;
+      const ogDescription = $('meta[property="og:description"]');
+      if (ogDescription) ogDescription.content = program.description;
+
+      setText('#program-detail-category', program.categoryLabel);
+      setText('#program-detail-breadcrumb', program.title);
+      setText('#program-detail-title', program.title);
+      setText('#program-detail-summary', program.description);
+      setText('#program-detail-duration', program.duration);
+      setText('#program-detail-intakes', program.intakeMonths);
+      setText('#program-detail-destinations', program.destinations.map(name => destinationNames[name] || name).join(', '));
+      setText('#program-detail-eligibility', program.eligibility);
+      setText('#program-detail-overview', program.overview);
+      const image = $('#program-detail-image');
+      image.src = program.image;
+      image.alt = program.imageAlt;
+      const applicationHref = `apply.html?domain=${encodeURIComponent(program.applyDomain)}`;
+      $('#program-detail-apply').href = applicationHref;
+      $('#program-detail-consult').href = applicationHref;
+      const enquiryHref = `https://wa.me/0000000000?text=${encodeURIComponent(`Hi, I'm interested in the ${program.title} internship program. Could you share more details?`)}`;
+      $('#program-detail-whatsapp').href = enquiryHref;
+      $('#program-detail-whatsapp-cta').href = enquiryHref;
+      fillList('#program-detail-activities', program.activities);
+      fillList('#program-detail-skills', program.skills);
+      fillList('#program-detail-included', program.included);
+
+      const relatedPrograms = program.related
+        .map(id => PROGRAM_CARD_DATA.find(item => item.id === id))
+        .filter(item => item && item.id !== program.id);
+      const relatedGrid = $('#program-detail-related');
+      relatedGrid.replaceChildren(...relatedPrograms.map(relatedProgram => {
+        const card = document.createElement('article');
+        card.className = 'program-related-card';
+        const link = document.createElement('a');
+        link.href = `program-details.html?program=${encodeURIComponent(relatedProgram.id)}`;
+        const relatedImage = document.createElement('img');
+        relatedImage.src = relatedProgram.image;
+        relatedImage.alt = relatedProgram.imageAlt;
+        relatedImage.loading = 'lazy';
+        const category = document.createElement('span');
+        category.textContent = relatedProgram.categoryLabel;
+        const title = document.createElement('h3');
+        title.textContent = relatedProgram.title;
+        const action = document.createElement('span');
+        action.className = 'program-related-action';
+        action.textContent = 'View details →';
+        link.append(relatedImage, category, title, action);
+        card.append(link);
+        return card;
+      }));
+      programDetailView.hidden = false;
+    }
   }
 
   const destinationDialog = $('#destination-dialog');
@@ -183,11 +655,25 @@
 
   /* ---- Sticky nav, back-to-top ---- */
   const nav = $('#nav'), top = $('#top');
+  const floatingActions = $('#program-detail-floating-actions');
+  const floatingContent = $$('.program-detail-panel, .program-detail-apply-card, .program-related-card, .program-detail-cta');
+  const updateFloatingActions = () => {
+    if (!floatingActions) return;
+    const controls = floatingActions.getBoundingClientRect();
+    const overlapsContent = floatingContent.some(content => {
+      const rect = content.getBoundingClientRect();
+      return rect.top < controls.bottom && rect.bottom > controls.top
+        && rect.left < controls.right && rect.right > controls.left;
+    });
+    floatingActions.classList.toggle('is-obstructing-content', overlapsContent);
+  };
   const onScroll = () => {
     nav.classList.toggle('scrolled', scrollY > 40);
     top.classList.toggle('show', scrollY > 600);
+    updateFloatingActions();
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  addEventListener('resize', updateFloatingActions, { passive: true });
   top.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
   const about = $('#about');
   if (about) {
@@ -386,13 +872,18 @@
     });
 
     const params = new URLSearchParams(location.search);
+    const domainAliases = {
+      'Finance and Accounting': 'Finance & Accounting',
+      'Hospitality and Tourism': 'Hospitality & Tourism'
+    };
     const pick = (select, wanted) => {
       if (!select || !wanted) return;
       const option = [...select.options].find(item => item.value === wanted || item.text === wanted || item.text.startsWith(wanted));
       if (option) select.value = option.value;
     };
     pick($('#country'), params.get('country'));
-    pick($('[name=domain]'), params.get('domain'));
+    const requestedDomain = params.get('domain');
+    pick($('[name=domain]'), domainAliases[requestedDomain] || requestedDomain);
   }
 
   /* ---- Scroll progress bar + hero rings parallax ---- */

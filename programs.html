@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Internship Programs | InternAbroad</title>
-<meta name="description" content="Internship programs in IT, software, business, marketing, finance, HR, engineering, and hospitality.">
+<meta name="description" content="Explore internship programs in IT, software, business, marketing, finance, HR, engineering, healthcare, and hospitality.">
 <meta property="og:title" content="Internship Programs | InternAbroad">
-<meta property="og:description" content="Internship programs in IT, software, business, marketing, finance, HR, engineering, and hospitality.">
+<meta property="og:description" content="Explore internship programs in IT, software, business, marketing, finance, HR, engineering, healthcare, and hospitality.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/images/how-it-works-hero.jpg">
 <meta property="og:locale" content="en_US">
@@ -16,94 +16,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="style.css">
 
-<!-- Programs page redesign (loads after style.css so it overrides the old hero rules) -->
-<style>
-.program-hero { padding: 40px 0 64px; }
-.program-hero-grid { display: block; }
-.program-hero-copy {
-  max-width: 1100px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 20px;
-  text-align: center;
-}
-.program-hero .crumb {
-  align-self: flex-start;
-  margin: 0 0 24px;
-  font-size: 14px;
-}
-.program-hero h1 {
-  margin: 0;
-  font-family: 'Poppins', sans-serif;
-  font-size: clamp(36px, 5vw, 60px);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-}
-.program-hero .hero-lead {
-  max-width: 640px;
-  margin: 0;
-  font-size: 18px;
-  line-height: 1.6;
-}
-.program-hero .program-facts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px 28px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 15px;
-}
-.program-hero .program-facts i { color: #9a6a0d; margin-right: 6px; }
-.program-hero .btn { margin-top: 8px; }
-
-/* Career field cards row */
-.field-strip { padding: 0 0 72px; scroll-margin-top: 90px; }
-.field-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 16px;
-}
-.field-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 22px 12px;
-  min-height: 44px;
-  background: #fff;
-  border: 1px solid #d6dde8;
-  border-radius: 16px;
-  font-weight: 600;
-  font-size: 15px;
-  color: #122b47;
-  text-decoration: none;
-  transition: transform .2s, box-shadow .2s, border-color .2s;
-}
-.field-card i { font-size: 28px; color: #c98d17; }
-.field-card:hover {
-  transform: translateY(-3px);
-  border-color: #e0ab3f;
-  box-shadow: 0 10px 24px rgba(18, 43, 71, .1);
-}
-
-/* Smooth scroll, clear of the sticky nav */
-html { scroll-behavior: smooth; }
-.program-section { scroll-margin-top: 90px; }
-
-@media (max-width: 900px) {
-  .field-grid { grid-template-columns: repeat(3, 1fr); }
-  .br-desktop { display: none; }
-}
-@media (max-width: 520px) {
-  .field-grid { grid-template-columns: repeat(2, 1fr); }
-}
-</style>
 </head>
-<body>
+<body class="programs-page">
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" id="progress"></div>
 <header class="nav" id="nav">
@@ -121,37 +35,63 @@ html { scroll-behavior: smooth; }
 </header>
 <main id="main">
 
-<!-- HERO: centered, balanced two-line heading, no right-side box -->
+<!-- Programs hero -->
 <section class="program-hero">
   <div class="container program-hero-grid">
     <div class="program-hero-copy">
-      <p class="crumb"><a href="index.html">Home</a> · Internship Programs</p>
-      <p class="eyebrow">Find your career field</p>
-      <h1>International internships<br class="br-desktop"> by interest.</h1>
-      <p class="hero-lead">Career-focused placements matched to your studies and goals, in some of the world’s leading destinations.</p>
-      <ul class="program-facts">
-        <li><i class="fa-solid fa-check"></i> Programs across 8 career fields</li>
-        <li><i class="fa-solid fa-check"></i> Flexible durations and start dates</li>
-        <li><i class="fa-solid fa-check"></i> Guidance for each application</li>
-      </ul>
-      <a class="btn btn-gold" href="#industries">Choose your career field</a>
+      <p class="program-hero-label">INTERNSHIP PROGRAMS</p>
+      <h1>Find Your Global Internship</h1>
+      <p class="hero-lead">Explore career-focused placements across global industries. Filter by field, destination, and duration to find a program that fits your goals.</p>
+      <nav class="crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Internship Programs</span></nav>
     </div>
   </div>
 </section>
 
-<!-- CAREER FIELD CARDS (target of the hero button) -->
-<section class="field-strip" id="industries" aria-label="Career fields">
-  <div class="container">
-    <div class="field-grid">
-      <a class="field-card" href="#business"><i class="fa-solid fa-briefcase"></i><span>Business</span></a>
-      <a class="field-card" href="#technology"><i class="fa-solid fa-code"></i><span>Technology</span></a>
-      <a class="field-card" href="#creative"><i class="fa-solid fa-bullhorn"></i><span>Marketing</span></a>
-      <a class="field-card" href="#people"><i class="fa-solid fa-users"></i><span>People</span></a>
-      <a class="field-card" href="#technical"><i class="fa-solid fa-gears"></i><span>Engineering</span></a>
-      <a class="field-card" href="#technical"><i class="fa-solid fa-hotel"></i><span>Hospitality</span></a>
+<section class="program-filter-bar" id="program-filters" aria-label="Filter internship programs">
+  <div class="program-filter-inner">
+    <div class="program-category-chips" role="group" aria-label="Filter by category">
+      <button class="program-category is-active" type="button" data-category="all" aria-pressed="true">All</button>
+      <button class="program-category" type="button" data-category="business" aria-pressed="false">Business</button>
+      <button class="program-category" type="button" data-category="technology" aria-pressed="false">Technology</button>
+      <button class="program-category" type="button" data-category="engineering" aria-pressed="false">Engineering</button>
+      <button class="program-category" type="button" data-category="healthcare" aria-pressed="false">Healthcare</button>
+      <button class="program-category" type="button" data-category="hospitality" aria-pressed="false">Hospitality</button>
+      <button class="program-category" type="button" data-category="marketing" aria-pressed="false">Marketing</button>
+      <button class="program-category" type="button" data-category="people" aria-pressed="false">People &amp; Careers</button>
+      <button class="program-category" type="button" data-category="finance" aria-pressed="false">Finance</button>
     </div>
+    <div class="program-filter-controls">
+      <label class="program-filter-field" for="program-destination">
+        <span>Destination</span>
+        <select id="program-destination">
+          <option value="">All destinations</option>
+          <option value="germany">Germany</option>
+          <option value="uae">UAE</option>
+          <option value="singapore">Singapore</option>
+          <option value="gcc">GCC Countries</option>
+        </select>
+      </label>
+      <label class="program-filter-field" for="program-duration">
+        <span>Duration</span>
+        <select id="program-duration">
+          <option value="">All durations</option>
+        </select>
+      </label>
+      <label class="program-filter-field program-search-field" for="program-search">
+        <span>Search programs</span>
+        <input id="program-search" type="search" placeholder="Search a field or program" autocomplete="off">
+      </label>
+    </div>
+    <p class="program-filter-note">Destination and duration options are indicative; availability varies by employer and market.</p>
   </div>
 </section>
+
+<p class="program-results-count" id="program-results-count" aria-live="polite"></p>
+<div class="program-results" id="program-results"></div>
+<p class="program-empty-state" id="program-empty-state" role="status" hidden>
+  No programs found.
+  <button class="btn btn-gold" id="reset-program-filters" type="button">Reset filters</button>
+</p>
 
 <section class="section alt" id="internship-programs">
   <div class="container">
@@ -159,93 +99,6 @@ html { scroll-behavior: smooth; }
     <p class="center lead">Pick a duration that fits your studies and career goals.</p>
     <div class="internship-grid" id="internship-program-grid"></div>
     <p class="program-placement-note"><i class="fa-solid fa-circle-info"></i> Placement depends on profile, availability and employer selection; it is not guaranteed.</p>
-  </div>
-</section>
-
-<section class="program-section" id="business">
-  <div class="container">
-    <div class="program-section-heading">
-      <div><p class="step-label">Career field</p><h2>Business</h2></div>
-      <p>Build commercial awareness through work in operations, strategy, finance and global markets.</p>
-    </div>
-    <div class="program-card-grid">
-      <a class="program-card" href="program-business.html">
-        <div class="program-card-image"><img src="assets/images/how-matching.jpg" alt="Business management internship"><span>Business</span></div>
-        <div class="program-card-copy"><h3>Business Management</h3><p>Operations, strategy and administration.</p><b>Explore program <i class="fa-solid fa-arrow-right"></i></b></div>
-      </a>
-      <a class="program-card" href="program-finance.html">
-        <div class="program-card-image"><img src="assets/images/how-it-works-hero.jpg" alt="Finance and accounting internship"><span>Finance</span></div>
-        <div class="program-card-copy"><h3>Finance &amp; Accounting</h3><p>Reporting, analysis and bookkeeping.</p><b>Explore program <i class="fa-solid fa-arrow-right"></i></b></div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="program-section alt-section" id="technology">
-  <div class="container">
-    <div class="program-section-heading">
-      <div><p class="step-label">Career field</p><h2>Technology</h2></div>
-      <p>Turn technical study into practical experience across infrastructure, applications and digital systems.</p>
-    </div>
-    <div class="program-card-grid">
-      <a class="program-card" href="program-it.html">
-        <div class="program-card-image"><img src="assets/images/how-apply.jpg" alt="Information technology internship"><span>IT</span></div>
-        <div class="program-card-copy"><h3>Information Technology</h3><p>Systems, networks, data and technical support.</p><b>Explore program <i class="fa-solid fa-arrow-right"></i></b></div>
-      </a>
-      <a class="program-card" href="program-software.html">
-        <div class="program-card-image"><img src="assets/images/how-abroad.jpg" alt="Software development internship"><span>Software</span></div>
-        <div class="program-card-copy"><h3>Software Development</h3><p>Build, test and maintain real-world applications.</p><b>Explore program <i class="fa-solid fa-arrow-right"></i></b></div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="program-section" id="creative">
-  <div class="container">
-    <div class="program-section-heading">
-      <div><p class="step-label">Career field</p><h2>Creative &amp; Marketing</h2></div>
-      <p>Develop campaign, content and audience skills in fast-moving international workplaces.</p>
-    </div>
-    <div class="program-card-grid">
-      <a class="program-card" href="program-marketing.html">
-        <div class="program-card-image"><img src="assets/images/how-matching.jpg" alt="Digital marketing internship"><span>Marketing</span></div>
-        <div class="program-card-copy"><h3>Digital Marketing</h3><p>Social, content, SEO and campaign experience.</p><b>Explore program <i class="fa-solid fa-arrow-right"></i></b></div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="program-section alt-section" id="people">
-  <div class="container">
-    <div class="program-section-heading">
-      <div><p class="step-label">Career field</p><h2>People &amp; Careers</h2></div>
-      <p>Gain experience supporting teams, recruitment and professional development.</p>
-    </div>
-    <div class="program-card-grid">
-      <a class="program-card" href="program-hr.html">
-        <div class="program-card-image"><img src="assets/images/how-it-works-hero.jpg" alt="Human resources internship"><span>Human Resources</span></div>
-        <div class="program-card-copy"><h3>Human Resources</h3><p>Recruitment, onboarding and people support.</p><b>Explore program <i class="fa-solid fa-arrow-right"></i></b></div>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="program-section" id="technical">
-  <div class="container">
-    <div class="program-section-heading">
-      <div><p class="step-label">Career field</p><h2>Engineering &amp; Hospitality</h2></div>
-      <p>Explore hands-on technical projects and international guest-service environments.</p>
-    </div>
-    <div class="program-card-grid">
-      <a class="program-card" href="program-engineering.html">
-        <div class="program-card-image"><img src="assets/images/how-abroad.jpg" alt="Engineering internship"><span>Engineering</span></div>
-        <div class="program-card-copy"><h3>Engineering</h3><p>Technical design, planning and project experience.</p><b>Explore program <i class="fa-solid fa-arrow-right"></i></b></div>
-      </a>
-      <a class="program-card" href="program-hospitality.html">
-        <div class="program-card-image"><img src="assets/images/how-matching.jpg" alt="Hospitality internship"><span>Hospitality</span></div>
-        <div class="program-card-copy"><h3>Hospitality &amp; Tourism</h3><p>Guest services and travel industry exposure.</p><b>Explore program <i class="fa-solid fa-arrow-right"></i></b></div>
-      </a>
-    </div>
   </div>
 </section>
 

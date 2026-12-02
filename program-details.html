@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internship Program Details | InternAbroad</title>
+<meta name="description" content="Explore internship program details with InternAbroad.">
+<meta property="og:title" content="Internship Program Details | InternAbroad">
+<meta property="og:description" content="Explore internship program details with InternAbroad.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/images/how-it-works-hero.jpg">
+<meta property="og:locale" content="en_US">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="program-detail-page">
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" id="progress"></div>
+<header class="nav" id="nav">
+  <div class="container nav-in">
+    <a href="index.html#home" class="logo"><img src="images/logo.png" alt="InternAbroad - Global Internship Opportunities"></a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+    <nav class="menu" id="menu" aria-label="Main">
+      <a href="index.html#home">Home</a><a href="index.html#about">About Us</a>
+      <a href="destinations.html">Destinations</a>
+      <a href="programs.html" class="active">Internship Programs</a>
+      <a href="how-it-works.html">How It Works</a><a href="faqs.html#faq">FAQs</a><a href="index.html#contact">Contact Us</a>
+      <a href="apply.html" class="btn btn-gold">Apply Now</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="program-detail-not-found" id="program-detail-not-found" hidden>
+    <div class="container">
+      <p class="program-detail-label">INTERNSHIP PROGRAMS</p>
+      <h1>Program not found</h1>
+      <p>That program could not be found. Browse the current internship programs to choose another.</p>
+      <a class="btn btn-gold" href="programs.html">Browse programs</a>
+    </div>
+  </section>
+  <div id="program-detail-view" hidden>
+    <section class="program-detail-hero">
+      <div class="container program-detail-hero-grid">
+        <div class="program-detail-hero-copy">
+          <nav class="crumb" aria-label="Breadcrumb">
+            <a href="index.html">Home</a><span aria-hidden="true">/</span>
+            <a href="programs.html">Internship Programs</a><span aria-hidden="true">/</span>
+            <span id="program-detail-breadcrumb" aria-current="page"></span>
+          </nav>
+          <p class="program-detail-label" id="program-detail-category"></p>
+          <h1 id="program-detail-title"></h1>
+          <p class="program-detail-summary" id="program-detail-summary"></p>
+        </div>
+        <div class="program-detail-hero-image">
+          <img id="program-detail-image" src="" alt="" fetchpriority="high">
+        </div>
+      </div>
+    </section>
+    <section class="program-detail-content">
+      <div class="container">
+        <dl class="program-detail-facts" aria-label="Program key facts">
+          <div><dt><i class="fa-regular fa-clock" aria-hidden="true"></i> Duration</dt><dd id="program-detail-duration"></dd></div>
+          <div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i> Intake months</dt><dd id="program-detail-intakes"></dd></div>
+          <div><dt><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Destinations</dt><dd id="program-detail-destinations"></dd></div>
+          <div><dt><i class="fa-solid fa-user-graduate" aria-hidden="true"></i> Eligibility</dt><dd id="program-detail-eligibility"></dd></div>
+        </dl>
+        <div class="program-detail-layout">
+          <div class="program-detail-sections">
+            <section class="program-detail-panel">
+              <h2>Program overview</h2>
+              <p id="program-detail-overview"></p>
+              <p class="program-detail-note"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Program information is indicative placeholder content. Roles, timing, destinations, eligibility and included support must be confirmed with program owners and the host organization.</p>
+            </section>
+            <section class="program-detail-panel">
+              <h2>What you will do</h2>
+              <ul class="program-detail-list" id="program-detail-activities"></ul>
+            </section>
+            <section class="program-detail-panel">
+              <h2>Skills you may gain</h2>
+              <ul class="program-detail-list" id="program-detail-skills"></ul>
+            </section>
+            <section class="program-detail-panel">
+              <h2>What's included</h2>
+              <ul class="program-detail-list" id="program-detail-included"></ul>
+            </section>
+          </div>
+          <aside class="program-detail-sidebar">
+            <div class="program-detail-apply-card">
+              <span class="program-detail-card-icon"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i></span>
+              <h2>Interested in this program?</h2>
+              <p>Share your details and preferred program with our team.</p>
+              <a class="btn btn-gold" id="program-detail-apply" href="apply.html">Apply Now</a>
+              <a class="program-detail-whatsapp" id="program-detail-whatsapp" data-wa href="https://wa.me/0000000000" target="_blank" rel="noopener">
+                <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Ask about this program
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+    <section class="program-detail-related">
+      <div class="container">
+        <div class="program-detail-related-heading">
+          <div><p class="program-detail-label">KEEP EXPLORING</p><h2>Related programs</h2></div>
+          <a href="programs.html" class="program-detail-all-link">View all programs <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        <div class="program-related-grid" id="program-detail-related"></div>
+      </div>
+    </section>
+    <section class="program-detail-cta">
+      <div class="container program-detail-cta-inner">
+        <div>
+          <h2>Not sure which program fits you?</h2>
+          <p>Talk with our team about your interests, experience, and next steps.</p>
+        </div>
+        <div class="program-detail-cta-actions">
+          <a class="btn btn-gold" id="program-detail-consult" href="apply.html">Book a free consultation</a>
+          <a class="program-detail-cta-whatsapp" id="program-detail-whatsapp-cta" data-wa href="https://wa.me/0000000000" target="_blank" rel="noopener">
+            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Chat on WhatsApp
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<footer class="footer">
+  <div class="container grid f4">
+    <div><a href="index.html#home" class="logo"><img src="images/logo.png" alt="InternAbroad - Global Internship Opportunities"></a><p>Guiding graduates and students towards international internship opportunities.</p>
+      <div class="socials"><a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a><a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a></div></div>
+    <div><h4>Quick Links</h4><a href="index.html#about">About Us</a><a href="how-it-works.html">How It Works</a><a href="faqs.html#faq">FAQs</a><a href="apply.html">Apply Now</a></div>
+    <div><h4>Destinations</h4><a href="destination-germany.html">Germany</a><a href="destination-uae.html">UAE</a><a href="destination-singapore.html">Singapore</a><a href="destination-gcc.html">GCC Countries</a></div>
+    <div><h4>Domains</h4><a href="program-it.html">IT &amp; Software</a><a href="program-business.html">Business &amp; Finance</a><a href="program-marketing.html">Marketing &amp; HR</a><a href="program-engineering.html">Engineering &amp; Hospitality</a></div>
+  </div>
+  <div class="container foot-b"><span><span data-email></span> · <span data-phone></span></span><span><a href="#">Privacy Policy</a> · <a href="#">Terms and Conditions</a></span><span>© <span id="yr">2026</span> <span data-brand-name></span>. All rights reserved.</span></div>
+</footer>
+<div class="program-detail-floating" id="program-detail-floating-actions">
+  <button class="top" id="top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
+  <a href="https://wa.me/0000000000" data-wa class="wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+</div>
+<script src="site-config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

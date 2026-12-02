@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="destinations-page">
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" id="progress"></div>
 <header class="nav" id="nav">
@@ -34,20 +34,172 @@
 </header>
 <main id="main">
 
-<section class="page-hero">
-  <div class="container">
-    <p class="crumb"><a href="index.html">Home</a> · Destinations</p>
-    <h1>Explore opportunities across the globe.</h1>
-    <p>Each destination has its own page. Open a country to see the kind of exposure students ask about, then apply with that country selected.</p>
+<section class="page-hero destinations-overview-hero">
+  <div class="container destinations-hero-content">
+    <p class="crumb"><a href="index.html">Home</a><span aria-hidden="true"> / </span><span aria-current="page">Destinations</span></p>
+    <h1>Opportunities across the <span class="destinations-hero-highlight">globe</span>.</h1>
+    <p class="destinations-hero-intro">Explore four regions and find a destination for your global internship.</p>
+    <ul class="destinations-hero-chips" aria-label="Destination program highlights">
+      <li><i class="fa-solid fa-globe" aria-hidden="true"></i> 4 Regions</li>
+      <li><i class="fa-solid fa-briefcase" aria-hidden="true"></i> 8 Career Fields</li>
+      <li><i class="fa-solid fa-user-tie" aria-hidden="true"></i> Dedicated Advisor</li>
+      <li><i class="fa-solid fa-comments" aria-hidden="true"></i> Free Consultation</li>
+    </ul>
   </div>
 </section>
-<section class="section alt">
-  <div class="container">
-    <div class="grid g4">
-      <a class="dest ph d-de" href="destination-germany.html"><i class="wm fa-solid fa-location-dot" aria-hidden="true"></i><div class="dest-t"><h3>Germany</h3><p>Gain exposure to the European professional environment.</p><span class="btn btn-gold sm">View Germany</span></div></a>
-      <a class="dest ph d-ae" href="destination-uae.html"><i class="wm fa-solid fa-location-dot" aria-hidden="true"></i><div class="dest-t"><h3>UAE</h3><p>Explore opportunities in a dynamic international business hub.</p><span class="btn btn-gold sm">View UAE</span></div></a>
-      <a class="dest ph d-sg" href="destination-singapore.html"><i class="wm fa-solid fa-location-dot" aria-hidden="true"></i><div class="dest-t"><h3>Singapore</h3><p>Experience a globally connected business environment.</p><span class="btn btn-gold sm">View Singapore</span></div></a>
-      <a class="dest ph d-gcc" href="destination-gcc.html"><i class="wm fa-solid fa-location-dot" aria-hidden="true"></i><div class="dest-t"><h3>GCC Countries</h3><p>Explore career exposure across Gulf Cooperation Council markets.</p><span class="btn btn-gold sm">View GCC Countries</span></div></a>
+<section class="destinations-card-section">
+  <div class="destinations-card-container">
+    <div class="destinations-card-grid">
+      <a class="destination-tile" href="destination-germany.html">
+        <img class="destination-tile-image" src="assets/images/destinations/germany-berlin.webp" alt="Panoramic Berlin skyline at night with city buildings illuminated" loading="lazy" decoding="async" data-photo-source="https://www.pexels.com/photo/panoramic-view-of-downtown-of-berlin-germany-by-night-13009490/">
+        <div class="destination-tile-content">
+          <h2 class="destination-tile-title"><span class="destination-flag destination-flag-de" aria-hidden="true"></span>Germany</h2>
+          <p class="destination-tile-description">Build experience in a diverse European economy with opportunities in technology, business, and engineering.</p>
+          <ul class="destination-tile-tags" aria-label="Featured career fields"><li>Technology</li><li>Business</li><li>Engineering</li></ul>
+          <span class="destination-tile-action btn btn-ghost sm">View Germany <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+        </div>
+      </a>
+      <a class="destination-tile" href="destination-uae.html">
+        <img class="destination-tile-image" src="assets/images/destinations/uae-dubai.webp" alt="Dubai Marina skyline illuminated beside the waterfront at night" loading="lazy" decoding="async" data-photo-source="https://www.pexels.com/photo/vibrant-dubai-marina-skyline-at-night-30554306/">
+        <div class="destination-tile-content">
+          <h2 class="destination-tile-title"><span class="destination-flag destination-flag-uae" aria-hidden="true"></span>UAE</h2>
+          <p class="destination-tile-description">Discover a global business hub where technology, finance, and hospitality meet.</p>
+          <ul class="destination-tile-tags" aria-label="Featured career fields"><li>Business</li><li>Technology</li><li>Hospitality</li></ul>
+          <span class="destination-tile-action btn btn-ghost sm">View UAE <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+        </div>
+      </a>
+      <a class="destination-tile" href="destination-singapore.html">
+        <img class="destination-tile-image" src="assets/images/destinations/singapore-skyline.webp" alt="Singapore skyline and Singapore Flyer beside the waterfront" loading="lazy" decoding="async" data-photo-source="https://www.pexels.com/photo/downtown-with-singapore-flyer-16132156/">
+        <div class="destination-tile-content">
+          <h2 class="destination-tile-title"><span class="destination-flag destination-flag-sg" aria-hidden="true"></span>Singapore</h2>
+          <p class="destination-tile-description">Explore a connected Asia-Pacific hub for technology, finance, and international trade.</p>
+          <ul class="destination-tile-tags" aria-label="Featured career fields"><li>Technology</li><li>Finance</li><li>Trade</li></ul>
+          <span class="destination-tile-action btn btn-ghost sm">View Singapore <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+        </div>
+      </a>
+      <a class="destination-tile" href="destination-gcc.html">
+        <img class="destination-tile-image" src="assets/images/destinations/gcc-doha.webp" alt="Doha skyline stretching along the waterfront at dusk" loading="lazy" decoding="async" data-photo-source="https://www.pexels.com/photo/doha-downtown-at-waterfront-19748320/">
+        <div class="destination-tile-content">
+          <h2 class="destination-tile-title"><span class="destination-flag destination-region-icon" aria-hidden="true"><i class="fa-solid fa-globe"></i></span>GCC Countries</h2>
+          <p class="destination-tile-description">Discover growing regional markets across business, engineering, energy, and hospitality.</p>
+          <ul class="destination-tile-tags" aria-label="Featured career fields"><li>Engineering</li><li>Hospitality</li><li>Business</li></ul>
+          <span class="destination-tile-action btn btn-ghost sm">View GCC Countries <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+<section class="destination-compare-section" aria-labelledby="destination-compare-title">
+  <div class="destination-compare-container">
+    <div class="destination-compare-heading">
+      <h2 id="destination-compare-title">Compare Destinations</h2>
+      <p class="destination-compare-intro">Explore a high-level overview to help choose where to begin your internship search.</p>
+    </div>
+    <p class="destination-compare-scroll-hint">Scroll horizontally to compare all destinations.</p>
+    <!-- TODO: Replace all comparison values with verified current information; confirm typical durations, language, climate, and visa guidance before publication. -->
+    <div class="destination-compare-scroll" role="region" aria-label="Destination comparison table" aria-describedby="destination-compare-note" tabindex="0">
+      <table class="destination-comparison-table" aria-label="Comparison of Germany, UAE, Singapore, and GCC destinations">
+        <thead>
+          <tr>
+            <th scope="col">Factor</th>
+            <th scope="col">Germany</th>
+            <th scope="col">UAE</th>
+            <th scope="col">Singapore</th>
+            <th scope="col">GCC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Popular fields</th>
+            <td>Technology, engineering, and business</td>
+            <td>Business, technology, and hospitality</td>
+            <td>Technology, finance, and trade</td>
+            <td>Business, engineering, energy, and hospitality</td>
+          </tr>
+          <tr>
+            <th scope="row">Typical internship length</th>
+            <td>Varies by program; often 8–12 weeks</td>
+            <td>Varies by program; often 8–12 weeks</td>
+            <td>Varies by program; often 8–12 weeks</td>
+            <td>Varies by program; often 8–12 weeks</td>
+          </tr>
+          <tr>
+            <th scope="row">Language</th>
+            <td>German is common; some placements use English</td>
+            <td>Arabic is official; English is widely used</td>
+            <td>English is widely used in a multilingual setting</td>
+            <td>Arabic is common; English is used in many international workplaces</td>
+          </tr>
+          <tr>
+            <th scope="row">Visa route (general)</th>
+            <td>Entry and internship authorization depend on nationality and placement</td>
+            <td>Entry and internship authorization depend on nationality and placement</td>
+            <td>Entry and internship authorization depend on nationality and placement</td>
+            <td>Requirements vary by country, nationality, and placement</td>
+          </tr>
+          <tr>
+            <th scope="row">Climate</th>
+            <td>Temperate, with distinct seasonal changes</td>
+            <td>Generally hot and arid, with very warm summers</td>
+            <td>Tropical, warm, and humid year-round</td>
+            <td>Generally hot and arid; conditions vary by country</td>
+          </tr>
+          <tr>
+            <th scope="row">Best for</th>
+            <td>Exploring European business and technical workplaces</td>
+            <td>International business and hospitality settings</td>
+            <td>Asia-Pacific technology, finance, and trade</td>
+            <td>Regional exposure to business, engineering, and energy</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="destination-compare-note" id="destination-compare-note">Requirements change. Our team confirms current rules for you.</p>
+  </div>
+</section>
+<section class="destination-choice-section" aria-labelledby="destination-choice-title">
+  <div class="destination-choice-container">
+    <div class="destination-choice-heading">
+      <h2 id="destination-choice-title">Which destination is right for you?</h2>
+      <p>Start with what matters most to your career goals.</p>
+    </div>
+    <div class="destination-choice-grid">
+      <article class="destination-choice-card">
+        <span class="destination-choice-icon" aria-hidden="true"><i class="fa-solid fa-earth-europe"></i></span>
+        <h3>Want European exposure?</h3>
+        <p class="destination-choice-target">Germany</p>
+        <a class="destination-choice-link" href="destination-germany.html">Explore Germany <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </article>
+      <article class="destination-choice-card">
+        <span class="destination-choice-icon" aria-hidden="true"><i class="fa-solid fa-building"></i></span>
+        <h3>Want fast-growing business hubs?</h3>
+        <p class="destination-choice-target">UAE and GCC</p>
+        <div class="destination-choice-links">
+          <a class="destination-choice-link" href="destination-uae.html">Explore UAE <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          <a class="destination-choice-link" href="destination-gcc.html">Explore GCC <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+      </article>
+      <article class="destination-choice-card">
+        <span class="destination-choice-icon" aria-hidden="true"><i class="fa-solid fa-globe"></i></span>
+        <h3>Want a global tech and finance base?</h3>
+        <p class="destination-choice-target">Singapore</p>
+        <a class="destination-choice-link" href="destination-singapore.html">Explore Singapore <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </article>
+      <article class="destination-choice-card">
+        <span class="destination-choice-icon" aria-hidden="true"><i class="fa-solid fa-comments"></i></span>
+        <h3>Not sure?</h3>
+        <p class="destination-choice-target">Talk to an advisor</p>
+        <a class="destination-choice-link" href="apply.html#apply">Talk to an advisor <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="destination-final-cta" aria-labelledby="destination-final-cta-title">
+  <div class="destination-final-cta-inner">
+    <h2 id="destination-final-cta-title">Ready to choose your destination?</h2>
+    <div class="destination-final-cta-actions">
+      <a class="btn btn-gold" href="apply.html#apply">Apply Now</a>
+      <a class="btn btn-ghost" href="https://wa.me/0000000000" data-wa target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Chat on WhatsApp</a>
     </div>
   </div>
 </section>
