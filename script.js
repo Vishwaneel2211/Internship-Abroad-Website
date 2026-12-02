@@ -188,6 +188,13 @@
   };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   top.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+  const about = $('#about');
+  if (about) {
+    const aboutVisibility = new IntersectionObserver(([entry]) => {
+      document.body.classList.toggle('about-in-view', entry.isIntersecting);
+    });
+    aboutVisibility.observe(about);
+  }
 
   /* ---- Mobile menu ---- */
   const burger = $('#burger'), menu = $('#menu');
@@ -201,7 +208,7 @@
   $$('a', menu).forEach(a => a.addEventListener('click', () => setMenu(false)));
 
   /* ---- Scroll reveal ---- */
-  const revealEls = $$('.card, .dest, .steps li, .faq details, .form, .slider, .timeline-step');
+  const revealEls = $$('.card, .dest, .steps li, .faq details, .form, .slider, .timeline-step, #about .about-image');
   revealEls.forEach((el, i) => { el.classList.add('rv'); el.style.setProperty('--i', i % 4); });
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); setTimeout(() => e.target.classList.remove('rv', 'in'), 1300); }
@@ -214,6 +221,10 @@
     const el = e.target, end = +el.dataset.count;
     co.unobserve(el);
     if (!(end > 0)) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = end + (el.dataset.suffix || '');
+      return;
+    }
     let n = 0; const step = Math.max(1, Math.ceil(end / 60));
     const t = setInterval(() => { n = Math.min(end, n + step); el.textContent = n + (el.dataset.suffix || ''); if (n >= end) clearInterval(t); }, 25);
   }), { threshold: .5 });
