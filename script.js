@@ -320,6 +320,133 @@
     }
   };
 
+  const DESTINATION_CARD_DATA = [
+    {
+      id: 'germany',
+      name: 'Germany',
+      flags: [{ image: 'assets/images/flags/germany.svg', alt: 'Flag of Germany' }],
+      description: 'Gain exposure to the European professional environment.',
+      tags: ['IT', 'Business', 'Engineering'],
+      image: 'assets/images/destinations/germany-berlin-tv-tower.webp',
+      imageAlt: 'Berlin TV Tower rising above the city beneath a bright blue sky',
+      photoSource: 'https://www.pexels.com/photo/a-tower-in-berlin-24838630/',
+      theme: 'd-de'
+    },
+    {
+      id: 'uae',
+      name: 'UAE',
+      flags: [{ image: 'assets/images/flags/uae.svg', alt: 'Flag of the United Arab Emirates' }],
+      description: 'Explore opportunities in a dynamic international business hub.',
+      tags: ['Business', 'Hospitality', 'Finance'],
+      image: 'assets/images/destinations/uae-dubai-burj-khalifa.webp',
+      imageAlt: "Burj Khalifa towering above downtown Dubai's modern skyline",
+      photoSource: 'https://www.pexels.com/photo/stunning-view-of-burj-khalifa-in-dubai-skyline-35705174/',
+      theme: 'd-ae'
+    },
+    {
+      id: 'singapore',
+      name: 'Singapore',
+      flags: [{ image: 'assets/images/flags/singapore.svg', alt: 'Flag of Singapore' }],
+      description: 'Experience a globally connected business environment.',
+      tags: ['IT', 'Finance', 'Trade'],
+      image: 'assets/images/destinations/singapore-skyline.webp',
+      imageAlt: 'Singapore skyline and Singapore Flyer beside the waterfront',
+      photoSource: 'https://www.pexels.com/photo/downtown-with-singapore-flyer-16132156/',
+      theme: 'd-sg'
+    },
+    {
+      id: 'gcc',
+      name: 'GCC Countries',
+      flags: [
+        { image: 'assets/images/flags/saudi-arabia.svg', alt: 'Flag of Saudi Arabia' },
+        { image: 'assets/images/flags/uae.svg', alt: 'Flag of the United Arab Emirates' },
+        { image: 'assets/images/flags/qatar.svg', alt: 'Flag of Qatar' },
+        { image: 'assets/images/flags/kuwait.svg', alt: 'Flag of Kuwait' }
+      ],
+      moreFlags: 2,
+      description: 'Explore career exposure across Gulf Cooperation Council markets.',
+      tags: ['Engineering', 'Hospitality', 'Business'],
+      image: 'assets/images/destinations/gcc-riyadh-kingdom-centre.webp',
+      imageAlt: "Riyadh's illuminated Kingdom Centre tower rises above the surrounding city at night",
+      photoSource: 'https://www.pexels.com/photo/view-of-illuminated-kingdom-centre-riyadh-saudi-arabia-35761/',
+      theme: 'd-gcc'
+    }
+  ];
+
+  const destinationCardGrid = $('#destination-card-grid');
+  if (destinationCardGrid) {
+    destinationCardGrid.replaceChildren(...DESTINATION_CARD_DATA.map(destination => {
+      const card = document.createElement('article');
+      card.className = `dest ph ${destination.theme} destination-card`;
+
+      const image = document.createElement('img');
+      image.src = destination.image;
+      image.alt = destination.imageAlt;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.dataset.photoSource = destination.photoSource;
+
+      const content = document.createElement('div');
+      content.className = 'dest-t';
+      const copy = document.createElement('div');
+      copy.className = 'dest-copy';
+      const heading = document.createElement('div');
+      heading.className = 'destination-card-heading';
+      const flags = document.createElement('div');
+      flags.className = 'destination-card-flags';
+      const flagImages = destination.flags.map(flagData => {
+        const flag = document.createElement('img');
+        flag.className = 'destination-card-flag';
+        flag.src = flagData.image;
+        flag.alt = flagData.alt;
+        flag.loading = 'lazy';
+        flag.decoding = 'async';
+        return flag;
+      });
+      flags.append(...flagImages);
+      if (destination.moreFlags) {
+        flags.classList.add('destination-card-flags-region');
+        const moreFlags = document.createElement('span');
+        moreFlags.className = 'destination-card-more-flags';
+        moreFlags.textContent = `+${destination.moreFlags}`;
+        moreFlags.setAttribute('aria-label', `${destination.moreFlags} more GCC member flags`);
+        flags.append(moreFlags);
+      }
+      const title = document.createElement('h3');
+      if (destination.moreFlags) {
+        heading.classList.add('destination-card-heading-region');
+        title.classList.add('destination-card-region-title');
+        title.textContent = destination.name;
+        heading.append(flags, title);
+      } else {
+        const name = document.createElement('span');
+        name.textContent = destination.name;
+        title.append(flags, name);
+        heading.append(title);
+      }
+      const tags = document.createElement('div');
+      tags.className = 'destination-card-tags';
+      tags.setAttribute('aria-label', 'Featured fields');
+      destination.tags.forEach(tagText => {
+        const tag = document.createElement('span');
+        tag.className = 'destination-card-tag';
+        tag.textContent = tagText;
+        tags.append(tag);
+      });
+      const description = document.createElement('p');
+      description.textContent = destination.description;
+      const button = document.createElement('button');
+      button.className = 'btn btn-gold sm destination-open';
+      button.type = 'button';
+      button.dataset.destination = destination.id;
+      button.textContent = 'Explore Opportunities';
+      copy.append(heading, tags, description);
+      content.append(copy, button);
+      card.append(image, content);
+      return card;
+    }));
+  }
+
   const internshipGrid = $('#internship-program-grid');
   if (internshipGrid) {
     internshipGrid.innerHTML = INTERNSHIP_TIMELINES.map(program => `
