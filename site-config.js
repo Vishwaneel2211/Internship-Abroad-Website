@@ -1,6 +1,6 @@
 window.InternAbroadConfig = Object.freeze({
   brandName: 'InternAbroad',
-  email: 'info@internabroad.com',
+  email: 'info@internabroads.com',
   phone: '+91 85919 13634',
   whatsappNumber: '918591913634',
   address: 'Office address here',
