@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Destinations | InternAbroad</title>
-<meta name="description" content="Explore internship destinations in Germany, the UAE, Singapore, and GCC countries.">
+<meta name="description" content="Explore internship destinations in Germany, the UAE, Singapore, GCC countries, and Saudi Arabia.">
 <meta property="og:title" content="Destinations | InternAbroad">
-<meta property="og:description" content="Explore internship destinations in Germany, the UAE, Singapore, and GCC countries.">
+<meta property="og:description" content="Explore internship destinations in Germany, the UAE, Singapore, GCC countries, and Saudi Arabia.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/images/how-it-works-hero.jpg">
 <meta property="og:locale" content="en_US">
@@ -38,10 +38,10 @@
   <div class="container destinations-hero-content">
     <p class="crumb"><a href="index.html">Home</a><span aria-hidden="true"> / </span><span aria-current="page">Destinations</span></p>
     <h1>Opportunities across the <span class="destinations-hero-highlight">globe</span>.</h1>
-    <p class="destinations-hero-intro">Explore four regions and find a destination for your global internship.</p>
+    <p class="destinations-hero-intro">Explore five destinations and find a place to begin your global internship journey.</p>
     <ul class="destinations-hero-chips" aria-label="Destination program highlights">
-      <li><i class="fa-solid fa-globe" aria-hidden="true"></i> 4 Regions</li>
-      <li><i class="fa-solid fa-briefcase" aria-hidden="true"></i> 8 Career Fields</li>
+      <li><i class="fa-solid fa-globe" aria-hidden="true"></i> 5 Destinations</li>
+      <li><i class="fa-solid fa-briefcase" aria-hidden="true"></i> 12 Departments</li>
       <li><i class="fa-solid fa-user-tie" aria-hidden="true"></i> Dedicated Advisor</li>
       <li><i class="fa-solid fa-comments" aria-hidden="true"></i> Free Consultation</li>
     </ul>
@@ -49,44 +49,7 @@
 </section>
 <section class="destinations-card-section">
   <div class="destinations-card-container">
-    <div class="destinations-card-grid">
-      <a class="destination-tile" href="destination-germany.html">
-        <img class="destination-tile-image" src="assets/images/destinations/germany-berlin.webp" alt="Panoramic Berlin skyline at night with city buildings illuminated" loading="lazy" decoding="async" data-photo-source="https://www.pexels.com/photo/panoramic-view-of-downtown-of-berlin-germany-by-night-13009490/">
-        <div class="destination-tile-content">
-          <h2 class="destination-tile-title"><span class="destination-flag destination-flag-de" aria-hidden="true"></span>Germany</h2>
-          <p class="destination-tile-description">Build experience in a diverse European economy with opportunities in technology, business, and engineering.</p>
-          <ul class="destination-tile-tags" aria-label="Featured career fields"><li>Technology</li><li>Business</li><li>Engineering</li></ul>
-          <span class="destination-tile-action btn btn-ghost sm">View Germany <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-        </div>
-      </a>
-      <a class="destination-tile" href="destination-uae.html">
-        <img class="destination-tile-image" src="assets/images/destinations/uae-dubai.webp" alt="Dubai Marina skyline illuminated beside the waterfront at night" loading="lazy" decoding="async" data-photo-source="https://www.pexels.com/photo/vibrant-dubai-marina-skyline-at-night-30554306/">
-        <div class="destination-tile-content">
-          <h2 class="destination-tile-title"><span class="destination-flag destination-flag-uae" aria-hidden="true"></span>UAE</h2>
-          <p class="destination-tile-description">Discover a global business hub where technology, finance, and hospitality meet.</p>
-          <ul class="destination-tile-tags" aria-label="Featured career fields"><li>Business</li><li>Technology</li><li>Hospitality</li></ul>
-          <span class="destination-tile-action btn btn-ghost sm">View UAE <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-        </div>
-      </a>
-      <a class="destination-tile" href="destination-singapore.html">
-        <img class="destination-tile-image" src="assets/images/destinations/singapore-skyline.webp" alt="Singapore skyline and Singapore Flyer beside the waterfront" loading="lazy" decoding="async" data-photo-source="https://www.pexels.com/photo/downtown-with-singapore-flyer-16132156/">
-        <div class="destination-tile-content">
-          <h2 class="destination-tile-title"><span class="destination-flag destination-flag-sg" aria-hidden="true"></span>Singapore</h2>
-          <p class="destination-tile-description">Explore a connected Asia-Pacific hub for technology, finance, and international trade.</p>
-          <ul class="destination-tile-tags" aria-label="Featured career fields"><li>Technology</li><li>Finance</li><li>Trade</li></ul>
-          <span class="destination-tile-action btn btn-ghost sm">View Singapore <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-        </div>
-      </a>
-      <a class="destination-tile" href="destination-gcc.html">
-        <img class="destination-tile-image" src="assets/images/destinations/gcc-doha.webp" alt="Doha skyline stretching along the waterfront at dusk" loading="lazy" decoding="async" data-photo-source="https://www.pexels.com/photo/doha-downtown-at-waterfront-19748320/">
-        <div class="destination-tile-content">
-          <h2 class="destination-tile-title"><span class="destination-flag destination-region-icon" aria-hidden="true"><i class="fa-solid fa-globe"></i></span>GCC Countries</h2>
-          <p class="destination-tile-description">Discover growing regional markets across business, engineering, energy, and hospitality.</p>
-          <ul class="destination-tile-tags" aria-label="Featured career fields"><li>Engineering</li><li>Hospitality</li><li>Business</li></ul>
-          <span class="destination-tile-action btn btn-ghost sm">View GCC Countries <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
-        </div>
-      </a>
-    </div>
+    <div class="destinations-card-grid" id="destinations-overview-grid"></div>
   </div>
 </section>
 <section class="destination-compare-section" aria-labelledby="destination-compare-title">
@@ -98,7 +61,7 @@
     <p class="destination-compare-scroll-hint">Scroll horizontally to compare all destinations.</p>
     <!-- TODO: Replace all comparison values with verified current information; confirm typical durations, language, climate, and visa guidance before publication. -->
     <div class="destination-compare-scroll" role="region" aria-label="Destination comparison table" aria-describedby="destination-compare-note" tabindex="0">
-      <table class="destination-comparison-table" aria-label="Comparison of Germany, UAE, Singapore, and GCC destinations">
+      <table class="destination-comparison-table" aria-label="Comparison of Germany, UAE, Singapore, GCC, and Saudi Arabia destinations">
         <thead>
           <tr>
             <th scope="col">Factor</th>
@@ -106,6 +69,7 @@
             <th scope="col">UAE</th>
             <th scope="col">Singapore</th>
             <th scope="col">GCC</th>
+            <th scope="col">Saudi Arabia</th>
           </tr>
         </thead>
         <tbody>
@@ -114,10 +78,12 @@
             <td>Technology, engineering, and business</td>
             <td>Business, technology, and hospitality</td>
             <td>Technology, finance, and trade</td>
-            <td>Business, engineering, energy, and hospitality</td>
+            <td>Business, engineering, energy, and hospitality across selected Gulf markets</td>
+            <td>Energy, engineering, logistics, and business</td>
           </tr>
           <tr>
             <th scope="row">Typical internship length</th>
+            <td>Varies by program; often 8–12 weeks</td>
             <td>Varies by program; often 8–12 weeks</td>
             <td>Varies by program; often 8–12 weeks</td>
             <td>Varies by program; often 8–12 weeks</td>
@@ -129,6 +95,7 @@
             <td>Arabic is official; English is widely used</td>
             <td>English is widely used in a multilingual setting</td>
             <td>Arabic is common; English is used in many international workplaces</td>
+            <td>Arabic is official; English is used in many international workplaces</td>
           </tr>
           <tr>
             <th scope="row">Visa route (general)</th>
@@ -136,6 +103,7 @@
             <td>Entry and internship authorization depend on nationality and placement</td>
             <td>Entry and internship authorization depend on nationality and placement</td>
             <td>Requirements vary by country, nationality, and placement</td>
+            <td>Entry and internship authorization depend on nationality and placement</td>
           </tr>
           <tr>
             <th scope="row">Climate</th>
@@ -143,13 +111,15 @@
             <td>Generally hot and arid, with very warm summers</td>
             <td>Tropical, warm, and humid year-round</td>
             <td>Generally hot and arid; conditions vary by country</td>
+            <td>Generally hot and arid; conditions vary by region</td>
           </tr>
           <tr>
             <th scope="row">Best for</th>
             <td>Exploring European business and technical workplaces</td>
             <td>International business and hospitality settings</td>
             <td>Asia-Pacific technology, finance, and trade</td>
-            <td>Regional exposure to business, engineering, and energy</td>
+            <td>Regional exposure across selected Gulf markets</td>
+            <td>Exposure to a changing regional economy</td>
           </tr>
         </tbody>
       </table>
@@ -207,12 +177,12 @@
 <footer class="footer">
   <div class="container grid f4">
     <div><a href="index.html#home" class="logo"><img src="images/logo.png" alt="InternAbroad - Global Internship Opportunities"></a><p>Guiding graduates and students towards international internship opportunities.</p>
-      <div class="socials"><a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a><a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a></div></div>
+      <div class="socials" aria-hidden="true"><span><i class="fa-brands fa-linkedin-in"></i></span><span><i class="fa-brands fa-instagram"></i></span><span><i class="fa-brands fa-facebook-f"></i></span></div></div>
     <div><h4>Quick Links</h4><a href="index.html#about">About Us</a><a href="how-it-works.html">How It Works</a><a href="faqs.html#faq">FAQ</a><a href="apply.html">Apply Now</a></div>
-    <div><h4>Destinations</h4><a href="destination-germany.html">Germany</a><a href="destination-uae.html">UAE</a><a href="destination-singapore.html">Singapore</a><a href="destination-gcc.html">GCC Countries</a></div>
-    <div><h4>Domains</h4><a href="program-it.html">IT &amp; Software</a><a href="program-business.html">Business &amp; Finance</a><a href="program-marketing.html">Marketing &amp; HR</a><a href="program-engineering.html">Engineering &amp; Hospitality</a></div>
+    <div><h4>Destinations</h4><a href="destination-germany.html">Germany</a><a href="destination-uae.html">UAE</a><a href="destination-singapore.html">Singapore</a><a href="destination-gcc.html">GCC Countries</a><a href="destination-saudi-arabia.html">Saudi Arabia</a></div>
+    <div><h4>Departments</h4><nav class="footer-domain-links" data-domain-links aria-label="Departments"></nav></div>
   </div>
-  <div class="container foot-b"><span><span data-email></span> · <span data-phone></span></span><span><a href="#">Privacy Policy</a> · <a href="#">Terms and Conditions</a></span><span>© <span id="yr">2026</span> <span data-brand-name></span>. All rights reserved.</span></div>
+  <div class="container foot-b"><span><span data-email></span> · <span data-phone></span></span><span><a href="privacy-policy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund and Cancellation Policy</a></span><span>© <span id="yr">2026</span> <span data-brand-name></span>. All rights reserved.</span></div>
 </footer>
 <a href="https://wa.me/0000000000" data-wa class="wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
 <button class="top" id="top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>

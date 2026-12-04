@@ -51,15 +51,21 @@
       <label>Phone Number <i class="req">*</i><input name="phone" type="tel" required autocomplete="tel-national" placeholder="98765 43210"></label>
       <label>Current Qualification <i class="req">*</i><input name="qualification" required></label>
       <label>Preferred Internship Country <i class="req">*</i>
-        <select name="country" id="country" required><option value="">Select country</option><option>Germany</option><option>UAE</option><option>Singapore</option><option>GCC Countries</option></select></label>
-      <label>Preferred Internship Domain <i class="req">*</i>
-        <select name="domain" required><option value="">Select domain</option><option>Information Technology</option><option>Software Development</option><option>Business Management</option><option>Digital Marketing</option><option>Finance &amp; Accounting</option><option>Human Resources</option><option>Engineering</option><option>Healthcare &amp; Life Sciences</option><option>Hospitality &amp; Tourism</option></select></label>
+        <select name="country" id="country" required><option value="">Select country</option></select></label>
+      <label>Preferred Internship City <i class="req">*</i>
+        <select name="city" id="city" required disabled><option value="">Select a country first</option></select></label>
+      <label>Department of Interest <i class="req">*</i>
+        <select name="domain" id="domain" required><option value="">Select department</option></select></label>
       <label>Graduation Year <i class="req">*</i><input name="year" type="number" min="2015" max="2035" required></label>
       <label class="full">Message<textarea name="message" rows="4"></textarea></label>
       <label class="full">CV (PDF, max 5 MB)<input name="attachment" type="file" accept=".pdf,application/pdf" aria-describedby="cv-help"><small id="cv-help" class="field-help">Optional. Upload a PDF file no larger than 5 MB.</small></label>
       <div class="full consent-field">
         <input id="consent" name="consent" type="checkbox" value="yes" required>
         <label for="consent">I agree that InternAbroad may use my application details and CV to assess my application and contact me. Read the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>. <i class="req">*</i></label>
+      </div>
+      <div class="full consent-field fee-consent-field">
+        <input id="fee-acknowledgement" name="feeAcknowledgement" type="checkbox" value="yes" required>
+        <label for="fee-acknowledgement"><span data-fee-acknowledgement></span> Read the <a href="refund-policy.html" target="_blank" rel="noopener">Refund and Cancellation Policy</a>. <i class="req">*</i></label>
       </div>
       <button class="btn btn-gold full" id="submit-application" type="submit"><i class="fa-solid fa-spinner form-spinner" id="submit-spinner" aria-hidden="true" hidden></i><span id="submit-label">Submit My Application</span></button>
       <p class="ok full" id="ok" role="status" hidden></p>
@@ -71,12 +77,12 @@
 <footer class="footer">
   <div class="container grid f4">
     <div><a href="index.html#home" class="logo"><img src="images/logo.png" alt="InternAbroad - Global Internship Opportunities"></a><p>Guiding graduates and students towards international internship opportunities.</p>
-      <div class="socials"><a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a><a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a></div></div>
+      <div class="socials" aria-hidden="true"><span><i class="fa-brands fa-linkedin-in"></i></span><span><i class="fa-brands fa-instagram"></i></span><span><i class="fa-brands fa-facebook-f"></i></span></div></div>
     <div><h4>Quick Links</h4><a href="index.html#about">About Us</a><a href="how-it-works.html">How It Works</a><a href="faqs.html#faq">FAQs</a><a href="apply.html">Apply Now</a></div>
-    <div><h4>Destinations</h4><a href="destination-germany.html">Germany</a><a href="destination-uae.html">UAE</a><a href="destination-singapore.html">Singapore</a><a href="destination-gcc.html">GCC Countries</a></div>
-    <div><h4>Domains</h4><a href="program-it.html">IT &amp; Software</a><a href="program-business.html">Business &amp; Finance</a><a href="program-marketing.html">Marketing &amp; HR</a><a href="program-engineering.html">Engineering &amp; Hospitality</a></div>
+    <div><h4>Destinations</h4><a href="destination-germany.html">Germany</a><a href="destination-uae.html">UAE</a><a href="destination-singapore.html">Singapore</a><a href="destination-gcc.html">GCC Countries</a><a href="destination-saudi-arabia.html">Saudi Arabia</a></div>
+    <div><h4>Departments</h4><nav class="footer-domain-links" data-domain-links aria-label="Departments"></nav></div>
   </div>
-  <div class="container foot-b"><span><span data-email></span> · <span data-phone></span></span><span><a href="#">Privacy Policy</a> · <a href="#">Terms and Conditions</a></span><span>© <span id="yr">2026</span> <span data-brand-name></span>. All rights reserved.</span></div>
+  <div class="container foot-b"><span><span data-email></span> · <span data-phone></span></span><span><a href="privacy-policy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund and Cancellation Policy</a></span><span>© <span id="yr">2026</span> <span data-brand-name></span>. All rights reserved.</span></div>
 </footer>
 <a href="https://wa.me/0000000000" data-wa class="wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
 <button class="top" id="top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>

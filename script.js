@@ -4,12 +4,73 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const config = window.InternAbroadConfig || {};
+  const DOMAIN_DATA = config.domains || [];
+  const registrationFee = config.registrationFee;
+  const formattedFeeAmount = registrationFee.amount.toLocaleString('en-IN');
+  const feeAmountText = `${registrationFee.currencySymbol}${formattedFeeAmount}`;
+
+  $$('[data-registration-fee]').forEach(element => {
+    element.textContent = `${registrationFee.label}: ${feeAmountText}/-`;
+  });
+  $$('[data-fee-amount]').forEach(element => {
+    element.textContent = feeAmountText;
+  });
+  $$('[data-fee-label]').forEach(element => {
+    element.textContent = registrationFee.label;
+  });
+  $$('[data-fee-notice-summary]').forEach(element => {
+    element.textContent = `${registrationFee.label} ${feeAmountText} · ${registrationFee.summaryUnpaidText} · ${registrationFee.summaryPlacementText}`;
+  });
+  $$('[data-unpaid-faq-answer]').forEach(element => {
+    element.textContent = `No, ${registrationFee.unpaidText.toLowerCase()}`;
+  });
+  $$('[data-unpaid-notice]').forEach(element => {
+    const text = $('.unpaid-notice-text', element);
+    if (text) text.textContent = registrationFee.unpaidText;
+  });
+  $$('[data-placement-disclaimer]').forEach(element => {
+    element.textContent = registrationFee.placementText;
+  });
+  $$('[data-other-costs]').forEach(element => {
+    element.textContent = registrationFee.otherCosts;
+  });
+  $$('[data-fee-payment]').forEach(element => {
+    element.textContent = registrationFee.paymentDetails;
+  });
+  $$('[data-fee-acknowledgement]').forEach(element => {
+    element.textContent = registrationFee.acknowledgementTemplate
+      .replace('{feeLabel}', registrationFee.label.toLowerCase())
+      .replace('{amount}', feeAmountText);
+  });
+  const renderFeeList = (selector, items) => {
+    $$(selector).forEach(list => {
+      list.replaceChildren(...items.map(text => {
+        const item = document.createElement('li');
+        item.textContent = text;
+        return item;
+      }));
+    });
+  };
+  renderFeeList('[data-fee-covers]', registrationFee.covers);
+  renderFeeList('[data-fee-not-included]', registrationFee.notIncluded);
+  const createUnpaidNotice = () => {
+    const notice = document.createElement('p');
+    notice.className = 'unpaid-notice';
+    const icon = document.createElement('i');
+    icon.className = 'fa-solid fa-circle-info';
+    icon.setAttribute('aria-hidden', 'true');
+    const text = document.createElement('span');
+    text.className = 'unpaid-notice-text';
+    text.textContent = registrationFee.unpaidText;
+    notice.append(icon, text);
+    return notice;
+  };
 
   // TODO: Replace these placeholder figures with verified real figures before publishing.
   const STATS = [
     { label: 'Students Supported', value: 120, suffix: '+' },
-    { label: 'Destination Countries', value: 4, suffix: '' },
-    { label: 'Internship Domains', value: 8, suffix: '' },
+    { label: 'Destinations', value: 5, suffix: '' },
+    { label: 'Departments', value: DOMAIN_DATA.length, suffix: '' },
     { label: 'Partner Employers', value: 50, suffix: '+' }
   ];
 
@@ -39,339 +100,67 @@
     }
   ];
 
-  // TODO: Confirm listing and detailed program information with program owners before publishing.
-  const PROGRAM_CARD_DATA = [
-    {
-      id: 'business-management',
-      title: 'Business Management',
-      field: 'business',
-      category: 'business',
-      categoryLabel: 'Business',
-      description: 'Support day-to-day operations, strategy projects and administrative work.',
-      duration: '3-6 months',
-      intakeMonths: 'Jan / May / Sept',
-      eligibility: 'Students and graduates; relevant background to be confirmed.',
-      applyDomain: 'Business Management',
-      destinations: ['germany', 'uae', 'singapore', 'gcc'],
-      level: 'Students / Graduates',
-      image: 'assets/images/program-cards/business-team.webp',
-      imageAlt: 'Colleagues reviewing charts and documents during a business meeting',
-      imageSource: 'https://www.pexels.com/photo/businesspeople-brainstorming-in-a-meeting-7693692/',
-      overview: 'Explore a potential business placement supporting operational and project work. Specific responsibilities depend on the host organization and are placeholders pending confirmation.',
-      activities: ['Assist with day-to-day operational tasks.', 'Organize information for internal projects.', 'Support basic market or competitor research.', 'Prepare notes and summaries for team discussions.'],
-      skills: ['Business communication', 'Research and information organization', 'Team collaboration'],
-      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
-      related: ['finance-accounting', 'digital-marketing', 'human-resources']
-    },
-    {
-      id: 'finance-accounting',
-      title: 'Finance & Accounting',
-      field: 'business',
-      category: 'finance',
-      categoryLabel: 'Finance',
-      description: 'Assist with reporting, financial analysis and day-to-day bookkeeping.',
-      duration: '3-6 months',
-      intakeMonths: 'Jan / May / Sept',
-      eligibility: 'Graduates; relevant background and role requirements to be confirmed.',
-      applyDomain: 'Finance & Accounting',
-      destinations: ['germany', 'uae', 'singapore', 'gcc'],
-      level: 'Graduates',
-      image: 'assets/images/program-cards/finance-accounting.webp',
-      imageAlt: 'Accountant using a calculator beside financial documents and a laptop',
-      imageSource: 'https://www.pexels.com/photo/a-man-sitting-at-the-table-7821716/',
-      overview: 'Explore potential finance and accounting support work in a host organization. Tasks, systems access and supervision arrangements must be confirmed for each opening.',
-      activities: ['Organize source documents and basic records.', 'Assist with spreadsheet updates under supervision.', 'Support preparation of routine reports.', 'Summarize publicly available financial or market information.'],
-      skills: ['Spreadsheet and data handling', 'Attention to detail', 'Business reporting'],
-      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
-      related: ['business-management', 'human-resources', 'digital-marketing']
-    },
-    {
-      id: 'information-technology',
-      title: 'Information Technology',
-      field: 'technology',
-      category: 'technology',
-      categoryLabel: 'Technology',
-      description: 'Support systems, networks, data tools and technical service requests.',
-      duration: '3-6 months',
-      intakeMonths: 'Jan / May / Sept',
-      eligibility: 'Students and graduates; role-specific criteria to be confirmed.',
-      applyDomain: 'Information Technology',
-      destinations: ['germany', 'uae', 'singapore', 'gcc'],
-      level: 'Students / Graduates',
-      image: 'assets/images/program-cards/technology-it.webp',
-      imageAlt: 'Developer typing code at a computer workstation',
-      imageSource: 'https://www.pexels.com/photo/office-worker-using-a-computer-in-an-office-12902862/',
-      overview: 'Explore potential IT support and systems-related work. The exact tools, level of access and project scope depend on the host organization.',
-      activities: ['Help document basic technical support requests.', 'Assist with quality checks for internal systems.', 'Organize technical documentation and knowledge-base content.', 'Observe supervised troubleshooting workflows.'],
-      skills: ['Technical documentation', 'Structured problem-solving', 'IT service communication'],
-      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
-      related: ['software-development', 'engineering', 'business-management']
-    },
-    {
-      id: 'software-development',
-      title: 'Software Development',
-      field: 'technology',
-      category: 'technology',
-      categoryLabel: 'Technology',
-      description: 'Contribute to building, testing and maintaining real-world software.',
-      duration: '3-6 months',
-      intakeMonths: 'Jan / May / Sept',
-      eligibility: 'Students; technical background and role-specific criteria to be confirmed.',
-      applyDomain: 'Software Development',
-      destinations: ['germany', 'uae', 'singapore', 'gcc'],
-      level: 'Students',
-      image: 'assets/images/program-cards/technology-software.webp',
-      imageAlt: 'Software developer working at a computer in a modern office',
-      imageSource: 'https://www.pexels.com/photo/employee-working-in-html-editor-6804610/',
-      overview: 'Explore a potential software development placement involving supervised implementation, testing or documentation tasks. Languages and project requirements vary by employer.',
-      activities: ['Assist with small, well-scoped development tasks.', 'Write or update tests as directed by a supervisor.', 'Review and document code changes.', 'Participate in team planning and code-review discussions.'],
-      skills: ['Programming practice', 'Software testing fundamentals', 'Version-control workflows'],
-      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
-      related: ['information-technology', 'engineering', 'digital-marketing']
-    },
-    {
-      id: 'digital-marketing',
-      title: 'Digital Marketing',
-      field: 'creative',
-      category: 'marketing',
-      categoryLabel: 'Marketing',
-      description: 'Help create social content, SEO improvements and campaign materials.',
-      duration: '4-8 weeks',
-      intakeMonths: 'Jan / May / Sept',
-      eligibility: 'Students; relevant experience and language requirements to be confirmed.',
-      applyDomain: 'Digital Marketing',
-      destinations: ['germany', 'uae', 'singapore', 'gcc'],
-      level: 'Students',
-      image: 'assets/images/program-cards/marketing-team.webp',
-      imageAlt: 'Marketing teammates collaborating around campaign materials and a computer',
-      imageSource: 'https://www.pexels.com/photo/people-sitting-at-the-table-6476785/',
-      overview: 'Explore potential digital marketing work supporting content, audience research or campaign reporting. Channels and responsibilities depend on the host organization.',
-      activities: ['Research audiences and relevant industry topics.', 'Assist with drafting or organizing content.', 'Support campaign calendars and asset coordination.', 'Review basic engagement metrics with the team.'],
-      skills: ['Content planning', 'Digital audience research', 'Marketing analytics fundamentals'],
-      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
-      related: ['human-resources', 'business-management', 'hospitality-tourism']
-    },
-    {
-      id: 'human-resources',
-      title: 'Human Resources',
-      field: 'people',
-      category: 'people',
-      categoryLabel: 'People & Careers',
-      description: 'Support recruitment, onboarding and employee experience initiatives.',
-      duration: '3-6 months',
-      intakeMonths: 'Jan / May / Sept',
-      eligibility: 'Graduates; relevant background and role-specific criteria to be confirmed.',
-      applyDomain: 'Human Resources',
-      destinations: ['germany', 'uae', 'singapore', 'gcc'],
-      level: 'Graduates',
-      image: 'assets/images/program-cards/human-resources.webp',
-      imageAlt: 'Candidate meeting with an interviewer across an office desk',
-      imageSource: 'https://www.pexels.com/photo/candidate-having-an-interview-5439152/',
-      overview: 'Explore potential people-operations work supporting recruitment, onboarding or employee experience. Access to personal information and duties vary by employer.',
-      activities: ['Help organize recruitment materials and schedules.', 'Assist with onboarding document preparation.', 'Support employee engagement activities.', 'Summarize anonymized feedback for internal review.'],
-      skills: ['Professional communication', 'Organization and coordination', 'People-operations fundamentals'],
-      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
-      related: ['business-management', 'digital-marketing', 'finance-accounting']
-    },
-    {
-      id: 'engineering',
-      title: 'Engineering',
-      field: 'technical',
-      category: 'engineering',
-      categoryLabel: 'Engineering',
-      description: 'Contribute to technical design, planning and practical project work.',
-      duration: '6-12 months',
-      intakeMonths: 'Jan / May / Sept',
-      eligibility: 'Students and graduates; technical background and safety requirements to be confirmed.',
-      applyDomain: 'Engineering',
-      destinations: ['germany', 'uae', 'singapore', 'gcc'],
-      level: 'Students / Graduates',
-      image: 'assets/images/program-cards/engineering-site.webp',
-      imageAlt: 'Engineers in safety helmets reviewing plans at a construction site',
-      imageSource: 'https://www.pexels.com/photo/a-man-and-woman-wearing-safety-helmets-8961146/',
-      overview: 'Explore potential engineering project support in a supervised workplace. Discipline, site access, safety training and technical requirements must be confirmed for each role.',
-      activities: ['Assist with organizing project documentation.', 'Support basic measurements or data collection as directed.', 'Review drawings and technical specifications with a supervisor.', 'Observe workplace safety and project coordination practices.'],
-      skills: ['Technical documentation', 'Engineering problem-solving', 'Workplace safety awareness'],
-      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
-      related: ['information-technology', 'software-development', 'hospitality-tourism']
-    },
-    {
-      id: 'healthcare-life-sciences',
-      title: 'Healthcare & Life Sciences',
-      field: 'healthcare',
-      category: 'healthcare',
-      categoryLabel: 'Healthcare',
-      description: 'Explore supervised clinical, research and healthcare operations placements.',
-      duration: '3-6 months',
-      intakeMonths: 'Jan / May / Sept',
-      eligibility: 'Students and graduates; qualifications, clearances and role limits to be confirmed.',
-      applyDomain: 'Healthcare & Life Sciences',
-      destinations: ['germany', 'uae', 'singapore', 'gcc'],
-      level: 'Students / Graduates',
-      image: 'assets/images/program-cards/healthcare-clinical.webp',
-      imageAlt: "Doctor discussing a patient's health records during a clinical consultation",
-      imageSource: 'https://www.pexels.com/photo/male-doctor-talking-to-a-patient-6129444/',
-      overview: 'Potential placements may involve supervised research or non-clinical healthcare support. Duties, patient contact, qualifications and local requirements must be confirmed before a placement is offered.',
-      activities: ['Assist with non-clinical administrative tasks where permitted.', 'Support supervised research or information review.', 'Help organize approved educational materials.', 'Follow privacy, safety and supervision requirements at all times.'],
-      skills: ['Research and information handling', 'Professional communication', 'Privacy and safety awareness'],
-      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
-      related: ['information-technology', 'human-resources', 'engineering']
-    },
-    {
-      id: 'hospitality-tourism',
-      title: 'Hospitality & Tourism',
-      field: 'technical',
-      category: 'hospitality',
-      categoryLabel: 'Hospitality',
-      description: 'Build guest-service skills across hospitality, tourism and travel.',
-      duration: '4-8 weeks',
-      intakeMonths: 'Jan / May / Sept',
-      eligibility: 'Students and graduates; language and role requirements to be confirmed.',
-      applyDomain: 'Hospitality & Tourism',
-      destinations: ['germany', 'uae', 'singapore', 'gcc'],
-      level: 'Students / Graduates',
-      image: 'assets/images/program-cards/hospitality-service.webp',
-      imageAlt: 'Restaurant server presenting drinks to guests during table service',
-      imageSource: 'https://www.pexels.com/photo/couple-sitting-at-the-table-6816376/',
-      overview: 'Explore potential guest-service or tourism support work in a supervised setting. Tasks, shift patterns, language needs and location vary by host organization.',
-      activities: ['Observe guest-service standards and team workflows.', 'Assist with approved front-desk or service support tasks.', 'Help organize reservation or visitor information.', 'Participate in service briefings and team handovers.'],
-      skills: ['Guest communication', 'Service operations', 'Cross-cultural teamwork'],
-      included: ['Program orientation (placeholder)', 'Application preparation guidance (placeholder)', 'Pre-departure support (placeholder)'],
-      related: ['digital-marketing', 'business-management', 'engineering']
-    }
-  ];
-
-  const PROGRAM_FIELD_SECTIONS = [
-    {
-      id: 'business',
-      title: 'Business',
-      icon: 'fa-solid fa-briefcase',
-      intro: 'Build commercial awareness through work in operations, strategy, finance and global markets.'
-    },
-    {
-      id: 'technology',
-      title: 'Technology',
-      icon: 'fa-solid fa-laptop-code',
-      intro: 'Turn technical study into practical experience across infrastructure, applications and digital systems.'
-    },
-    {
-      id: 'creative',
-      title: 'Creative & Marketing',
-      icon: 'fa-solid fa-bullhorn',
-      intro: 'Develop campaign, content and audience skills in fast-moving international workplaces.'
-    },
-    {
-      id: 'people',
-      title: 'People & Careers',
-      icon: 'fa-solid fa-users',
-      intro: 'Gain experience supporting teams, recruitment and professional development.'
-    },
-    {
-      id: 'technical',
-      title: 'Engineering & Hospitality',
-      icon: 'fa-solid fa-gears',
-      intro: 'Explore hands-on technical projects and international guest-service environments.'
-    },
-    {
-      id: 'healthcare',
-      title: 'Healthcare & Life Sciences',
-      icon: 'fa-solid fa-user-doctor',
-      intro: 'Explore potential supervised clinical, research and healthcare operations placements.'
-    }
-  ];
-
-  /* ---- General destination information: confirm details for each placement ---- */
-  const DESTINATION_DETAILS = {
-    germany: {
-      name: 'Germany',
-      fields: ['Engineering and manufacturing', 'Information technology', 'Business and finance'],
-      languages: 'English is used in some international teams. German may be needed or helpful depending on the role and workplace.',
-      visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
-      duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
-      why: 'Explore a wide range of established industries and structured professional environments. Build experience working with international teams in a major European economy.',
-      href: 'destination-germany.html'
-    },
-    uae: {
-      name: 'UAE',
-      fields: ['Business and finance', 'Hospitality and tourism', 'Information technology and marketing'],
-      languages: 'English is commonly used in many international workplaces. Language expectations can vary by employer, role and client base.',
-      visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
-      duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
-      why: 'Gain exposure to a diverse, internationally connected business hub. Explore opportunities across a broad mix of sectors and professional teams.',
-      href: 'destination-uae.html'
-    },
-    singapore: {
-      name: 'Singapore',
-      fields: ['Finance and professional services', 'Technology and data', 'Business and trade'],
-      languages: 'English is widely used in professional settings. Additional language skills may be useful for some roles and teams.',
-      visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
-      duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
-      why: 'Experience a globally connected centre for business, technology and trade. Work alongside teams shaped by a mix of regional and international perspectives.',
-      href: 'destination-singapore.html'
-    },
-    gcc: {
-      name: 'GCC Countries',
-      fields: ['Business and finance', 'Engineering and energy', 'Hospitality and tourism'],
-      languages: 'English is used in many international workplaces; Arabic or other language skills may be helpful depending on the country, employer and role.',
-      visa: 'Processes vary across GCC countries and depend on your circumstances and current rules. Confirm requirements with the relevant authorities for the specific destination.',
-      duration: 'Internships commonly run for a few months; the country, role, employer and applicable requirements determine the available length.',
-      why: 'Explore fast-developing markets and a range of regional industries. Build cross-cultural experience in workplaces connected to international business.',
-      href: 'destination-gcc.html'
-    }
+  const DESTINATION_CARD_DATA = config.destinations || [];
+  const DESTINATION_DETAILS = Object.fromEntries(DESTINATION_CARD_DATA.map(destination => [destination.id, destination]));
+  const getDestinationCities = destination => destination.countries
+    ? destination.countries.flatMap(country => country.cities.map(city => city.name))
+    : (destination.cities || []).map(city => city.name);
+  const createCityCard = city => {
+    const card = document.createElement('article');
+    card.className = 'city-card';
+    const image = document.createElement('img');
+    image.src = city.image;
+    image.alt = city.imageAlt;
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    const content = document.createElement('div');
+    content.className = 'city-card-content';
+    const title = document.createElement('h3');
+    title.textContent = city.name;
+    const description = document.createElement('p');
+    description.textContent = city.description;
+    content.append(title, description);
+    card.append(image, content);
+    return card;
   };
 
-  const DESTINATION_CARD_DATA = [
-    {
-      id: 'germany',
-      name: 'Germany',
-      flags: [{ image: 'assets/images/flags/germany.svg', alt: 'Flag of Germany' }],
-      description: 'Gain exposure to the European professional environment.',
-      tags: ['IT', 'Business', 'Engineering'],
-      image: 'assets/images/destinations/germany-berlin-tv-tower.webp',
-      imageAlt: 'Berlin TV Tower rising above the city beneath a bright blue sky',
-      photoSource: 'https://www.pexels.com/photo/a-tower-in-berlin-24838630/',
-      theme: 'd-de'
-    },
-    {
-      id: 'uae',
-      name: 'UAE',
-      flags: [{ image: 'assets/images/flags/uae.svg', alt: 'Flag of the United Arab Emirates' }],
-      description: 'Explore opportunities in a dynamic international business hub.',
-      tags: ['Business', 'Hospitality', 'Finance'],
-      image: 'assets/images/destinations/uae-dubai-burj-khalifa.webp',
-      imageAlt: "Burj Khalifa towering above downtown Dubai's modern skyline",
-      photoSource: 'https://www.pexels.com/photo/stunning-view-of-burj-khalifa-in-dubai-skyline-35705174/',
-      theme: 'd-ae'
-    },
-    {
-      id: 'singapore',
-      name: 'Singapore',
-      flags: [{ image: 'assets/images/flags/singapore.svg', alt: 'Flag of Singapore' }],
-      description: 'Experience a globally connected business environment.',
-      tags: ['IT', 'Finance', 'Trade'],
-      image: 'assets/images/destinations/singapore-skyline.webp',
-      imageAlt: 'Singapore skyline and Singapore Flyer beside the waterfront',
-      photoSource: 'https://www.pexels.com/photo/downtown-with-singapore-flyer-16132156/',
-      theme: 'd-sg'
-    },
-    {
-      id: 'gcc',
-      name: 'GCC Countries',
-      flags: [
-        { image: 'assets/images/flags/saudi-arabia.svg', alt: 'Flag of Saudi Arabia' },
-        { image: 'assets/images/flags/uae.svg', alt: 'Flag of the United Arab Emirates' },
-        { image: 'assets/images/flags/qatar.svg', alt: 'Flag of Qatar' },
-        { image: 'assets/images/flags/kuwait.svg', alt: 'Flag of Kuwait' }
-      ],
-      moreFlags: 2,
-      description: 'Explore career exposure across Gulf Cooperation Council markets.',
-      tags: ['Engineering', 'Hospitality', 'Business'],
-      image: 'assets/images/destinations/gcc-riyadh-kingdom-centre.webp',
-      imageAlt: "Riyadh's illuminated Kingdom Centre tower rises above the surrounding city at night",
-      photoSource: 'https://www.pexels.com/photo/view-of-illuminated-kingdom-centre-riyadh-saudi-arabia-35761/',
-      theme: 'd-gcc'
-    }
-  ];
+  const homeDomainChips = $('#home-domain-chips');
+  if (homeDomainChips) {
+    homeDomainChips.replaceChildren(...DOMAIN_DATA.slice(0, 6).map(domain => {
+      const link = document.createElement('a');
+      link.className = 'home-domain-chip';
+      link.href = `programs.html?domain=${encodeURIComponent(domain.id)}#domains`;
+      const icon = document.createElement('i');
+      icon.className = domain.icon;
+      icon.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.textContent = domain.name;
+      link.append(icon, label);
+      return link;
+    }));
+  }
+
+  $$('[data-domain-links]').forEach(container => {
+    container.replaceChildren(...DOMAIN_DATA.map(domain => {
+      const link = document.createElement('a');
+      link.href = `programs.html?domain=${encodeURIComponent(domain.id)}`;
+      link.textContent = domain.name;
+      return link;
+    }));
+  });
+
+  $$('[data-domain-chips]').forEach(container => {
+    container.replaceChildren(...DOMAIN_DATA.map(domain => {
+      const link = document.createElement('a');
+      link.className = 'chip';
+      link.href = `programs.html?domain=${encodeURIComponent(domain.id)}`;
+      link.textContent = domain.name;
+      return link;
+    }));
+  });
+  $$('[data-domain-count]').forEach(element => {
+    element.textContent = DOMAIN_DATA.length;
+  });
 
   const destinationCardGrid = $('#destination-card-grid');
   if (destinationCardGrid) {
@@ -404,16 +193,11 @@
         return flag;
       });
       flags.append(...flagImages);
-      if (destination.moreFlags) {
+      if (destination.flags.length > 1) {
         flags.classList.add('destination-card-flags-region');
-        const moreFlags = document.createElement('span');
-        moreFlags.className = 'destination-card-more-flags';
-        moreFlags.textContent = `+${destination.moreFlags}`;
-        moreFlags.setAttribute('aria-label', `${destination.moreFlags} more GCC member flags`);
-        flags.append(moreFlags);
       }
       const title = document.createElement('h3');
-      if (destination.moreFlags) {
+      if (destination.flags.length > 1) {
         heading.classList.add('destination-card-heading-region');
         title.classList.add('destination-card-region-title');
         title.textContent = destination.name;
@@ -424,15 +208,6 @@
         title.append(flags, name);
         heading.append(title);
       }
-      const tags = document.createElement('div');
-      tags.className = 'destination-card-tags';
-      tags.setAttribute('aria-label', 'Featured fields');
-      destination.tags.forEach(tagText => {
-        const tag = document.createElement('span');
-        tag.className = 'destination-card-tag';
-        tag.textContent = tagText;
-        tags.append(tag);
-      });
       const description = document.createElement('p');
       description.textContent = destination.description;
       const button = document.createElement('button');
@@ -440,11 +215,155 @@
       button.type = 'button';
       button.dataset.destination = destination.id;
       button.textContent = 'Explore Opportunities';
-      copy.append(heading, tags, description);
+      copy.append(heading, description);
       content.append(copy, button);
       card.append(image, content);
       return card;
     }));
+  }
+
+  const overviewGrid = $('#destinations-overview-grid');
+  if (overviewGrid) {
+    overviewGrid.replaceChildren(...DESTINATION_CARD_DATA.map(destination => {
+      const link = document.createElement('a');
+      link.className = 'destination-tile';
+      link.href = destination.href;
+      link.dataset.destinationId = destination.id;
+      const image = document.createElement('img');
+      image.className = 'destination-tile-image';
+      image.src = destination.image;
+      image.alt = destination.imageAlt;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.dataset.photoSource = destination.photoSource;
+      const content = document.createElement('div');
+      content.className = 'destination-tile-content';
+      const title = document.createElement('h2');
+      title.className = 'destination-tile-title';
+      if (destination.flags.length === 1) {
+        const flag = document.createElement('span');
+        flag.className = 'destination-flag';
+        const flagImage = document.createElement('img');
+        flagImage.className = 'destination-flag-image';
+        flagImage.src = destination.flags[0].image;
+        flagImage.alt = '';
+        flag.append(flagImage);
+        title.append(flag);
+      } else {
+        const regionIcon = document.createElement('span');
+        regionIcon.className = 'destination-flag destination-region-icon';
+        regionIcon.setAttribute('aria-hidden', 'true');
+        regionIcon.innerHTML = '<i class="fa-solid fa-globe"></i>';
+        title.append(regionIcon);
+      }
+      title.append(document.createTextNode(destination.name));
+      const description = document.createElement('p');
+      description.className = 'destination-tile-description';
+      description.textContent = destination.description;
+      const tags = document.createElement('ul');
+      tags.className = 'destination-tile-tags';
+      tags.setAttribute('aria-label', 'Cities');
+      getDestinationCities(destination).forEach(city => {
+        const item = document.createElement('li');
+        item.textContent = city;
+        tags.append(item);
+      });
+      const action = document.createElement('span');
+      action.className = 'destination-tile-action btn btn-ghost sm';
+      action.append(document.createTextNode(`View ${destination.name} `));
+      const arrow = document.createElement('i');
+      arrow.className = 'fa-solid fa-arrow-right';
+      arrow.setAttribute('aria-hidden', 'true');
+      action.append(arrow);
+      content.append(title, description, tags, action);
+      link.append(image, content);
+      return link;
+    }));
+  }
+
+  const destinationPage = $('[data-destination-page]');
+  if (destinationPage) {
+    const destination = DESTINATION_DETAILS[destinationPage.dataset.destinationPage];
+    const cityGroupsContainer = $('[data-city-groups]', destinationPage);
+    if (destination && cityGroupsContainer) {
+      const appendCityCard = (container, city) => container.append(createCityCard(city));
+      if (destination.countries) {
+        cityGroupsContainer.classList.add('city-country-grid');
+        destination.countries.forEach(country => {
+          const group = document.createElement('section');
+          group.className = 'city-country-group';
+          const heading = document.createElement('h3');
+          heading.className = 'city-country-heading';
+          const flag = document.createElement('img');
+          flag.src = country.flag;
+          flag.alt = '';
+          flag.loading = 'lazy';
+          flag.decoding = 'async';
+          heading.append(flag, document.createTextNode(country.name));
+          const grid = document.createElement('div');
+          grid.className = 'city-card-grid';
+          country.cities.forEach(city => appendCityCard(grid, city));
+          group.append(heading, grid);
+          cityGroupsContainer.append(group);
+        });
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'city-card-grid';
+        destination.cities.forEach(city => appendCityCard(grid, city));
+        cityGroupsContainer.append(grid);
+      }
+    }
+  }
+
+  const programCityGroups = $('#program-city-groups');
+  if (programCityGroups) {
+    programCityGroups.classList.add('program-city-country-grid');
+    const appendCountryGroup = (name, flagImage, cities, destinationId) => {
+      if (!cities.length) return;
+      const group = document.createElement('section');
+      group.className = 'city-country-group';
+      group.dataset.destinationId = destinationId;
+      const heading = document.createElement('h3');
+      heading.className = 'city-country-heading';
+      const flag = document.createElement('img');
+      flag.src = flagImage;
+      flag.alt = '';
+      flag.loading = 'lazy';
+      flag.decoding = 'async';
+      heading.append(flag, document.createTextNode(name));
+      const grid = document.createElement('div');
+      grid.className = 'city-card-grid';
+      cities.forEach(city => grid.append(createCityCard(city)));
+      group.append(heading, grid);
+      programCityGroups.append(group);
+    };
+
+    DESTINATION_CARD_DATA.forEach(destination => {
+      if (destination.countries) {
+        destination.countries.forEach(country => appendCountryGroup(country.name, country.flag, country.cities, destination.id));
+      } else {
+        appendCountryGroup(destination.name, destination.flags[0].image, destination.cities || [], destination.id);
+      }
+    });
+  }
+
+  const destinationFilter = $('#program-destination-filter');
+  if (destinationFilter) {
+    DESTINATION_CARD_DATA.forEach(destination => {
+      const option = document.createElement('option');
+      option.value = destination.id;
+      option.textContent = destination.name;
+      destinationFilter.append(option);
+    });
+    destinationFilter.addEventListener('change', () => {
+      const selectedDestination = destinationFilter.value;
+      $$('.program-destinations-grid .destination-tile').forEach(tile => {
+        tile.hidden = selectedDestination !== 'all' && tile.dataset.destinationId !== selectedDestination;
+      });
+      $$('#program-city-groups .city-country-group').forEach(group => {
+        group.hidden = selectedDestination !== 'all' && group.dataset.destinationId !== selectedDestination;
+      });
+    });
   }
 
   const internshipGrid = $('#internship-program-grid');
@@ -452,6 +371,7 @@
     internshipGrid.innerHTML = INTERNSHIP_TIMELINES.map(program => `
       <article class="card internship-card">
         <h3>${program.name}</h3>
+        <p class="unpaid-notice"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span class="unpaid-notice-text">${registrationFee.unpaidText}</span></p>
         <dl class="internship-details">
           <div><dt>Duration</dt><dd>${program.duration}</dd></div>
           <div><dt>Intake months</dt><dd>${program.intakes}</dd></div>
@@ -461,7 +381,6 @@
         <ul class="internship-includes">
           ${program.included.map(item => `<li><i class="fa-solid fa-check"></i>${item}</li>`).join('')}
         </ul>
-        <a class="btn btn-gold internship-apply" href="apply.html">Apply Now</a>
       </article>
     `).join('');
   }
@@ -473,146 +392,123 @@
     `).join('');
   }
 
-  const programResults = $('#program-results');
+  const programResults = $('.program-results');
   if (programResults) {
-    const categoryButtons = $$('.program-category');
-    const destinationFilter = $('#program-destination');
-    const durationFilter = $('#program-duration');
+    const fieldFilter = $('#program-field-filter');
     const searchFilter = $('#program-search');
     const resultCount = $('#program-results-count');
     const emptyState = $('#program-empty-state');
     const resetFilters = $('#reset-program-filters');
-    const destinationNames = {
-      germany: 'Germany',
-      uae: 'UAE',
-      singapore: 'Singapore',
-      gcc: 'GCC Countries'
-    };
-    const programDurations = [...new Set(PROGRAM_CARD_DATA.map(program => program.duration))];
-    const programCards = PROGRAM_CARD_DATA.map(program => {
+    const cards = DOMAIN_DATA.map(domain => {
       const card = document.createElement('article');
-      card.className = 'program-card';
-      card.dataset.field = program.field;
-      card.dataset.category = program.category;
-      card.dataset.destinations = program.destinations.join(' ');
-      card.dataset.duration = program.duration;
-      card.innerHTML = `
-        <div class="program-card-image">
-          <img src="${program.image}" alt="${program.imageAlt}" loading="lazy">
-          <span class="program-category-tag">${program.categoryLabel}</span>
-        </div>
-        <div class="program-card-copy">
-          <h3>${program.title}</h3>
-          <p>${program.description}</p>
-          <div class="program-card-meta" aria-label="Program details">
-            <div class="program-card-meta-item">
-              <i class="fa-regular fa-clock" aria-hidden="true"></i>
-              <div><span>Duration</span><strong>${program.duration}</strong></div>
-            </div>
-            <div class="program-card-meta-item">
-              <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-              <div><span>Destinations</span><strong>${program.destinations.map(name => destinationNames[name] || name).join(', ')}</strong></div>
-            </div>
-            <div class="program-card-meta-item">
-              <i class="fa-solid fa-user-graduate" aria-hidden="true"></i>
-              <div><span>Level</span><strong>${program.level}</strong></div>
-            </div>
-          </div>
-          <div class="program-card-footer">
-            <a class="program-card-details" href="program-details.html?program=${encodeURIComponent(program.id)}">View details <span aria-hidden="true">→</span></a>
-            <a class="program-card-apply" href="apply.html?domain=${encodeURIComponent(program.applyDomain)}">Apply</a>
-          </div>
-        </div>
-      `;
+      card.className = 'program-card department-card';
+      card.dataset.domain = domain.id;
+      const imageContainer = document.createElement('div');
+      imageContainer.className = 'program-card-image';
+      const image = document.createElement('img');
+      image.src = domain.image;
+      image.alt = domain.imageAlt;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      const category = document.createElement('span');
+      category.className = 'program-category-tag';
+      const icon = document.createElement('i');
+      icon.className = domain.icon;
+      icon.setAttribute('aria-hidden', 'true');
+      category.append(icon, document.createTextNode(` ${domain.name}`));
+      imageContainer.append(image, category);
+
+      const copy = document.createElement('div');
+      copy.className = 'program-card-copy';
+      const title = document.createElement('h3');
+      title.textContent = domain.name;
+      const description = document.createElement('p');
+      description.textContent = domain.description;
+      const responsibilitiesHeading = document.createElement('h4');
+      responsibilitiesHeading.textContent = 'Sample responsibilities';
+      const responsibilities = document.createElement('ul');
+      responsibilities.className = 'department-responsibilities';
+      domain.responsibilities.forEach(responsibility => {
+        const item = document.createElement('li');
+        item.textContent = responsibility;
+        responsibilities.append(item);
+      });
+
+      const footer = document.createElement('div');
+      footer.className = 'program-card-footer';
+      const detailsLink = document.createElement('a');
+      detailsLink.className = 'program-card-details';
+      detailsLink.href = `program-details.html?domain=${encodeURIComponent(domain.id)}`;
+      detailsLink.append(document.createTextNode('Department details '));
+      const arrow = document.createElement('span');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '→';
+      detailsLink.append(arrow);
+      const applyLink = document.createElement('a');
+      applyLink.className = 'program-card-apply';
+      applyLink.href = `apply.html?domain=${encodeURIComponent(domain.id)}`;
+      applyLink.textContent = 'Apply';
+      footer.append(detailsLink, applyLink);
+      copy.append(title, description, createUnpaidNotice(), responsibilitiesHeading, responsibilities, footer);
+      card.append(imageContainer, copy);
       return card;
     });
-    const programSections = PROGRAM_FIELD_SECTIONS.map(field => {
-      const section = document.createElement('section');
-      const fieldCards = programCards.filter(card => card.dataset.field === field.id);
-      section.className = 'program-section';
-      section.id = `field-${field.id}`;
-      section.innerHTML = `
-        <div class="container">
-          <div class="program-section-heading">
-            <div class="program-section-copy">
-              <p class="program-field-label"><i class="${field.icon}" aria-hidden="true"></i> Career field</p>
-              <div class="program-section-title-row">
-                <h2>${field.title}</h2>
-                <span class="program-field-count">${fieldCards.length} ${fieldCards.length === 1 ? 'program' : 'programs'}</span>
-              </div>
-              <p class="program-section-intro">${field.intro}</p>
-            </div>
-            <a class="program-view-all" href="#field-${field.id}-programs">
-              View all ${field.title} programs <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
-          </div>
-          <div class="program-card-grid" id="field-${field.id}-programs"></div>
-        </div>
-      `;
-      section.querySelector('.program-card-grid').append(...fieldCards);
-      return section;
-    });
-    let activeCategory = 'all';
 
-    programResults.replaceChildren(...programSections);
-    programDurations.forEach(duration => {
+    DOMAIN_DATA.forEach(domain => {
       const option = document.createElement('option');
-      option.value = duration;
-      option.textContent = duration;
-      durationFilter.append(option);
+      option.value = domain.id;
+      option.textContent = domain.name;
+      fieldFilter.append(option);
     });
 
+    const resultsSection = document.createElement('section');
+    resultsSection.className = 'program-section';
+    const resultsContainer = document.createElement('div');
+    resultsContainer.className = 'container';
+    const sectionHeading = document.createElement('div');
+    sectionHeading.className = 'program-section-heading';
+    const sectionCopy = document.createElement('div');
+    sectionCopy.className = 'program-section-copy';
+    const sectionTitleRow = document.createElement('div');
+    sectionTitleRow.className = 'program-section-title-row';
+    const sectionTitle = document.createElement('h2');
+    sectionTitle.textContent = 'Internship Domains';
+    const departmentCount = document.createElement('span');
+    departmentCount.className = 'program-field-count';
+    departmentCount.textContent = `${DOMAIN_DATA.length} departments`;
+    sectionTitleRow.append(sectionTitle, departmentCount);
+    const sectionIntro = document.createElement('p');
+    sectionIntro.className = 'program-section-intro';
+    sectionIntro.textContent = 'Explore each department, its focus, and examples of supervised responsibilities.';
+    sectionCopy.append(sectionTitleRow, sectionIntro);
+    sectionHeading.append(sectionCopy);
+    const cardGrid = document.createElement('div');
+    cardGrid.className = 'program-card-grid department-card-grid';
+    cardGrid.append(...cards);
+    resultsContainer.append(sectionHeading, resultCount, cardGrid);
+    resultsSection.append(resultsContainer);
+    programResults.replaceChildren(resultsSection);
+
+    const requestedDomain = new URLSearchParams(location.search).get('domain');
+    fieldFilter.value = DOMAIN_DATA.some(domain => domain.id === requestedDomain) ? requestedDomain : 'all';
     const updateProgramResults = () => {
       const query = searchFilter.value.trim().toLowerCase();
-      const destination = destinationFilter.value;
-      const duration = durationFilter.value;
+      const selectedDomain = fieldFilter.value;
       let visibleCount = 0;
-
-      programCards.forEach(card => {
-        const destinations = card.dataset.destinations.split(/\s+/);
-        const searchableText = `${card.textContent} ${destinations.map(name => destinationNames[name] || name).join(' ')}`.toLowerCase();
-        const matches = (activeCategory === 'all' || card.dataset.category === activeCategory)
-          && (!destination || destinations.includes(destination))
-          && (!duration || card.dataset.duration === duration)
-          && (!query || searchableText.includes(query));
-
+      cards.forEach(card => {
+        const matches = (selectedDomain === 'all' || card.dataset.domain === selectedDomain)
+          && (!query || card.textContent.toLowerCase().includes(query));
         card.hidden = !matches;
         if (matches) visibleCount++;
       });
-
-      let visibleSectionIndex = 0;
-      programSections.forEach(section => {
-        const visibleFieldCount = section.querySelectorAll('.program-card:not([hidden])').length;
-        section.hidden = visibleFieldCount === 0;
-        section.classList.toggle('is-alt', !section.hidden && visibleSectionIndex % 2 === 1);
-        if (!section.hidden) visibleSectionIndex++;
-        section.querySelector('.program-field-count').textContent = `${visibleFieldCount} ${visibleFieldCount === 1 ? 'program' : 'programs'}`;
-      });
-      resultCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'program' : 'programs'} found`;
+      resultCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'department' : 'departments'} found`;
       emptyState.hidden = visibleCount > 0;
     };
 
-    categoryButtons.forEach(button => button.addEventListener('click', () => {
-      activeCategory = button.dataset.category;
-      categoryButtons.forEach(categoryButton => {
-        const isActive = categoryButton === button;
-        categoryButton.classList.toggle('is-active', isActive);
-        categoryButton.setAttribute('aria-pressed', String(isActive));
-      });
-      updateProgramResults();
-    }));
-    destinationFilter.addEventListener('change', updateProgramResults);
-    durationFilter.addEventListener('change', updateProgramResults);
+    fieldFilter.addEventListener('change', updateProgramResults);
     searchFilter.addEventListener('input', updateProgramResults);
     resetFilters.addEventListener('click', () => {
-      activeCategory = 'all';
-      categoryButtons.forEach(button => {
-        const isActive = button.dataset.category === 'all';
-        button.classList.toggle('is-active', isActive);
-        button.setAttribute('aria-pressed', String(isActive));
-      });
-      destinationFilter.value = '';
-      durationFilter.value = '';
+      fieldFilter.value = 'all';
       searchFilter.value = '';
       updateProgramResults();
     });
@@ -622,18 +518,12 @@
   const programDetailView = $('#program-detail-view');
   if (programDetailView) {
     const programDetailNotFound = $('#program-detail-not-found');
-    const requestedProgram = new URLSearchParams(location.search).get('program');
-    const program = PROGRAM_CARD_DATA.find(item => item.id === requestedProgram);
+    const requestedDomain = new URLSearchParams(location.search).get('domain');
+    const domain = DOMAIN_DATA.find(item => item.id === requestedDomain);
 
-    if (!program) {
+    if (!domain) {
       programDetailNotFound.hidden = false;
     } else {
-      const destinationNames = {
-        germany: 'Germany',
-        uae: 'UAE',
-        singapore: 'Singapore',
-        gcc: 'GCC Countries'
-      };
       const setText = (selector, value) => {
         $(selector).textContent = value;
       };
@@ -646,57 +536,50 @@
         }));
       };
 
-      document.title = `${program.title} Internship Program | InternAbroad`;
+      document.title = `${domain.name} | InternAbroad`;
       const metaDescription = $('meta[name="description"]');
-      if (metaDescription) metaDescription.content = program.description;
+      if (metaDescription) metaDescription.content = domain.description;
       const ogTitle = $('meta[property="og:title"]');
       if (ogTitle) ogTitle.content = document.title;
       const ogDescription = $('meta[property="og:description"]');
-      if (ogDescription) ogDescription.content = program.description;
+      if (ogDescription) ogDescription.content = domain.description;
 
-      setText('#program-detail-category', program.categoryLabel);
-      setText('#program-detail-breadcrumb', program.title);
-      setText('#program-detail-title', program.title);
-      setText('#program-detail-summary', program.description);
-      setText('#program-detail-duration', program.duration);
-      setText('#program-detail-intakes', program.intakeMonths);
-      setText('#program-detail-destinations', program.destinations.map(name => destinationNames[name] || name).join(', '));
-      setText('#program-detail-eligibility', program.eligibility);
-      setText('#program-detail-overview', program.overview);
+      setText('#program-detail-category', 'INTERNSHIP DEPARTMENT');
+      setText('#program-detail-breadcrumb', domain.name);
+      setText('#program-detail-title', domain.name);
+      setText('#program-detail-summary', domain.description);
+      setText('#program-detail-overview', domain.description);
       const image = $('#program-detail-image');
-      image.src = program.image;
-      image.alt = program.imageAlt;
-      const applicationHref = `apply.html?domain=${encodeURIComponent(program.applyDomain)}`;
+      image.src = domain.image;
+      image.alt = domain.imageAlt;
+      const applicationHref = `apply.html?domain=${encodeURIComponent(domain.id)}`;
       $('#program-detail-apply').href = applicationHref;
       $('#program-detail-consult').href = applicationHref;
-      const enquiryHref = `https://wa.me/0000000000?text=${encodeURIComponent(`Hi, I'm interested in the ${program.title} internship program. Could you share more details?`)}`;
+      const enquiryHref = `https://wa.me/0000000000?text=${encodeURIComponent(`Hi, I'm interested in the ${domain.name} internship department. Could you share more details?`)}`;
       $('#program-detail-whatsapp').href = enquiryHref;
       $('#program-detail-whatsapp-cta').href = enquiryHref;
-      fillList('#program-detail-activities', program.activities);
-      fillList('#program-detail-skills', program.skills);
-      fillList('#program-detail-included', program.included);
+      fillList('#program-detail-activities', domain.responsibilities);
 
-      const relatedPrograms = program.related
-        .map(id => PROGRAM_CARD_DATA.find(item => item.id === id))
-        .filter(item => item && item.id !== program.id);
       const relatedGrid = $('#program-detail-related');
-      relatedGrid.replaceChildren(...relatedPrograms.map(relatedProgram => {
+      const relatedDomains = DOMAIN_DATA.filter(item => item.id !== domain.id).slice(0, 3);
+      relatedGrid.replaceChildren(...relatedDomains.map(relatedDomain => {
         const card = document.createElement('article');
         card.className = 'program-related-card';
         const link = document.createElement('a');
-        link.href = `program-details.html?program=${encodeURIComponent(relatedProgram.id)}`;
+        link.href = `program-details.html?domain=${encodeURIComponent(relatedDomain.id)}`;
         const relatedImage = document.createElement('img');
-        relatedImage.src = relatedProgram.image;
-        relatedImage.alt = relatedProgram.imageAlt;
+        relatedImage.src = relatedDomain.image;
+        relatedImage.alt = relatedDomain.imageAlt;
         relatedImage.loading = 'lazy';
         const category = document.createElement('span');
-        category.textContent = relatedProgram.categoryLabel;
+        category.textContent = 'INTERNSHIP DEPARTMENT';
         const title = document.createElement('h3');
-        title.textContent = relatedProgram.title;
+        title.textContent = relatedDomain.name;
+        const unpaidNotice = createUnpaidNotice();
         const action = document.createElement('span');
         action.className = 'program-related-action';
-        action.textContent = 'View details →';
-        link.append(relatedImage, category, title, action);
+        action.textContent = 'View department →';
+        link.append(relatedImage, category, title, unpaidNotice, action);
         card.append(link);
         return card;
       }));
@@ -871,7 +754,10 @@
     const sel = $('#country');
     if (!sel) return;
     const opt = [...sel.options].find(o => o.text.startsWith(b.dataset.country));
-    if (opt) sel.value = opt.value;
+    if (opt) {
+      sel.value = opt.value;
+      sel.dispatchEvent(new Event('change'));
+    }
   }));
 
   /* ---- Application form validation and Web3Forms submission ---- */
@@ -936,6 +822,53 @@
       field.addEventListener(field.type === 'checkbox' || field.type === 'file' || field.tagName === 'SELECT' ? 'change' : 'input', () => check(field));
     });
 
+    const countrySelect = $('#country');
+    const citySelect = $('#city');
+    const domainSelect = $('#domain');
+    const destinationByCountry = new Map(DESTINATION_CARD_DATA.map(destination => [destination.formCountry, destination]));
+    const updateCityOptions = () => {
+      if (!countrySelect || !citySelect) return;
+      const destination = destinationByCountry.get(countrySelect.value);
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = destination ? 'Select city' : 'Select a country first';
+      citySelect.replaceChildren(placeholder);
+      if (!destination) {
+        citySelect.disabled = true;
+        return;
+      }
+      const cities = destination.countries
+        ? destination.countries.flatMap(country => country.cities.map(city => ({ ...city, group: country.name })))
+        : destination.cities.map(city => ({ ...city, group: '' }));
+      cities.forEach(city => {
+        const option = document.createElement('option');
+        option.value = city.group ? `${city.name} (${city.group})` : city.name;
+        option.textContent = option.value;
+        citySelect.append(option);
+      });
+      citySelect.disabled = false;
+    };
+    if (countrySelect && citySelect) {
+      countrySelect.replaceChildren(new Option('Select country', ''));
+      DESTINATION_CARD_DATA.forEach(destination => {
+        const option = document.createElement('option');
+        option.value = destination.formCountry;
+        option.textContent = destination.formCountry;
+        countrySelect.append(option);
+      });
+      countrySelect.addEventListener('change', updateCityOptions);
+      form.addEventListener('reset', () => setTimeout(updateCityOptions, 0));
+    }
+    if (domainSelect) {
+      domainSelect.replaceChildren(new Option('Select department', ''));
+      DOMAIN_DATA.forEach(domain => {
+        const option = document.createElement('option');
+        option.value = domain.id;
+        option.textContent = domain.name;
+        domainSelect.append(option);
+      });
+    }
+
     const submitButton = $('#submit-application');
     const submitLabel = $('#submit-label');
     const submitSpinner = $('#submit-spinner');
@@ -999,18 +932,15 @@
     });
 
     const params = new URLSearchParams(location.search);
-    const domainAliases = {
-      'Finance and Accounting': 'Finance & Accounting',
-      'Hospitality and Tourism': 'Hospitality & Tourism'
-    };
     const pick = (select, wanted) => {
       if (!select || !wanted) return;
       const option = [...select.options].find(item => item.value === wanted || item.text === wanted || item.text.startsWith(wanted));
       if (option) select.value = option.value;
     };
     pick($('#country'), params.get('country'));
+    updateCityOptions();
     const requestedDomain = params.get('domain');
-    pick($('[name=domain]'), domainAliases[requestedDomain] || requestedDomain);
+    pick(domainSelect, requestedDomain);
   }
 
   /* ---- Scroll progress bar + hero rings parallax ---- */
@@ -1038,4 +968,34 @@
     if (e.isIntersecting) links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
   links.forEach(l => { const s = $(l.getAttribute('href')); if (s) spy.observe(s); });
+
+  const programNav = $('.program-nav');
+  if (programNav) {
+    const programLinks = $$('.program-tabs a', programNav);
+    const programSections = programLinks
+      .map(link => $(link.getAttribute('href')))
+      .filter(Boolean);
+    let activeSectionId = '';
+    const updateProgramNav = () => {
+      const activationLine = (innerWidth <= 960 ? 108 : 128) + programNav.offsetHeight + 12;
+      const currentSection = programSections
+        .filter(section => section.getBoundingClientRect().top <= activationLine)
+        .pop() || programSections[0];
+      if (!currentSection || currentSection.id === activeSectionId) return;
+      activeSectionId = currentSection.id;
+      programLinks.forEach(link => {
+        const isCurrent = link.hash === `#${activeSectionId}`;
+        link.classList.toggle('active', isCurrent);
+        if (isCurrent) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+      if (innerWidth <= 767) {
+        const activeLink = programLinks.find(link => link.hash === `#${activeSectionId}`);
+        if (activeLink) activeLink.scrollIntoView({ block: 'nearest', inline: 'center' });
+      }
+    };
+    addEventListener('scroll', updateProgramNav, { passive: true });
+    addEventListener('resize', updateProgramNav, { passive: true });
+    updateProgramNav();
+  }
 })();

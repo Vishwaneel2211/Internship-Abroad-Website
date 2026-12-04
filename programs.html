@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Internship Programs | InternAbroad</title>
-<meta name="description" content="Explore internship programs in IT, software, business, marketing, finance, HR, engineering, healthcare, and hospitality.">
+<meta name="description" content="Explore 12 office departments and the responsibilities involved in each internship area.">
 <meta property="og:title" content="Internship Programs | InternAbroad">
-<meta property="og:description" content="Explore internship programs in IT, software, business, marketing, finance, HR, engineering, healthcare, and hospitality.">
+<meta property="og:description" content="Explore 12 office departments and the responsibilities involved in each internship area.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="assets/images/how-it-works-hero.jpg">
 <meta property="og:locale" content="en_US">
@@ -36,88 +36,289 @@
 <main id="main">
 
 <!-- Programs hero -->
-<section class="program-hero">
+<section class="program-hero" id="overview">
   <div class="container program-hero-grid">
     <div class="program-hero-copy">
       <p class="program-hero-label">INTERNSHIP PROGRAMS</p>
       <h1>Find Your Global Internship</h1>
-      <p class="hero-lead">Explore career-focused placements across global industries. Filter by field, destination, and duration to find a program that fits your goals.</p>
+      <p class="hero-lead">Explore internship responsibilities across 12 departments that help a basic office run. Choose an area that fits your interests.</p>
       <nav class="crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Internship Programs</span></nav>
+      <div class="program-overview-filters">
+        <label class="program-filter-field" for="program-field-filter">
+          <span>Filter by field</span>
+          <select id="program-field-filter"><option value="all">All departments</option></select>
+        </label>
+        <label class="program-filter-field" for="program-destination-filter">
+          <span>Filter by destination</span>
+          <select id="program-destination-filter"><option value="all">All destinations</option></select>
+        </label>
+        <label class="program-filter-field program-search-field" for="program-search">
+          <span>Search departments</span>
+          <input id="program-search" type="search" placeholder="Search departments or responsibilities" autocomplete="off">
+        </label>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="program-filter-bar" id="program-filters" aria-label="Filter internship programs">
-  <div class="program-filter-inner">
-    <div class="program-category-chips" role="group" aria-label="Filter by category">
-      <button class="program-category is-active" type="button" data-category="all" aria-pressed="true">All</button>
-      <button class="program-category" type="button" data-category="business" aria-pressed="false">Business</button>
-      <button class="program-category" type="button" data-category="technology" aria-pressed="false">Technology</button>
-      <button class="program-category" type="button" data-category="engineering" aria-pressed="false">Engineering</button>
-      <button class="program-category" type="button" data-category="healthcare" aria-pressed="false">Healthcare</button>
-      <button class="program-category" type="button" data-category="hospitality" aria-pressed="false">Hospitality</button>
-      <button class="program-category" type="button" data-category="marketing" aria-pressed="false">Marketing</button>
-      <button class="program-category" type="button" data-category="people" aria-pressed="false">People &amp; Careers</button>
-      <button class="program-category" type="button" data-category="finance" aria-pressed="false">Finance</button>
+<nav class="program-nav" aria-label="Internship Programs sections">
+  <div class="container">
+    <div class="program-tabs">
+      <a class="active" href="#overview" aria-current="location">Overview</a>
+      <a href="#domains">Domains</a>
+      <a href="#program-cities">Destinations &amp; Cities</a>
+      <a href="#registration-fee">Registration Fee</a>
+      <a href="#how-it-works">How It Works</a>
+      <a href="#eligibility-duration">Eligibility &amp; Duration</a>
+      <a href="#program-faq">FAQ</a>
+      <a href="#program-cta">Apply</a>
     </div>
-    <div class="program-filter-controls">
-      <label class="program-filter-field" for="program-destination">
-        <span>Destination</span>
-        <select id="program-destination">
-          <option value="">All destinations</option>
-          <option value="germany">Germany</option>
-          <option value="uae">UAE</option>
-          <option value="singapore">Singapore</option>
-          <option value="gcc">GCC Countries</option>
-        </select>
-      </label>
-      <label class="program-filter-field" for="program-duration">
-        <span>Duration</span>
-        <select id="program-duration">
-          <option value="">All durations</option>
-        </select>
-      </label>
-      <label class="program-filter-field program-search-field" for="program-search">
-        <span>Search programs</span>
-        <input id="program-search" type="search" placeholder="Search a field or program" autocomplete="off">
-      </label>
-    </div>
-    <p class="program-filter-note">Destination and duration options are indicative; availability varies by employer and market.</p>
   </div>
-</section>
+</nav>
 
-<p class="program-results-count" id="program-results-count" aria-live="polite"></p>
-<div class="program-results" id="program-results"></div>
+<div class="program-results" id="domains">
+  <p class="program-results-count" id="program-results-count" aria-live="polite"></p>
+</div>
 <p class="program-empty-state" id="program-empty-state" role="status" hidden>
   No programs found.
   <button class="btn btn-gold" id="reset-program-filters" type="button">Reset filters</button>
 </p>
 
-<section class="section alt" id="internship-programs">
+<section class="section" id="program-cities">
   <div class="container">
-    <h2 class="center">Choose your timeline</h2>
-    <p class="center lead">Pick a duration that fits your studies and career goals.</p>
-    <div class="internship-grid" id="internship-program-grid"></div>
-    <p class="program-placement-note"><i class="fa-solid fa-circle-info"></i> Placement depends on profile, availability and employer selection; it is not guaranteed.</p>
+    <h2 class="center">Destinations and Cities</h2>
+    <p class="center lead">Explore the business communities represented across our destination countries.</p>
+    <div class="destinations-card-grid program-destinations-grid" id="destinations-overview-grid"></div>
+    <h3 class="program-cities-heading">Cities by country</h3>
+    <div id="program-city-groups" aria-label="Internship cities grouped by country"></div>
+
+    <section class="destination-compare-section" id="destination-comparison" aria-labelledby="program-destination-compare-title">
+      <div class="destination-compare-container">
+        <div class="destination-compare-heading">
+          <h2 id="program-destination-compare-title">Compare Destinations</h2>
+          <p class="destination-compare-intro">Explore a high-level overview to help choose where to begin your internship search.</p>
+        </div>
+        <p class="destination-compare-scroll-hint">Scroll horizontally to compare all destinations.</p>
+        <div class="destination-compare-scroll" role="region" aria-label="Destination comparison table" aria-describedby="program-destination-compare-note" tabindex="0">
+          <table class="destination-comparison-table" aria-label="Comparison of Germany, UAE, Singapore, GCC, and Saudi Arabia destinations">
+        <thead>
+          <tr>
+            <th scope="col">Factor</th>
+            <th scope="col">Germany</th>
+            <th scope="col">UAE</th>
+            <th scope="col">Singapore</th>
+            <th scope="col">GCC</th>
+            <th scope="col">Saudi Arabia</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Popular fields</th>
+            <td>Technology, engineering, and business</td>
+            <td>Business, technology, and hospitality</td>
+            <td>Technology, finance, and trade</td>
+            <td>Business, engineering, energy, and hospitality across selected Gulf markets</td>
+            <td>Energy, engineering, logistics, and business</td>
+          </tr>
+          <tr>
+            <th scope="row">Typical internship length</th>
+            <td>Varies by program; often 8–12 weeks</td>
+            <td>Varies by program; often 8–12 weeks</td>
+            <td>Varies by program; often 8–12 weeks</td>
+            <td>Varies by program; often 8–12 weeks</td>
+            <td>Varies by program; often 8–12 weeks</td>
+          </tr>
+          <tr>
+            <th scope="row">Language</th>
+            <td>German is common; some placements use English</td>
+            <td>Arabic is official; English is widely used</td>
+            <td>English is widely used in a multilingual setting</td>
+            <td>Arabic is common; English is used in many international workplaces</td>
+            <td>Arabic is official; English is used in many international workplaces</td>
+          </tr>
+          <tr>
+            <th scope="row">Visa route (general)</th>
+            <td>Entry and internship authorization depend on nationality and placement</td>
+            <td>Entry and internship authorization depend on nationality and placement</td>
+            <td>Entry and internship authorization depend on nationality and placement</td>
+            <td>Requirements vary by country, nationality, and placement</td>
+            <td>Entry and internship authorization depend on nationality and placement</td>
+          </tr>
+          <tr>
+            <th scope="row">Climate</th>
+            <td>Temperate, with distinct seasonal changes</td>
+            <td>Generally hot and arid, with very warm summers</td>
+            <td>Tropical, warm, and humid year-round</td>
+            <td>Generally hot and arid; conditions vary by country</td>
+            <td>Generally hot and arid; conditions vary by region</td>
+          </tr>
+          <tr>
+            <th scope="row">Best for</th>
+            <td>Exploring European business and technical workplaces</td>
+            <td>International business and hospitality settings</td>
+            <td>Asia-Pacific technology, finance, and trade</td>
+            <td>Regional exposure across selected Gulf markets</td>
+            <td>Exposure to a changing regional economy</td>
+          </tr>
+        </tbody>
+      </table>
+        </div>
+        <p class="destination-compare-note" id="program-destination-compare-note">Requirements change. Our team confirms current rules for you.</p>
+      </div>
+    </section>
   </div>
 </section>
 
-<section class="program-help">
-  <div class="container program-help-grid">
-    <div><p class="eyebrow">Not sure where to start?</p><h2>Find the right program for your goals.</h2></div>
-    <a class="btn btn-gold" href="apply.html">Talk to our team <i class="fa-solid fa-arrow-right"></i></a>
+<section class="section" id="registration-fee">
+  <div class="container">
+    <h2 class="center" data-fee-label></h2>
+    <p class="center lead">Review the registration amount and the items that still need confirmation before proceeding.</p>
+    <article class="registration-fee-card">
+      <div class="registration-fee-highlight">
+        <p class="eyebrow">One-time, in rupees</p>
+        <h3 data-registration-fee></h3>
+        <p class="unpaid-notice" data-unpaid-notice><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span class="unpaid-notice-text"></span></p>
+        <p class="placement-disclaimer" data-placement-disclaimer></p>
+      </div>
+      <div class="registration-fee-details">
+        <section>
+          <h3>What the registration fee covers</h3>
+          <ul data-fee-covers></ul>
+        </section>
+        <section>
+          <h3>Not included</h3>
+          <ul data-fee-not-included></ul>
+        </section>
+      </div>
+      <div class="registration-fee-followup">
+        <p><strong>Other costs:</strong> <span data-other-costs></span></p>
+        <p><strong>Payment methods and timing:</strong> <span data-fee-payment></span></p>
+        <a href="refund-policy.html">Refund and Cancellation Policy</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section alt" id="how-it-works">
+  <div class="container">
+    <div class="timeline-heading">
+      <p class="eyebrow">Your journey</p>
+      <h2>How It Works</h2>
+      <p>We guide you through each stage, keeping you informed as plans take shape.</p>
+    </div>
+    <div class="process-list">
+      <article class="timeline-step">
+        <div class="timeline-icon"><i class="fa-solid fa-comments" aria-hidden="true"></i></div>
+        <div><p class="step-label">Step one</p><h3>Free consultation</h3><p>Talk through your goals, preferred destinations and timing with our team before deciding what suits you.</p></div>
+      </article>
+      <article class="timeline-step">
+        <div class="timeline-icon"><i class="fa-solid fa-compass" aria-hidden="true"></i></div>
+        <div><p class="step-label">Step two</p><h3>Profile assessment and destination matching</h3><p>We review your background and interests, then discuss suitable destinations and opportunities based on availability.</p></div>
+      </article>
+      <article class="timeline-step">
+        <div class="timeline-icon"><i class="fa-solid fa-file-lines" aria-hidden="true"></i></div>
+        <div><p class="step-label">Step three</p><h3>CV and application preparation</h3><p>Get practical support to prepare your CV and application materials for the roles you are pursuing.</p></div>
+      </article>
+      <article class="timeline-step">
+        <div class="timeline-icon"><i class="fa-solid fa-handshake" aria-hidden="true"></i></div>
+        <div><p class="step-label">Step four</p><h3>Employer interviews</h3><p>Prepare for employer conversations and attend interviews for roles that match your profile.</p></div>
+      </article>
+      <article class="timeline-step">
+        <div class="timeline-icon"><i class="fa-solid fa-passport" aria-hidden="true"></i></div>
+        <div><p class="step-label">Step five</p><h3>Offer, visa and travel preparation</h3><p>Once selected, review your offer and receive guidance as you plan visa requirements and travel arrangements.</p></div>
+      </article>
+      <article class="timeline-step">
+        <div class="timeline-icon"><i class="fa-solid fa-plane-departure" aria-hidden="true"></i></div>
+        <div><p class="step-label">Step six</p><h3>Departure and on-ground support</h3><p>Get pre-departure guidance and know how to reach your support team as you settle into your destination.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="eligibility-duration">
+  <div class="container">
+    <h2 class="center">Eligibility and Duration</h2>
+    <p class="center lead">Compare internship durations and typical eligibility before choosing a path.</p>
+    <div class="internship-grid" id="internship-program-grid"></div>
+    <p class="program-placement-note" data-placement-disclaimer></p>
+  </div>
+</section>
+
+<section class="section alt program-faq-content" id="program-faq">
+  <div class="container">
+    <h2 class="center">Frequently Asked Questions</h2>
+    <div class="program-faq-sections">
+      <section class="faq-section" id="program-faq-about">
+        <h3>About our internships</h3>
+        <div class="faq">
+          <details><summary>Who can apply for an international internship?</summary><p>Final-year students, recent graduates and young professionals are welcome to apply. Eligibility may vary based on the destination and role.</p></details>
+          <details><summary>What countries can I choose from?</summary><p>Our destinations include Germany, the UAE, Singapore, selected GCC countries, and Saudi Arabia. Availability varies by employer and internship date.</p></details>
+          <details><summary>What internship departments are available?</summary><p>Our <a href="#domains">Internship Programs section</a> lists the current office departments. Placement availability depends on your profile, employer selection, and availability.</p></details>
+          <details><summary>Do I need previous work experience?</summary><p>Not always. Requirements differ by role and host organization. We assess your profile and will explain the requirements for suitable opportunities.</p></details>
+        </div>
+      </section>
+
+      <section class="faq-section" id="program-faq-application">
+        <h3>Application process</h3>
+        <div class="faq">
+          <details><summary>How do I start the application process?</summary><p>Choose your preferred destination and career field, then submit the application form. Our team will review your details and contact you about suitable next steps.</p></details>
+          <details><summary>What happens after I submit my application?</summary><p>We review your profile for suitability and availability. If appropriate, we discuss the opportunity and begin placement planning if you decide to proceed.</p></details>
+          <details><summary>Can I change my application details later?</summary><p>Yes. Before confirmation, you can update your destination, program, preferred dates or career field by contacting our team.</p></details>
+          <details><summary>What documents will I need?</summary><p>Requirements vary by opportunity, but you may need a résumé, academic records, identification and a short profile about your goals and experience.</p></details>
+        </div>
+      </section>
+
+      <section class="faq-section" id="program-faq-fees">
+        <h3><span data-fee-label></span> and payments</h3>
+        <div class="faq">
+          <details><summary>Are the internships paid?</summary><p data-unpaid-faq-answer></p></details>
+          <details><summary>What is the registration fee and what does it cover?</summary><p>The one-time <span data-fee-label></span> is <span data-fee-amount></span>. Coverage and exclusions are still TODO for confirmation; see the <a href="#registration-fee"><span data-fee-label></span> section</a> for the current list.</p></details>
+          <details><summary>What other costs may apply?</summary><p data-other-costs></p></details>
+          <details><summary>When and how do I pay?</summary><p data-fee-payment></p></details>
+          <details><summary>What is the refund and cancellation policy?</summary><p>See the <a href="refund-policy.html">Refund and Cancellation Policy</a>. Refund conditions and processing details are marked TODO until confirmed.</p></details>
+        </div>
+      </section>
+
+      <section class="faq-section" id="program-faq-preparation">
+        <h3>Preparing for your internship</h3>
+        <div class="faq">
+          <details><summary>Do you help with travel and accommodation?</summary><p>We provide guidance on practical arrangements and explain what is included in your selected program. Support is tailored to the destination and opportunity.</p></details>
+          <details><summary>Do I need to speak the local language?</summary><p>English is commonly used for many opportunities. Some roles may require local-language skills, and these requirements will be clearly stated.</p></details>
+          <details><summary>Can I intern with a friend or university group?</summary><p>In some destinations and programs, group or paired placements may be possible. Contact us early so we can discuss availability and matching options.</p></details>
+        </div>
+      </section>
+
+      <section class="faq-section" id="program-faq-experience">
+        <h3>Your internship experience</h3>
+        <div class="faq">
+          <details><summary>Does an internship guarantee employment?</summary><p>No. Internships provide professional experience and exposure, but employment is subject to future vacancies and employer decisions.</p></details>
+          <details><summary>Will I receive a certificate or reference?</summary><p>Where available, we support completion documentation and references. The exact documents provided depend on the host organization and program.</p></details>
+          <details><summary>Does an internship guarantee a work visa?</summary><p>No. Visa eligibility and approval are determined by the destination’s authorities. We provide guidance, but final decisions belong to the relevant government.</p></details>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="destination-final-cta" id="program-cta" aria-labelledby="program-cta-title">
+  <div class="destination-final-cta-inner">
+    <h2 id="program-cta-title">Ready to take the next step?</h2>
+    <div class="destination-final-cta-actions">
+      <a class="btn btn-gold" href="apply.html">Apply Now</a>
+      <a class="btn btn-ghost" href="https://wa.me/0000000000" data-wa target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+    </div>
   </div>
 </section>
 </main>
 <footer class="footer">
   <div class="container grid f4">
     <div><a href="index.html#home" class="logo"><img src="images/logo.png" alt="InternAbroad - Global Internship Opportunities"></a><p>Guiding graduates and students towards international internship opportunities.</p>
-      <div class="socials"><a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a><a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a></div></div>
+      <div class="socials" aria-hidden="true"><span><i class="fa-brands fa-linkedin-in"></i></span><span><i class="fa-brands fa-instagram"></i></span><span><i class="fa-brands fa-facebook-f"></i></span></div></div>
     <div><h4>Quick Links</h4><a href="index.html#about">About Us</a><a href="how-it-works.html">How It Works</a><a href="faqs.html#faq">FAQ</a><a href="apply.html">Apply Now</a></div>
-    <div><h4>Destinations</h4><a href="destination-germany.html">Germany</a><a href="destination-uae.html">UAE</a><a href="destination-singapore.html">Singapore</a><a href="destination-gcc.html">GCC Countries</a></div>
-    <div><h4>Domains</h4><a href="program-it.html">IT &amp; Software</a><a href="program-business.html">Business &amp; Finance</a><a href="program-marketing.html">Marketing &amp; HR</a><a href="program-engineering.html">Engineering &amp; Hospitality</a></div>
+    <div><h4>Destinations</h4><a href="destination-germany.html">Germany</a><a href="destination-uae.html">UAE</a><a href="destination-singapore.html">Singapore</a><a href="destination-gcc.html">GCC Countries</a><a href="destination-saudi-arabia.html">Saudi Arabia</a></div>
+    <div><h4>Departments</h4><nav class="footer-domain-links" data-domain-links aria-label="Departments"></nav></div>
   </div>
-  <div class="container foot-b"><span><span data-email></span> · <span data-phone></span></span><span><a href="#">Privacy Policy</a> · <a href="#">Terms and Conditions</a></span><span>© <span id="yr">2026</span> <span data-brand-name></span>. All rights reserved.</span></div>
+  <div class="container foot-b"><span><span data-email></span> · <span data-phone></span></span><span><a href="privacy-policy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund and Cancellation Policy</a></span><span>© <span id="yr">2026</span> <span data-brand-name></span>. All rights reserved.</span></div>
 </footer>
 <a href="https://wa.me/0000000000" data-wa class="wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
 <button class="top" id="top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>

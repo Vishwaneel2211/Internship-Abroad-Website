@@ -17,10 +17,9 @@
 <link rel="stylesheet" href="style.css">
 <style>
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  .faq-categories{padding-top:120px}
 </style>
 </head>
-<body>
+<body class="faq-page">
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" id="progress"></div>
 <header class="nav" id="nav">
@@ -43,7 +42,7 @@
     <div class="faq-category-grid">
       <a href="#about-internships"><i class="fa-solid fa-earth-americas"></i><span><b>About internships</b><small>Eligibility and destinations</small></span></a>
       <a href="#application"><i class="fa-solid fa-file-lines"></i><span><b>Application process</b><small>Applying and getting accepted</small></span></a>
-      <a href="#fees"><i class="fa-solid fa-coins"></i><span><b>Program fees</b><small>Payments and costs</small></span></a>
+      <a href="#fees"><i class="fa-solid fa-coins"></i><span><b data-fee-label></b><small>Payments and costs</small></span></a>
       <a href="#preparation"><i class="fa-solid fa-suitcase-rolling"></i><span><b>Preparation</b><small>Before you travel</small></span></a>
       <a href="#experience"><i class="fa-solid fa-briefcase"></i><span><b>Internship experience</b><small>During and after</small></span></a>
       <a href="index.html#contact"><i class="fa-solid fa-comments"></i><span><b>Ask a question</b><small>Talk to our team</small></span></a>
@@ -57,7 +56,7 @@
       <p>FAQ categories</p>
       <a class="active" href="#about-internships">About internships</a>
       <a href="#application">Application process</a>
-      <a href="#fees">Program fees</a>
+      <a href="#fees"><span data-fee-label></span></a>
       <a href="#preparation">Preparation</a>
       <a href="#experience">Internship experience</a>
       <a class="faq-nav-contact" href="index.html#contact"><i class="fa-solid fa-headset"></i> Ask our team</a>
@@ -69,8 +68,8 @@
         <h2>About our internships</h2>
         <div class="faq">
           <details open><summary>Who can apply for an international internship?</summary><p>Final-year students, recent graduates and young professionals are welcome to apply. Eligibility may vary based on the destination and role.</p></details>
-          <details><summary>What countries can I choose from?</summary><p>Our opportunities currently include Germany, the UAE, Singapore and selected GCC countries. Availability varies by career field and internship date.</p></details>
-          <details><summary>What internship fields are available?</summary><p>Options commonly include IT, software development, business, marketing, finance, human resources, engineering and hospitality. Available placements depend on the program.</p></details>
+          <details><summary>What countries can I choose from?</summary><p>Our destinations include Germany, the UAE, Singapore, selected GCC countries, and Saudi Arabia. Availability varies by employer and internship date.</p></details>
+          <details><summary>What internship departments are available?</summary><p>Our <a href="programs.html">Internship Programs page</a> lists the current office departments. Placement availability depends on your profile, employer selection, and availability.</p></details>
           <details><summary>Do I need previous work experience?</summary><p>Not always. Requirements differ by role and host organization. We assess your profile and will explain the requirements for suitable opportunities.</p></details>
         </div>
       </section>
@@ -88,11 +87,16 @@
 
       <section class="faq-section" id="fees">
         <p class="step-label">Frequently asked</p>
-        <h2>Program fees and payments</h2>
+        <h2><span data-fee-label></span> and payments</h2>
         <div class="faq">
-          <details><summary>Are internships paid or unpaid?</summary><p>Payment terms vary by employer, destination and role. Compensation is confirmed for each opportunity and should not be assumed unless stated in writing.</p></details>
-          <details><summary>What costs should I plan for?</summary><p>Costs can include program fees, travel, insurance, visas and personal expenses. The team provides a clear breakdown for the specific internship you select.</p></details>
-          <details><summary>Are installment payments available?</summary><p>Payment plans may be available depending on the program and timing. Ask our team for the current options before confirming your placement.</p></details>
+          <details><summary>Are the internships paid?</summary><p data-unpaid-faq-answer></p></details>
+          <details>
+            <summary>What is the registration fee and what does it cover?</summary>
+            <p>The one-time <span data-fee-label></span> is <span data-fee-amount></span>. Coverage and exclusions are still TODO for confirmation; see the <a href="programs.html#registration-fee"><span data-fee-label></span> section</a> for the current list.</p>
+          </details>
+          <details><summary>What other costs may apply?</summary><p data-other-costs></p></details>
+          <details><summary>When and how do I pay?</summary><p data-fee-payment></p></details>
+          <details><summary>What is the refund and cancellation policy?</summary><p>See the <a href="refund-policy.html">Refund and Cancellation Policy</a>. Refund conditions and processing details are marked TODO until confirmed.</p></details>
         </div>
       </section>
 
@@ -129,12 +133,12 @@
 <footer class="footer">
   <div class="container grid f4">
     <div><a href="index.html#home" class="logo"><img src="images/logo.png" alt="InternAbroad - Global Internship Opportunities"></a><p>Guiding graduates and students towards international internship opportunities.</p>
-      <div class="socials"><a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a><a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a><a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a></div></div>
+      <div class="socials" aria-hidden="true"><span><i class="fa-brands fa-linkedin-in"></i></span><span><i class="fa-brands fa-instagram"></i></span><span><i class="fa-brands fa-facebook-f"></i></span></div></div>
     <div><h4>Quick Links</h4><a href="index.html#about">About Us</a><a href="how-it-works.html">How It Works</a><a href="#faq">FAQs</a><a href="apply.html">Apply Now</a></div>
-    <div><h4>Destinations</h4><a href="destination-germany.html">Germany</a><a href="destination-uae.html">UAE</a><a href="destination-singapore.html">Singapore</a><a href="destination-gcc.html">GCC Countries</a></div>
-    <div><h4>Domains</h4><a href="program-it.html">IT &amp; Software</a><a href="program-business.html">Business &amp; Finance</a><a href="program-marketing.html">Marketing &amp; HR</a><a href="program-engineering.html">Engineering &amp; Hospitality</a></div>
+    <div><h4>Destinations</h4><a href="destination-germany.html">Germany</a><a href="destination-uae.html">UAE</a><a href="destination-singapore.html">Singapore</a><a href="destination-gcc.html">GCC Countries</a><a href="destination-saudi-arabia.html">Saudi Arabia</a></div>
+    <div><h4>Departments</h4><nav class="footer-domain-links" data-domain-links aria-label="Departments"></nav></div>
   </div>
-  <div class="container foot-b"><span><span data-email></span> · <span data-phone></span></span><span><a href="#">Privacy Policy</a> · <a href="#">Terms and Conditions</a></span><span>© <span id="yr">2026</span> <span data-brand-name></span>. All rights reserved.</span></div>
+  <div class="container foot-b"><span><span data-email></span> · <span data-phone></span></span><span><a href="privacy-policy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund and Cancellation Policy</a></span><span>© <span id="yr">2026</span> <span data-brand-name></span>. All rights reserved.</span></div>
 </footer>
 <a href="https://wa.me/0000000000" data-wa class="wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
 <button class="top" id="top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
