@@ -783,7 +783,7 @@
       const applicationHref = `apply.html?domain=${encodeURIComponent(domain.id)}`;
       $('#program-detail-apply').href = applicationHref;
       $('#program-detail-consult').href = applicationHref;
-      const enquiryHref = `https://wa.me/0000000000?text=${encodeURIComponent(`Hi, I'm interested in the ${domain.name} internship department. Could you share more details?`)}`;
+      const enquiryHref = `https://wa.me/${config.whatsappNumber || ''}?text=${encodeURIComponent(`Hi, I'm interested in the ${domain.name} internship department. Could you share more details?`)}`;
       $('#program-detail-whatsapp').href = enquiryHref;
       $('#program-detail-whatsapp-cta').href = enquiryHref;
       fillList('#program-detail-activities', domain.responsibilities);
@@ -857,7 +857,9 @@
   $$('[data-address]').forEach(el => el.textContent = config.address || '');
   $$('[data-email-link]').forEach(el => el.href = 'mailto:' + (config.email || ''));
   $$('[data-phone-link]').forEach(el => el.href = 'tel:' + (config.phone || '').replace(/[^+\d]/g, ''));
-  $$('[data-whatsapp]').forEach(el => el.href = el.href.replace('0000000000', config.whatsappNumber || ''));
+  $$('[data-whatsapp]').forEach(el => {
+    el.href = el.href.replace(/wa\.me\/[^?]+/, 'wa.me/' + (config.whatsappNumber || ''));
+  });
   $$('[data-wa]').forEach(a => {
     a.href = a.href.includes('wa.me/')
       ? a.href.replace(/wa\.me\/[^?]+/, 'wa.me/' + (config.whatsappNumber || ''))
@@ -1003,10 +1005,19 @@
     };
 
     function check(field) {
-      const value = field.type === 'checkbox' ? field.checked : field.value.trim();
+      const isRadio = field.type === 'radio';
+      const radioGroup = isRadio
+        ? $$('input[type="radio"]', form).filter(option => option.name === field.name)
+        : [];
+      const value = field.type === 'checkbox'
+        ? field.checked
+        : isRadio ? radioGroup.some(option => option.checked) : field.value.trim();
+      const validationTarget = isRadio ? field.closest('fieldset') : field;
       let message = '';
       if (field.required && !value) {
-        message = field.type === 'checkbox' ? 'Please provide consent to submit your application.' : 'This field is required.';
+        message = field.type === 'checkbox'
+          ? 'Please provide consent to submit your application.'
+          : isRadio ? 'Please select an option.' : 'This field is required.';
       } else if (field.type === 'file' && field.files.length) {
         const file = field.files[0];
         if (!/\.pdf$/i.test(file.name) || (file.type && file.type !== 'application/pdf')) {
@@ -1020,27 +1031,29 @@
       }
 
       field.classList.toggle('bad', !!message);
-      field.setAttribute('aria-invalid', message ? 'true' : 'false');
+      validationTarget.classList.toggle('bad', !!message);
+      validationTarget.setAttribute('aria-invalid', message ? 'true' : 'false');
       const errorId = `${field.name}-error`;
-      let error = field.parentElement.querySelector(`#${errorId}`);
-      const describedBy = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+      const errorContainer = isRadio ? validationTarget.parentElement : field.parentElement;
+      let error = errorContainer.querySelector(`#${errorId}`);
+      const describedBy = (validationTarget.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
       if (message) {
         if (!error) {
           error = document.createElement('span');
           error.id = errorId;
-          error.className = 'err';
+          error.className = isRadio ? 'err full' : 'err';
           error.setAttribute('role', 'alert');
-          field.after(error);
+          validationTarget.after(error);
         }
         error.textContent = message;
         if (!describedBy.includes(errorId)) describedBy.push(errorId);
       } else {
         if (error) error.remove();
         const remaining = describedBy.filter(id => id !== errorId);
-        if (remaining.length) field.setAttribute('aria-describedby', remaining.join(' '));
-        else field.removeAttribute('aria-describedby');
+        if (remaining.length) validationTarget.setAttribute('aria-describedby', remaining.join(' '));
+        else validationTarget.removeAttribute('aria-describedby');
       }
-      if (message) field.setAttribute('aria-describedby', describedBy.join(' '));
+      if (message) validationTarget.setAttribute('aria-describedby', describedBy.join(' '));
       return !message;
     }
 
