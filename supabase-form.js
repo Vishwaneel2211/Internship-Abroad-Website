@@ -9,6 +9,33 @@
   const f = form.elements;
   const val = n => (f.namedItem(n).value || '').trim();
   const MAX_CV = 5 * 1024 * 1024;
+  const dob = f.namedItem('dob');
+  const ageValue = f.namedItem('age');
+  const ageDisplay = $('age-display');
+  const countryCode = f.namedItem('countryCode');
+  const countryCodeDisplay = $('country-code-display');
+  const localDateValue = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const calculateAge = (birthDate, today = new Date()) => {
+    if (!birthDate) return null;
+    const [year, month, day] = birthDate.split('-').map(Number);
+    const birth = new Date(year, month - 1, day);
+    if (birth.getFullYear() !== year || birth.getMonth() !== month - 1 || birth.getDate() !== day || birth > today) return null;
+    return today.getFullYear() - year - (today.getMonth() < month - 1 || (today.getMonth() === month - 1 && today.getDate() < day) ? 1 : 0);
+  };
+  const updateAge = () => {
+    const age = calculateAge(dob.value);
+    ageValue.value = age === null ? '' : String(age);
+    ageDisplay.textContent = age === null ? '' : `Age: ${age}`;
+  };
+  dob.max = localDateValue(new Date());
+  dob.addEventListener('input', updateAge);
+  dob.addEventListener('change', updateAge);
+  form.addEventListener('reset', () => setTimeout(updateAge, 0));
+  updateAge();
+  const updateCountryCodeDisplay = () => { countryCodeDisplay.textContent = countryCode.value; };
+  countryCode.addEventListener('change', updateCountryCodeDisplay);
+  form.addEventListener('reset', () => setTimeout(updateCountryCodeDisplay, 0));
+  updateCountryCodeDisplay();
 
   const headers = (extra = {}) => {
     const h = { apikey: cfg.key, ...extra };
@@ -36,7 +63,10 @@
 
     if (!form.checkValidity()) return form.reportValidity();
     if (!/^\+\d{1,4}$/.test(val('countryCode'))) return fail('Enter a valid country code, for example +91.');
-    if (!/^[0-9\s-]{6,15}$/.test(val('phone'))) return fail('Enter a valid phone number (6 to 15 digits).');
+    const phoneDigits = val('phone').replace(/\D/g, '');
+    if (!/^[0-9\s().-]+$/.test(val('phone')) || phoneDigits.length < 6 || phoneDigits.length > 14) return fail('Enter a valid phone number (6 to 14 digits).');
+    const age = calculateAge(val('dob'));
+    if (age === null) return fail('Enter a valid date of birth that is not in the future.');
     const file = f.namedItem('attachment').files[0];
     if (file && (file.type !== 'application/pdf' || file.size > MAX_CV)) return fail('Please upload a PDF file no larger than 5 MB.');
     if (f.namedItem('botcheck').checked) return success(); // spam trap filled: bots only
@@ -47,12 +77,12 @@
       const cvPath = file ? newId() + '.pdf' : null; // random name, no personal data in the file name
       const row = { // 1) save the application row FIRST, so duplicates never leave stray CV files behind
         full_name: val('name'), email: val('email').toLowerCase(), country_code: val('countryCode'),
-        phone: val('phone').replace(/[\s-]/g, ''), // digits only, so "98765 43210" and "9876543210" count as the same number
+        phone: val('phone').replace(/\D/g, ''), // digits only, so differently formatted versions count as the same number
         qualification: val('qualification'), preferred_country: val('country'), preferred_city: val('city'),
-        department: val('domain'), graduation_year: +val('year'),
+        department: val('domain'),
         has_passport: form.querySelector('input[name="passport"]:checked').value === 'Yes',
-        message: val('message') || null, cv_path: cvPath, consent: true, fee_acknowledged: true,
-        fee_acknowledged_amount: (window.InternAbroadConfig && window.InternAbroadConfig.registrationFee && window.InternAbroadConfig.registrationFee.amount) || null
+        message: [`Date of birth: ${val('dob')} (Age: ${age})`, val('message') ? `Message: ${val('message')}` : ''].filter(Boolean).join('\n\n') || null,
+        cv_path: cvPath, consent: true
       };
       const res = await fetch(`${cfg.url}/rest/v1/applications`, { method: 'POST', headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify(row) });
       if (res.status === 409) return success('Application already received. We will contact you soon.');

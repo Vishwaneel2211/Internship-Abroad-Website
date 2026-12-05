@@ -144,6 +144,19 @@ blockquote{font-size:1.25rem;font-style:italic;color:var(--navy)}figcaption{marg
 .form .bad{border-color:#dc2626}.err{color:#dc2626;font-size:.8rem;font-weight:500;display:block;margin-top:2px}
 .form input[type=file]{padding:.45rem;background:#fff}
 .field-help{display:block;color:#64748b;font-size:.78rem;font-weight:500;margin-top:.25rem}
+.phone-field{min-width:0}
+.phone-field>label{display:block;font-weight:700;font-size:.93rem;line-height:1.35}
+.phone-input-group{display:grid;grid-template-columns:minmax(76px,.4fr) minmax(0,1.8fr);margin-top:.3rem;overflow:hidden;border:1.5px solid #cbd5e1;border-radius:10px;background:var(--bg);line-height:1.35}
+.phone-input-group:hover{border-color:var(--blue)}
+.phone-input-group:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.2)}
+.phone-input-group.bad{border-color:#dc2626}
+.phone-code-control{position:relative;min-width:0;border-right:1px solid #cbd5e1}
+.form .phone-code-control select{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:.58rem 1.55rem .58rem .65rem;border:0;border-radius:0;background:transparent;color:transparent}
+.phone-code-control option{color:var(--text)}
+.phone-code-value{position:absolute;inset:0;display:flex;align-items:center;padding:0 1.55rem 0 .65rem;color:var(--text);pointer-events:none}
+.form .phone-input-group input{min-width:0;margin-top:0;border:0;border-radius:0;background:transparent}
+.form .phone-input-group input:focus,.form .phone-code-control select:focus{outline:0;border-color:transparent;box-shadow:none}
+.age-display{display:block;min-height:1.2em;margin-top:.25rem;color:#52657a;font-size:.8rem;font-weight:600}
 .consent-field{display:grid;grid-template-columns:20px 1fr;align-items:start;gap:.65rem}
 .consent-field input{width:18px;height:18px;margin:.2rem 0 0;accent-color:var(--blue)}
 .consent-field label{font-size:.84rem;font-weight:500;line-height:1.55}
@@ -622,6 +635,9 @@ blockquote{font-size:1.25rem;font-style:italic;color:var(--navy)}figcaption{marg
 .application-page .form input,.application-page .form select,.application-page .form textarea{font-size:.88rem;padding:.35rem .65rem;margin-top:.2rem}
 .application-page .form textarea{min-height:52px;max-height:68px}
 .application-page .form input[type=file]{padding:.3rem}
+.application-page .form .phone-input-group input,.application-page .form .phone-code-control select{margin-top:0}
+.application-page .phone-field>label{font-size:.84rem}
+.application-page .age-display{font-size:.7rem}
 .application-page .field-help{font-size:.7rem}
 .application-page .passport-fieldset legend{font-size:.84rem}
 .application-page .consent-field label{font-size:.8rem}
@@ -658,7 +674,7 @@ blockquote{font-size:1.25rem;font-style:italic;color:var(--navy)}figcaption{marg
 /* ===== Responsive ===== */
 @media(max-width:1100px){.menu{gap:.45rem}.menu a:not(.btn){font-size:.82rem}.logo{font-size:1rem}.btn.sm,.menu .btn{padding:.55rem .85rem;font-size:.82rem}}
 @media(max-width:960px){.g4,.f4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}.split,.hero-in{grid-template-columns:1fr}.float-cards{display:none}.steps{grid-template-columns:1fr 1fr}.steps::before{display:none}}
-@media(max-width:960px){.application-page main{display:block;min-height:0;padding:108px 0 0}.application-page .page-hero{padding:1rem 4% 0}.application-page #apply{padding:2rem 4% 3rem}.application-page .form{row-gap:.65rem;padding:1.35rem 1.75rem}.application-page .form label{font-size:.93rem}.application-page .form input,.application-page .form select,.application-page .form textarea{font-size:.96rem;padding:.58rem .85rem;margin-top:.3rem}.application-page .form textarea{min-height:1in;max-height:1.4in}.application-page .field-help{font-size:.78rem}.application-page .passport-fieldset legend{font-size:.93rem}.application-page .consent-field label{font-size:.84rem}.application-page .form .btn{padding:.85rem 1.6rem}}
+@media(max-width:960px){.application-page main{display:block;min-height:0;padding:108px 0 0}.application-page .page-hero{padding:1rem 4% 0}.application-page #apply{padding:2rem 4% 3rem}.application-page .form{row-gap:.65rem;padding:1.35rem 1.75rem}.application-page .form label,.application-page .phone-field>label{font-size:.93rem}.application-page .form input,.application-page .form select,.application-page .form textarea{font-size:.96rem;padding:.58rem .85rem;margin-top:.3rem}.application-page .form .phone-input-group input,.application-page .form .phone-code-control select{margin-top:0}.application-page .form textarea{min-height:1in;max-height:1.4in}.application-page .age-display,.application-page .field-help{font-size:.78rem}.application-page .passport-fieldset legend{font-size:.93rem}.application-page .consent-field label{font-size:.84rem}.application-page .form .btn{padding:.85rem 1.6rem}}
 @media(max-width:600px){.application-page main{background-image:linear-gradient(110deg,rgba(10,25,60,.93),rgba(10,25,60,.84)),radial-gradient(rgba(255,255,255,.055) 1px,transparent 1px),url("assets/images/apply-team-office-mobile.webp")}}
 @media(max-width:960px){.destination-hero{margin-top:108px}}
 @media(max-width:767px){.section,.trust-section{padding:3rem 0}#stats,#apply{padding:3rem 0}.destination-hero{height:380px;min-height:380px;padding:0}.destination-hero .crumb{margin-bottom:.25rem;font-size:.8rem;line-height:1.2}.destination-hero h1{margin-bottom:.45rem;font-size:34px;line-height:1.05}.destination-hero p:not(.crumb){margin-bottom:.65rem;line-height:1.25}.destination-hero-facts{gap:.35rem;margin-bottom:.65rem}.destination-hero-fact{padding:.35rem .4rem;font-size:.7rem}.destination-hero-actions{gap:.5rem}.destination-hero-actions .btn{flex:1 1 0;min-width:0;padding:.55rem .45rem;font-size:.82rem;text-align:center}.application-page main{padding-top:108px}.application-page .page-hero{padding:1rem 4% 0}.application-page #apply{padding:1.5rem 4% 3rem}}
