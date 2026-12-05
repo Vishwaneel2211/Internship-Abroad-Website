@@ -55,7 +55,7 @@
         fee_acknowledged_amount: (window.InternAbroadConfig && window.InternAbroadConfig.registrationFee && window.InternAbroadConfig.registrationFee.amount) || null
       };
       const res = await fetch(`${cfg.url}/rest/v1/applications`, { method: 'POST', headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify(row) });
-      if (res.status === 409) return success('We have already received an application with this email or phone number. Our team will be in touch, so there is no need to apply again.');
+      if (res.status === 409) return success('We have already received an application with this email or phone number. Our team will be in touch soon. Thank you for your interest!');
       if (!res.ok) throw new Error('Save failed: ' + res.status + ' ' + await res.text());
 
       let cvFailed = false; // 2) upload the CV to the private "cvs" bucket
