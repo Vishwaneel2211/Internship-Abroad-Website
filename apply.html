@@ -46,17 +46,46 @@
     <form id="form" class="form" novalidate enctype="multipart/form-data">
       <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
       <label>Full Name <i class="req">*</i><input name="name" required autocomplete="name"></label>
+      <label>Date of Birth (DOB) <i class="req">*</i><input name="dob" id="date-of-birth" type="date" required autocomplete="bday"><small class="age-display" id="age-display" aria-live="polite"></small><input name="age" id="age-value" type="hidden"></label>
+      <div class="phone-field">
+        <label for="phone-number">Mobile Number <i class="req">*</i></label>
+        <div class="phone-input-group">
+          <div class="phone-code-control">
+            <select name="countryCode" required autocomplete="tel-country-code" aria-label="Phone country calling code">
+              <option value="+91" title="India" selected>India (+91)</option>
+              <option value="+49" title="Germany">Germany (+49)</option>
+              <option value="+971" title="UAE">UAE (+971)</option>
+              <option value="+65" title="Singapore">Singapore (+65)</option>
+              <option value="+966" title="Saudi Arabia">Saudi Arabia (+966)</option>
+              <option value="+973" title="Bahrain">Bahrain (+973)</option>
+              <option value="+965" title="Kuwait">Kuwait (+965)</option>
+              <option value="+968" title="Oman">Oman (+968)</option>
+              <option value="+974" title="Qatar">Qatar (+974)</option>
+              <option value="+1" title="United States / Canada">United States / Canada (+1)</option>
+              <option value="+44" title="United Kingdom">United Kingdom (+44)</option>
+              <option value="+61" title="Australia">Australia (+61)</option>
+              <option value="+92" title="Pakistan">Pakistan (+92)</option>
+              <option value="+880" title="Bangladesh">Bangladesh (+880)</option>
+              <option value="+94" title="Sri Lanka">Sri Lanka (+94)</option>
+              <option value="+63" title="Philippines">Philippines (+63)</option>
+              <option value="+60" title="Malaysia">Malaysia (+60)</option>
+              <option value="+81" title="Japan">Japan (+81)</option>
+              <option value="+82" title="South Korea">South Korea (+82)</option>
+              <option value="+86" title="China">China (+86)</option>
+            </select>
+            <span class="phone-code-value" id="country-code-display" aria-hidden="true">+91</span>
+          </div>
+          <input name="phone" id="phone-number" type="tel" required autocomplete="tel-national" inputmode="tel" placeholder="98765 43210" aria-label="Mobile number">
+        </div>
+      </div>
       <label>Email Address <i class="req">*</i><input name="email" type="email" required autocomplete="email"></label>
-      <label>Country Code <i class="req">*</i><input name="countryCode" type="tel" value="+91" required autocomplete="tel-country-code" aria-label="Phone country calling code" placeholder="+91"></label>
-      <label>Phone Number <i class="req">*</i><input name="phone" type="tel" required autocomplete="tel-national" placeholder="98765 43210"></label>
       <label>Current Qualification <i class="req">*</i><input name="qualification" required></label>
+      <label>Department of Interest <i class="req">*</i>
+        <select name="domain" id="domain" required><option value="">Select department</option></select></label>
       <label>Preferred Internship Country <i class="req">*</i>
         <select name="country" id="country" required><option value="">Select country</option></select></label>
       <label>Preferred Internship City <i class="req">*</i>
         <select name="city" id="city" required disabled><option value="">Select a country first</option></select></label>
-      <label>Department of Interest <i class="req">*</i>
-        <select name="domain" id="domain" required><option value="">Select department</option></select></label>
-      <label>Graduation Year <i class="req">*</i><input name="year" type="number" min="2015" max="2035" required></label>
       <fieldset class="passport-fieldset">
         <legend>Do you have Passport? <i class="req">*</i></legend>
         <div class="passport-options">
@@ -68,11 +97,7 @@
       <label class="full">CV (PDF, max 5 MB)<input name="attachment" type="file" accept=".pdf,application/pdf" aria-describedby="cv-help"><small id="cv-help" class="field-help">Optional. Upload a PDF file no larger than 5 MB.</small></label>
       <div class="full consent-field">
         <input id="consent" name="consent" type="checkbox" value="yes" required>
-        <label for="consent">I agree that InternAbroad may use my application details and CV to assess my application and contact me. Read the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>. <i class="req">*</i></label>
-      </div>
-      <div class="full consent-field fee-consent-field">
-        <input id="fee-acknowledgement" name="feeAcknowledgement" type="checkbox" value="yes" required>
-        <label for="fee-acknowledgement"><span data-fee-acknowledgement></span> Read the <a href="refund-policy.html" target="_blank" rel="noopener">Refund and Cancellation Policy</a>. <i class="req">*</i></label>
+        <label for="consent">I agree that InternAbroad may use my application details and CV to assess my application and contact me. Read the <a href="privacy-policy.html" target="_blank" rel="noopener">Data Policy</a>. <i class="req">*</i></label>
       </div>
       <button class="btn btn-gold full" id="submit-application" type="submit"><i class="fa-solid fa-spinner form-spinner" id="submit-spinner" aria-hidden="true" hidden></i><span id="submit-label">Submit My Application</span></button>
       <p class="ok full" id="ok" role="status" hidden></p>
@@ -89,7 +114,7 @@
     <div><h4>Destinations</h4><a href="destination-germany.html">Germany</a><a href="destination-uae.html">UAE</a><a href="destination-singapore.html">Singapore</a><a href="destination-gcc.html">GCC Countries</a><a href="destination-saudi-arabia.html">Saudi Arabia</a></div>
     <div><h4>Departments</h4><nav class="footer-domain-links" data-domain-links aria-label="Departments"></nav></div>
   </div>
-  <div class="container foot-b"><span><span data-email></span> · <span data-phone></span></span><span><a href="privacy-policy.html">Privacy Policy</a> · <a href="refund-policy.html">Refund and Cancellation Policy</a></span><span>© <span id="yr">2026</span> <span data-brand-name></span>. All rights reserved.</span></div>
+  <div class="container foot-b"><span><span data-email></span> · <span data-phone></span></span><span><a href="privacy-policy.html">Data Policy</a> · <a href="refund-policy.html">Refund and Cancellation Policy</a></span><span>© <span id="yr">2026</span> <span data-brand-name></span>. All rights reserved.</span></div>
 </footer>
 <a href="https://wa.me/918591913634" data-wa class="wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
 <button class="top" id="top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
