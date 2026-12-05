@@ -50,12 +50,12 @@
         phone: val('phone').replace(/[\s-]/g, ''), // digits only, so "98765 43210" and "9876543210" count as the same number
         qualification: val('qualification'), preferred_country: val('country'), preferred_city: val('city'),
         department: val('domain'), graduation_year: +val('year'),
-       passport: form.querySelector('input[name="passport"]:checked').value,
+        has_passport: form.querySelector('input[name="passport"]:checked').value === 'Yes',
         message: val('message') || null, cv_path: cvPath, consent: true, fee_acknowledged: true,
         fee_acknowledged_amount: (window.InternAbroadConfig && window.InternAbroadConfig.registrationFee && window.InternAbroadConfig.registrationFee.amount) || null
       };
       const res = await fetch(`${cfg.url}/rest/v1/applications`, { method: 'POST', headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify(row) });
-      if (res.status === 409) return success('We have already received an application with this email or phone number. Our team will be in touch soon. Thank you for your interest!');
+      if (res.status === 409) return success('Application already received. We will contact you soon.');
       if (!res.ok) throw new Error('Save failed: ' + res.status + ' ' + await res.text());
 
       let cvFailed = false; // 2) upload the CV to the private "cvs" bucket
@@ -68,7 +68,7 @@
       success(cvFailed ? 'Your application was received, but your CV could not be uploaded. Please send your CV to us on WhatsApp or email.' : undefined);
     } catch (err) {
       console.error('Submission failed:', err); // see Console (F12) for the reason
-      fail('Application already recerived, we will contact you soon.');
+      fail('Sorry, we could not submit your application right now. Please try again or contact us on WhatsApp.');
     } finally { busy(false); }
   }, true); // capture phase: runs before script.js's handler
 })();
