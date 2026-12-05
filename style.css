@@ -6,6 +6,7 @@ body{font:400 1.05rem/1.7 var(--font);color:var(--text);background:var(--bg)}
 img{display:block;max-width:100%}a{color:inherit;text-decoration:none}
 h1,h2,h3,h4{font-family:var(--head);color:var(--navy);line-height:1.2}
 h1{font-size:clamp(2.2rem,5vw,3.8rem);color:#fff}h2{font-size:clamp(1.7rem,3.2vw,2.5rem);margin-bottom:1.5rem}h3{font-size:1.1rem;margin:.5rem 0}
+.hero-text h2{font-size:clamp(2.2rem,5vw,3.8rem);color:#fff;margin:0}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:#fff;padding:8px;z-index:99}
 .tight-top{padding-top:1rem}.tight-bottom{padding-bottom:0}
@@ -430,7 +431,7 @@ h2.center::after,.split h2::after{content:"";display:block;width:64px;height:4px
 .rings i:nth-child(2){inset:65px;border:1px dashed rgba(217,164,65,.55);animation-duration:28s;animation-direction:reverse}
 .rings i:nth-child(3){inset:140px;animation-duration:18s}@keyframes spin{to{transform:rotate(360deg)}}
 @keyframes up{from{opacity:0;transform:translateY(32px)}}
-.hero-text h1{animation:up .9s .1s both;text-shadow:0 4px 30px rgba(0,0,0,.3)}.hero-text p{animation:up .9s .3s both}.btns{animation:up .9s .5s both}
+.hero-text h2{animation:up .9s .1s both;text-shadow:0 4px 30px rgba(0,0,0,.3)}.hero-text p{animation:up .9s .3s both}.btns{animation:up .9s .5s both}
 .float-cards li{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:up .8s .7s both,float 5s 1.6s ease-in-out infinite}
 .float-cards li:nth-child(2){animation:up .8s .9s both,float 5s 2s ease-in-out infinite}.float-cards li:nth-child(3){animation:up .8s 1.1s both,float 5s 2.4s ease-in-out infinite}
 .float-cards li,.float-cards li:nth-child(2),.float-cards li:nth-child(3){animation:none}
