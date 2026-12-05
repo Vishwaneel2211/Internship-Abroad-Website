@@ -871,7 +871,7 @@
     const applyLink = document.querySelector('.menu a[href="apply.html"]');
     const announcement = document.createElement('div');
     announcement.className = 'announcement';
-    announcement.innerHTML = '<a href="' + (applyLink ? applyLink.getAttribute('href') : 'apply.html') + '">Plan your 2027 internship - Apply today! <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>';
+    announcement.innerHTML = '<a href="' + (applyLink ? applyLink.getAttribute('href') : 'apply.html') + '">Plan your 2027 International Internship - Apply today! <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>';
     document.body.prepend(announcement);
   }
 
@@ -1000,8 +1000,7 @@
         const digits = v.replace(/\D/g, '');
         return (/^[\d\s().-]+$/.test(v) && digits.length >= 6 && digits.length <= 14)
           || 'Enter a phone number with 6 to 14 digits, excluding the country code.';
-      },
-      year: v => (+v >= 2015 && +v <= 2035) || 'Enter a graduation year between 2015 and 2035.'
+      }
     };
 
     function check(field) {
@@ -1013,6 +1012,7 @@
         ? field.checked
         : isRadio ? radioGroup.some(option => option.checked) : field.value.trim();
       const validationTarget = isRadio ? field.closest('fieldset') : field;
+      const groupedField = field.closest('.phone-input-group');
       let message = '';
       if (field.required && !value) {
         message = field.type === 'checkbox'
@@ -1032,9 +1032,11 @@
 
       field.classList.toggle('bad', !!message);
       validationTarget.classList.toggle('bad', !!message);
+      if (field.name === 'phone') field.closest('.phone-input-group').classList.toggle('bad', !!message);
       validationTarget.setAttribute('aria-invalid', message ? 'true' : 'false');
       const errorId = `${field.name}-error`;
-      const errorContainer = isRadio ? validationTarget.parentElement : field.parentElement;
+      const errorContainer = isRadio ? validationTarget.parentElement : groupedField ? groupedField.parentElement : field.parentElement;
+      const errorAnchor = groupedField || validationTarget;
       let error = errorContainer.querySelector(`#${errorId}`);
       const describedBy = (validationTarget.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
       if (message) {
@@ -1043,7 +1045,7 @@
           error.id = errorId;
           error.className = isRadio ? 'err full' : 'err';
           error.setAttribute('role', 'alert');
-          validationTarget.after(error);
+          errorAnchor.after(error);
         }
         error.textContent = message;
         if (!describedBy.includes(errorId)) describedBy.push(errorId);
