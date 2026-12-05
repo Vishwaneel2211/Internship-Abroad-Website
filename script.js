@@ -1013,6 +1013,7 @@
         : isRadio ? radioGroup.some(option => option.checked) : field.value.trim();
       const validationTarget = isRadio ? field.closest('fieldset') : field;
       const groupedField = field.closest('.phone-input-group');
+      const consentField = field.closest('.consent-field');
       let message = '';
       if (field.required && !value) {
         message = field.type === 'checkbox'
@@ -1035,15 +1036,15 @@
       if (field.name === 'phone') field.closest('.phone-input-group').classList.toggle('bad', !!message);
       validationTarget.setAttribute('aria-invalid', message ? 'true' : 'false');
       const errorId = `${field.name}-error`;
-      const errorContainer = isRadio ? validationTarget.parentElement : groupedField ? groupedField.parentElement : field.parentElement;
-      const errorAnchor = groupedField || validationTarget;
+      const errorContainer = isRadio ? validationTarget.parentElement : consentField ? consentField.parentElement : groupedField ? groupedField.parentElement : field.parentElement;
+      const errorAnchor = consentField || groupedField || validationTarget;
       let error = errorContainer.querySelector(`#${errorId}`);
       const describedBy = (validationTarget.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
       if (message) {
         if (!error) {
           error = document.createElement('span');
           error.id = errorId;
-          error.className = isRadio ? 'err full' : 'err';
+          error.className = isRadio || consentField ? 'err full' : 'err';
           error.setAttribute('role', 'alert');
           errorAnchor.after(error);
         }
