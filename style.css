@@ -942,7 +942,10 @@ body.about-in-view .wa,body.about-in-view .top{visibility:hidden;pointer-events:
 .home-page #why{padding:72px 0}
 .home-page #stats{padding:72px 0}
 .home-page #about .about-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"image content";row-gap:0}
-.home-page #about .about-benefit{padding:14px 18px}
+.home-page #about .about-benefit{grid-template-columns:40px minmax(0,1fr);gap:.75rem;padding:10px 14px}
+.home-page #about .about-benefit>i{width:40px;height:40px}
+.home-page #about .about-benefit h3{margin-bottom:.2rem}
+.home-page #about .about-benefit p{margin:0;line-height:1.45}
 .home-domain-chips{display:flex;gap:12px;overflow-x:auto;margin:24px 0 12px;padding:4px 2px 12px;scroll-snap-type:x mandatory}
 .home-domain-chip{display:flex;min-width:0;min-height:74px;flex:1 0 160px;align-items:center;gap:12px;padding:14px 16px;border:1px solid #d5e1f0;border-radius:14px;background:#fff;color:var(--navy);font-size:.87rem;font-weight:800;line-height:1.35;box-shadow:var(--shadow);scroll-snap-align:start}
 .home-domain-chip:hover,.home-domain-chip:focus-visible{background:var(--navy);color:#fff}
@@ -971,7 +974,7 @@ body.about-in-view .wa,body.about-in-view .top{visibility:hidden;pointer-events:
 @media(min-width:961px){
   .home-page .hero{min-height:100vh}
   .home-page .destination-card{height:330px}
-  .home-page #about .about-image{width:100%;min-width:0;align-self:start;aspect-ratio:4/3}
+  .home-page #about .about-image{width:100%;min-width:0;align-self:stretch;aspect-ratio:auto}
   .home-page #about .about-content{min-width:0}
 }
 @media(max-width:767px){
