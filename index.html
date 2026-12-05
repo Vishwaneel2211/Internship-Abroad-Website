@@ -15,6 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="hero-video.css">
 </head>
 <body class="home-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -47,11 +48,19 @@
       <p>Gain international work experience, develop practical skills, build a strong global professional network and create connections that can support your future career opportunities in Germany, UAE, Singapore, Saudi Arabia and other GCC countries.</p>
       <div class="btns"><a href="destinations.html" class="btn btn-gold">Explore Destinations</a></div>
     </div>
-    <ul class="float-cards">
-      <li><i class="fa-solid fa-globe"></i> International Opportunities</li>
-      <li><i class="fa-solid fa-briefcase"></i> Global Career Exposure</li>
-      <li><i class="fa-solid fa-seedling"></i> Professional Development</li>
-    </ul>
+    <!-- HERO VIDEO (replaces the three info cards). Video file: assets/videos/intro.mp4 -->
+    <div class="hero-video is-paused" id="heroVideo">
+      <video id="introVideo" src="assets/videos/intro.mp4" poster="assets/images/video-poster.jpg" muted playsinline preload="metadata" aria-label="InternAbroad introduction video"></video>
+      <button type="button" class="hv-big" id="hvBig" aria-label="Play video"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+      <div class="hv-controls">
+        <button type="button" id="hvPlay" aria-label="Play video"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+        <button type="button" id="hvRestart" aria-label="Restart video"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+        <span class="hv-time" id="hvCur">0:00</span>
+        <input type="range" class="hv-seek" id="hvSeek" min="0" max="1000" step="1" value="0" aria-label="Video timeline">
+        <span class="hv-time" id="hvDur">0:00</span>
+        <button type="button" id="hvMute" aria-label="Unmute video"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i></button>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -179,5 +188,6 @@
 <script src="site-config.js"></script>
 <script src="form-config.js"></script>
 <script src="script.js"></script>
+<script src="hero-video.js"></script>
 </body>
 </html>
