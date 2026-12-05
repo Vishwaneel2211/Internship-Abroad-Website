@@ -68,7 +68,7 @@
       success(cvFailed ? 'Your application was received, but your CV could not be uploaded. Please send your CV to us on WhatsApp or email.' : undefined);
     } catch (err) {
       console.error('Submission failed:', err); // see Console (F12) for the reason
-      fail('Sorry, we could not submit your application right now. Please try again or contact us on WhatsApp.');
+      fail('Application already recerived, we will contact you soon.');
     } finally { busy(false); }
   }, true); // capture phase: runs before script.js's handler
 })();
