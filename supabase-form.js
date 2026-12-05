@@ -50,7 +50,7 @@
         phone: val('phone').replace(/[\s-]/g, ''), // digits only, so "98765 43210" and "9876543210" count as the same number
         qualification: val('qualification'), preferred_country: val('country'), preferred_city: val('city'),
         department: val('domain'), graduation_year: +val('year'),
-        has_passport: form.querySelector('input[name="passport"]:checked').value === 'Yes',
+       passport: form.querySelector('input[name="passport"]:checked').value,
         message: val('message') || null, cv_path: cvPath, consent: true, fee_acknowledged: true,
         fee_acknowledged_amount: (window.InternAbroadConfig && window.InternAbroadConfig.registrationFee && window.InternAbroadConfig.registrationFee.amount) || null
       };
