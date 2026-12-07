@@ -1007,7 +1007,7 @@
         { name: 'Middle East', cities: [
           { name: 'Dubai', href: 'city.html?city=dubai' },
           { name: 'Abu Dhabi', href: 'city.html?city=abu-dhabi' },
-          { name: 'Amman', href: 'destinations.html' },
+          { name: 'Ajman', href: 'city.html?city=ajman' },
           { name: 'Sharjah', href: 'city.html?city=sharjah' },
           { name: 'Muscat', href: 'city.html?city=muscat' },
           { name: 'Doha', href: 'city.html?city=doha' },
