@@ -205,8 +205,6 @@ blockquote{font-size:1.25rem;font-style:italic;color:var(--navy)}figcaption{marg
 .program-hero-copy .hero-lead{max-width:740px;margin:1.25rem auto 0;color:#dbe5f0;font-size:1.1rem;line-height:1.65}
 .program-hero-copy .crumb{display:flex;justify-content:center;align-items:center;gap:.65rem;margin:1.5rem 0 0;color:#e2e8f0;font-size:.9rem}
 .program-hero-copy .crumb a{color:var(--gold);font-weight:700}
-.program-overview-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:26px auto 0;text-align:left}
-.program-overview-filters .program-search-field{grid-column:1/-1}
 .program-filter-field{display:grid;gap:4px;color:#52657a;font-size:.72rem;font-weight:800}
 .program-filter-field select,.program-filter-field input{width:100%;min-height:42px;padding:.55rem .75rem;border:1px solid #d6dde8;border-radius:10px;background:#fff;color:var(--navy);font:500 .88rem var(--font)}
 .program-filter-field select:focus,.program-filter-field input:focus{border-color:var(--gold);outline:2px solid rgba(201,162,39,.2)}
@@ -226,15 +224,13 @@ blockquote{font-size:1.25rem;font-style:italic;color:var(--navy)}figcaption{marg
 .program-view-all i{color:var(--gold);transition:transform .2s ease}
 .program-view-all:hover{color:var(--blue)}
 .program-view-all:hover i{transform:translateX(4px)}
-.program-empty-state{width:100%;max-width:1200px;margin:0 auto;padding:72px 24px;color:#52657a;text-align:center;font-size:1.1rem;font-weight:700}
-.program-empty-state .btn{width:auto;margin-left:.75rem}
 .program-nav{position:sticky;top:128px;z-index:30;background:#fff;border-bottom:1px solid #e2e8f0;box-shadow:0 8px 20px rgba(16,42,67,.06)}
 .program-nav .container{padding:0}
 .program-tabs{display:flex;align-items:center;gap:.35rem;height:68px;overflow-x:auto}
 .program-tabs{scrollbar-width:thin;overscroll-behavior-x:contain}
 .program-tabs a{flex:0 0 auto;padding:.65rem .85rem;border-radius:999px;color:#52657a;font-weight:800;font-size:.86rem;white-space:nowrap}
 .program-tabs a.active,.program-tabs a:hover{background:var(--navy);color:#fff}
-.programs-page #overview,.programs-page #domains,.programs-page #program-cities,.programs-page #destination-comparison,.programs-page #registration-fee,.programs-page #how-it-works,.programs-page #eligibility-duration,.programs-page #program-faq,.programs-page #program-cta{scroll-margin-top:68px}
+.programs-page #overview,.programs-page #registration-fee,.programs-page #how-it-works,.programs-page #eligibility-duration,.programs-page #program-faq,.programs-page #program-cta{scroll-margin-top:68px}
 .program-destinations-grid{margin:28px 0 40px}
 .program-cities-heading{margin:0;color:var(--navy);font-size:1.5rem}
 .program-destinations-grid .destination-tile[hidden],.program-city-country-grid .city-country-group[hidden]{display:none}
@@ -276,16 +272,14 @@ blockquote{font-size:1.25rem;font-style:italic;color:var(--navy)}figcaption{marg
   .programs-page main{padding-top:108px}
   .program-hero{padding:64px 0}.program-hero-grid{min-height:auto}
   .program-nav{top:108px}.program-tabs{height:62px}.program-section-heading{align-items:flex-start;flex-direction:column;gap:18px}.program-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .programs-page #overview,.programs-page #domains,.programs-page #program-cities,.programs-page #destination-comparison,.programs-page #registration-fee,.programs-page #how-it-works,.programs-page #eligibility-duration,.programs-page #program-faq,.programs-page #program-cta{scroll-margin-top:62px}
+  .programs-page #overview,.programs-page #registration-fee,.programs-page #how-it-works,.programs-page #eligibility-duration,.programs-page #program-faq,.programs-page #program-cta{scroll-margin-top:62px}
 }
 @media(max-width:560px){
   .how-page-heading{padding:3.5rem 0 2.5rem}
   .how-page-heading h1{font-size:2.45rem}
   .program-hero{padding:56px 0}.program-hero-copy h1{font-size:2.45rem}.program-hero-copy .hero-lead{font-size:1rem}
-  .program-overview-filters{grid-template-columns:1fr;margin-top:22px}.program-overview-filters .program-search-field{grid-column:auto}
-  .program-empty-state .btn{display:block;margin:1rem auto 0}
   .program-nav{top:108px}.program-section-title-row h2{font-size:30px}.program-view-all{white-space:normal}.program-card-grid{grid-template-columns:minmax(0,1fr)}.program-card-copy{padding:20px}.program-card-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.program-card-meta-item:nth-child(2){grid-column:1/-1}.program-help-grid{align-items:flex-start;flex-direction:column}.program-help .btn{width:100%}
-  .programs-page #overview,.programs-page #domains,.programs-page #program-cities,.programs-page #destination-comparison,.programs-page #registration-fee,.programs-page #how-it-works,.programs-page #eligibility-duration,.programs-page #program-faq,.programs-page #program-cta{scroll-margin-top:62px}
+  .programs-page #overview,.programs-page #registration-fee,.programs-page #how-it-works,.programs-page #eligibility-duration,.programs-page #program-faq,.programs-page #program-cta{scroll-margin-top:62px}
 }
 
 /* ===== FAQs page ===== */
@@ -1120,3 +1114,63 @@ body.about-in-view .wa,body.about-in-view .top{visibility:hidden;pointer-events:
 .city-card-link{display:inline-flex;align-items:center;gap:8px;margin-top:12px;color:var(--blue);font-size:.85rem;font-weight:800}
 .city-card-link i{color:var(--gold);transition:transform .2s}
 .city-card[href]:hover .city-card-link i,.city-card[href]:focus-visible .city-card-link i{transform:translateX(4px)}
+
+/* ===== Internship listing search ===== */
+.internship-search-section{scroll-margin-top:210px;padding:64px 0;background:#f7f9fc}
+.internship-search-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:28px}
+.internship-search-heading h2{margin:0;color:var(--navy)}
+.internship-search-heading>p{max-width:480px;margin:0;color:var(--text);line-height:1.6}
+.internship-search-layout{display:grid;grid-template-columns:minmax(230px,290px) minmax(0,1fr);align-items:start;gap:24px}
+.internship-filter-panel{position:sticky;top:212px;display:grid;gap:18px;padding:24px;border:1px solid #e2e8f0;border-radius:16px;background:var(--white);box-shadow:0 8px 24px rgba(16,42,67,.07)}
+.internship-filter-panel h3{display:flex;align-items:center;gap:10px;margin:0;color:var(--navy);font-size:1.15rem}
+.internship-filter-panel h3 i{color:var(--blue)}
+.internship-filter-panel label{display:grid;gap:7px;color:var(--navy);font-size:.86rem;font-weight:700}
+.internship-filter-panel input,.internship-filter-panel select{width:100%;min-height:44px;padding:.65rem .75rem;border:1px solid #d6dde8;border-radius:9px;background:var(--white);color:var(--text);font:500 .9rem var(--font)}
+.internship-filter-panel input:focus,.internship-filter-panel select:focus{border-color:var(--blue);outline:2px solid rgba(59,130,246,.18)}
+.internship-filter-clear{justify-self:end;padding:8px 0;border:0;background:transparent;color:var(--blue);font:800 .9rem var(--font);cursor:pointer}
+.internship-filter-clear:hover{text-decoration:underline;text-underline-offset:3px}
+.internship-results-panel{min-width:0;max-height:calc(100vh - 230px);overflow-y:auto;overscroll-behavior:contain;padding-right:8px;scrollbar-gutter:stable}
+.internship-results-heading{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;padding:8px 0 12px;background:#f7f9fc}
+.internship-results-heading h3{margin:0;color:var(--navy);font-size:1.2rem}
+.internship-results-heading p{margin:0;color:#64748b;font-size:.88rem;font-weight:700}
+.internship-listings{display:grid;gap:16px}
+.internship-listing-card{padding:22px;border:1px solid #e2e8f0;border-radius:16px;background:var(--white);box-shadow:0 6px 20px rgba(16,42,67,.07)}
+.internship-listing-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.internship-listing-header h4{margin:0;color:var(--navy);font-size:1.08rem;line-height:1.4}
+.internship-listing-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+.internship-listing-department{flex:0 0 auto;padding:5px 10px;border-radius:999px;background:rgba(59,130,246,.1);color:var(--blue);font-size:.72rem;font-weight:800}
+.internship-listing-demo-badge{padding:5px 10px;border:1px solid rgba(201,162,39,.4);border-radius:999px;background:rgba(201,162,39,.12);color:#785d00;font-size:.72rem;font-weight:800}
+.internship-listing-details{display:flex;flex-wrap:wrap;gap:10px 24px;margin:16px 0}
+.internship-listing-details>div{display:flex;align-items:baseline;gap:7px}
+.internship-listing-details dt{color:#7a8798;font-size:.7rem;font-weight:800;text-transform:uppercase}
+.internship-listing-details dd{margin:0;color:#334155;font-size:.86rem;font-weight:700}
+.internship-listing-details dd i{color:var(--blue);font-size:.82rem}
+.internship-listing-description{margin:0;color:var(--text);font-size:.9rem;line-height:1.6}
+.internship-listing-keywords{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.internship-listing-keywords li{padding:5px 9px;border:1px solid #e2e8f0;border-radius:999px;background:#f7f9fc;color:#52657a;font-size:.72rem;font-weight:700}
+.internship-listing-footer{display:flex;justify-content:flex-end;margin-top:18px;padding-top:16px;border-top:1px solid #e9edf3}
+.internship-listing-footer .btn{width:auto}
+.internship-demo-notice{margin:0 0 14px;padding:10px 14px;border:1px solid rgba(201,162,39,.35);border-radius:10px;background:rgba(201,162,39,.1);color:#725900;font-size:.84rem;font-weight:700;line-height:1.5}
+.internship-empty-state,.internship-no-results{margin:0;padding:18px;border:1px dashed #cbd5e1;border-radius:16px;background:var(--white);color:var(--text);text-align:center}
+.internship-empty-state h4{margin:0 0 6px;color:var(--navy);font-size:1rem}
+.internship-empty-state p{margin:0 0 12px;font-size:.88rem}
+.internship-empty-state .btn{width:auto}
+@media(max-width:960px){
+  .internship-search-section{scroll-margin-top:170px}
+}
+@media(max-width:767px){
+  .internship-search-section{padding:52px 0}
+  .internship-search-heading{align-items:flex-start;flex-direction:column;gap:10px}
+  .internship-search-layout{grid-template-columns:minmax(0,1fr)}
+  .internship-filter-panel{position:static}
+  .internship-results-panel{max-height:65vh}
+}
+@media(max-width:560px){
+  .internship-search-heading h2{font-size:1.8rem}
+  .internship-filter-panel,.internship-listing-card{padding:18px}
+  .internship-results-heading{align-items:flex-start;flex-direction:column;gap:6px}
+  .internship-listing-header{flex-direction:column;gap:8px}
+  .internship-listing-department{align-self:flex-start}
+  .internship-listing-footer .btn,.internship-empty-state .btn{width:100%}
+  .internship-empty-state,.internship-no-results{padding:24px 18px}
+}

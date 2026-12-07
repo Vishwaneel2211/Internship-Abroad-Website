@@ -41,22 +41,8 @@
     <div class="program-hero-copy">
       <p class="program-hero-label">INTERNSHIP PROGRAMS</p>
       <h1>Find Your Global Internship</h1>
-      <p class="hero-lead">Explore internship responsibilities across 12 departments that help a basic office run. Choose an area that fits your interests.</p>
+      <p class="hero-lead">Browse published internship listings and use the filters to find opportunities that match your interests.</p>
       <nav class="crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><span aria-hidden="true">/</span><span aria-current="page">Internship Programs</span></nav>
-      <div class="program-overview-filters">
-        <label class="program-filter-field" for="program-field-filter">
-          <span>Filter by field</span>
-          <select id="program-field-filter"><option value="all">All departments</option></select>
-        </label>
-        <label class="program-filter-field" for="program-destination-filter">
-          <span>Filter by destination</span>
-          <select id="program-destination-filter"><option value="all">All destinations</option></select>
-        </label>
-        <label class="program-filter-field program-search-field" for="program-search">
-          <span>Search departments</span>
-          <input id="program-search" type="search" placeholder="Search departments or responsibilities" autocomplete="off">
-        </label>
-      </div>
     </div>
   </div>
 </section>
@@ -65,8 +51,7 @@
   <div class="container">
     <div class="program-tabs">
       <a class="active" href="#overview" aria-current="location">Overview</a>
-      <a href="#domains">Domains</a>
-      <a href="#program-cities">Opportunities&amp; Cities</a>
+      <a href="#internship-search">Find Internships</a>
       <a href="#registration-fee">Registration Fee</a>
       <a href="#how-it-works">How It Works</a>
       <a href="#eligibility-duration">Eligibility &amp; Duration</a>
@@ -76,96 +61,53 @@
   </div>
 </nav>
 
-<div class="program-results" id="domains">
-  <p class="program-results-count" id="program-results-count" aria-live="polite"></p>
-</div>
-<p class="program-empty-state" id="program-empty-state" role="status" hidden>
-  No programs found.
-  <button class="btn btn-gold" id="reset-program-filters" type="button">Reset filters</button>
-</p>
-
-<section class="section" id="program-cities">
+<section class="internship-search-section" id="internship-search" aria-labelledby="internship-search-title">
   <div class="container">
-    <h2 class="center">Opportunitiesand Cities</h2>
-    <p class="center lead">Explore the business communities represented across our destination countries.</p>
-    <div class="destinations-card-grid program-destinations-grid" id="destinations-overview-grid"></div>
-    <h3 class="program-cities-heading">Cities by country</h3>
-    <div id="program-city-groups" aria-label="Internship cities grouped by country"></div>
-
-    <section class="destination-compare-section" id="destination-comparison" aria-labelledby="program-destination-compare-title">
-      <div class="destination-compare-container">
-        <div class="destination-compare-heading">
-          <h2 id="program-destination-compare-title">Compare Destinations</h2>
-          <p class="destination-compare-intro">Explore a high-level overview to help choose where to begin your internship search.</p>
-        </div>
-        <p class="destination-compare-scroll-hint">Scroll horizontally to compare all destinations.</p>
-        <div class="destination-compare-scroll" role="region" aria-label="Destination comparison table" aria-describedby="program-destination-compare-note" tabindex="0">
-          <table class="destination-comparison-table" aria-label="Comparison of Germany, UAE, Singapore, GCC, and Saudi Arabia destinations">
-        <thead>
-          <tr>
-            <th scope="col">Factor</th>
-            <th scope="col">Germany</th>
-            <th scope="col">UAE</th>
-            <th scope="col">Singapore</th>
-            <th scope="col">GCC</th>
-            <th scope="col">Saudi Arabia</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th scope="row">Popular fields</th>
-            <td>Technology, engineering, and business</td>
-            <td>Business, technology, and hospitality</td>
-            <td>Technology, finance, and trade</td>
-            <td>Business, engineering, energy, and hospitality across selected Gulf markets</td>
-            <td>Energy, engineering, logistics, and business</td>
-          </tr>
-          <tr>
-            <th scope="row">Typical internship length</th>
-            <td>Varies by program; often 8–12 weeks</td>
-            <td>Varies by program; often 8–12 weeks</td>
-            <td>Varies by program; often 8–12 weeks</td>
-            <td>Varies by program; often 8–12 weeks</td>
-            <td>Varies by program; often 8–12 weeks</td>
-          </tr>
-          <tr>
-            <th scope="row">Language</th>
-            <td>German is common; some placements use English</td>
-            <td>Arabic is official; English is widely used</td>
-            <td>English is widely used in a multilingual setting</td>
-            <td>Arabic is common; English is used in many international workplaces</td>
-            <td>Arabic is official; English is used in many international workplaces</td>
-          </tr>
-          <tr>
-            <th scope="row">Visa route (general)</th>
-            <td>Entry and internship authorization depend on nationality and placement</td>
-            <td>Entry and internship authorization depend on nationality and placement</td>
-            <td>Entry and internship authorization depend on nationality and placement</td>
-            <td>Requirements vary by country, nationality, and placement</td>
-            <td>Entry and internship authorization depend on nationality and placement</td>
-          </tr>
-          <tr>
-            <th scope="row">Climate</th>
-            <td>Temperate, with distinct seasonal changes</td>
-            <td>Generally hot and arid, with very warm summers</td>
-            <td>Tropical, warm, and humid year-round</td>
-            <td>Generally hot and arid; conditions vary by country</td>
-            <td>Generally hot and arid; conditions vary by region</td>
-          </tr>
-          <tr>
-            <th scope="row">Best for</th>
-            <td>Exploring European business and technical workplaces</td>
-            <td>International business and hospitality settings</td>
-            <td>Asia-Pacific technology, finance, and trade</td>
-            <td>Regional exposure across selected Gulf markets</td>
-            <td>Exposure to a changing regional economy</td>
-          </tr>
-        </tbody>
-      </table>
-        </div>
-        <p class="destination-compare-note" id="program-destination-compare-note">Requirements change. Our team confirms current rules for you.</p>
+    <div class="internship-search-heading">
+      <div>
+        <p class="eyebrow">Published opportunities</p>
+        <h2 id="internship-search-title">Find an internship that fits</h2>
       </div>
-    </section>
+      <p>Browse all published listings, then filter by role, location, department, or duration.</p>
+    </div>
+    <div class="internship-search-layout">
+      <aside class="internship-filter-panel" aria-labelledby="internship-filter-title">
+        <h3 id="internship-filter-title"><i class="fa-solid fa-filter" aria-hidden="true"></i> Filters</h3>
+        <label for="internship-profile-filter">Profile
+          <input id="internship-profile-filter" type="search" placeholder="e.g. Marketing" autocomplete="off">
+        </label>
+        <label for="internship-location-filter">Location
+          <select id="internship-location-filter">
+            <option value="">All locations</option>
+          </select>
+        </label>
+        <label for="internship-department-filter">Department
+          <select id="internship-department-filter"><option value="all">All departments</option></select>
+        </label>
+        <label for="internship-duration-filter">Duration
+          <input id="internship-duration-filter" type="search" placeholder="e.g. 3 months" autocomplete="off">
+        </label>
+        <button class="internship-filter-clear" id="clear-internship-filters" type="button">Clear all</button>
+      </aside>
+      <div class="internship-results-panel" role="region" aria-label="Internship listings" tabindex="0">
+        <div class="internship-results-heading">
+          <h3>Internship listings</h3>
+          <p id="internship-result-count" role="status" aria-live="polite"></p>
+        </div>
+        <p class="internship-demo-notice" id="internship-demo-notice" role="status" aria-live="polite" hidden>
+          Demo vacancies are fictional examples for layout preview only; they are not real job openings.
+        </p>
+        <div class="internship-listings" id="internship-listings"></div>
+        <div class="internship-empty-state" id="internship-empty-state" hidden>
+          <h4>No internships are published yet</h4>
+          <p>Check back later, or apply to share your interests with our team.</p>
+          <a class="btn btn-gold" href="apply.html">Apply now</a>
+        </div>
+        <p class="internship-no-results" id="internship-no-results" role="status" hidden>
+          No current listings match these filters. Try changing your search or clear all filters.
+        </p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -253,7 +195,7 @@
         <div class="faq">
           <details><summary>Who can apply for an international internship?</summary><p>Final-year students, recent graduates and young professionals are welcome to apply. Eligibility may vary based on the destination and role.</p></details>
           <details><summary>What countries can I choose from?</summary><p>Our Opportunitiesinclude Germany, the UAE, Singapore, selected GCC countries, and Saudi Arabia. Availability varies by employer and internship date.</p></details>
-          <details><summary>What internship departments are available?</summary><p>Our <a href="#domains">Internship Programs section</a> lists the current office departments. Placement availability depends on your profile, employer selection, and availability.</p></details>
+          <details><summary>What internship departments are available?</summary><p>All 12 configured departments are available in the Department filter above. Published internship listings depend on current verified opportunities.</p></details>
           <details><summary>Do I need previous work experience?</summary><p>Not always. Requirements differ by role and host organization. We assess your profile and will explain the requirements for suitable opportunities.</p></details>
         </div>
       </section>
@@ -323,6 +265,7 @@
 <a href="https://wa.me/918591913634" data-wa class="wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
 <button class="top" id="top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
 <script src="site-config.js"></script>
+<script src="internships-data.js"></script>
 <script src="city-utils.js"></script>
 <script src="script.js"></script>
 </body>

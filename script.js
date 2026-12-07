@@ -372,7 +372,7 @@
     homeDomainChips.replaceChildren(...DOMAIN_DATA.slice(0, 6).map(domain => {
       const link = document.createElement('a');
       link.className = 'home-domain-chip';
-      link.href = `programs.html?domain=${encodeURIComponent(domain.id)}#domains`;
+      link.href = `programs.html?domain=${encodeURIComponent(domain.id)}#internship-search`;
       const icon = document.createElement('i');
       icon.className = domain.icon;
       icon.setAttribute('aria-hidden', 'true');
@@ -612,25 +612,6 @@
     });
   }
 
-  const destinationFilter = $('#program-destination-filter');
-  if (destinationFilter) {
-    DESTINATION_CARD_DATA.forEach(destination => {
-      const option = document.createElement('option');
-      option.value = destination.id;
-      option.textContent = destination.name;
-      destinationFilter.append(option);
-    });
-    destinationFilter.addEventListener('change', () => {
-      const selectedDestination = destinationFilter.value;
-      $$('.program-destinations-grid .destination-tile').forEach(tile => {
-        tile.hidden = selectedDestination !== 'all' && tile.dataset.destinationId !== selectedDestination;
-      });
-      $$('#program-city-groups .city-country-group').forEach(group => {
-        group.hidden = selectedDestination !== 'all' && group.dataset.destinationId !== selectedDestination;
-      });
-    });
-  }
-
   const internshipGrid = $('#internship-program-grid');
   if (internshipGrid) {
     internshipGrid.innerHTML = INTERNSHIP_TIMELINES.map(program => `
@@ -657,127 +638,179 @@
     `).join('');
   }
 
-  const programResults = $('.program-results');
-  if (programResults) {
-    const fieldFilter = $('#program-field-filter');
-    const searchFilter = $('#program-search');
-    const resultCount = $('#program-results-count');
-    const emptyState = $('#program-empty-state');
-    const resetFilters = $('#reset-program-filters');
-    const cards = DOMAIN_DATA.map(domain => {
-      const card = document.createElement('article');
-      card.className = 'program-card department-card';
-      card.dataset.domain = domain.id;
-      const imageContainer = document.createElement('div');
-      imageContainer.className = 'program-card-image';
-      const image = document.createElement('img');
-      image.src = domain.image;
-      image.alt = domain.imageAlt;
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      const category = document.createElement('span');
-      category.className = 'program-category-tag';
-      const icon = document.createElement('i');
-      icon.className = domain.icon;
-      icon.setAttribute('aria-hidden', 'true');
-      category.append(icon, document.createTextNode(` ${domain.name}`));
-      imageContainer.append(image, category);
+  const internshipSearchSection = $('#internship-search');
+  if (internshipSearchSection) {
+    const internshipListings = window.InternAbroadInternships;
+    if (!Array.isArray(internshipListings)) {
+      throw new Error('InternAbroadInternships must be loaded before initializing internship filters.');
+    }
 
-      const copy = document.createElement('div');
-      copy.className = 'program-card-copy';
-      const title = document.createElement('h3');
-      title.textContent = domain.name;
+    const profileFilter = $('#internship-profile-filter', internshipSearchSection);
+    const locationFilter = $('#internship-location-filter', internshipSearchSection);
+    const departmentFilter = $('#internship-department-filter', internshipSearchSection);
+    const durationFilter = $('#internship-duration-filter', internshipSearchSection);
+    const clearFiltersButton = $('#clear-internship-filters', internshipSearchSection);
+    const resultCount = $('#internship-result-count', internshipSearchSection);
+    const demoNotice = $('#internship-demo-notice', internshipSearchSection);
+    const listingsGrid = $('#internship-listings', internshipSearchSection);
+    const emptyState = $('#internship-empty-state', internshipSearchSection);
+    const noResults = $('#internship-no-results', internshipSearchSection);
+
+    departmentFilter.replaceChildren(
+      new Option('All departments', 'all'),
+      ...DOMAIN_DATA.map(domain => new Option(domain.name, domain.name))
+    );
+    const cityUtils = window.InternAbroadCityUtils;
+    if (!cityUtils || typeof cityUtils.getAllCities !== 'function') {
+      throw new Error('InternAbroadCityUtils must be loaded before initializing internship filters.');
+    }
+
+    const locationLookup = new Map();
+    const citiesByCountry = new Map();
+    cityUtils.getAllCities().forEach(city => {
+      if (!citiesByCountry.has(city.country)) {
+        citiesByCountry.set(city.country, []);
+      }
+      citiesByCountry.get(city.country).push(city);
+    });
+
+    locationFilter.replaceChildren(new Option('All locations', ''));
+    citiesByCountry.forEach((cities, country) => {
+      const countrySlug = cityUtils.slugify(country);
+      const group = document.createElement('optgroup');
+      group.label = country;
+      const countryValue = `country:${countrySlug}`;
+      locationLookup.set(countryValue, { country: country });
+      group.append(new Option(`All ${country} locations`, countryValue));
+      cities.forEach(city => {
+        const cityValue = `city:${countrySlug}:${city.slug}`;
+        locationLookup.set(cityValue, { country: country, city: city.name });
+        group.append(new Option(city.name, cityValue));
+      });
+      locationFilter.append(group);
+    });
+
+    const requestedDomain = new URLSearchParams(location.search).get('domain');
+    const requestedDepartment = DOMAIN_DATA.find(domain => domain.id === requestedDomain);
+    departmentFilter.value = requestedDepartment ? requestedDepartment.name : 'all';
+
+    const createInternshipCard = listing => {
+      const card = document.createElement('article');
+      card.className = 'internship-listing-card';
+
+      const header = document.createElement('div');
+      header.className = 'internship-listing-header';
+      const title = document.createElement('h4');
+      title.textContent = listing.title;
+      const department = document.createElement('span');
+      department.className = 'internship-listing-department';
+      department.textContent = listing.department;
+      const badges = document.createElement('div');
+      badges.className = 'internship-listing-badges';
+      badges.append(department);
+      if (listing.isDemo === true) {
+        const demoBadge = document.createElement('span');
+        demoBadge.className = 'internship-listing-demo-badge';
+        demoBadge.textContent = 'Demo';
+        badges.append(demoBadge);
+      }
+      header.append(title, badges);
+
+      const details = document.createElement('dl');
+      details.className = 'internship-listing-details';
+      [
+        ['Location', `${listing.city}, ${listing.country}`, 'fa-location-dot'],
+        ['Duration', listing.duration, 'fa-calendar-days']
+      ].forEach(([label, value, iconClass]) => {
+        const detail = document.createElement('div');
+        const term = document.createElement('dt');
+        term.textContent = label;
+        const description = document.createElement('dd');
+        const icon = document.createElement('i');
+        icon.className = `fa-solid ${iconClass}`;
+        icon.setAttribute('aria-hidden', 'true');
+        description.append(icon, document.createTextNode(` ${value}`));
+        detail.append(term, description);
+        details.append(detail);
+      });
+
       const description = document.createElement('p');
-      description.textContent = domain.description;
-      const responsibilitiesHeading = document.createElement('h4');
-      responsibilitiesHeading.textContent = 'Sample responsibilities';
-      const responsibilities = document.createElement('ul');
-      responsibilities.className = 'department-responsibilities';
-      domain.responsibilities.forEach(responsibility => {
+      description.className = 'internship-listing-description';
+      description.textContent = listing.description;
+
+      const keywords = document.createElement('ul');
+      keywords.className = 'internship-listing-keywords';
+      keywords.setAttribute('aria-label', 'Listing keywords');
+      listing.keywords.forEach(keyword => {
         const item = document.createElement('li');
-        item.textContent = responsibility;
-        responsibilities.append(item);
+        item.textContent = keyword;
+        keywords.append(item);
       });
 
       const footer = document.createElement('div');
-      footer.className = 'program-card-footer';
-      const detailsLink = document.createElement('a');
-      detailsLink.className = 'program-card-details';
-      detailsLink.href = `program-details.html?domain=${encodeURIComponent(domain.id)}`;
-      detailsLink.append(document.createTextNode('Department details '));
-      const arrow = document.createElement('span');
-      arrow.setAttribute('aria-hidden', 'true');
-      arrow.textContent = '→';
-      detailsLink.append(arrow);
+      footer.className = 'internship-listing-footer';
       const applyLink = document.createElement('a');
-      applyLink.className = 'program-card-apply';
-      applyLink.href = `apply.html?domain=${encodeURIComponent(domain.id)}`;
-      applyLink.textContent = 'Apply';
-      footer.append(detailsLink, applyLink);
-      copy.append(title, description, createUnpaidNotice(), responsibilitiesHeading, responsibilities, footer);
-      card.append(imageContainer, copy);
+      applyLink.className = 'btn btn-gold';
+      applyLink.href = listing.applyLink || `apply.html?${new URLSearchParams({
+        country: listing.country,
+        city: listing.city,
+        department: listing.department
+      }).toString()}`;
+      applyLink.textContent = listing.isDemo === true ? 'Preview application' : 'Apply';
+      footer.append(applyLink);
+
+      card.append(header, details, description, keywords, footer);
       return card;
-    });
-
-    DOMAIN_DATA.forEach(domain => {
-      const option = document.createElement('option');
-      option.value = domain.id;
-      option.textContent = domain.name;
-      fieldFilter.append(option);
-    });
-
-    const resultsSection = document.createElement('section');
-    resultsSection.className = 'program-section';
-    const resultsContainer = document.createElement('div');
-    resultsContainer.className = 'container';
-    const sectionHeading = document.createElement('div');
-    sectionHeading.className = 'program-section-heading';
-    const sectionCopy = document.createElement('div');
-    sectionCopy.className = 'program-section-copy';
-    const sectionTitleRow = document.createElement('div');
-    sectionTitleRow.className = 'program-section-title-row';
-    const sectionTitle = document.createElement('h2');
-    sectionTitle.textContent = 'Internship Domains';
-    const departmentCount = document.createElement('span');
-    departmentCount.className = 'program-field-count';
-    departmentCount.textContent = `${DOMAIN_DATA.length} departments`;
-    sectionTitleRow.append(sectionTitle, departmentCount);
-    const sectionIntro = document.createElement('p');
-    sectionIntro.className = 'program-section-intro';
-    sectionIntro.textContent = 'Explore each department, its focus, and examples of supervised responsibilities.';
-    sectionCopy.append(sectionTitleRow, sectionIntro);
-    sectionHeading.append(sectionCopy);
-    const cardGrid = document.createElement('div');
-    cardGrid.className = 'program-card-grid department-card-grid';
-    cardGrid.append(...cards);
-    resultsContainer.append(sectionHeading, resultCount, cardGrid);
-    resultsSection.append(resultsContainer);
-    programResults.replaceChildren(resultsSection);
-
-    const requestedDomain = new URLSearchParams(location.search).get('domain');
-    fieldFilter.value = DOMAIN_DATA.some(domain => domain.id === requestedDomain) ? requestedDomain : 'all';
-    const updateProgramResults = () => {
-      const query = searchFilter.value.trim().toLowerCase();
-      const selectedDomain = fieldFilter.value;
-      let visibleCount = 0;
-      cards.forEach(card => {
-        const matches = (selectedDomain === 'all' || card.dataset.domain === selectedDomain)
-          && (!query || card.textContent.toLowerCase().includes(query));
-        card.hidden = !matches;
-        if (matches) visibleCount++;
-      });
-      resultCount.textContent = `${visibleCount} ${visibleCount === 1 ? 'department' : 'departments'} found`;
-      emptyState.hidden = visibleCount > 0;
     };
 
-    fieldFilter.addEventListener('change', updateProgramResults);
-    searchFilter.addEventListener('input', updateProgramResults);
-    resetFilters.addEventListener('click', () => {
-      fieldFilter.value = 'all';
-      searchFilter.value = '';
-      updateProgramResults();
+    const updateInternshipResults = () => {
+      const profileQuery = profileFilter.value.trim().toLowerCase();
+      const selectedLocation = locationLookup.get(locationFilter.value);
+      const selectedDepartment = departmentFilter.value;
+      const durationQuery = durationFilter.value.trim().toLowerCase();
+      const matchingListings = internshipListings.filter(listing => {
+        const profileText = [listing.title, listing.department, listing.description, ...listing.keywords]
+          .join(' ')
+          .toLowerCase();
+        return (!profileQuery || profileText.includes(profileQuery))
+          && (!selectedLocation || (
+            listing.country.toLowerCase() === selectedLocation.country.toLowerCase()
+            && (!selectedLocation.city || listing.city.toLowerCase() === selectedLocation.city.toLowerCase())
+          ))
+          && (selectedDepartment === 'all' || listing.department === selectedDepartment)
+          && (!durationQuery || listing.duration.toLowerCase().includes(durationQuery));
+      });
+
+      listingsGrid.replaceChildren(...matchingListings.map(createInternshipCard));
+      const realCount = matchingListings.filter(listing => listing.isDemo !== true).length;
+      const demoCount = matchingListings.length - realCount;
+      const countParts = [];
+      if (realCount > 0) {
+        countParts.push(`${realCount} ${realCount === 1 ? 'internship' : 'internships'}`);
+      }
+      if (demoCount > 0) {
+        countParts.push(`${demoCount} ${demoCount === 1 ? 'demo listing' : 'demo listings'}`);
+      }
+      resultCount.textContent = `${countParts.join(' + ') || '0 internships'} found`;
+      demoNotice.hidden = !internshipListings.some(listing => listing.isDemo === true);
+      emptyState.hidden = internshipListings.length > 0;
+      noResults.hidden = internshipListings.length === 0 || matchingListings.length > 0;
+    };
+
+    [profileFilter, durationFilter].forEach(input => {
+      input.addEventListener('input', updateInternshipResults);
     });
-    updateProgramResults();
+    [locationFilter, departmentFilter].forEach(select => {
+      select.addEventListener('change', updateInternshipResults);
+    });
+    clearFiltersButton.addEventListener('click', () => {
+      profileFilter.value = '';
+      locationFilter.value = '';
+      departmentFilter.value = 'all';
+      durationFilter.value = '';
+      updateInternshipResults();
+    });
+    updateInternshipResults();
   }
 
   const programDetailView = $('#program-detail-view');
