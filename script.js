@@ -328,7 +328,7 @@
     }
   ];
 
-  const DESTINATION_CARD_DATA = config.destinations || [];
+  const DESTINATION_CARD_DATA = config.Opportunities|| [];
   const DESTINATION_DETAILS = Object.fromEntries(DESTINATION_CARD_DATA.map(destination => [destination.id, destination]));
   const getDestinationCities = destination => destination.countries
     ? destination.countries.flatMap(country => country.cities.map(city => city.name))
