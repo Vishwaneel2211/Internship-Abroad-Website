@@ -477,11 +477,12 @@
       destinationLink.setAttribute('aria-label', `Explore ${destination.name}`);
       const image = document.createElement('img');
       image.className = 'destination-tile-image';
-      image.src = destination.image;
-      image.alt = destination.imageAlt;
+      const opportunityImage = destination.opportunityImage;
+      image.src = opportunityImage || destination.image;
+      image.alt = opportunityImage ? destination.opportunityImageAlt : destination.imageAlt;
       image.loading = 'lazy';
       image.decoding = 'async';
-      image.dataset.photoSource = destination.photoSource;
+      if (!opportunityImage) image.dataset.photoSource = destination.photoSource;
       const content = document.createElement('div');
       content.className = 'destination-tile-content';
       const title = document.createElement('h2');

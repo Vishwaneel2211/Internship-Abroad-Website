@@ -157,6 +157,8 @@ window.InternAbroadConfig = Object.freeze({
       why: 'Explore a wide range of established industries and structured professional environments. Build experience working with international teams in a major European economy.',
       image: 'assets/images/destinations/germany-berlin.webp',
       imageAlt: 'Berlin skyline at night with city buildings illuminated',
+      opportunityImage: 'assets/images/opportunities/germany.webp',
+      opportunityImageAlt: 'Professional working on a laptop with Berlin’s Brandenburg Gate and the German flag in the background',
       photoSource: 'https://www.pexels.com/photo/panoramic-view-of-downtown-of-berlin-germany-by-night-13009490/',
       cities: [
         {
@@ -188,6 +190,8 @@ window.InternAbroadConfig = Object.freeze({
       why: 'Gain exposure to a diverse, internationally connected business hub. Explore opportunities across a broad mix of sectors and professional teams.',
       image: 'assets/images/destinations/uae-dubai.webp',
       imageAlt: 'Dubai Marina skyline illuminated beside the waterfront at night',
+      opportunityImage: 'assets/images/opportunities/dubai.webp',
+      opportunityImageAlt: 'Professionals collaborating around a laptop in a Dubai office with the UAE flag in the background',
       photoSource: 'https://www.pexels.com/photo/vibrant-dubai-marina-skyline-at-night-30554306/',
       cities: [
         {
@@ -231,6 +235,8 @@ window.InternAbroadConfig = Object.freeze({
       why: 'Experience a globally connected centre for business, technology and trade. Work alongside teams shaped by a mix of regional and international perspectives.',
       image: 'assets/images/destinations/singapore-skyline.webp',
       imageAlt: 'Singapore skyline and Singapore Flyer beside the waterfront',
+      opportunityImage: 'assets/images/opportunities/singapore.webp',
+      opportunityImageAlt: 'Professional working on a laptop overlooking Singapore’s skyline and flag',
       photoSource: 'https://www.pexels.com/photo/downtown-with-singapore-flyer-16132156/',
       cities: [
         {
@@ -260,6 +266,8 @@ window.InternAbroadConfig = Object.freeze({
       why: 'Explore fast-developing markets and a range of regional industries. Build cross-cultural experience in workplaces connected to international business.',
       image: 'assets/images/destinations/gcc-doha.webp',
       imageAlt: 'Doha skyline stretching along the waterfront at dusk',
+      opportunityImage: 'assets/images/opportunities/gcc.webp',
+      opportunityImageAlt: 'Professionals collaborating around a laptop in a Gulf office with a GCC flag in the background',
       photoSource: 'https://www.pexels.com/photo/doha-downtown-at-waterfront-19748320/',
       countries: [
         {
@@ -315,6 +323,8 @@ window.InternAbroadConfig = Object.freeze({
       why: 'Explore opportunities in a changing regional economy and gain exposure to professional teams in Saudi Arabia’s Eastern Province.',
       image: 'assets/images/destinations/gcc-riyadh-kingdom-centre.webp',
       imageAlt: 'Saudi city skyline illuminated at night',
+      opportunityImage: 'assets/images/opportunities/saudi.webp',
+      opportunityImageAlt: 'Colleagues reviewing a laptop in an office overlooking Riyadh, with the Saudi flag in the background',
       photoSource: 'https://www.pexels.com/photo/view-of-illuminated-kingdom-centre-riyadh-saudi-arabia-35761/',
       cities: [
         {
