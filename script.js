@@ -24,10 +24,6 @@
   $$('[data-unpaid-faq-answer]').forEach(element => {
     element.textContent = `No, ${registrationFee.unpaidText.toLowerCase()}`;
   });
-  $$('[data-unpaid-notice]').forEach(element => {
-    const text = $('.unpaid-notice-text', element);
-    if (text) text.textContent = registrationFee.unpaidText;
-  });
   $$('[data-placement-disclaimer]').forEach(element => {
     element.textContent = registrationFee.placementText;
   });
@@ -53,19 +49,6 @@
   };
   renderFeeList('[data-fee-covers]', registrationFee.covers);
   renderFeeList('[data-fee-not-included]', registrationFee.notIncluded);
-  const createUnpaidNotice = () => {
-    const notice = document.createElement('p');
-    notice.className = 'unpaid-notice';
-    const icon = document.createElement('i');
-    icon.className = 'fa-solid fa-circle-info';
-    icon.setAttribute('aria-hidden', 'true');
-    const text = document.createElement('span');
-    text.className = 'unpaid-notice-text';
-    text.textContent = registrationFee.unpaidText;
-    notice.append(icon, text);
-    return notice;
-  };
-
   // TODO: Replace these destination-page placeholders with verified content before publishing.
   const createDestinationPlaceholderContent = name => ({
     overview: `Placeholder: Add a verified overview of internship opportunities in ${name}.`,
@@ -297,7 +280,7 @@
   // TODO: Replace these placeholder figures with verified real figures before publishing.
   const STATS = [
     { label: 'Students Supported', value: 120, suffix: '+' },
-    { label: 'Destinations', value: 5, suffix: '' },
+    { label: 'Destinations', value: 7, suffix: '' },
     { label: 'Departments', value: DOMAIN_DATA.length, suffix: '' },
     { label: 'Partner Employers', value: 50, suffix: '+' }
   ];
@@ -570,7 +553,14 @@
       };
       if (destination.countries) {
         cityGroupsContainer.classList.add('city-country-grid');
-        destination.countries.forEach(country => {
+        const selectedCountry = destinationPage.dataset.destinationCountry;
+        const countries = selectedCountry
+          ? destination.countries.filter(country => country.name === selectedCountry)
+          : destination.countries;
+        if (selectedCountry && countries.length === 0) {
+          throw new Error(`Destination page is missing country "${selectedCountry}".`);
+        }
+        countries.forEach(country => {
           appendCountryGroup(country.name, country.flag, country.cities);
         });
       } else {
@@ -617,7 +607,6 @@
     internshipGrid.innerHTML = INTERNSHIP_TIMELINES.map(program => `
       <article class="card internship-card">
         <h3>${program.name}</h3>
-        <p class="unpaid-notice"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span class="unpaid-notice-text">${registrationFee.unpaidText}</span></p>
         <dl class="internship-details">
           <div><dt>Duration</dt><dd>${program.duration}</dd></div>
           <div><dt>Intake months</dt><dd>${program.intakes}</dd></div>
@@ -873,11 +862,10 @@
         category.textContent = 'INTERNSHIP DEPARTMENT';
         const title = document.createElement('h3');
         title.textContent = relatedDomain.name;
-        const unpaidNotice = createUnpaidNotice();
         const action = document.createElement('span');
         action.className = 'program-related-action';
         action.textContent = 'View department →';
-        link.append(relatedImage, category, title, unpaidNotice, action);
+        link.append(relatedImage, category, title, action);
         card.append(link);
         return card;
       }));
@@ -995,6 +983,100 @@
 
   /* ---- Mobile menu ---- */
   const burger = $('#burger'), menu = $('#menu');
+  const opportunityLink = menu && $('a[href="destinations.html"]', menu);
+  if (opportunityLink) {
+    const dropdown = document.createElement('div');
+    dropdown.className = 'nav-dropdown';
+
+    const link = opportunityLink.cloneNode(true);
+    link.classList.add('nav-dropdown-link');
+
+    const toggle = document.createElement('button');
+    toggle.className = 'nav-dropdown-toggle';
+    toggle.type = 'button';
+    toggle.setAttribute('aria-label', 'Show opportunity locations');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', 'opportunity-location-menu');
+    const toggleIcon = document.createElement('i');
+    toggleIcon.className = 'fa-solid fa-chevron-down';
+    toggleIcon.setAttribute('aria-hidden', 'true');
+    toggle.append(toggleIcon);
+
+    const dropdownMenu = document.createElement('div');
+    dropdownMenu.className = 'nav-dropdown-menu';
+    dropdownMenu.id = 'opportunity-location-menu';
+    dropdownMenu.setAttribute('aria-label', 'Opportunity locations by region');
+
+    const locationGroups = [
+      { name: 'Asia', destinations: ['singapore'] },
+      { name: 'Europe', destinations: ['germany'] },
+      { name: 'Middle East', destinations: ['uae', 'gcc', 'saudi-arabia'] }
+    ];
+    const gccCountryPages = {
+      Oman: 'destination-oman.html',
+      Qatar: 'destination-qatar.html',
+      Kuwait: 'destination-kuwait.html'
+    };
+
+    locationGroups.forEach(group => {
+      const region = document.createElement('section');
+      region.className = 'nav-dropdown-region';
+      const heading = document.createElement('h3');
+      heading.textContent = group.name;
+      const locations = document.createElement('div');
+      locations.className = 'nav-dropdown-locations';
+
+      group.destinations.forEach(destinationId => {
+        const destination = DESTINATION_CARD_DATA.find(item => item.id === destinationId);
+        if (!destination) {
+          throw new Error(`Opportunity navigation is missing destination "${destinationId}".`);
+        }
+        getDestinationCities(destination).forEach(city => {
+          const cityLink = document.createElement('a');
+          cityLink.href = destination.id === 'gcc'
+            ? gccCountryPages[city.country]
+            : destination.href;
+          if (!cityLink.href) {
+            throw new Error(`Opportunity navigation is missing a country page for "${city.country}".`);
+          }
+          cityLink.textContent = city.name === 'Kuwait City' ? 'Kuwait' : city.name;
+          locations.append(cityLink);
+        });
+      });
+
+      region.append(heading, locations);
+      dropdownMenu.append(region);
+    });
+
+    const allLocationsLink = document.createElement('a');
+    allLocationsLink.className = 'nav-dropdown-all';
+    allLocationsLink.href = opportunityLink.href;
+    allLocationsLink.textContent = 'Browse all opportunities';
+    dropdownMenu.append(allLocationsLink);
+    dropdown.append(link, toggle, dropdownMenu);
+    opportunityLink.replaceWith(dropdown);
+
+    const setDropdownOpen = open => {
+      dropdown.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Hide opportunity locations' : 'Show opportunity locations');
+    };
+    toggle.addEventListener('click', () => {
+      setDropdownOpen(!dropdown.classList.contains('is-open'));
+    });
+    document.addEventListener('click', event => {
+      if (!dropdown.contains(event.target)) {
+        setDropdownOpen(false);
+      }
+    });
+    dropdown.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        setDropdownOpen(false);
+        toggle.focus();
+      }
+    });
+  }
+
   const setMenu = open => {
     menu.classList.toggle('open', open);
     burger.setAttribute('aria-expanded', open);
