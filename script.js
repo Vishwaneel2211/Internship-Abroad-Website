@@ -949,7 +949,7 @@
   if (navIn && !$('.nav-tools')) {
     const tools = document.createElement('div');
     tools.className = 'nav-tools';
-    tools.innerHTML = '<a href="destinations.html" aria-label="Search destinations"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></a><a href="programs.html" aria-label="Saved internship programs"><i class="fa-regular fa-heart" aria-hidden="true"></i></a>';
+    tools.innerHTML = '<a href="destinations.html" aria-label="Search opportunities"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></a><a href="programs.html" aria-label="Saved internship programs"><i class="fa-regular fa-heart" aria-hidden="true"></i></a>';
     navIn.appendChild(tools);
   }
 
