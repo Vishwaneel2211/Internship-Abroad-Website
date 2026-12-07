@@ -328,17 +328,22 @@
     }
   ];
 
-  const DESTINATION_CARD_DATA = config.Opportunities|| [];
+  const DESTINATION_CARD_DATA = config.destinations || [];
   const DESTINATION_DETAILS = Object.fromEntries(DESTINATION_CARD_DATA.map(destination => [destination.id, destination]));
   const getDestinationCities = destination => destination.countries
-    ? destination.countries.flatMap(country => country.cities.map(city => city.name))
-    : (destination.cities || []).map(city => city.name);
-  const createCityCard = city => {
-    const card = document.createElement('article');
+    ? destination.countries.flatMap(country => country.cities.map(city => ({ ...city, country: country.name })))
+    : (destination.cities || []).map(city => ({ ...city, country: destination.formCountry || destination.name }));
+  const getCityPageHref = city => `city.html?city=${encodeURIComponent(window.InternAbroadCityUtils.slugify(city.name))}`;
+  const createCityCard = (city, linkToCity = false) => {
+    const card = document.createElement(linkToCity ? 'a' : 'article');
     card.className = 'city-card';
+    if (linkToCity) {
+      card.href = getCityPageHref(city);
+      card.setAttribute('aria-label', `View internships in ${city.name}`);
+    }
     const image = document.createElement('img');
     image.src = city.image;
-    image.alt = city.imageAlt;
+    image.alt = city.imageAlt || city.name;
     image.loading = 'lazy';
     image.decoding = 'async';
     const content = document.createElement('div');
@@ -348,6 +353,16 @@
     const description = document.createElement('p');
     description.textContent = city.description;
     content.append(title, description);
+    if (linkToCity) {
+      const action = document.createElement('span');
+      action.className = 'city-card-link';
+      action.textContent = 'View internships';
+      const arrow = document.createElement('i');
+      arrow.className = 'fa-solid fa-arrow-right';
+      arrow.setAttribute('aria-hidden', 'true');
+      action.append(arrow);
+      content.append(action);
+    }
     card.append(image, content);
     return card;
   };
@@ -453,10 +468,13 @@
   const overviewGrid = $('#destinations-overview-grid');
   if (overviewGrid) {
     overviewGrid.replaceChildren(...DESTINATION_CARD_DATA.map(destination => {
-      const link = document.createElement('a');
-      link.className = 'destination-tile';
-      link.href = destination.href;
-      link.dataset.destinationId = destination.id;
+      const tile = document.createElement('article');
+      tile.className = 'destination-tile';
+      tile.dataset.destinationId = destination.id;
+      const destinationLink = document.createElement('a');
+      destinationLink.className = 'destination-tile-overlay-link';
+      destinationLink.href = destination.href;
+      destinationLink.setAttribute('aria-label', `Explore ${destination.name}`);
       const image = document.createElement('img');
       image.className = 'destination-tile-image';
       image.src = destination.image;
@@ -490,22 +508,35 @@
       description.textContent = destination.description;
       const tags = document.createElement('ul');
       tags.className = 'destination-tile-tags';
-      tags.setAttribute('aria-label', 'Cities');
+      tags.setAttribute('aria-label', `Cities in ${destination.name}`);
       getDestinationCities(destination).forEach(city => {
         const item = document.createElement('li');
-        item.textContent = city;
+        const cityLink = document.createElement('a');
+        cityLink.className = 'destination-tile-city-link';
+        cityLink.href = getCityPageHref(city);
+        const icon = document.createElement('i');
+        icon.className = 'fa-solid fa-location-dot';
+        icon.setAttribute('aria-hidden', 'true');
+        const name = document.createElement('span');
+        name.textContent = city.name;
+        const action = document.createElement('span');
+        action.className = 'destination-tile-city-action';
+        action.textContent = 'View internships';
+        cityLink.append(icon, name, action);
+        item.append(cityLink);
         tags.append(item);
       });
-      const action = document.createElement('span');
+      const action = document.createElement('a');
       action.className = 'destination-tile-action btn btn-ghost sm';
+      action.href = destination.href;
       action.append(document.createTextNode(`View ${destination.name} `));
       const arrow = document.createElement('i');
       arrow.className = 'fa-solid fa-arrow-right';
       arrow.setAttribute('aria-hidden', 'true');
       action.append(arrow);
       content.append(title, description, tags, action);
-      link.append(image, content);
-      return link;
+      tile.append(image, destinationLink, content);
+      return tile;
     }));
   }
 
@@ -514,31 +545,36 @@
     const destination = DESTINATION_DETAILS[destinationPage.dataset.destinationPage];
     const cityGroupsContainer = $('[data-city-groups]', destinationPage);
     if (destination && cityGroupsContainer) {
-      const appendCityCard = (container, city) => container.append(createCityCard(city));
-      if (destination.countries) {
-        cityGroupsContainer.classList.add('city-country-grid');
-        destination.countries.forEach(country => {
-          const group = document.createElement('section');
-          group.className = 'city-country-group';
-          const heading = document.createElement('h3');
-          heading.className = 'city-country-heading';
+      const appendCityCard = (container, city) => container.append(createCityCard(city, true));
+      const appendCountryGroup = (name, flagImage, cities) => {
+        const group = document.createElement('section');
+        group.className = 'city-country-group';
+        group.id = window.InternAbroadCityUtils.slugify(name);
+        const heading = document.createElement('h3');
+        heading.className = 'city-country-heading';
+        if (flagImage) {
           const flag = document.createElement('img');
-          flag.src = country.flag;
+          flag.src = flagImage;
           flag.alt = '';
           flag.loading = 'lazy';
           flag.decoding = 'async';
-          heading.append(flag, document.createTextNode(country.name));
-          const grid = document.createElement('div');
-          grid.className = 'city-card-grid';
-          country.cities.forEach(city => appendCityCard(grid, city));
-          group.append(heading, grid);
-          cityGroupsContainer.append(group);
-        });
-      } else {
+          heading.append(flag);
+        }
+        heading.append(document.createTextNode(name));
         const grid = document.createElement('div');
         grid.className = 'city-card-grid';
-        destination.cities.forEach(city => appendCityCard(grid, city));
-        cityGroupsContainer.append(grid);
+        cities.forEach(city => appendCityCard(grid, city));
+        group.append(heading, grid);
+        cityGroupsContainer.append(group);
+      };
+      if (destination.countries) {
+        cityGroupsContainer.classList.add('city-country-grid');
+        destination.countries.forEach(country => {
+          appendCountryGroup(country.name, country.flag, country.cities);
+        });
+      } else {
+        const flag = destination.flags && destination.flags[0] ? destination.flags[0].image : '';
+        appendCountryGroup(destination.formCountry || destination.name, flag, destination.cities || []);
       }
     }
   }
@@ -1176,15 +1212,59 @@
     });
 
     const params = new URLSearchParams(location.search);
-    const pick = (select, wanted) => {
-      if (!select || !wanted) return;
-      const option = [...select.options].find(item => item.value === wanted || item.text === wanted || item.text.startsWith(wanted));
-      if (option) select.value = option.value;
-    };
-    pick($('#country'), params.get('country'));
-    updateCityOptions();
-    const requestedDomain = params.get('domain');
-    pick(domainSelect, requestedDomain);
+    const normalizeOptionText = value => String(value || '').trim().toLowerCase();
+    const requestedCountry = params.get('country');
+    const countryDestination = DESTINATION_CARD_DATA.find(destination =>
+      normalizeOptionText(destination.formCountry) === normalizeOptionText(requestedCountry)
+      || (destination.countries || []).some(country =>
+        normalizeOptionText(country.name) === normalizeOptionText(requestedCountry)
+      )
+    );
+    const countryValue = countryDestination ? countryDestination.formCountry : requestedCountry;
+    const countryOption = countrySelect && [...countrySelect.options].find(option =>
+      normalizeOptionText(option.value) === normalizeOptionText(countryValue)
+      || normalizeOptionText(option.textContent) === normalizeOptionText(countryValue)
+    );
+
+    if (countryOption) {
+      countrySelect.value = countryOption.value;
+      countrySelect.dispatchEvent(new Event('change', { bubbles: true }));
+
+      const requestedCity = params.get('city');
+      if (requestedCity && citySelect) {
+        const requestedCityName = normalizeOptionText(requestedCity).replace(/\s+\([^)]*\)$/, '');
+        const requestedGccCountry = countryDestination && countryDestination.countries
+          ? countryDestination.countries.find(country =>
+            normalizeOptionText(country.name) === normalizeOptionText(requestedCountry)
+          )
+          : null;
+        const cityOption = [...citySelect.options].find(option => {
+          const optionValue = normalizeOptionText(option.value);
+          const optionCityName = optionValue.replace(/\s+\([^)]*\)$/, '');
+          const matchesCity = optionValue === normalizeOptionText(requestedCity)
+            || optionCityName === requestedCityName;
+          const matchesCountry = !requestedGccCountry
+            || optionValue.endsWith(' (' + normalizeOptionText(requestedGccCountry.name) + ')');
+          return matchesCity && matchesCountry;
+        });
+
+        if (cityOption) {
+          citySelect.value = cityOption.value;
+          citySelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    } else {
+      updateCityOptions();
+    }
+
+    const requestedDepartment = params.get('department') || params.get('domain');
+    if (domainSelect && requestedDepartment) {
+      const matchingDepartment = [...domainSelect.options].find(option =>
+        normalizeOptionText(option.value) === normalizeOptionText(requestedDepartment)
+        || normalizeOptionText(option.textContent) === normalizeOptionText(requestedDepartment)
+      );
+      if (matchingDepartment) domainSelect.value = matchingDepartment.value;
+    }
   }
 
   /* ---- Scroll progress bar + hero rings parallax ---- */

@@ -23,18 +23,22 @@
     return today.getFullYear() - year - (today.getMonth() < month - 1 || (today.getMonth() === month - 1 && today.getDate() < day) ? 1 : 0);
   };
   const updateAge = () => {
-    const age = calculateAge(dob.value);
-    ageValue.value = age === null ? '' : String(age);
-    ageDisplay.textContent = age === null ? '' : `Age: ${age}`;
+    const age = calculateAge(dob ? dob.value : '');
+    if (ageValue) ageValue.value = age === null ? '' : String(age);
+    if (ageDisplay) ageDisplay.textContent = age === null ? '' : `Age: ${age}`;
   };
-  dob.max = localDateValue(new Date());
-  dob.addEventListener('input', updateAge);
-  dob.addEventListener('change', updateAge);
-  form.addEventListener('reset', () => setTimeout(updateAge, 0));
-  updateAge();
-  const updateCountryCodeDisplay = () => { countryCodeDisplay.textContent = countryCode.value; };
-  countryCode.addEventListener('change', updateCountryCodeDisplay);
-  form.addEventListener('reset', () => setTimeout(updateCountryCodeDisplay, 0));
+  if (dob) {
+    dob.max = localDateValue(new Date());
+    dob.addEventListener('input', updateAge);
+    dob.addEventListener('change', updateAge);
+    form.addEventListener('reset', () => setTimeout(updateAge, 0));
+    updateAge();
+  }
+  const updateCountryCodeDisplay = () => {
+    if (countryCodeDisplay && countryCode) countryCodeDisplay.textContent = countryCode.value;
+  };
+  if (countryCode) countryCode.addEventListener('change', updateCountryCodeDisplay);
+  if (countryCodeDisplay) form.addEventListener('reset', () => setTimeout(updateCountryCodeDisplay, 0));
   updateCountryCodeDisplay();
 
   const headers = (extra = {}) => {

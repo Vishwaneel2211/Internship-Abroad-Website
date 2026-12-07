@@ -1035,3 +1035,84 @@ body.about-in-view .wa,body.about-in-view .top{visibility:hidden;pointer-events:
   .destination-final-cta-inner{padding:56px 16px}
   .destination-final-cta-actions{width:100%;flex-direction:column}
 }
+
+/* ===== City internship page ===== */
+.city-page main{padding-top:var(--fixed-header-height)}
+.city-page-hero{position:relative;overflow:hidden;padding:44px 0 64px;background:linear-gradient(120deg,var(--navy),var(--blue));color:var(--white)}
+.city-page-hero-inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);align-items:center;gap:48px}
+.city-page-hero-copy{min-width:0}
+.city-page-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 24px;color:var(--white);font-size:.88rem}
+.city-page-crumb a{color:var(--gold);font-weight:800}
+.city-page-country{margin:0 0 8px;color:var(--gold);font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.city-page-hero h1{margin:0;color:var(--white);font-size:clamp(2.5rem,5vw,4rem)}
+.city-page-description{max-width:680px;margin:18px 0 0;color:var(--white);font-size:1.04rem;line-height:1.7}
+.city-page-image-wrap{overflow:hidden;aspect-ratio:4/3;border:1px solid var(--white);border-radius:var(--r);box-shadow:var(--shadow)}
+.city-page-image-wrap img{width:100%;height:100%;object-fit:cover}
+.city-results-section{padding:64px 0 80px;background:var(--white)}
+.city-results-heading{margin-bottom:24px}
+.city-results-heading h2{margin:0 0 8px}
+.city-results-heading p{color:var(--text);font-size:.94rem}
+.city-filter-controls{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,1fr) auto;align-items:end;gap:16px;padding:20px;border:1px solid var(--bg);border-radius:var(--r);background:var(--bg)}
+.city-filter-controls .program-filter-field{font-size:.82rem}
+.city-filter-controls .program-filter-field input,.city-filter-controls .program-filter-field select{min-height:48px;font:500 .96rem var(--font)}
+.city-clear-button{min-height:48px}
+.city-results-count{padding:20px 0 14px;color:var(--navy)}
+.city-listings-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.city-listing-card{height:100%}
+.city-listing-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+.city-listing-card .program-card-copy>p{min-height:0}
+.city-listing-card .program-card-footer{justify-content:flex-end}
+.city-empty-state,.city-no-results{margin-top:20px;padding:28px;border:1px solid var(--bg);border-radius:var(--r);background:var(--bg);color:var(--text);text-align:center}
+.city-empty-state p{margin:0 0 16px}
+.city-empty-state .btn{width:auto}
+.city-not-found{min-height:48vh;padding-top:72px;padding-bottom:72px}
+.city-not-found h1{margin:0 0 16px;color:var(--navy)}
+.city-not-found p{margin:0 0 24px;color:var(--text)}
+.city-not-found .btn{width:auto}
+.city-home-link{display:inline-block;margin-left:16px;color:var(--blue);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.city-page [hidden]{display:none!important}
+@media(max-width:960px){
+  .city-page-hero-inner{grid-template-columns:minmax(0,1fr) minmax(240px,.8fr);gap:28px}
+  .city-listings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:767px){
+  .city-page-hero{padding:32px 0 48px}
+  .city-page-hero-inner{grid-template-columns:1fr}
+  .city-page-image-wrap{max-height:360px;aspect-ratio:16/9}
+  .city-filter-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .city-search-field{grid-column:1/-1}
+  .city-clear-button{justify-self:start}
+  .city-results-section{padding:48px 0 60px}
+}
+@media(max-width:560px){
+  .city-page-crumb{margin-bottom:18px;font-size:.78rem}
+  .city-page-hero h1{font-size:2.5rem}
+  .city-listings-grid{grid-template-columns:minmax(0,1fr)}
+  .city-filter-controls{grid-template-columns:minmax(0,1fr);padding:16px}
+  .city-search-field{grid-column:auto}
+  .city-clear-button{width:100%}
+  .city-empty-state,.city-no-results{padding:22px 18px}
+  .city-empty-state .btn,.city-not-found .btn{width:100%}
+  .city-home-link{display:block;margin:16px 0 0;text-align:center}
+}
+
+/* ===== Destination city links ===== */
+.destination-tile-overlay-link{position:absolute;inset:0;z-index:1}
+.destination-tile-overlay-link:focus-visible{outline:3px solid var(--gold);outline-offset:-6px}
+.destination-tile-content{pointer-events:none}
+.destination-tile-content a{position:relative;z-index:2;pointer-events:auto}
+.destination-tile:focus-within{transform:translateY(-6px);box-shadow:0 22px 42px rgba(16,42,67,.28)}
+.destination-tile-city-link{display:grid;grid-template-columns:14px minmax(0,1fr);align-items:center;gap:4px 7px;color:var(--white);text-decoration:none}
+.destination-tile-tags{gap:6px;margin:12px 0 14px}
+.destination-tile-tags li{min-width:0;flex:1 1 calc(50% - 6px);padding:4px 7px}
+.destination-tile-city-link>i{grid-row:1/3;color:var(--gold);font-size:.72rem}
+.destination-tile-city-action{grid-column:2;color:var(--gold);font-size:.6rem;font-weight:800;line-height:1.2}
+.destination-tile-city-link:hover .destination-tile-city-action,.destination-tile-city-link:focus-visible .destination-tile-city-action{text-decoration:underline;text-underline-offset:2px}
+.destination-tile-city-link:focus-visible{border-radius:4px;outline:2px solid var(--gold);outline-offset:3px}
+.destination-tile-action:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.city-card{display:block;color:var(--text);text-decoration:none;transition:transform .25s,box-shadow .25s}
+.city-card[href]:hover,.city-card[href]:focus-visible{transform:translateY(-4px);box-shadow:var(--shadow)}
+.city-card[href]:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.city-card-link{display:inline-flex;align-items:center;gap:8px;margin-top:12px;color:var(--blue);font-size:.85rem;font-weight:800}
+.city-card-link i{color:var(--gold);transition:transform .2s}
+.city-card[href]:hover .city-card-link i,.city-card[href]:focus-visible .city-card-link i{transform:translateX(4px)}

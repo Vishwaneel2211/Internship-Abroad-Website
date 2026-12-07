@@ -25,7 +25,17 @@
     const wrap = document.createElement('div'); wrap.className = 'combo';
     const input = document.createElement('input');
     Object.assign(input, { type: 'text', id: 'domainInput', name: 'domain', className: sel.className, required: true, maxLength: 100, autocomplete: 'off', placeholder: 'Type or choose a department' });
-    input.value = sel.value || '';                       // keep a department pre-selected by a link, if any
+    input.value = sel.value || '';
+    const params = new URLSearchParams(location.search);
+    const requestedDepartment = params.get('department') || params.get('domain');
+    if (requestedDepartment && requestedDepartment.trim()) {
+      const requestedName = requestedDepartment.trim().toLowerCase();
+      const matchingDepartment = [...sel.options].find(option =>
+        option.value.trim().toLowerCase() === requestedName
+        || option.textContent.trim().toLowerCase() === requestedName
+      );
+      input.value = matchingDepartment ? matchingDepartment.textContent.trim() : requestedDepartment.trim();
+    }
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', 'list');
     input.setAttribute('aria-expanded', 'false');
