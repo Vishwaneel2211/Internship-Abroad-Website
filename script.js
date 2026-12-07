@@ -995,6 +995,55 @@
 
   /* ---- Mobile menu ---- */
   const burger = $('#burger'), menu = $('#menu');
+  if (menu) {
+    const opportunityLink = $('a[href="destinations.html"]', menu);
+    if (opportunityLink) {
+      const regions = [
+        { name: 'Asia', cities: [{ name: 'Singapore', href: 'city.html?city=singapore' }] },
+        { name: 'Europe', cities: [
+          { name: 'Berlin', href: 'city.html?city=berlin' },
+          { name: 'Hamburg', href: 'city.html?city=hamburg' }
+        ] },
+        { name: 'Middle East', cities: [
+          { name: 'Dubai', href: 'city.html?city=dubai' },
+          { name: 'Abu Dhabi', href: 'city.html?city=abu-dhabi' },
+          { name: 'Amman', href: 'destinations.html' },
+          { name: 'Sharjah', href: 'city.html?city=sharjah' },
+          { name: 'Muscat', href: 'city.html?city=muscat' },
+          { name: 'Doha', href: 'city.html?city=doha' },
+          { name: 'Kuwait', href: 'city.html?city=kuwait-city' },
+          { name: 'Dammam', href: 'city.html?city=dammam' }
+        ] }
+      ];
+      const dropdown = document.createElement('div');
+      dropdown.className = 'nav-dropdown';
+      opportunityLink.classList.add('nav-dropdown-trigger');
+      const arrow = document.createElement('i');
+      arrow.className = 'fa-solid fa-chevron-down';
+      arrow.setAttribute('aria-hidden', 'true');
+      opportunityLink.append(arrow);
+      opportunityLink.parentNode.insertBefore(dropdown, opportunityLink);
+      dropdown.append(opportunityLink);
+
+      const panel = document.createElement('div');
+      panel.className = 'nav-dropdown-panel';
+      regions.forEach(region => {
+        const group = document.createElement('section');
+        group.className = 'nav-dropdown-region';
+        const heading = document.createElement('h2');
+        heading.textContent = region.name;
+        group.append(heading);
+        region.cities.forEach(city => {
+          const link = document.createElement('a');
+          link.href = city.href;
+          link.textContent = city.name;
+          group.append(link);
+        });
+        panel.append(group);
+      });
+      dropdown.append(panel);
+    }
+  }
   const setMenu = open => {
     menu.classList.toggle('open', open);
     burger.setAttribute('aria-expanded', open);
