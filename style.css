@@ -468,7 +468,9 @@ h2.center::after,.split h2::after{content:"";display:block;width:64px;height:4px
 #about .about-image-badge i{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:var(--grad);color:#fff;font-size:.95rem}
 #about .about-content{grid-area:content;text-align:left}
 #about .about-content h2::after{width:56px;margin-left:0;margin-right:0}
-#about .about-intro{max-width:540px;margin:0 0 1.25rem;color:#52657a}
+#about .about-intro{max-width:540px;margin:0 0 1.25rem;color:var(--text)}
+#about .about-content>p{font-size:1.1rem;line-height:1.75}
+#about .about-content>p:not(.about-intro){margin-top:1.25rem}
 #how{background:linear-gradient(180deg,#fff,var(--bg))}
 /* cards */
 .card{position:relative;overflow:hidden;border:1px solid rgba(37,99,235,.1)}
