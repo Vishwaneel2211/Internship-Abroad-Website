@@ -562,13 +562,8 @@ h2.center::after,.split h2::after{content:"";display:block;width:64px;height:4px
 .registration-fee-followup{padding:1.25rem 1.75rem;background:#f7f9fc;border-top:1px solid #e2e8f0}
 .registration-fee-followup p{margin:0 0 .65rem;color:#52657a;line-height:1.6}
 .registration-fee-followup a,.registration-fee-link{color:var(--blue);font-weight:800;text-decoration:underline;text-underline-offset:3px}
-.unpaid-notice{display:flex;align-items:flex-start;gap:.5rem;width:fit-content;margin:.65rem 0;padding:.55rem .75rem;border:1px solid #f1d28d;border-radius:10px;background:#fff8e6;color:#735400;font-size:.84rem;font-weight:800;line-height:1.45}
-.unpaid-notice i{flex:0 0 auto;margin-top:.12rem;color:#a87900}
-.program-card-copy .unpaid-notice{margin:.25rem 0 1rem}
-.internship-card .unpaid-notice{margin:.2rem 0 .9rem}
 .placement-disclaimer{margin:.55rem 0;color:#52657a;font-size:.88rem;line-height:1.5}
 .registration-fee-highlight .placement-disclaimer{color:#e2e8f0}
-.program-detail-hero-copy .unpaid-notice{margin:.75rem 0}
 .program-detail-hero-copy .placement-disclaimer{color:#dbe5f0}
 .registration-fee-link{display:inline-block;margin:.15rem 0 .5rem}
 @media(max-width:560px){.registration-fee-details{grid-template-columns:1fr;padding:1.25rem}.registration-fee-highlight{padding:1.35rem}.registration-fee-followup{padding:1.15rem 1.25rem}}
@@ -585,9 +580,9 @@ a.card{color:inherit;display:block}
 .page-hero{position:relative;min-height:58vh;display:flex;align-items:flex-end;padding:8.5rem 0 3.5rem;color:#e2e8f0;background:radial-gradient(circle at 18% 25%,#2563EB 0,transparent 42%),linear-gradient(135deg,#091a2b,#102A43 58%,#1b4aa8)}
 .page-hero .container{position:relative;z-index:2}
 .page-hero p{max-width:680px;font-size:1.08rem;margin:0 0 1.4rem}
-.destination-hero{height:480px;min-height:480px;margin-top:128px;align-items:center;padding:24px 0 32px;overflow:hidden;isolation:isolate;color:#fff;clip-path:polygon(0 0,100% 0,100% calc(100% - 32px),0 100%)}
+.destination-hero{height:auto;min-height:500px;margin-top:128px;align-items:center;padding:32px 0 48px;overflow:hidden;isolation:isolate;color:#fff;clip-path:polygon(0 0,100% 0,100% calc(100% - 32px),0 100%)}
 .destination-hero::before{position:absolute;inset:0;z-index:1;content:"";background:linear-gradient(90deg,rgba(11,31,58,0.92) 0%,rgba(11,31,58,0.65) 55%,rgba(11,31,58,0.25) 100%),linear-gradient(0deg,var(--destination-accent),var(--destination-accent))}
-.destination-hero-image{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.destination-hero-image{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center right}
 .destination-hero-image{transform-origin:center;animation:destination-hero-zoom 20s ease-in-out infinite alternate}
 @keyframes destination-hero-zoom{from{transform:scale(1)}to{transform:scale(1.06)}}
 .destination-hero .container{width:min(1200px,92%);text-align:left}
@@ -1180,16 +1175,20 @@ body.about-in-view .wa,body.about-in-view .top{visibility:hidden;pointer-events:
 
 /* ===== City internship page ===== */
 .city-page main{padding-top:var(--fixed-header-height)}
-.city-page-hero{position:relative;overflow:hidden;padding:44px 0 64px;background:linear-gradient(120deg,var(--navy),var(--blue));color:var(--white)}
-.city-page-hero-inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);align-items:center;gap:48px}
-.city-page-hero-copy{min-width:0}
+.city-page-hero{position:relative;min-height:500px;overflow:hidden;padding:0;background:url("assets/images/world-map-dots.jpg") left center/min(980px,100vw) auto no-repeat,linear-gradient(120deg,var(--navy-deep),var(--navy));background-blend-mode:screen,normal;color:var(--white)}
+.city-page-hero::before{position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(10,30,69,.97) 0%,rgba(10,30,69,.9) 38%,rgba(10,30,69,.62) 62%,rgba(10,30,69,.12) 100%),radial-gradient(ellipse at 75% 15%,rgba(249,115,22,.24),transparent 42%);pointer-events:none;content:""}
+.city-page-hero-inner{position:relative;display:flex;min-height:500px;align-items:center;gap:0}
+.city-page-hero-copy{position:relative;z-index:2;width:min(680px,60%);padding:42px 0 56px}
 .city-page-crumb{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 24px;color:var(--white);font-size:.88rem}
 .city-page-crumb a{color:var(--gold);font-weight:800}
 .city-page-country{margin:0 0 8px;color:var(--gold);font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
 .city-page-hero h1{margin:0;color:var(--white);font-size:clamp(2.5rem,5vw,4rem)}
+.city-page-hero h1 .hero-highlight{color:var(--orange-light)}
 .city-page-description{max-width:680px;margin:18px 0 0;color:var(--white);font-size:1.04rem;line-height:1.7}
-.city-page-image-wrap{overflow:hidden;aspect-ratio:4/3;border:1px solid var(--white);border-radius:var(--r);box-shadow:var(--shadow)}
-.city-page-image-wrap img{width:100%;height:100%;object-fit:cover}
+.city-page-hero-cta{margin-top:22px}
+.city-page-placement-disclaimer{max-width:620px;margin:.75rem 0 0;color:rgba(255,255,255,.84)}
+.city-page-image-wrap{position:absolute;inset:0 calc(50% - 50vw) 0 auto;z-index:0;width:58%;overflow:hidden;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
+.city-page-image-wrap img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 45%}
 .city-results-section{padding:64px 0 80px;background:var(--white)}
 .city-results-heading{margin-bottom:24px}
 .city-results-heading h2{margin:0 0 8px}
@@ -1214,13 +1213,15 @@ body.about-in-view .wa,body.about-in-view .top{visibility:hidden;pointer-events:
 .city-home-link{display:inline-block;margin-left:16px;color:var(--blue);font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .city-page [hidden]{display:none!important}
 @media(max-width:960px){
-  .city-page-hero-inner{grid-template-columns:minmax(0,1fr) minmax(240px,.8fr);gap:28px}
+  .city-page-hero-copy{width:min(640px,62%)}
+  .city-page-image-wrap{width:56%}
   .city-listings-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:767px){
-  .city-page-hero{padding:32px 0 48px}
-  .city-page-hero-inner{grid-template-columns:1fr}
-  .city-page-image-wrap{max-height:360px;aspect-ratio:16/9}
+  .city-page-hero,.city-page-hero-inner{min-height:500px}
+  .city-page-hero-copy{width:100%;padding:38px 0 64px}
+  .city-page-image-wrap{inset:0 calc(50% - 50vw) 0 auto;width:100vw;max-height:none;opacity:.38;aspect-ratio:auto}
+  .city-page-hero::before{background:linear-gradient(90deg,rgba(10,30,69,.94),rgba(10,30,69,.68)),radial-gradient(ellipse at 75% 15%,rgba(249,115,22,.2),transparent 42%)}
   .city-filter-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
   .city-search-field{grid-column:1/-1}
   .city-clear-button{justify-self:start}
@@ -1228,7 +1229,8 @@ body.about-in-view .wa,body.about-in-view .top{visibility:hidden;pointer-events:
 }
 @media(max-width:560px){
   .city-page-crumb{margin-bottom:18px;font-size:.78rem}
-  .city-page-hero h1{font-size:2.5rem}
+  .city-page-hero h1{font-size:clamp(2rem,8vw,2.5rem)}
+  .city-page-hero-cta{width:100%;justify-content:center}
   .city-listings-grid{grid-template-columns:minmax(0,1fr)}
   .city-filter-controls{grid-template-columns:minmax(0,1fr);padding:16px}
   .city-search-field{grid-column:auto}
@@ -1445,6 +1447,7 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
   pointer-events:none;
   content:""
 }
+.city-page-hero::after{position:absolute;right:0;bottom:-1px;left:0;z-index:3;height:40px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 80' preserveAspectRatio='none'%3E%3Cpath d='M0 50C220 18 420 75 700 48C980 20 1190 18 1440 50V80H0Z' fill='%23F8FAFF'/%3E%3C/svg%3E") center bottom/100% 100% no-repeat;pointer-events:none;content:""}
 .page-hero::after{
   position:absolute;
   right:0;
@@ -1479,14 +1482,16 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
 }
 .destination-hero::before{
   background:
-    linear-gradient(90deg,rgba(10,30,69,.95),rgba(10,30,69,.69) 58%,rgba(10,30,69,.43)),
-    radial-gradient(ellipse at 85% 20%,rgba(249,115,22,.34),transparent 40%),
-    url("assets/images/world-map-dots.svg") center/ min(100%,1120px) auto no-repeat,
+    linear-gradient(90deg,rgba(10,30,69,.97) 0%,rgba(10,30,69,.9) 38%,rgba(10,30,69,.62) 62%,rgba(10,30,69,.12) 100%),
+    radial-gradient(ellipse at 75% 15%,rgba(249,115,22,.24),transparent 42%),
+    url("assets/images/world-map-dots.svg") left center/auto 95% no-repeat,
     linear-gradient(0deg,var(--destination-accent),var(--destination-accent));
   opacity:1
 }
 .destination-hero h1{color:#fff}
 .destination-hero h1 .destinations-hero-highlight,.destination-hero .crumb a{color:var(--orange-light)}
+.destination-hero .registration-fee-link{color:var(--orange-light);font-weight:700}
+.destination-hero .registration-fee-link:hover{color:#fff}
 .destination-hero::after{height:40px}
 .destination-card,.destination-content-item,.destination-faq-list details{
   border:1px solid var(--border);
@@ -1851,14 +1856,6 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
   gap:1rem;
   padding:1rem
 }
-.nav-dropdown-panel .nav-dropdown-all{
-  grid-column:1/-1;
-  padding:.65rem .8rem!important;
-  border-radius:10px!important;
-  background:var(--orange-hover-soft);
-  color:var(--orange-dark)!important;
-  font-weight:800!important
-}
 .nav-dropdown-region{min-width:0}
 .nav-dropdown-region h2{
   padding-bottom:.5rem;
@@ -1889,14 +1886,17 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
   object-fit:cover
 }
 .nav-dropdown-city-list{
+  display:none;
   margin:0 0 .4rem .75rem;
   padding-left:.55rem;
   border-left:1px solid var(--border)
 }
+.nav-dropdown-country:hover .nav-dropdown-city-list,
+.nav-dropdown-country:focus-within .nav-dropdown-city-list{display:block}
 .menu .nav-dropdown-panel .nav-dropdown-city-list a{
   min-height:22px;
   padding:.1rem .35rem!important;
-  color:var(--muted)!important;
+  color:#000!important;
   font-size:.74rem;
   font-weight:600
 }
@@ -2159,3 +2159,128 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
   .nav-dropdown-panel{left:50%;right:auto;transform:translateX(-50%)}
 }
 .home-page .hero-text .eyebrow{color:var(--orange-dark)}
+
+/* Shared split hero for all country destination pages */
+.destination-hero{
+  min-height:520px;
+  height:auto;
+  align-items:center;
+  padding:44px 0 66px;
+  background:
+    url("assets/images/world-map-dots.jpg") left center/min(980px,100vw) auto no-repeat,
+    radial-gradient(ellipse at 18% 82%,rgba(249,115,22,.13),transparent 40%),
+    linear-gradient(130deg,var(--navy-deep),var(--navy) 62%,var(--navy-mid));
+  background-blend-mode:screen,normal,normal
+}
+.destination-hero::before{
+  background:linear-gradient(90deg,rgba(10,30,69,.98) 0%,rgba(10,30,69,.94) 40%,rgba(10,30,69,.78) 58%,rgba(10,30,69,.32) 76%,rgba(10,30,69,.04) 100%);
+  opacity:1
+}
+.destination-hero-image{
+  inset:0 0 0 auto;
+  width:58%;
+  height:100%;
+  object-position:center 45%
+}
+.destination-hero .container{
+  width:min(1200px,92%);
+  margin-right:auto;
+  margin-left:auto;
+  text-align:left
+}
+.destination-hero h1{
+  max-width:760px;
+  font-size:clamp(2.6rem,4.5vw,3.8rem);
+  line-height:1.08
+}
+.destination-hero p:not(.crumb){
+  max-width:680px;
+  line-height:1.55
+}
+.destination-hero::after{height:44px}
+@media(max-width:960px){
+  .destination-hero{min-height:500px;padding:40px 0 62px}
+  .destination-hero-image{width:60%}
+  .destination-hero h1{font-size:clamp(2.45rem,5vw,3.5rem)}
+}
+@media(max-width:767px){
+  .destination-hero{
+    min-height:500px;
+    padding:38px 0 60px;
+    background:
+      url("assets/images/world-map-dots.jpg") left center/100% auto no-repeat,
+      radial-gradient(ellipse at 18% 82%,rgba(249,115,22,.13),transparent 40%),
+      linear-gradient(130deg,var(--navy-deep),var(--navy) 62%,var(--navy-mid));
+    background-blend-mode:screen,normal,normal
+  }
+  .destination-hero::before{
+    background:linear-gradient(90deg,rgba(10,30,69,.96),rgba(10,30,69,.82));
+    opacity:1
+  }
+  .destination-hero-image{
+    inset:0;
+    width:100%;
+    opacity:.32;
+    object-position:center 45%
+  }
+  .destination-hero .container{width:min(640px,92%)}
+  .destination-hero h1{font-size:clamp(2.2rem,8vw,2.8rem)}
+  .destination-hero p:not(.crumb){max-width:620px}
+  .destination-hero-facts{flex-wrap:wrap}
+  .destination-hero-fact{flex:1 1 42%}
+}
+@media(max-width:560px){
+  .destination-hero{min-height:0;padding:34px 0 56px}
+  .destination-hero .crumb{margin-bottom:.55rem}
+  .destination-hero h1{font-size:clamp(2rem,8.5vw,2.6rem)}
+  .destination-hero-actions{flex-direction:column;align-items:stretch}
+  .destination-hero-actions .btn,.destination-hero .container>.btn{width:100%;justify-content:center}
+  .destination-hero-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+  .destination-hero-image{animation:none;transform:none}
+}
+.destination-hero-decoration{
+  position:absolute;
+  z-index:1;
+  top:0;
+  bottom:44px;
+  left:0;
+  width:min(45%,650px);
+  overflow:hidden;
+  background-image:
+    linear-gradient(rgba(220,230,247,.075) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(220,230,247,.075) 1px,transparent 1px);
+  background-size:104px 104px;
+  pointer-events:none
+}
+.destination-hero-decoration::before{
+  position:absolute;
+  top:-110px;
+  left:-500px;
+  width:760px;
+  height:760px;
+  border-radius:50%;
+  background:radial-gradient(circle,transparent 0 270px,rgba(220,230,247,.24) 271px 272px,transparent 273px 355px,rgba(220,230,247,.2) 356px 357px,transparent 358px 425px,rgba(220,230,247,.14) 426px 427px,transparent 428px);
+  content:""
+}
+.destination-hero-shape{
+  position:absolute;
+  top:54%;
+  left:-4px;
+  width:min(340px,100%);
+  height:205px;
+  background:linear-gradient(145deg,rgba(220,230,247,.11),rgba(220,230,247,.025));
+  clip-path:polygon(0 0,100% 68%,100% 86%,0 58%)
+}
+.destination-hero-decoration::after{
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 31% 27%,#ffad5c 0 2px,rgba(249,115,22,.55) 3px 4px,rgba(249,115,22,.16) 5px 8px,transparent 13px),
+    linear-gradient(32deg,transparent 47%,rgba(220,230,247,.085) 47.2% 67%,transparent 67.2%);
+  content:""
+}
+@media(max-width:767px){
+  .destination-hero-decoration{width:100%;opacity:.78}
+}

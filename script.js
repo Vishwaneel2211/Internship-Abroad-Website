@@ -24,10 +24,6 @@
   $$('[data-unpaid-faq-answer]').forEach(element => {
     element.textContent = `No, ${registrationFee.unpaidText.toLowerCase()}`;
   });
-  $$('[data-unpaid-notice]').forEach(element => {
-    const text = $('.unpaid-notice-text', element);
-    if (text) text.textContent = registrationFee.unpaidText;
-  });
   $$('[data-placement-disclaimer]').forEach(element => {
     element.textContent = registrationFee.placementText;
   });
@@ -53,19 +49,6 @@
   };
   renderFeeList('[data-fee-covers]', registrationFee.covers);
   renderFeeList('[data-fee-not-included]', registrationFee.notIncluded);
-  const createUnpaidNotice = () => {
-    const notice = document.createElement('p');
-    notice.className = 'unpaid-notice';
-    const icon = document.createElement('i');
-    icon.className = 'fa-solid fa-circle-info';
-    icon.setAttribute('aria-hidden', 'true');
-    const text = document.createElement('span');
-    text.className = 'unpaid-notice-text';
-    text.textContent = registrationFee.unpaidText;
-    notice.append(icon, text);
-    return notice;
-  };
-
   // TODO: Replace these destination-page placeholders with verified content before publishing.
   const createDestinationPlaceholderContent = name => ({
     overview: `Placeholder: Add a verified overview of internship opportunities in ${name}.`,
@@ -294,6 +277,79 @@
     renderDestinationContent(contentMount, destination, applyButton.href, advisorButton.href);
   });
 
+  const fallbackDestinationHeroImages = {
+    'Saudi Arabia': {
+      src: 'assets/images/opportunities/saudi.webp',
+      alt: 'Colleagues collaborating in a Saudi Arabian office'
+    },
+    Kuwait: {
+      src: 'assets/images/destinations/gcc-doha.webp',
+      alt: 'Gulf city skyline along the waterfront at dusk'
+    },
+    Oman: {
+      src: 'assets/images/destinations/gcc-doha.webp',
+      alt: 'Gulf city skyline along the waterfront at dusk'
+    },
+    Qatar: {
+      src: 'assets/images/destinations/gcc-doha.webp',
+      alt: 'Doha skyline along the waterfront at dusk'
+    },
+    Greece: {
+      src: 'assets/images/about-team-office.jpg',
+      alt: 'Colleagues collaborating in a modern office'
+    },
+    Canada: {
+      src: 'assets/images/about-team-office.jpg',
+      alt: 'Colleagues collaborating in a modern office'
+    },
+    Malaysia: {
+      src: 'assets/images/opportunities/malaysia-header.png',
+      alt: 'Malaysian intern working on a laptop with Kuala Lumpur and the Malaysian flag in the background'
+    },
+    Turkey: {
+      src: 'assets/images/about-team-office.jpg',
+      alt: 'Colleagues collaborating in a modern office'
+    },
+    USA: {
+      src: 'assets/images/opportunities/usa-header.png',
+      alt: 'Intern working on a laptop with the New York City skyline and the United States flag in the background'
+    }
+  };
+  $$('[data-demo-countries]').forEach(page => {
+    const hero = $('.destination-hero', page);
+    if (!hero || $('.destination-hero-image', hero)) return;
+
+    const country = page.dataset.demoCountries.split(',')[0].trim();
+    const imageConfig = fallbackDestinationHeroImages[country];
+    if (!imageConfig) throw new Error(`Missing destination hero image: ${country}`);
+
+    const image = document.createElement('img');
+    image.className = 'destination-hero-image';
+    image.src = imageConfig.src;
+    image.alt = imageConfig.alt;
+    image.fetchPriority = 'high';
+    image.decoding = 'async';
+    hero.prepend(image);
+
+    if (!$('.placement-disclaimer', hero)) {
+      const disclaimer = document.createElement('p');
+      disclaimer.className = 'placement-disclaimer';
+      disclaimer.textContent = registrationFee.placementText;
+      const actions = $('.destination-hero-actions', hero);
+      (actions || $('.btn', hero)).after(disclaimer);
+    }
+  });
+  $$('.destination-hero').forEach(hero => {
+    if ($('.destination-hero-decoration', hero)) return;
+    const decoration = document.createElement('span');
+    decoration.className = 'destination-hero-decoration';
+    decoration.setAttribute('aria-hidden', 'true');
+    const shape = document.createElement('span');
+    shape.className = 'destination-hero-shape';
+    decoration.append(shape);
+    hero.append(decoration);
+  });
+
   /* ---- Timeline duration cards: edit these plans separately ---- */
   const INTERNSHIP_TIMELINES = [
     {
@@ -472,95 +528,6 @@
     }));
   }
 
-  const overviewGrid = $('#destinations-overview-grid');
-  if (overviewGrid) {
-    overviewGrid.replaceChildren(...DESTINATION_CARD_DATA.map(destination => {
-      const tile = document.createElement('article');
-      tile.className = 'destination-tile';
-      tile.dataset.destinationId = destination.id;
-      const destinationLink = document.createElement('a');
-      destinationLink.className = 'destination-tile-overlay-link';
-      destinationLink.href = destination.href;
-      destinationLink.setAttribute('aria-label', `Explore ${destination.name}`);
-      const image = document.createElement('img');
-      image.className = 'destination-tile-image';
-      const opportunityImage = destination.opportunityImage;
-      image.src = opportunityImage || destination.image;
-      image.alt = opportunityImage ? destination.opportunityImageAlt : destination.imageAlt;
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      if (!opportunityImage) image.dataset.photoSource = destination.photoSource;
-      const badge = document.createElement('span');
-      badge.className = 'destination-tile-badge';
-      badge.textContent = destination.popular === true ? 'Popular Destination' : 'Internship Destination';
-      const content = document.createElement('div');
-      content.className = 'destination-tile-content';
-      const heading = document.createElement('div');
-      heading.className = 'destination-tile-heading';
-      const title = document.createElement('h2');
-      title.className = 'destination-tile-title';
-      if (destination.flags.length === 1) {
-        const flag = document.createElement('span');
-        flag.className = 'destination-flag';
-        const flagImage = document.createElement('img');
-        flagImage.className = 'destination-flag-image';
-        flagImage.src = destination.flags[0].image;
-        flagImage.alt = '';
-        flag.append(flagImage);
-        title.append(flag);
-      } else {
-        const flagGroup = document.createElement('span');
-        flagGroup.className = 'destination-flag-group';
-        flagGroup.setAttribute('aria-hidden', 'true');
-        destination.flags.forEach(flagData => {
-          const flag = document.createElement('img');
-          flag.className = 'destination-flag-image';
-          flag.src = flagData.image;
-          flag.alt = '';
-          flagGroup.append(flag);
-        });
-        title.append(flagGroup);
-      }
-      title.append(document.createTextNode(destination.name));
-      const description = document.createElement('p');
-      description.className = 'destination-tile-description';
-      description.textContent = destination.description;
-      const tags = document.createElement('ul');
-      tags.className = 'destination-tile-tags';
-      tags.setAttribute('aria-label', `Cities in ${destination.name}`);
-      getDestinationCities(destination).forEach(city => {
-        const item = document.createElement('li');
-        const cityLink = document.createElement('a');
-        cityLink.className = 'destination-tile-city-link';
-        cityLink.href = getCityPageHref(city);
-        const icon = document.createElement('i');
-        icon.className = 'fa-solid fa-location-dot';
-        icon.setAttribute('aria-hidden', 'true');
-        const name = document.createElement('span');
-        name.textContent = city.name;
-        const action = document.createElement('span');
-        action.className = 'destination-tile-city-action';
-        action.textContent = 'View internships';
-        cityLink.append(icon, name, action);
-        item.append(cityLink);
-        tags.append(item);
-      });
-      const action = document.createElement('a');
-      action.className = 'destination-tile-action btn btn-gold sm';
-      action.href = destination.href;
-      action.setAttribute('aria-label', `Explore ${destination.name}`);
-      action.append(document.createTextNode('Explore '));
-      const arrow = document.createElement('i');
-      arrow.className = 'fa-solid fa-arrow-right';
-      arrow.setAttribute('aria-hidden', 'true');
-      action.append(arrow);
-      heading.append(title, action);
-      content.append(heading, description, tags);
-      tile.append(image, destinationLink, badge, content);
-      return tile;
-    }));
-  }
-
   const destinationPage = $('[data-destination-page]');
   if (destinationPage) {
     const destination = DESTINATION_DETAILS[destinationPage.dataset.destinationPage];
@@ -637,7 +604,6 @@
     internshipGrid.innerHTML = INTERNSHIP_TIMELINES.map(program => `
       <article class="card internship-card">
         <h3>${program.name}</h3>
-        <p class="unpaid-notice"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span class="unpaid-notice-text">${registrationFee.unpaidText}</span></p>
         <dl class="internship-details">
           <div><dt>Duration</dt><dd>${program.duration}</dd></div>
           <div><dt>Intake months</dt><dd>${program.intakes}</dd></div>
@@ -704,6 +670,16 @@
       }
       citiesByCountry.get(city.country).push(city);
     });
+    internshipListings.forEach(listing => {
+      if (!citiesByCountry.has(listing.country)) {
+        citiesByCountry.set(listing.country, []);
+      }
+      const cities = citiesByCountry.get(listing.country);
+      const citySlug = cityUtils.slugify(listing.city);
+      if (!cities.some(city => city.slug === citySlug)) {
+        cities.push({ name: listing.city, slug: citySlug });
+      }
+    });
 
     locationFilter.replaceChildren(new Option('All locations', ''));
     citiesByCountry.forEach((cities, country) => {
@@ -732,7 +708,9 @@
       const header = document.createElement('div');
       header.className = 'internship-listing-header';
       const title = document.createElement('h4');
-      title.textContent = listing.title;
+      title.textContent = listing.isDemo === true
+        ? listing.title.replace(/^Demo:\s*/i, '')
+        : listing.title;
       const department = document.createElement('span');
       department.className = 'internship-listing-department';
       department.textContent = listing.department;
@@ -904,11 +882,10 @@
         category.textContent = 'INTERNSHIP DEPARTMENT';
         const title = document.createElement('h3');
         title.textContent = relatedDomain.name;
-        const unpaidNotice = createUnpaidNotice();
         const action = document.createElement('span');
         action.className = 'program-related-action';
         action.textContent = 'View department →';
-        link.append(relatedImage, category, title, unpaidNotice, action);
+        link.append(relatedImage, category, title, action);
         card.append(link);
         return card;
       }));
@@ -988,7 +965,7 @@
   if (navIn && !$('.nav-tools')) {
     const tools = document.createElement('div');
     tools.className = 'nav-tools';
-    tools.innerHTML = '<a href="destinations.html" aria-label="Search opportunities"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></a><a href="programs.html" aria-label="Saved internship programs"><i class="fa-regular fa-heart" aria-hidden="true"></i></a>';
+    tools.innerHTML = '<a href="#opportunities-menu" aria-label="Search opportunities"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></a><a href="programs.html" aria-label="Saved internship programs"><i class="fa-regular fa-heart" aria-hidden="true"></i></a>';
     navIn.appendChild(tools);
   }
 
@@ -1035,7 +1012,7 @@
   /* ---- Mobile menu ---- */
   const burger = $('#burger'), menu = $('#menu');
   if (menu) {
-    const opportunityLink = $('a[href="destinations.html"]', menu);
+    const opportunityLink = $('a[href="#opportunities-menu"]', menu);
     if (opportunityLink) {
       const findDestination = id => DESTINATION_CARD_DATA.find(destination => destination.id === id);
       const createDestinationMenuCountry = (id, name, href) => {
@@ -1082,6 +1059,12 @@
           countries: [
             createDestinationMenuCountry('germany', 'Germany', 'destination-germany.html'),
             {
+              name: 'Greece',
+              href: 'destination-greece.html',
+              flag: { image: 'assets/images/flags/greece.svg', alt: 'Flag of Greece' },
+              cities: []
+            },
+            {
               name: 'Turkey',
               href: 'destination-turkey.html',
               flag: { image: 'assets/images/flags/turkey.svg', alt: 'Flag of Turkey' },
@@ -1120,6 +1103,7 @@
       const dropdown = document.createElement('div');
       dropdown.className = 'nav-dropdown';
       opportunityLink.classList.add('nav-dropdown-trigger');
+      opportunityLink.id = 'opportunities-menu';
       opportunityLink.setAttribute('aria-haspopup', 'true');
       opportunityLink.setAttribute('aria-expanded', 'false');
       const arrow = document.createElement('i');
@@ -1132,11 +1116,6 @@
       const panel = document.createElement('div');
       panel.className = 'nav-dropdown-panel';
       panel.setAttribute('aria-label', 'Internship destinations');
-      const allLink = document.createElement('a');
-      allLink.className = 'nav-dropdown-all';
-      allLink.href = 'destinations.html';
-      allLink.textContent = 'Browse all opportunities';
-      panel.append(allLink);
 
       regions.forEach((region, regionIndex) => {
         const section = document.createElement('section');
@@ -1189,10 +1168,10 @@
       });
       dropdown.append(panel);
 
-      const isMobileDropdown = () => matchMedia('(max-width: 960px)').matches;
+      const isMobileDropdown = () => matchMedia('(max-width: 1200px)').matches;
       const setExpanded = expanded => opportunityLink.setAttribute('aria-expanded', String(expanded));
       const closeDropdown = () => {
-        if (isMobileDropdown()) dropdown.classList.remove('open');
+        dropdown.classList.remove('open');
         setExpanded(false);
       };
       dropdown.addEventListener('mouseenter', () => {
@@ -1208,10 +1187,13 @@
         if (!dropdown.contains(event.relatedTarget)) closeDropdown();
       });
       opportunityLink.addEventListener('click', event => {
+        event.preventDefault();
         if (isMobileDropdown()) {
-          event.preventDefault();
           const open = dropdown.classList.toggle('open');
           setExpanded(open);
+        } else {
+          dropdown.classList.add('open');
+          setExpanded(true);
         }
       });
     }
@@ -1230,22 +1212,33 @@
     if (open) nav.classList.add('scrolled'); else onScroll();
   };
   burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  const opportunityLink = $('#opportunities-menu', menu);
+  $$('a[href="#opportunities-menu"]').forEach(link => {
+    if (link === opportunityLink) return;
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      if (matchMedia('(max-width: 1200px)').matches) setMenu(true);
+      const dropdown = $('.nav-dropdown', menu);
+      if (!dropdown || !opportunityLink) return;
+      dropdown.classList.add('open');
+      opportunityLink.setAttribute('aria-expanded', 'true');
+      opportunityLink.focus({ preventScroll: true });
+    });
+  });
   $$('a', menu).forEach(a => a.addEventListener('click', () => {
-    if (a.classList.contains('nav-dropdown-trigger') && matchMedia('(max-width: 960px)').matches) return;
+    if (a.classList.contains('nav-dropdown-trigger')) return;
     setMenu(false);
   }));
   if (menu) {
     const currentPath = location.pathname.split('/').pop() || 'index.html';
-    const currentPage = currentPath.startsWith('destination-') || currentPath === 'city.html'
-      ? 'destinations.html'
-      : currentPath.startsWith('program-')
-        ? 'programs.html'
-        : currentPath;
+    const isDestinationPage = currentPath.startsWith('destination-') || currentPath === 'city.html';
+    const currentPage = currentPath.startsWith('program-') ? 'programs.html' : currentPath;
     $$('a', menu).forEach(link => {
       const href = link.getAttribute('href');
       const linkPage = href && href.split('#')[0].split('/').pop();
       const isHome = currentPage === 'index.html' && (href === '#home' || href === 'index.html#home');
-      if (isHome || (linkPage === currentPage && currentPage !== 'index.html')) {
+      const isOpportunity = isDestinationPage && link.classList.contains('nav-dropdown-trigger');
+      if (isHome || isOpportunity || (linkPage === currentPage && currentPage !== 'index.html')) {
         link.classList.add('active');
         link.setAttribute('aria-current', 'page');
       }

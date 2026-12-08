@@ -8,10 +8,13 @@
     breadcrumb: document.getElementById('city-breadcrumb'),
     country: document.getElementById('city-country'),
     description: document.getElementById('city-description'),
+    heroCta: document.getElementById('city-hero-cta'),
+    placementDisclaimer: document.getElementById('city-placement-disclaimer'),
     image: document.getElementById('city-image'),
     search: document.getElementById('city-search'),
     department: document.getElementById('city-department'),
     clear: document.getElementById('city-clear'),
+    demoNotice: document.getElementById('city-demo-notice'),
     count: document.getElementById('city-result-count'),
     listings: document.getElementById('city-listings'),
     emptyState: document.getElementById('city-no-listings'),
@@ -43,11 +46,23 @@
   elements.view.hidden = false;
   elements.breadcrumb.textContent = city.name;
   elements.country.textContent = city.country;
-  elements.title.textContent = city.name;
+  var titleHighlight = document.createElement('span');
+  titleHighlight.className = 'hero-highlight';
+  titleHighlight.textContent = city.name;
+  elements.title.replaceChildren(document.createTextNode('Internships in '), titleHighlight);
   elements.description.textContent = description;
+  elements.heroCta.href = 'apply.html?' + new URLSearchParams({
+    country: city.country,
+    city: city.name
+  }).toString();
+  elements.heroCta.textContent = 'Ask about ' + city.name;
+  elements.placementDisclaimer.textContent = config.registrationFee.placementText;
   elements.image.src = city.image || '';
   elements.image.alt = city.imageAlt || city.name;
   elements.image.style.removeProperty('display');
+  elements.demoNotice.hidden = !cityListings.some(function (listing) {
+    return listing.isDemo === true;
+  });
 
   var metaDescription = document.querySelector('meta[name="description"]');
   var socialTitle = document.querySelector('meta[property="og:title"]');
@@ -97,7 +112,15 @@
     copy.className = 'program-card-copy';
 
     var title = document.createElement('h3');
-    title.textContent = listing.title;
+    title.textContent = listing.isDemo === true
+      ? listing.title.replace(/^Demo:\s*/i, '')
+      : listing.title;
+    if (listing.isDemo === true) {
+      var demoBadge = document.createElement('span');
+      demoBadge.className = 'internship-listing-demo-badge';
+      demoBadge.textContent = 'Demo';
+      title.append(' ', demoBadge);
+    }
 
     var meta = document.createElement('div');
     meta.className = 'program-card-meta city-listing-meta';
@@ -117,7 +140,7 @@
     var apply = document.createElement('a');
     apply.className = 'program-card-apply';
     apply.href = makeApplyHref(listing.department);
-    apply.textContent = 'Apply';
+    apply.textContent = listing.isDemo === true ? 'Preview application' : 'Apply';
     footer.append(apply);
 
     copy.append(title, meta, summary, footer);
@@ -142,7 +165,18 @@
       return departmentMatches && (!query || searchableText.includes(query));
     });
 
-    elements.count.textContent = matches.length + (matches.length === 1 ? ' internship in ' : ' internships in ') + city.name;
+    var realCount = matches.filter(function (listing) {
+      return listing.isDemo !== true;
+    }).length;
+    var demoCount = matches.length - realCount;
+    var countParts = [];
+    if (realCount > 0) {
+      countParts.push(realCount + (realCount === 1 ? ' internship' : ' internships'));
+    }
+    if (demoCount > 0) {
+      countParts.push(demoCount + (demoCount === 1 ? ' demo listing' : ' demo listings'));
+    }
+    elements.count.textContent = (countParts.join(' + ') || '0 internships') + ' in ' + city.name;
     elements.listings.replaceChildren();
     elements.emptyState.replaceChildren();
     elements.emptyState.hidden = cityListings.length > 0;
