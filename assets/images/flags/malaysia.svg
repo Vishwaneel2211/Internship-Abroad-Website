@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 20">
+  <defs>
+    <pattern id="stripes" width="28" height="2.857" patternUnits="userSpaceOnUse">
+      <path fill="#cc0001" d="M0 0h28v1.429H0z"/>
+    </pattern>
+  </defs>
+  <path fill="#fff" d="M0 0h28v20H0z"/>
+  <path fill="url(#stripes)" d="M0 0h28v20H0z"/>
+  <path fill="#010066" d="M0 0h14v11.429H0z"/>
+  <circle cx="5.7" cy="5.7" r="3.7" fill="#ffcc00"/>
+  <circle cx="7" cy="5.1" r="3.1" fill="#010066"/>
+  <path fill="#ffcc00" d="m10.5 2 .55 1.48 1.55-.35-.95 1.28 1.35.88-1.6-.02.05 1.6-1-1.25-.99 1.25.05-1.6-1.6.02 1.35-.88-.95-1.28 1.55.35z"/>
+</svg>

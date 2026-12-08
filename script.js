@@ -335,7 +335,12 @@
   const getDestinationCities = destination => destination.countries
     ? destination.countries.flatMap(country => country.cities.map(city => ({ ...city, country: country.name })))
     : (destination.cities || []).map(city => ({ ...city, country: destination.formCountry || destination.name }));
-  const getCityPageHref = city => `city.html?city=${encodeURIComponent(window.InternAbroadCityUtils.slugify(city.name))}`;
+  const getCityPageHref = city => {
+    const slug = window.InternAbroadCityUtils
+      ? window.InternAbroadCityUtils.slugify(city.name)
+      : String(city.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return `city.html?city=${encodeURIComponent(slug)}`;
+  };
   const createCityCard = (city, linkToCity = false) => {
     const card = document.createElement(linkToCity ? 'a' : 'article');
     card.className = 'city-card';
@@ -1032,16 +1037,85 @@
   if (menu) {
     const opportunityLink = $('a[href="destinations.html"]', menu);
     if (opportunityLink) {
-      const destinations = [
-        { name: 'All Opportunities', href: 'destinations.html' },
-        { name: 'Germany', href: 'destination-germany.html' },
-        { name: 'UAE', href: 'destination-uae.html' },
-        { name: 'Singapore', href: 'destination-singapore.html' },
-        { name: 'GCC Countries', href: 'destination-gcc.html' },
-        { name: 'Oman', href: 'destination-oman.html' },
-        { name: 'Qatar', href: 'destination-qatar.html' },
-        { name: 'Kuwait', href: 'destination-kuwait.html' },
-        { name: 'Saudi Arabia', href: 'destination-saudi-arabia.html' }
+      const findDestination = id => DESTINATION_CARD_DATA.find(destination => destination.id === id);
+      const createDestinationMenuCountry = (id, name, href) => {
+        const destination = findDestination(id);
+        return {
+          name,
+          href,
+          flag: destination && destination.flags ? destination.flags[0] : null,
+          cities: destination ? (destination.cities || []) : []
+        };
+      };
+      const gccDestination = findDestination('gcc');
+      const createGccMenuCountry = (name, href) => {
+        const country = gccDestination && Array.isArray(gccDestination.countries)
+          ? gccDestination.countries.find(item => item.name === name)
+          : null;
+        return {
+          name,
+          href,
+          flag: country ? { image: country.flag, alt: `Flag of ${name}` } : null,
+          cities: country ? (country.cities || []) : []
+        };
+      };
+      const uaeMenuCountry = createDestinationMenuCountry('uae', 'UAE', 'destination-uae.html');
+      const uaeCityOrder = ['Dubai', 'Abu Dhabi', 'Ajman', 'Sharjah'];
+      uaeMenuCountry.cities = uaeCityOrder
+        .map(name => uaeMenuCountry.cities.find(city => city.name === name))
+        .filter(Boolean);
+      const regions = [
+        {
+          name: 'Asia',
+          countries: [
+            createDestinationMenuCountry('singapore', 'Singapore', 'destination-singapore.html'),
+            {
+              name: 'Malaysia',
+              href: 'destination-malaysia.html',
+              flag: { image: 'assets/images/flags/malaysia.svg', alt: 'Flag of Malaysia' },
+              cities: []
+            }
+          ]
+        },
+        {
+          name: 'Europe',
+          countries: [
+            createDestinationMenuCountry('germany', 'Germany', 'destination-germany.html'),
+            {
+              name: 'Turkey',
+              href: 'destination-turkey.html',
+              flag: { image: 'assets/images/flags/turkey.svg', alt: 'Flag of Turkey' },
+              cities: []
+            }
+          ]
+        },
+        {
+          name: 'Middle East',
+          countries: [
+            uaeMenuCountry,
+            createGccMenuCountry('Qatar', 'destination-qatar.html'),
+            createGccMenuCountry('Oman', 'destination-oman.html'),
+            createGccMenuCountry('Kuwait', 'destination-kuwait.html'),
+            createDestinationMenuCountry('saudi-arabia', 'Saudi Arabia', 'destination-saudi-arabia.html')
+          ]
+        },
+        {
+          name: 'North America',
+          countries: [
+            {
+              name: 'USA',
+              href: 'destination-usa.html',
+              flag: { image: 'assets/images/flags/usa.svg', alt: 'Flag of the United States' },
+              cities: []
+            },
+            {
+              name: 'Canada',
+              href: 'destination-canada.html',
+              flag: { image: 'assets/images/flags/canada.svg', alt: 'Flag of Canada' },
+              cities: []
+            }
+          ]
+        }
       ];
       const dropdown = document.createElement('div');
       dropdown.className = 'nav-dropdown';
@@ -1058,19 +1132,86 @@
       const panel = document.createElement('div');
       panel.className = 'nav-dropdown-panel';
       panel.setAttribute('aria-label', 'Internship destinations');
-      destinations.forEach(destination => {
-        const link = document.createElement('a');
-        link.href = destination.href;
-        link.textContent = destination.name;
-        panel.append(link);
+      const allLink = document.createElement('a');
+      allLink.className = 'nav-dropdown-all';
+      allLink.href = 'destinations.html';
+      allLink.textContent = 'Browse all opportunities';
+      panel.append(allLink);
+
+      regions.forEach((region, regionIndex) => {
+        const section = document.createElement('section');
+        section.className = 'nav-dropdown-region';
+        const heading = document.createElement('h2');
+        heading.id = `nav-dropdown-region-${regionIndex}`;
+        heading.textContent = region.name;
+        section.setAttribute('aria-labelledby', heading.id);
+        section.append(heading);
+
+        const countryList = document.createElement('ul');
+        countryList.className = 'nav-dropdown-countries';
+        region.countries.forEach(country => {
+          const countryItem = document.createElement('li');
+          countryItem.className = 'nav-dropdown-country';
+          const countryLink = document.createElement('a');
+          countryLink.className = 'nav-dropdown-country-link';
+          countryLink.href = country.href;
+          if (country.flag && country.flag.image) {
+            const flag = document.createElement('img');
+            flag.className = 'nav-dropdown-flag';
+            flag.src = country.flag.image;
+            flag.alt = '';
+            flag.setAttribute('aria-hidden', 'true');
+            countryLink.append(flag);
+          }
+          const countryName = document.createElement('span');
+          countryName.textContent = country.name;
+          countryLink.append(countryName);
+          countryItem.append(countryLink);
+
+          if (country.cities.length) {
+            const cityList = document.createElement('ul');
+            cityList.className = 'nav-dropdown-city-list';
+            cityList.setAttribute('aria-label', `${country.name} city profiles`);
+            country.cities.forEach(city => {
+              const cityItem = document.createElement('li');
+              const cityLink = document.createElement('a');
+              cityLink.href = getCityPageHref(city);
+              cityLink.textContent = city.name;
+              cityItem.append(cityLink);
+              cityList.append(cityItem);
+            });
+            countryItem.append(cityList);
+          }
+          countryList.append(countryItem);
+        });
+        section.append(countryList);
+        panel.append(section);
       });
       dropdown.append(panel);
 
+      const isMobileDropdown = () => matchMedia('(max-width: 960px)').matches;
+      const setExpanded = expanded => opportunityLink.setAttribute('aria-expanded', String(expanded));
+      const closeDropdown = () => {
+        if (isMobileDropdown()) dropdown.classList.remove('open');
+        setExpanded(false);
+      };
+      dropdown.addEventListener('mouseenter', () => {
+        if (!isMobileDropdown()) setExpanded(true);
+      });
+      dropdown.addEventListener('mouseleave', () => {
+        if (!dropdown.contains(document.activeElement)) closeDropdown();
+      });
+      dropdown.addEventListener('focusin', () => {
+        if (!isMobileDropdown()) setExpanded(true);
+      });
+      dropdown.addEventListener('focusout', event => {
+        if (!dropdown.contains(event.relatedTarget)) closeDropdown();
+      });
       opportunityLink.addEventListener('click', event => {
-        if (matchMedia('(max-width: 1200px)').matches) {
+        if (isMobileDropdown()) {
           event.preventDefault();
           const open = dropdown.classList.toggle('open');
-          opportunityLink.setAttribute('aria-expanded', String(open));
+          setExpanded(open);
         }
       });
     }
@@ -1090,7 +1231,7 @@
   };
   burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
   $$('a', menu).forEach(a => a.addEventListener('click', () => {
-    if (a.classList.contains('nav-dropdown-trigger') && matchMedia('(max-width: 1200px)').matches) return;
+    if (a.classList.contains('nav-dropdown-trigger') && matchMedia('(max-width: 960px)').matches) return;
     setMenu(false);
   }));
   if (menu) {
