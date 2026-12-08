@@ -1200,7 +1200,7 @@
         ? field.checked
         : isRadio ? radioGroup.some(option => option.checked) : field.value.trim();
       const validationTarget = isRadio ? field.closest('fieldset') : field;
-      const groupedField = field.closest('.phone-input-group');
+      const groupedField = field.closest('.phone-group, .phone-input-group');
       const consentField = field.closest('.consent-field');
       let message = '';
       if (field.required && !value) {
@@ -1221,7 +1221,7 @@
 
       field.classList.toggle('bad', !!message);
       validationTarget.classList.toggle('bad', !!message);
-      if (field.name === 'phone') field.closest('.phone-input-group').classList.toggle('bad', !!message);
+      if (field.name === 'phone' && groupedField) groupedField.classList.toggle('bad', !!message);
       validationTarget.setAttribute('aria-invalid', message ? 'true' : 'false');
       const errorId = `${field.name}-error`;
       const errorContainer = isRadio ? validationTarget.parentElement : consentField ? consentField.parentElement : groupedField ? groupedField.parentElement : field.parentElement;

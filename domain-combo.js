@@ -8,13 +8,13 @@
   const CSS = `
 .combo{position:relative}
 .combo input{width:100%;padding-right:2.6rem}
-.combo::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid #64748b;border-bottom:2px solid #64748b;transform:translateY(-70%) rotate(45deg);transition:transform .2s;pointer-events:none}
+.combo::after{content:"";position:absolute;right:18px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .2s;pointer-events:none}
 .combo.open::after{transform:translateY(-30%) rotate(-135deg)}
-.combo-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;margin:0;padding:6px;list-style:none;max-height:260px;overflow-y:auto;background:#fff;border:1.5px solid #cbd5e1;border-radius:12px;box-shadow:0 14px 34px rgba(16,42,67,.18)}
+.combo-list{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;margin:0;padding:6px;list-style:none;max-height:260px;overflow-y:auto;background:var(--white);border:1.5px solid var(--border-strong);border-radius:12px;box-shadow:0 14px 34px rgba(16,42,67,.18)}
 .combo-list[hidden]{display:none}
-.combo-list li{padding:.65rem .9rem;border-radius:8px;cursor:pointer;font-size:.98rem;font-weight:500;line-height:1.3;color:var(--navy,#102A43)}
-.combo-list li.on{background:#EAF1FD;color:var(--blue,#2563EB)}
-.combo-list li.custom{font-style:italic;color:#475569}`;
+.combo-list li{padding:.65rem .9rem;border-radius:8px;cursor:pointer;font-size:.98rem;font-weight:500;line-height:1.3;color:var(--navy)}
+.combo-list li.on{background:var(--pale-blue);color:var(--navy)}
+.combo-list li.custom{font-style:italic;color:var(--muted)}`;
 
   const build = () => {
     const sel = document.getElementById('domain');
@@ -67,9 +67,10 @@
       if (i >= 0) menu.children[i].scrollIntoView({ block: 'nearest' });
     };
     const pick = value => {
-      input.value = value; setOpen(false);
+      input.value = value;
       input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
+      setOpen(false);
     };
     const render = () => {
       const q = typed().toLowerCase(), all = names();

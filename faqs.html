@@ -44,17 +44,18 @@
   </div>
 </header>
 <main id="main">
-<h1 class="sr-only">Frequently asked questions</h1>
-
-<section class="faq-categories" id="faq">
+<section class="faq-hero" id="faq">
   <div class="container">
+    <p class="crumb"><a href="index.html">Home</a> · FAQs</p>
+    <p class="eyebrow">Help and guidance</p>
+    <h1>Frequently asked <span class="hero-highlight">questions.</span></h1>
+    <p class="faq-hero-intro">Find answers about choosing an internship, applying, fees, preparation and your experience abroad.</p>
     <div class="faq-category-grid">
-      <a href="#about-internships"><i class="fa-solid fa-earth-americas"></i><span><b>About internships</b><small>Eligibility and destinations</small></span></a>
-      <a href="#application"><i class="fa-solid fa-file-lines"></i><span><b>Application process</b><small>Applying and getting accepted</small></span></a>
-      <a href="#fees"><i class="fa-solid fa-coins"></i><span><b data-fee-label></b><small>Payments and costs</small></span></a>
-      <a href="#preparation"><i class="fa-solid fa-suitcase-rolling"></i><span><b>Preparation</b><small>Before you travel</small></span></a>
-      <a href="#experience"><i class="fa-solid fa-briefcase"></i><span><b>Internship experience</b><small>During and after</small></span></a>
-      <a href="index.html#contact"><i class="fa-solid fa-comments"></i><span><b>Ask a question</b><small>Talk to our team</small></span></a>
+      <button type="button" class="active" data-faq-category="about-internships" aria-pressed="true"><i class="fa-solid fa-earth-americas" aria-hidden="true"></i><span><b>About internships</b><small>Eligibility and destinations</small></span></button>
+      <button type="button" data-faq-category="application" aria-pressed="false"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><span><b>Application process</b><small>Applying and getting accepted</small></span></button>
+      <button type="button" data-faq-category="fees" aria-pressed="false"><i class="fa-solid fa-coins" aria-hidden="true"></i><span><b data-fee-label></b><small>Payments and costs</small></span></button>
+      <button type="button" data-faq-category="preparation" aria-pressed="false"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><span><b>Preparation</b><small>Before you travel</small></span></button>
+      <button type="button" data-faq-category="experience" aria-pressed="false"><i class="fa-solid fa-briefcase" aria-hidden="true"></i><span><b>Internship experience</b><small>During and after</small></span></button>
     </div>
   </div>
 </section>
@@ -63,69 +64,66 @@
   <div class="container faq-layout">
     <aside class="faq-nav">
       <p>FAQ categories</p>
-      <a class="active" href="#about-internships">About internships</a>
-      <a href="#application">Application process</a>
-      <a href="#fees"><span data-fee-label></span></a>
-      <a href="#preparation">Preparation</a>
-      <a href="#experience">Internship experience</a>
+      <button class="active" type="button" data-faq-category="about-internships" aria-pressed="true">About internships</button>
+      <button type="button" data-faq-category="application" aria-pressed="false">Application process</button>
+      <button type="button" data-faq-category="fees" aria-pressed="false"><span data-fee-label></span></button>
+      <button type="button" data-faq-category="preparation" aria-pressed="false">Preparation</button>
+      <button type="button" data-faq-category="experience" aria-pressed="false">Internship experience</button>
       <a class="faq-nav-contact" href="index.html#contact"><i class="fa-solid fa-headset"></i> Ask our team</a>
     </aside>
 
     <div class="faq-sections">
-      <section class="faq-section" id="about-internships">
+      <section class="faq-section" id="about-internships" data-faq-section="about-internships">
         <p class="step-label">Frequently asked</p>
         <h2>About our internships</h2>
         <div class="faq">
-          <details open><summary>Who can apply for an international internship?</summary><p>Final-year students, recent graduates and young professionals are welcome to apply. Eligibility may vary based on the destination and role.</p></details>
-          <details><summary>What countries can I choose from?</summary><p>Our Opportunitiesinclude Germany, the UAE, Singapore, selected GCC countries, and Saudi Arabia. Availability varies by employer and internship date.</p></details>
-          <details><summary>What internship departments are available?</summary><p>Our <a href="programs.html">Internship Programs page</a> lists the current office departments. Placement availability depends on your profile, employer selection, and availability.</p></details>
-          <details><summary>Do I need previous work experience?</summary><p>Not always. Requirements differ by role and host organization. We assess your profile and will explain the requirements for suitable opportunities.</p></details>
+          <div class="faq-item open"><button class="faq-question" type="button" aria-expanded="true" aria-controls="faq-about-1">Who can apply for an international internship?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-about-1"><p>Final-year students, recent graduates and young professionals are welcome to apply. Eligibility may vary based on the destination and role.</p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-about-2">What countries can I choose from?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-about-2" hidden><p>Our opportunities include Germany, the UAE, Singapore, selected GCC countries, and Saudi Arabia. Availability varies by employer and internship date.</p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-about-3">What internship departments are available?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-about-3" hidden><p>Our <a href="programs.html">Internship Programs page</a> lists the current office departments. Placement availability depends on your profile, employer selection, and availability.</p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-about-4">Do I need previous work experience?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-about-4" hidden><p>Not always. Requirements differ by role and host organization. We assess your profile and will explain the requirements for suitable opportunities.</p></div></div>
         </div>
       </section>
 
-      <section class="faq-section" id="application">
+      <section class="faq-section" id="application" data-faq-section="application" hidden>
         <p class="step-label">Frequently asked</p>
         <h2>Internship application process</h2>
         <div class="faq">
-          <details><summary>How do I start the application process?</summary><p>Choose your preferred destination and career field, then submit the application form. Our team will review your details and contact you about suitable next steps.</p></details>
-          <details><summary>What happens after I submit my application?</summary><p>We review your profile for suitability and availability. If appropriate, we discuss the opportunity and begin placement planning if you decide to proceed.</p></details>
-          <details><summary>Can I change my application details later?</summary><p>Yes. Before confirmation, you can update your destination, program, preferred dates or career field by contacting our team.</p></details>
-          <details><summary>What documents will I need?</summary><p>Requirements vary by opportunity, but you may need a résumé, academic records, identification and a short profile about your goals and experience.</p></details>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-application-1">How do I start the application process?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-application-1" hidden><p>Choose your preferred destination and career field, then submit the application form. Our team will review your details and contact you about suitable next steps.</p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-application-2">What happens after I submit my application?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-application-2" hidden><p>We review your profile for suitability and availability. If appropriate, we discuss the opportunity and begin placement planning if you decide to proceed.</p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-application-3">Can I change my application details later?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-application-3" hidden><p>Yes. Before confirmation, you can update your destination, program, preferred dates or career field by contacting our team.</p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-application-4">What documents will I need?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-application-4" hidden><p>Requirements vary by opportunity, but you may need a résumé, academic records, identification and a short profile about your goals and experience.</p></div></div>
         </div>
       </section>
 
-      <section class="faq-section" id="fees">
+      <section class="faq-section" id="fees" data-faq-section="fees" hidden>
         <p class="step-label">Frequently asked</p>
         <h2><span data-fee-label></span> and payments</h2>
         <div class="faq">
-          <details><summary>Are the internships paid?</summary><p data-unpaid-faq-answer></p></details>
-          <details>
-            <summary>What is the registration fee and what does it cover?</summary>
-            <p>The one-time <span data-fee-label></span> is <span data-fee-amount></span>. Coverage and exclusions are still TODO for confirmation; see the <a href="programs.html#registration-fee"><span data-fee-label></span> section</a> for the current list.</p>
-          </details>
-          <details><summary>What other costs may apply?</summary><p data-other-costs></p></details>
-          <details><summary>When and how do I pay?</summary><p data-fee-payment></p></details>
-          <details><summary>What is the refund and cancellation policy?</summary><p>See the <a href="refund-policy.html">Refund and Cancellation Policy</a>. Refund conditions and processing details are marked TODO until confirmed.</p></details>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-fees-1">Are the internships paid?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-fees-1" hidden><p data-unpaid-faq-answer></p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-fees-2">What is the registration fee and what does it cover?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-fees-2" hidden><p>The one-time <span data-fee-label></span> is <span data-fee-amount></span>. Coverage and exclusions are still TODO for confirmation; see the <a href="programs.html#registration-fee"><span data-fee-label></span> section</a> for the current list.</p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-fees-3">What other costs may apply?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-fees-3" hidden><p data-other-costs></p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-fees-4">When and how do I pay?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-fees-4" hidden><p data-fee-payment></p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-fees-5">What is the refund and cancellation policy?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-fees-5" hidden><p>See the <a href="refund-policy.html">Refund and Cancellation Policy</a>. Refund conditions and processing details are marked TODO until confirmed.</p></div></div>
         </div>
       </section>
 
-      <section class="faq-section" id="preparation">
+      <section class="faq-section" id="preparation" data-faq-section="preparation" hidden>
         <p class="step-label">Frequently asked</p>
         <h2>Preparing for your internship</h2>
         <div class="faq">
-          <details><summary>Do you help with travel and accommodation?</summary><p>We provide guidance on practical arrangements and explain what is included in your selected program. Support is tailored to the destination and opportunity.</p></details>
-          <details><summary>Do I need to speak the local language?</summary><p>English is commonly used for many opportunities. Some roles may require local-language skills, and these requirements will be clearly stated.</p></details>
-          <details><summary>Can I intern with a friend or university group?</summary><p>In some Opportunitiesand programs, group or paired placements may be possible. Contact us early so we can discuss availability and matching options.</p></details>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-preparation-1">Do you help with travel and accommodation?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-preparation-1" hidden><p>We provide guidance on practical arrangements and explain what is included in your selected program. Support is tailored to the destination and opportunity.</p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-preparation-2">Do I need to speak the local language?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-preparation-2" hidden><p>English is commonly used for many opportunities. Some roles may require local-language skills, and these requirements will be clearly stated.</p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-preparation-3">Can I intern with a friend or university group?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-preparation-3" hidden><p>In some opportunities and programs, group or paired placements may be possible. Contact us early so we can discuss availability and matching options.</p></div></div>
         </div>
       </section>
 
-      <section class="faq-section" id="experience">
+      <section class="faq-section" id="experience" data-faq-section="experience" hidden>
         <p class="step-label">Frequently asked</p>
         <h2>Your internship experience</h2>
         <div class="faq">
-          <details><summary>Does an internship guarantee employment?</summary><p>No. Internships provide professional experience and exposure, but employment is subject to future vacancies and employer decisions.</p></details>
-          <details><summary>Will I receive a certificate or reference?</summary><p>Where available, we support completion documentation and references. The exact documents provided depend on the host organization and program.</p></details>
-          <details><summary>Does an internship guarantee a work visa?</summary><p>No. Visa eligibility and approval are determined by the destination’s authorities. We provide guidance, but final decisions belong to the relevant government.</p></details>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-experience-1">Does an internship guarantee employment?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-experience-1" hidden><p>No. Internships provide professional experience and exposure, but employment is subject to future vacancies and employer decisions.</p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-experience-2">Will I receive a certificate or reference?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-experience-2" hidden><p>Where available, we support completion documentation and references. The exact documents provided depend on the host organization and program.</p></div></div>
+          <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false" aria-controls="faq-experience-3">Does an internship guarantee a work visa?<i aria-hidden="true"></i></button><div class="faq-answer" id="faq-experience-3" hidden><p>No. Visa eligibility and approval are determined by the destination’s authorities. We provide guidance, but final decisions belong to the relevant government.</p></div></div>
         </div>
       </section>
     </div>
@@ -153,5 +151,6 @@
 <button class="top" id="top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
 <script src="site-config.js"></script>
 <script src="script.js"></script>
+<script src="faq-page.js"></script>
 </body>
 </html>

@@ -55,7 +55,6 @@
   const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
   const success = msg => {
     form.reset();
-    f.namedItem('country').dispatchEvent(new Event('change', { bubbles: true })); // lets script.js reset the city list
     const ok = $('ok'); ok.textContent = msg || 'Thank you! Your application has been received. Our team will contact you soon.';
     ok.hidden = false; ok.scrollIntoView({ block: 'center' });
   };
