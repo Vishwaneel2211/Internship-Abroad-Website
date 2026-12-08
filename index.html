@@ -22,15 +22,25 @@
 <div class="progress" id="progress"></div>
 
 <!-- 1. NAVIGATION -->
+<div class="announcement"><a href="apply.html">Plan your 2027 International Internship - Apply today! <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></div>
 <header class="nav" id="nav">
   <div class="container nav-in">
-    <a href="#home" class="logo"><img src="images/logo.png" alt="InternAbroad - Global Internship Opportunities"></a>
-    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+    <a href="index.html#home" class="logo"><img src="images/logo.png" alt="InternAbroad - Global Internship Opportunities"></a>
+    <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
     <nav class="menu" id="menu" aria-label="Main">
-      <a href="#home">Home</a><a href="#about">About Us</a><a href="destinations.html">Opportunities</a>
-      <a href="programs.html">Internship Programs</a><a href="how-it-works.html">How It Works</a><a href="programs.html#program-faq">FAQs</a><a href="#contact">Contact Us</a>
+      <a href="#home">Home</a>
+      <a href="#about">About Us</a>
+      <a href="destinations.html">Opportunities</a>
+      <a href="programs.html">Internship Programs</a>
+      <a href="how-it-works.html">How It Works</a>
+      <a href="programs.html#program-faq">FAQs</a>
+      <a href="#contact">Contact Us</a>
       <a href="apply.html" class="btn btn-gold">Apply Now</a>
     </nav>
+    <div class="nav-tools">
+      <a href="destinations.html" aria-label="Search opportunities"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></a>
+      <a href="programs.html" aria-label="Saved internship programs"><i class="fa-regular fa-heart" aria-hidden="true"></i></a>
+    </div>
   </div>
 </header>
 
@@ -44,22 +54,37 @@
   <div class="grid-bg" aria-hidden="true"></div>
   <div class="container hero-in">
     <div class="hero-text">
-      <h2 class="pyramid"><span>Start Your</span><span>Global Career with</span><span>an International Internship</span></h2>
+      <p class="eyebrow">Global Internships 2027</p>
+      <h2 class="pyramid"><span>Start Your</span><span><em class="hero-highlight">Global Career</em> with</span><span>an International Internship</span></h2>
       <p class="pyramid-p"><span>Gain international</span> <span>work experience, develop</span> <span>practical skills, build a strong global</span> <span>professional network and create connections</span> <span>that can support your future career opportunities</span></p>
-      <div class="btns"><a href="destinations.html" class="btn btn-gold">Explore Opportunities</a></div>
-    </div>
-    <!-- HERO VIDEO (replaces the three info cards). Video file: assets/videos/intro.mp4 -->
-    <div class="hero-video is-paused" id="heroVideo">
-      <video id="introVideo" src="assets/videos/intro.mp4" poster="assets/images/video-poster.jpg" muted playsinline preload="metadata" aria-label="InternAbroad introduction video"></video>
-      <button type="button" class="hv-big" id="hvBig" aria-label="Play video"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
-      <div class="hv-controls">
-        <button type="button" id="hvPlay" aria-label="Play video"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
-        <button type="button" id="hvRestart" aria-label="Restart video"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
-        <span class="hv-time" id="hvCur">0:00</span>
-        <input type="range" class="hv-seek" id="hvSeek" min="0" max="1000" step="1" value="0" aria-label="Video timeline">
-        <span class="hv-time" id="hvDur">0:00</span>
-        <button type="button" id="hvMute" aria-label="Unmute video"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i></button>
+      <div class="btns">
+        <a href="destinations.html" class="btn btn-gold">Explore Opportunities</a>
+        <a href="how-it-works.html" class="btn btn-ghost">How it works</a>
       </div>
+      <div class="hero-stats" id="hero-stats" aria-label="InternAbroad at a glance"></div>
+    </div>
+    <div class="hero-media-wrap">
+      <svg class="hero-media-globe" viewBox="0 0 240 240" aria-hidden="true">
+        <circle cx="120" cy="120" r="104"></circle>
+        <ellipse cx="120" cy="120" rx="48" ry="104"></ellipse>
+        <path d="M20 120h200M42 70h156M42 170h156"></path>
+      </svg>
+      <i class="fa-solid fa-paper-plane hero-paper-plane" aria-hidden="true"></i>
+      <div class="hero-media-chip hero-media-chip-destinations"><strong data-site-stat="destinations"></strong><span>Destinations</span></div>
+      <div class="hero-media-chip hero-media-chip-departments"><strong data-site-stat="departments"></strong><span>Departments</span></div>
+      <div class="hero-video is-paused" id="heroVideo">
+        <video id="introVideo" src="assets/videos/intro.mp4" poster="assets/images/video-poster.jpg" muted playsinline preload="metadata" aria-label="InternAbroad introduction video"></video>
+        <button type="button" class="hv-big" id="hvBig" aria-label="Play video"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+        <div class="hv-controls">
+          <button type="button" id="hvPlay" aria-label="Play video"><i class="fa-solid fa-play" aria-hidden="true"></i></button>
+          <button type="button" id="hvRestart" aria-label="Restart video"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+          <span class="hv-time" id="hvCur">0:00</span>
+          <input type="range" class="hv-seek" id="hvSeek" min="0" max="1000" step="1" value="0" aria-label="Video timeline">
+          <span class="hv-time" id="hvDur">0:00</span>
+          <button type="button" id="hvMute" aria-label="Unmute video"><i class="fa-solid fa-volume-xmark" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <p class="hero-video-caption">Watch the intro video</p>
     </div>
   </div>
 </section>
@@ -69,13 +94,18 @@
   <div class="container split about-layout">
     <div class="ph about-image">
       <img src="assets/images/about-team-office.jpg" alt="Young professionals collaborating around a table in a modern office" loading="lazy">
-      <div class="about-image-badge"><i class="fa-solid fa-globe" aria-hidden="true"></i><span>5 Opportunities· <span data-domain-count>12</span> Departments</span></div>
+      <div class="about-image-badges">
+        <div class="about-image-badge"><i class="fa-solid fa-globe" aria-hidden="true"></i><span><strong data-site-stat="destinations"></strong> Destinations</span></div>
+        <div class="about-image-badge"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span><strong data-domain-count>12</strong> Departments</span></div>
+      </div>
     </div>
     <div class="about-content">
+      <p class="eyebrow">Get to know us</p>
       <h2>About Us</h2>
       <p class="about-intro">We help students and young professionals take their first step towards an international career through overseas internship opportunities.</p>
       <p>Our programmes give candidates the chance to gain practical work experience, understand different cultures, adapt to international workplaces and build valuable professional networks. They also get the opportunity to explore local job markets, connect with employers and look for future employment opportunities in their chosen countries.</p>
       <p>Our goal is to help candidates gain the experience, confidence and connections they need to build a successful career abroad.</p>
+      <a class="home-arrow-link about-learn-more" href="how-it-works.html">Learn More <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </section>
@@ -83,6 +113,7 @@
 
 <section class="section domain-interest-section" id="domains">
   <div class="container">
+    <p class="eyebrow">Explore your options</p>
     <h2 class="center">Internship Domains</h2>
     <p class="center lead">Explore a few of the office departments available for internships.</p>
     <div class="home-domain-chips" id="home-domain-chips" aria-label="Featured internship departments"></div>
@@ -106,6 +137,7 @@
 
 <section class="section navy" id="why">
   <div class="container">
+    <p class="eyebrow">Our advantages</p>
     <h2 class="center">Why Choose Us?</h2>
     <div class="grid g3">
       <div class="card dark"><i class="fa-solid fa-globe"></i><h3>Global Opportunities</h3><p>Explore new countries, international workplaces and career possibilities.</p></div>
@@ -121,6 +153,7 @@
 </section>
 <section class="section" id="testimonials">
   <div class="container">
+    <p class="eyebrow">Student experiences</p>
     <h2 class="center">What Students Say About Their Journey.</h2>
     <div class="slider" id="slider" aria-live="polite">
       <figure class="slide on"><blockquote>Placeholder testimonial. Replace with a genuine student review.</blockquote><figcaption>Student Name · Course · Destination (placeholder)</figcaption></figure>
@@ -133,6 +166,7 @@
 
 <section class="section navy home-contact" id="contact">
   <div class="container">
+    <p class="eyebrow">Get in touch</p>
     <h2 class="center">Contact</h2>
     <p class="center lead">Have a question? Reach out to our team.</p>
     <div class="home-contact-items">

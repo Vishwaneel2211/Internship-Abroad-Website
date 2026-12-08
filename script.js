@@ -294,15 +294,6 @@
     renderDestinationContent(contentMount, destination, applyButton.href, advisorButton.href);
   });
 
-  // TODO: Replace these placeholder figures with verified real figures before publishing.
-  const STATS = [
-    { label: 'Students Supported', value: 120, suffix: '+' },
-    { label: 'Destinations', value: 5, suffix: '' },
-    { label: 'Departments', value: DOMAIN_DATA.length, suffix: '' },
-    { label: 'Partner Employers', value: 50, suffix: '+' }
-  ];
-
-  
   /* ---- Timeline duration cards: edit these plans separately ---- */
   const INTERNSHIP_TIMELINES = [
     {
@@ -329,6 +320,17 @@
   ];
 
   const DESTINATION_CARD_DATA = config.destinations || [];
+  const CITY_PROFILE_COUNT = DESTINATION_CARD_DATA.reduce((count, destination) => {
+    const cities = destination.countries
+      ? destination.countries.reduce((cityCount, country) => cityCount + (country.cities || []).length, 0)
+      : (destination.cities || []).length;
+    return count + cities;
+  }, 0);
+  const STATS = [
+    { key: 'destinations', label: 'Destinations', value: DESTINATION_CARD_DATA.length, suffix: '' },
+    { key: 'departments', label: 'Departments', value: DOMAIN_DATA.length, suffix: '' },
+    { key: 'cities', label: 'City profiles', value: CITY_PROFILE_COUNT, suffix: '' }
+  ];
   const DESTINATION_DETAILS = Object.fromEntries(DESTINATION_CARD_DATA.map(destination => [destination.id, destination]));
   const getDestinationCities = destination => destination.countries
     ? destination.countries.flatMap(country => country.cities.map(city => ({ ...city, country: country.name })))
@@ -483,8 +485,13 @@
       image.loading = 'lazy';
       image.decoding = 'async';
       if (!opportunityImage) image.dataset.photoSource = destination.photoSource;
+      const badge = document.createElement('span');
+      badge.className = 'destination-tile-badge';
+      badge.textContent = destination.popular === true ? 'Popular Destination' : 'Internship Destination';
       const content = document.createElement('div');
       content.className = 'destination-tile-content';
+      const heading = document.createElement('div');
+      heading.className = 'destination-tile-heading';
       const title = document.createElement('h2');
       title.className = 'destination-tile-title';
       if (destination.flags.length === 1) {
@@ -497,11 +504,17 @@
         flag.append(flagImage);
         title.append(flag);
       } else {
-        const regionIcon = document.createElement('span');
-        regionIcon.className = 'destination-flag destination-region-icon';
-        regionIcon.setAttribute('aria-hidden', 'true');
-        regionIcon.innerHTML = '<i class="fa-solid fa-globe"></i>';
-        title.append(regionIcon);
+        const flagGroup = document.createElement('span');
+        flagGroup.className = 'destination-flag-group';
+        flagGroup.setAttribute('aria-hidden', 'true');
+        destination.flags.forEach(flagData => {
+          const flag = document.createElement('img');
+          flag.className = 'destination-flag-image';
+          flag.src = flagData.image;
+          flag.alt = '';
+          flagGroup.append(flag);
+        });
+        title.append(flagGroup);
       }
       title.append(document.createTextNode(destination.name));
       const description = document.createElement('p');
@@ -528,15 +541,17 @@
         tags.append(item);
       });
       const action = document.createElement('a');
-      action.className = 'destination-tile-action btn btn-ghost sm';
+      action.className = 'destination-tile-action btn btn-gold sm';
       action.href = destination.href;
-      action.append(document.createTextNode(`View ${destination.name} `));
+      action.setAttribute('aria-label', `Explore ${destination.name}`);
+      action.append(document.createTextNode('Explore '));
       const arrow = document.createElement('i');
       arrow.className = 'fa-solid fa-arrow-right';
       arrow.setAttribute('aria-hidden', 'true');
       action.append(arrow);
-      content.append(title, description, tags, action);
-      tile.append(image, destinationLink, content);
+      heading.append(title, action);
+      content.append(heading, description, tags);
+      tile.append(image, destinationLink, badge, content);
       return tile;
     }));
   }
@@ -637,6 +652,17 @@
       <div><b class="count" data-count="${stat.value}" data-suffix="${stat.suffix}">0</b><span>${stat.label}</span></div>
     `).join('');
   }
+  const heroStats = $('#hero-stats');
+  if (heroStats) {
+    heroStats.innerHTML = STATS.map(stat => `
+      <div class="hero-stat"><strong>${stat.value.toLocaleString()}</strong><span>${stat.label}</span></div>
+    `).join('');
+  }
+  $$('[data-site-stat]').forEach(element => {
+    const stat = STATS.find(item => item.key === element.dataset.siteStat);
+    if (!stat) throw new Error(`Unknown site statistic: ${element.dataset.siteStat}`);
+    element.textContent = stat.value.toLocaleString();
+  });
 
   const internshipSearchSection = $('#internship-search');
   if (internshipSearchSection) {
@@ -936,13 +962,21 @@
       : a.href;
   });
 
-  /* ---- Reference-style announcement bar and header ---- */
+  /* ---- Shared announcement bar and header ---- */
   if (!$('.announcement')) {
-    const applyLink = document.querySelector('.menu a[href="apply.html"]');
     const announcement = document.createElement('div');
     announcement.className = 'announcement';
-    announcement.innerHTML = '<a href="' + (applyLink ? applyLink.getAttribute('href') : 'apply.html') + '">Plan your 2027 International Internship - Apply today! <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>';
+    announcement.innerHTML = '<a href="apply.html"></a>';
     document.body.prepend(announcement);
+  }
+  const announcementLink = $('.announcement a');
+  if (announcementLink) {
+    announcementLink.textContent = config.announcementText || 'Plan your 2027 International Internship - Apply today!';
+    const chevron = document.createElement('i');
+    chevron.className = 'fa-solid fa-chevron-right';
+    chevron.setAttribute('aria-hidden', 'true');
+    announcementLink.append(chevron);
+    announcementLink.href = 'apply.html';
   }
 
   const navIn = $('.nav-in');
@@ -998,26 +1032,22 @@
   if (menu) {
     const opportunityLink = $('a[href="destinations.html"]', menu);
     if (opportunityLink) {
-      const regions = [
-        { name: 'Asia', cities: [{ name: 'Singapore', href: 'city.html?city=singapore' }] },
-        { name: 'Europe', cities: [
-          { name: 'Berlin', href: 'city.html?city=berlin' },
-          { name: 'Hamburg', href: 'city.html?city=hamburg' }
-        ] },
-        { name: 'Middle East', cities: [
-          { name: 'Dubai', href: 'city.html?city=dubai' },
-          { name: 'Abu Dhabi', href: 'city.html?city=abu-dhabi' },
-          { name: 'Ajman', href: 'city.html?city=ajman' },
-          { name: 'Sharjah', href: 'city.html?city=sharjah' },
-          { name: 'Muscat', href: 'city.html?city=muscat' },
-          { name: 'Doha', href: 'city.html?city=doha' },
-          { name: 'Kuwait', href: 'city.html?city=kuwait-city' },
-          { name: 'Dammam', href: 'city.html?city=dammam' }
-        ] }
+      const destinations = [
+        { name: 'All Opportunities', href: 'destinations.html' },
+        { name: 'Germany', href: 'destination-germany.html' },
+        { name: 'UAE', href: 'destination-uae.html' },
+        { name: 'Singapore', href: 'destination-singapore.html' },
+        { name: 'GCC Countries', href: 'destination-gcc.html' },
+        { name: 'Oman', href: 'destination-oman.html' },
+        { name: 'Qatar', href: 'destination-qatar.html' },
+        { name: 'Kuwait', href: 'destination-kuwait.html' },
+        { name: 'Saudi Arabia', href: 'destination-saudi-arabia.html' }
       ];
       const dropdown = document.createElement('div');
       dropdown.className = 'nav-dropdown';
       opportunityLink.classList.add('nav-dropdown-trigger');
+      opportunityLink.setAttribute('aria-haspopup', 'true');
+      opportunityLink.setAttribute('aria-expanded', 'false');
       const arrow = document.createElement('i');
       arrow.className = 'fa-solid fa-chevron-down';
       arrow.setAttribute('aria-hidden', 'true');
@@ -1027,31 +1057,70 @@
 
       const panel = document.createElement('div');
       panel.className = 'nav-dropdown-panel';
-      regions.forEach(region => {
-        const group = document.createElement('section');
-        group.className = 'nav-dropdown-region';
-        const heading = document.createElement('h2');
-        heading.textContent = region.name;
-        group.append(heading);
-        region.cities.forEach(city => {
-          const link = document.createElement('a');
-          link.href = city.href;
-          link.textContent = city.name;
-          group.append(link);
-        });
-        panel.append(group);
+      panel.setAttribute('aria-label', 'Internship destinations');
+      destinations.forEach(destination => {
+        const link = document.createElement('a');
+        link.href = destination.href;
+        link.textContent = destination.name;
+        panel.append(link);
       });
       dropdown.append(panel);
+
+      opportunityLink.addEventListener('click', event => {
+        if (matchMedia('(max-width: 1200px)').matches) {
+          event.preventDefault();
+          const open = dropdown.classList.toggle('open');
+          opportunityLink.setAttribute('aria-expanded', String(open));
+        }
+      });
     }
   }
   const setMenu = open => {
     menu.classList.toggle('open', open);
     burger.setAttribute('aria-expanded', open);
     burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    if (!open) {
+      const dropdown = $('.nav-dropdown', menu);
+      if (dropdown) {
+        dropdown.classList.remove('open');
+        $('.nav-dropdown-trigger', dropdown).setAttribute('aria-expanded', 'false');
+      }
+    }
     if (open) nav.classList.add('scrolled'); else onScroll();
   };
   burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
-  $$('a', menu).forEach(a => a.addEventListener('click', () => setMenu(false)));
+  $$('a', menu).forEach(a => a.addEventListener('click', () => {
+    if (a.classList.contains('nav-dropdown-trigger') && matchMedia('(max-width: 1200px)').matches) return;
+    setMenu(false);
+  }));
+  if (menu) {
+    const currentPath = location.pathname.split('/').pop() || 'index.html';
+    const currentPage = currentPath.startsWith('destination-') || currentPath === 'city.html'
+      ? 'destinations.html'
+      : currentPath.startsWith('program-')
+        ? 'programs.html'
+        : currentPath;
+    $$('a', menu).forEach(link => {
+      const href = link.getAttribute('href');
+      const linkPage = href && href.split('#')[0].split('/').pop();
+      const isHome = currentPage === 'index.html' && (href === '#home' || href === 'index.html#home');
+      if (isHome || (linkPage === currentPage && currentPage !== 'index.html')) {
+        link.classList.add('active');
+        link.setAttribute('aria-current', 'page');
+      }
+    });
+  }
+
+  $$('.footer').forEach(footer => {
+    if ($('.socials', footer)) return;
+    const firstColumn = $('.container > div', footer);
+    if (!firstColumn) return;
+    const socials = document.createElement('div');
+    socials.className = 'socials';
+    socials.setAttribute('aria-hidden', 'true');
+    socials.innerHTML = '<span><i class="fa-brands fa-linkedin-in"></i></span><span><i class="fa-brands fa-instagram"></i></span><span><i class="fa-brands fa-facebook-f"></i></span>';
+    firstColumn.append(socials);
+  });
 
   /* ---- Scroll reveal ---- */
   const revealEls = $$('.card, .dest, .steps li, .faq details, .form, .slider, .timeline-step, #about .about-image');
@@ -1061,7 +1130,7 @@
   }), { threshold: .12 });
   revealEls.forEach(el => io.observe(el));
 
-  /* ---- Counters: animate placeholder figures when they enter the viewport ---- */
+  /* ---- Counters: animate config-derived facts when they enter the viewport ---- */
   const co = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     const el = e.target, end = +el.dataset.count;

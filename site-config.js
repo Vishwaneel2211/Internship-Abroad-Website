@@ -1,5 +1,6 @@
 window.InternAbroadConfig = Object.freeze({
   brandName: 'InternAbroad',
+  announcementText: 'Plan your 2027 International Internship - Apply today!',
   email: 'info@internabroads.com',
   phone: '+91 85919 13634',
   whatsappNumber: '918591913634',
