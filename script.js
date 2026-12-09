@@ -24,9 +24,6 @@
   $$('[data-unpaid-faq-answer]').forEach(element => {
     element.textContent = `No, ${registrationFee.unpaidText.toLowerCase()}`;
   });
-  $$('[data-placement-disclaimer]').forEach(element => {
-    element.textContent = registrationFee.placementText;
-  });
   $$('[data-other-costs]').forEach(element => {
     element.textContent = registrationFee.otherCosts;
   });
@@ -331,13 +328,6 @@
     image.decoding = 'async';
     hero.prepend(image);
 
-    if (!$('.placement-disclaimer', hero)) {
-      const disclaimer = document.createElement('p');
-      disclaimer.className = 'placement-disclaimer';
-      disclaimer.textContent = registrationFee.placementText;
-      const actions = $('.destination-hero-actions', hero);
-      (actions || $('.btn', hero)).after(disclaimer);
-    }
   });
   $$('.destination-hero').forEach(hero => {
     if ($('.destination-hero-decoration', hero)) return;

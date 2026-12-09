@@ -9,7 +9,6 @@
     country: document.getElementById('city-country'),
     description: document.getElementById('city-description'),
     heroCta: document.getElementById('city-hero-cta'),
-    placementDisclaimer: document.getElementById('city-placement-disclaimer'),
     image: document.getElementById('city-image'),
     budget: document.getElementById('city-budget'),
     budgetCity: document.getElementById('city-budget-city'),
@@ -59,7 +58,6 @@
     city: city.name
   }).toString();
   elements.heroCta.textContent = 'Ask about ' + city.name;
-  elements.placementDisclaimer.textContent = config.registrationFee.placementText;
   elements.image.src = city.image || '';
   elements.image.alt = city.imageAlt || city.name;
   elements.image.style.removeProperty('display');

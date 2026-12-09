@@ -14,7 +14,6 @@ window.InternAbroadConfig = Object.freeze({
     summaryUnpaidText: 'Internships are unpaid',
     summaryPlacementText: 'Placement is not guaranteed',
     acknowledgementTemplate: 'I understand the internships are unpaid and that the {feeLabel} is {amount}.',
-    placementText: 'Placement depends on profile, employer selection and availability. It is not guaranteed.',
     covers: [
       'TODO: Confirm whether profile review is included.',
       'TODO: Confirm whether CV support is included.',
