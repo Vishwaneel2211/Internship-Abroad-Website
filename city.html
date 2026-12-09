@@ -93,6 +93,43 @@
         <p class="city-no-results" id="city-no-results" hidden>No internships match these filters. Try another search or clear the filters.</p>
       </div>
     </section>
+
+    <section class="city-budget-section" id="city-budget" aria-labelledby="city-budget-title" hidden>
+      <div class="container">
+        <div class="city-budget-heading">
+          <div class="city-budget-title-row">
+            <h2 id="city-budget-title">Estimated Internship Budget</h2>
+            <span class="city-budget-badge">Estimated</span>
+          </div>
+          <p>Indicative planning ranges in INR for an internship in <span id="city-budget-city"></span>.</p>
+        </div>
+        <p class="city-budget-disclaimer">All amounts shown are initial planning estimates based on shared accommodation and may vary depending on host company location, visa route, flight rates, and personal expenses.</p>
+        <div class="city-budget-cards" id="city-budget-cards"></div>
+        <div class="city-budget-inclusions">
+          <section class="city-budget-inclusion-card" aria-labelledby="city-budget-covered-title">
+            <h3 id="city-budget-covered-title">Covered by Registration Fee</h3>
+            <ul>
+              <li>Profile &amp; CV/LinkedIn review</li>
+              <li>Host company matching &amp; interview/offer coordination</li>
+              <li>Visa document checklist &amp; guidance</li>
+              <li>Pre-departure briefing</li>
+              <li>Shared-accommodation options review</li>
+            </ul>
+          </section>
+          <section class="city-budget-inclusion-card" aria-labelledby="city-budget-separate-title">
+            <h3 id="city-budget-separate-title">Paid Separately by Candidate</h3>
+            <ul>
+              <li>Shared accommodation rent &amp; refundable security deposit</li>
+              <li>Food &amp; daily expenses</li>
+              <li>Local office commute</li>
+              <li>Return flights</li>
+              <li>Visa/work-authorisation &amp; insurance fees</li>
+              <li>Any sponsor/medical/personal expenses</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
   </div>
 
   <section class="city-not-found container" id="city-not-found" aria-labelledby="city-not-found-title" hidden>
@@ -117,6 +154,7 @@
 <script src="site-config.js"></script>
 <script src="internships-data.js"></script>
 <script src="city-utils.js"></script>
+<script src="city-budget-data.js"></script>
 <script src="script.js"></script>
 <script src="city-page.js"></script>
 </body>

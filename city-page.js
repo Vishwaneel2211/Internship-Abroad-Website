@@ -11,6 +11,9 @@
     heroCta: document.getElementById('city-hero-cta'),
     placementDisclaimer: document.getElementById('city-placement-disclaimer'),
     image: document.getElementById('city-image'),
+    budget: document.getElementById('city-budget'),
+    budgetCity: document.getElementById('city-budget-city'),
+    budgetCards: document.getElementById('city-budget-cards'),
     search: document.getElementById('city-search'),
     department: document.getElementById('city-department'),
     clear: document.getElementById('city-clear'),
@@ -60,6 +63,18 @@
   elements.image.src = city.image || '';
   elements.image.alt = city.imageAlt || city.name;
   elements.image.style.removeProperty('display');
+  var cityBudgets = window.InternAbroadCityBudgets;
+  if (!cityBudgets || typeof cityBudgets !== 'object') {
+    throw new Error('InternAbroadCityBudgets must be loaded before city pages are rendered.');
+  }
+  var cityBudget = cityBudgets[city.slug];
+  if (cityBudget) {
+    elements.budget.hidden = false;
+    elements.budgetCity.textContent = city.name;
+    renderBudget(cityBudget);
+  } else {
+    elements.budget.hidden = true;
+  }
   elements.demoNotice.hidden = !cityListings.some(function (listing) {
     return listing.isDemo === true;
   });
@@ -103,6 +118,49 @@
     valueElement.textContent = value;
     item.append(labelElement, valueElement);
     return item;
+  }
+
+  function formatRupees(amount) {
+    return '₹' + new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(amount);
+  }
+
+  function formatRange(range) {
+    return formatRupees(range[0]) + '–' + formatRupees(range[1]);
+  }
+
+  function createBudgetRow(label, value, isTotal) {
+    var row = document.createElement('div');
+    row.className = isTotal ? 'city-budget-row city-budget-total' : 'city-budget-row';
+    var rowLabel = document.createElement('span');
+    rowLabel.textContent = label;
+    var rowValue = document.createElement('strong');
+    rowValue.textContent = value;
+    row.append(rowLabel, rowValue);
+    return row;
+  }
+
+  function createBudgetCard(budget) {
+    var card = document.createElement('article');
+    card.className = 'city-budget-card';
+    var title = document.createElement('h3');
+    title.textContent = budget.duration;
+    var rows = document.createElement('div');
+    rows.className = 'city-budget-rows';
+    rows.append(
+      createBudgetRow('Registration Fee', formatRupees(budget.registrationFee)),
+      createBudgetRow('Shared Accommodation & Food', formatRange(budget.accommodationAndFood)),
+      createBudgetRow('Visa, Flights & Insurance', formatRange(budget.visaFlightsInsurance)),
+      createBudgetRow('Total Estimated Budget', formatRange(budget.total), true)
+    );
+    card.append(title, rows);
+    return card;
+  }
+
+  function renderBudget(budgets) {
+    elements.budgetCards.replaceChildren();
+    budgets.forEach(function (budget) {
+      elements.budgetCards.append(createBudgetCard(budget));
+    });
   }
 
   function createListingCard(listing) {
