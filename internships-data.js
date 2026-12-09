@@ -374,6 +374,17 @@ window.InternAbroadInternships = [
     keywords: ['Procurement', 'Supplier records', 'Documentation'],
     isDemo: true
   },
+  {
+    id: 'demo-marketing-miami',
+    title: 'Demo: Marketing Research Intern',
+    department: 'Marketing and Digital Media',
+    city: 'Miami',
+    country: 'USA',
+    duration: '3 months',
+    description: 'Fictional sample for layout preview: organize example campaign materials and summarize sample audience research.',
+    keywords: ['Marketing research', 'Campaigns', 'Audience insights'],
+    isDemo: true
+  },
   /*
   {
     id: 'example-listing-1',

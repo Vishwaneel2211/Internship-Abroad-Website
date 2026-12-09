@@ -1046,30 +1046,15 @@
           name: 'Asia',
           countries: [
             createDestinationMenuCountry('singapore', 'Singapore', 'destination-singapore.html'),
-            {
-              name: 'Malaysia',
-              href: 'destination-malaysia.html',
-              flag: { image: 'assets/images/flags/malaysia.svg', alt: 'Flag of Malaysia' },
-              cities: []
-            }
+            createDestinationMenuCountry('malaysia', 'Malaysia', 'destination-malaysia.html')
           ]
         },
         {
           name: 'Europe',
           countries: [
             createDestinationMenuCountry('germany', 'Germany', 'destination-germany.html'),
-            {
-              name: 'Greece',
-              href: 'destination-greece.html',
-              flag: { image: 'assets/images/flags/greece.svg', alt: 'Flag of Greece' },
-              cities: []
-            },
-            {
-              name: 'Turkey',
-              href: 'destination-turkey.html',
-              flag: { image: 'assets/images/flags/turkey.svg', alt: 'Flag of Turkey' },
-              cities: []
-            }
+            createDestinationMenuCountry('greece', 'Greece', 'destination-greece.html'),
+            createDestinationMenuCountry('turkey', 'Turkey', 'destination-turkey.html')
           ]
         },
         {
@@ -1085,18 +1070,8 @@
         {
           name: 'North America',
           countries: [
-            {
-              name: 'USA',
-              href: 'destination-usa.html',
-              flag: { image: 'assets/images/flags/usa.svg', alt: 'Flag of the United States' },
-              cities: []
-            },
-            {
-              name: 'Canada',
-              href: 'destination-canada.html',
-              flag: { image: 'assets/images/flags/canada.svg', alt: 'Flag of Canada' },
-              cities: []
-            }
+            createDestinationMenuCountry('usa', 'USA', 'destination-usa.html'),
+            createDestinationMenuCountry('canada', 'Canada', 'destination-canada.html')
           ]
         }
       ];

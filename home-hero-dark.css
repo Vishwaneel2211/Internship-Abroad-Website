@@ -4,7 +4,7 @@
 /* --- floating rounded navigation (desktop) --- */
 .home-page .nav{
   top:62px;height:66px;
-  left:max(16px,calc((100vw - 1200px)/2));right:max(16px,calc((100vw - 1200px)/2));
+  left:50%;right:auto;transform:translateX(-50%);width:min(1200px,calc(100% - 32px));
   border:1px solid rgba(255,255,255,.65);border-radius:18px;
   background:rgba(255,255,255,.95);box-shadow:0 16px 44px rgba(0,0,0,.3)
 }
@@ -13,8 +13,8 @@
 
 /* --- hero background: navy, blue glow top-left, orange glow behind the video, dotted world map --- */
 .home-page .hero{
-  display:flex;flex-direction:column;justify-content:center;gap:2.75rem;
-  min-height:100vh;padding:calc(var(--fixed-header-height) + 2.5rem) 0 3rem;
+  display:flex;flex-direction:column;justify-content:center;gap:1.5rem;
+  min-height:100vh;padding:calc(var(--fixed-header-height) + 1.5rem) 0 2rem;
   background:
     radial-gradient(ellipse 55% 60% at 80% 42%,rgba(249,115,22,.30),transparent 62%),
     radial-gradient(ellipse 70% 70% at 10% 0%,rgba(37,99,235,.38),transparent 60%),
@@ -32,7 +32,7 @@
 /* --- left column --- */
 .home-page .hero-text .eyebrow{background:#fff;color:var(--orange-dark);margin-left:0}
 .home-page .hero-text h2.pyramid{
-  max-width:620px;color:#fff;font-size:clamp(2.5rem,5.2vw,4.4rem);font-weight:800;line-height:1.08;letter-spacing:-.04em;text-shadow:none
+  max-width:620px;color:#fff;font-size:clamp(2rem,3.8vw,3.2rem);font-weight:800;line-height:1.08;letter-spacing:-.04em;text-shadow:none
 }
 .home-page .hero-text h2.pyramid span{white-space:normal;color:#fff;font-style:normal}
 .home-page .hero-text h2.pyramid span:nth-of-type(2){white-space:nowrap}
@@ -48,7 +48,7 @@
 
 /* --- right column: glass card with an orange glow --- */
 .home-page .hero-media-wrap{
-  padding:14px;margin-bottom:2.6rem;border:1px solid rgba(255,255,255,.3);border-radius:24px;
+  padding:14px;margin-bottom:2.6rem;border:1px solid rgba(255,255,2in 55,.3);border-radius:24px;
   background:rgba(255,255,255,.12);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   box-shadow:0 0 80px rgba(249,115,22,.32),0 28px 60px rgba(0,0,0,.35)
 }
@@ -57,7 +57,7 @@
 .home-page .hero-video-caption{position:absolute;left:0;right:0;bottom:-2.3rem;margin:0;text-align:center;color:rgba(255,255,255,.85);font-size:.85rem;font-weight:600}
 
 /* --- bottom glass stats bar --- */
-.home-page .hero-bar{position:relative;z-index:1;width:min(1200px,92%);margin:0 auto}
+.home-page .hero-bar{position:relative;top:0;z-index:1;width:min(1200px,92%);margin:0 auto}
 .home-page .hero-bar-list{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:16px 8px;list-style:none;
   border:1px solid rgba(255,255,255,.22);border-radius:18px;background:rgba(255,255,255,.1);
@@ -71,12 +71,12 @@
 
 /* --- smaller screens --- */
 @media(max-width:1200px){
-  .home-page .nav{top:44px;height:64px;left:0;right:0;border:0;border-radius:0;box-shadow:0 8px 24px rgba(10,30,69,.2)}
+  .home-page .nav{top:44px;height:64px;border:0;border-radius:0;box-shadow:0 8px 24px rgba(10,30,69,.2)}
   .home-page .nav-in{width:min(1200px,92%);height:64px;padding:0}
   .home-page .logo img{width:170px;height:58px}
 }
 @media(max-width:960px){
-  .home-page .hero{min-height:0;gap:2.25rem;padding:calc(var(--fixed-header-height) + 1.75rem) 0 2.5rem}
+  .home-page .hero{min-height:0;gap:1.5rem;padding:calc(var(--fixed-header-height) + 1.5rem) 0 2rem}
   .home-page .hero-text h2.pyramid span:nth-of-type(2){white-space:normal}
   .home-page .hero-in{grid-template-columns:minmax(0,1fr)}
   .home-page .hero-media-wrap{width:min(100%,650px);margin:0 auto 2.6rem}
@@ -84,10 +84,15 @@
   .home-page .hero-bar-list li:nth-child(2){border-right:0}
 }
 @media(max-width:560px){
-  .home-page .hero-text h2.pyramid{font-size:clamp(2.1rem,9vw,2.8rem)}
   .home-page .hero-bar-list{grid-template-columns:minmax(0,1fr)}
   .home-page .hero-bar-list li{padding:.5rem .9rem;border-right:0!important}
 }
+
+@media(min-width:961px){
+  .home-page .hero-text h2.pyramid{margin-left:-.5rem}
+}
+.home-page .wa{font-size:2rem}
+.home-page #about .about-content>p:not(.eyebrow){text-align:justify}
 
 /* --- gentle motion so the hero feels alive --- */
 @keyframes hero-up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}

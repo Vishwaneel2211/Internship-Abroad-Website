@@ -177,6 +177,54 @@ window.InternAbroadConfig = Object.freeze({
       ]
     },
     {
+      id: 'greece',
+      name: 'Greece',
+      formCountry: 'Greece',
+      href: 'destination-greece.html',
+      theme: 'd-gr',
+      flags: [{ image: 'assets/images/flags/greece.svg', alt: 'Flag of Greece' }],
+      description: 'Explore potential internship options in Greece and confirm current city, role, and eligibility details with our team.',
+      fields: ['Operations and administration', 'Customer support', 'Business development'],
+      languages: 'Greek is the official language. English may be used in some international workplaces; expectations vary by employer and role.',
+      visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
+      duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
+      why: 'Explore a varied professional landscape with activity across tourism, shipping, technology, and professional services.',
+      image: 'assets/images/about-team-office.jpg',
+      imageAlt: 'Professionals collaborating in a modern office',
+      cities: [
+        {
+          name: 'Athens',
+          image: 'assets/images/about-team-office.jpg',
+          imageAlt: 'Professionals collaborating in a modern office',
+          description: 'Tourism, shipping, technology, and professional services shape a varied business environment in Greece’s capital.'
+        }
+      ]
+    },
+    {
+      id: 'turkey',
+      name: 'Turkey',
+      formCountry: 'Turkey',
+      href: 'destination-turkey.html',
+      theme: 'd-tr',
+      flags: [{ image: 'assets/images/flags/turkey.svg', alt: 'Flag of Turkey' }],
+      description: 'Explore potential internship options in Turkey and confirm current city, role, and eligibility details with our team.',
+      fields: ['Information technology', 'Sales and business development', 'Hospitality and tourism'],
+      languages: 'Turkish is the official language. English may be used in some international workplaces; expectations vary by employer and role.',
+      visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
+      duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
+      why: 'Explore a diverse business environment connecting European and Asian markets, with activity across trade, technology, tourism, and services.',
+      image: 'assets/images/about-team-office.jpg',
+      imageAlt: 'Professionals collaborating in a modern office',
+      cities: [
+        {
+          name: 'Istanbul',
+          image: 'assets/images/about-team-office.jpg',
+          imageAlt: 'Professionals collaborating in a modern office',
+          description: 'Trade, logistics, technology, tourism, and services contribute to Istanbul’s international business environment.'
+        }
+      ]
+    },
+    {
       id: 'uae',
       name: 'UAE',
       formCountry: 'UAE',
@@ -245,6 +293,30 @@ window.InternAbroadConfig = Object.freeze({
           image: 'assets/images/destinations/singapore-skyline.webp',
           imageAlt: 'Singapore skyline and Singapore Flyer beside the waterfront',
           description: 'Regional offices in finance, technology, trade, and professional services connect businesses across Asia-Pacific.'
+        }
+      ]
+    },
+    {
+      id: 'malaysia',
+      name: 'Malaysia',
+      formCountry: 'Malaysia',
+      href: 'destination-malaysia.html',
+      theme: 'd-my',
+      flags: [{ image: 'assets/images/flags/malaysia.svg', alt: 'Flag of Malaysia' }],
+      description: 'Explore potential internship options in Malaysia and confirm current city, role, and eligibility details with our team.',
+      fields: ['Administration and office management', 'Accounts and finance', 'Information technology'],
+      languages: 'Malay is the national language, and English is used in many business settings; expectations vary by employer and role.',
+      visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
+      duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
+      why: 'Explore a regional business hub with activity across finance, technology, hospitality, and professional services.',
+      image: 'assets/images/opportunities/malaysia-header.png',
+      imageAlt: 'Malaysian intern working with Kuala Lumpur and the Malaysian flag in the background',
+      cities: [
+        {
+          name: 'Kuala Lumpur',
+          image: 'assets/images/opportunities/malaysia-header.png',
+          imageAlt: 'Malaysian intern working with Kuala Lumpur and the Malaysian flag in the background',
+          description: 'Regional business, finance, technology, hospitality, and professional services create a varied business landscape.'
         }
       ]
     },
@@ -333,6 +405,54 @@ window.InternAbroadConfig = Object.freeze({
           image: 'assets/images/destinations/gcc-riyadh-kingdom-centre.webp',
           imageAlt: 'Saudi city skyline illuminated at night',
           description: 'Energy, logistics, manufacturing, and industrial services anchor business activity in the Eastern Province.'
+        }
+      ]
+    },
+    {
+      id: 'usa',
+      name: 'USA',
+      formCountry: 'USA',
+      href: 'destination-usa.html',
+      theme: 'd-us',
+      flags: [{ image: 'assets/images/flags/usa.svg', alt: 'Flag of the United States' }],
+      description: 'Explore potential internship options in the United States and confirm current city, role, and eligibility details with our team.',
+      fields: ['Information technology', 'Business development', 'Hospitality and tourism'],
+      languages: 'English is widely used in professional settings. Language expectations vary by employer and role.',
+      visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
+      duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
+      why: 'Explore professional environments across technology, business, hospitality, and other sectors.',
+      image: 'assets/images/about-team-office.jpg',
+      imageAlt: 'Professionals collaborating in a modern office',
+      cities: [
+        {
+          name: 'Miami',
+          image: 'assets/images/about-team-office.jpg',
+          imageAlt: 'Professionals collaborating in a modern office',
+          description: 'International trade, tourism, finance, and technology contribute to Miami’s diverse business landscape.'
+        }
+      ]
+    },
+    {
+      id: 'canada',
+      name: 'Canada',
+      formCountry: 'Canada',
+      href: 'destination-canada.html',
+      theme: 'd-ca',
+      flags: [{ image: 'assets/images/flags/canada.svg', alt: 'Flag of Canada' }],
+      description: 'Explore potential internship options in Canada and confirm current city, role, and eligibility details with our team.',
+      fields: ['Information technology', 'Business and finance', 'Marketing and digital media'],
+      languages: 'English and French are official languages. Language expectations vary by employer, location, and role.',
+      visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
+      duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
+      why: 'Explore professional environments across technology, finance, media, and other sectors.',
+      image: 'assets/images/about-team-office.jpg',
+      imageAlt: 'Professionals collaborating in a modern office',
+      cities: [
+        {
+          name: 'Toronto',
+          image: 'assets/images/about-team-office.jpg',
+          imageAlt: 'Professionals collaborating in a modern office',
+          description: 'Finance, technology, media, and professional services contribute to Toronto’s diverse business environment.'
         }
       ]
     }
