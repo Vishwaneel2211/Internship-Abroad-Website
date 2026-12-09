@@ -27,12 +27,12 @@
   -webkit-mask-image:none;mask-image:none
 }
 .home-page .hero .grid-bg::before{display:none}
-.home-page .hero-in{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(2rem,4vw,4rem);align-items:center}
+.home-page .hero-in{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(2rem,4vw,4rem);align-items:center}
 
 /* --- left column --- */
 .home-page .hero-text .eyebrow{background:#fff;color:var(--orange-dark);margin-left:0}
 .home-page .hero-text h2.pyramid{
-  max-width:620px;color:#fff;font-size:clamp(2rem,3.8vw,3.2rem);font-weight:800;line-height:1.08;letter-spacing:-.04em;text-shadow:none
+  max-width:700px;color:#fff;font-size:clamp(2rem,3.8vw,3.2rem);font-weight:800;line-height:1.08;letter-spacing:-.04em;text-shadow:none
 }
 .home-page .hero-text h2.pyramid span{white-space:normal;color:#fff;font-style:normal}
 .home-page .hero-text h2.pyramid span:nth-of-type(2){white-space:nowrap}
@@ -78,12 +78,14 @@
 @media(max-width:960px){
   .home-page .hero{min-height:0;gap:1.5rem;padding:calc(var(--fixed-header-height) + 1.5rem) 0 2rem}
   .home-page .hero-text h2.pyramid span:nth-of-type(2){white-space:normal}
+  .home-page .hero-text h2.pyramid{font-size:clamp(2.5rem,7vw,3.5rem)}
   .home-page .hero-in{grid-template-columns:minmax(0,1fr)}
   .home-page .hero-media-wrap{width:min(100%,650px);margin:0 auto 2.6rem}
   .home-page .hero-bar-list{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.5rem}
   .home-page .hero-bar-list li:nth-child(2){border-right:0}
 }
 @media(max-width:560px){
+  .home-page .hero-text h2.pyramid{font-size:clamp(2rem,8vw,2.7rem)}
   .home-page .hero-bar-list{grid-template-columns:minmax(0,1fr)}
   .home-page .hero-bar-list li{padding:.5rem .9rem;border-right:0!important}
 }
