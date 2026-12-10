@@ -701,6 +701,17 @@ blockquote{font-size:1.25rem;font-style:italic;color:var(--navy)}figcaption{marg
 .application-page .passport-fieldset legend{font-size:.84rem}
 .application-page .consent-field label{font-size:.8rem}
 .application-page .form .btn{padding:.65rem 1rem}
+.application-page .preferred-month-picker{position:relative;min-width:0}
+.application-page .preferred-month-picker>label{display:block;font-weight:700;font-size:.84rem;line-height:1.35}
+.application-page .preferred-month-picker>input{display:block;width:100%}
+.application-page .preferred-month-picker-calendar{position:absolute;top:calc(100% + 6px);left:0;z-index:70;width:min(320px,calc(100vw - 48px));padding:12px;border:1px solid var(--border);border-radius:12px;background:#fff;box-shadow:0 12px 30px rgba(10,30,69,.2)}
+.application-page .preferred-month-picker-calendar[hidden]{display:none}
+.application-page .preferred-month-picker-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 4px 12px;border-bottom:1px solid var(--border);color:var(--navy);font-size:.9rem;font-weight:700}
+.application-page .preferred-month-picker-year{width:110px!important;margin:0!important;padding:.35rem .5rem!important}
+.application-page .preferred-month-picker-months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-top:10px}
+.application-page .preferred-month-picker-month{min-height:38px;border:0;border-radius:8px;background:#f1f5f9;color:var(--navy);font:500 .88rem var(--font);cursor:pointer}
+.application-page .preferred-month-picker-month:hover,.application-page .preferred-month-picker-month:focus-visible{background:var(--navy);color:#fff}
+.application-page .preferred-month-picker-month[aria-pressed="true"]{background:var(--orange);color:var(--navy-deep);font-weight:700}
 #destinations{background:radial-gradient(rgba(16,42,67,.045) 1px,transparent 1px) 0 0/24px 24px,#F7F9FC}
 #why{position:relative;overflow:hidden;padding:96px 0;background:linear-gradient(135deg,#0B1F3A 0%,#10294d 50%,#0B1F3A 100%)}
 #why::before{content:"";position:absolute;inset:-80px;pointer-events:none;background:radial-gradient(ellipse 600px 600px at 0% 0%,rgba(37,99,235,.28),transparent 70%),radial-gradient(ellipse 500px 500px at 100% 100%,rgba(201,162,39,.16),transparent 70%);filter:blur(48px)}
