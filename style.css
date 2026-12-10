@@ -208,8 +208,11 @@ blockquote{font-size:1.25rem;font-style:italic;color:var(--navy)}figcaption{marg
 .passport-fieldset legend{font-weight:700;font-size:.93rem;line-height:1.35}
 .passport-fieldset.bad legend{color:#dc2626}
 .passport-options{display:flex;gap:1.25rem;margin-top:.3rem}
+.support-options{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin-top:.3rem}
 .passport-options label{display:flex;align-items:center;gap:.4rem;font-weight:500}
+.support-options label{display:flex;align-items:center;gap:.4rem;font-weight:500}
 .form .passport-options input[type=radio]{width:18px;height:18px;margin:0;padding:0;accent-color:var(--blue)}
+.form .support-options input[type=checkbox]{width:18px;height:18px;margin:0;padding:0;accent-color:var(--blue)}
 .form .ok,.form-error{padding:.85rem;border-radius:10px;font-weight:700}
 .ok{background:#ecfdf5;color:#065f46}.form-error{background:#fef2f2;color:#991b1b}
 .form-spinner{animation:form-spin .8s linear infinite}

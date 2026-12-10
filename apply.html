@@ -60,8 +60,9 @@
     <form id="form" class="form" novalidate enctype="multipart/form-data">
       <input type="checkbox" name="botcheck" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
 
+      <div class="full"><strong>1. PERSONAL &amp; CONTACT DETAILS</strong></div>
       <label>Full Name <i class="req">*</i><input name="name" required autocomplete="name"></label>
-      <label>Date of Birth (DOB) <i class="req">*</i><input name="dob" type="date" required min="1950-01-01" autocomplete="bday"></label>
+      <label>Date of Birth <i class="req">*</i><input name="dob" type="date" required min="1950-01-01" autocomplete="bday"></label>
 
       <label>Gender <i class="req">*</i>
         <select name="gender" required>
@@ -70,39 +71,86 @@
           <option>Female</option>
           <option>Other</option>
         </select></label>
-      <label>Nationality <i class="req">*</i><input name="nationality" required maxlength="60" autocomplete="off" placeholder="e.g. Indian"></label>
+      <label>City &amp; State <i class="req">*</i><input name="cityState" required autocomplete="address-level2" placeholder="City, State"></label>
 
-      <label>Mobile Number <i class="req">*</i>
+      <label>Mobile Number (WhatsApp) <i class="req">*</i>
         <div class="phone-group">
           <input name="countryCode" type="tel" value="+91" required autocomplete="tel-country-code" aria-label="Phone country calling code" placeholder="+91">
           <input name="phone" type="tel" required autocomplete="tel-national" aria-label="Mobile number" placeholder="98765 43210">
         </div></label>
       <label>Email Address <i class="req">*</i><input name="email" type="email" required autocomplete="email"></label>
 
-      <label>Current Qualification <i class="req">*</i><input name="qualification" required></label>
-      <label>Department of Interest <i class="req">*</i>
-        <select name="domain" id="domain" required><option value="">Select department</option></select></label>
-
-      <label>Preferred Internship Country <i class="req">*</i>
-        <select name="country" id="country" required><option value="">Select country</option></select></label>
-      <label>Preferred Internship City <i class="req">*</i>
-        <select name="city" id="city" required disabled><option value="">Select a country first</option></select></label>
-
-      <fieldset class="passport-fieldset">
-        <legend>Do you have Passport? <i class="req">*</i></legend>
+      <fieldset class="passport-fieldset full">
+        <legend>Passport Status <i class="req">*</i></legend>
         <div class="passport-options">
-          <label><input name="passport" type="radio" value="Yes" required> Yes</label>
-          <label><input name="passport" type="radio" value="No" required> No</label>
+          <label><input name="passport" type="radio" value="Valid passport" required> Valid passport</label>
+          <label><input name="passport" type="radio" value="Applied / In process" required> Applied / In process</label>
+          <label><input name="passport" type="radio" value="Not yet applied" required> Not yet applied</label>
         </div>
       </fieldset>
+      <label>Passport Expiry Date (if available)<input name="passportExpiry" type="date"></label>
 
-      <label class="full">Message<textarea name="message" rows="4"></textarea></label>
-      <label class="full">CV (PDF, max 5 MB)<input name="attachment" type="file" accept=".pdf,application/pdf" aria-describedby="cv-help"><small id="cv-help" class="field-help">Optional. Upload a PDF file no larger than 5 MB.</small></label>
+      <div class="full"><strong>2. EDUCATION &amp; WORK EXPERIENCE</strong></div>
+      <label>Highest Qualification <i class="req">*</i><input name="qualification" required></label>
+      <label>Technical Qualification / Specialisation <i class="req">*</i><input name="technicalQualification" required></label>
+      <label>College / University <i class="req">*</i><input name="college" required autocomplete="organization"></label>
+      <label>Current Year of Study / Graduation Year <i class="req">*</i><input name="studyYear" required></label>
+      <fieldset class="passport-fieldset full">
+        <legend>Do you have any work or internship experience? <i class="req">*</i></legend>
+        <div class="passport-options">
+          <label><input name="workExperience" type="radio" value="Yes" required> Yes</label>
+          <label><input name="workExperience" type="radio" value="No" required> No</label>
+        </div>
+      </fieldset>
+      <label class="full">If yes, mention your role / experience briefly<textarea name="experienceDetails" rows="2"></textarea></label>
+
+      <div class="full"><strong>3. INTERNSHIP PREFERENCES</strong></div>
+      <label>Internship Domain / Field of Interest <i class="req">*</i>
+        <select name="domain" id="domain" required><option value="">Select department</option></select></label>
+      <label>Specific Internship Role (if selected) <i class="req">*</i><input name="specificRole" required></label>
+      <label>Preferred Country<select name="country" id="country"><option value="">Select country</option></select></label>
+      <label>Preferred City (if any)<select name="city" id="city" disabled><option value="">Select a country first</option></select></label>
+      <label>Preferred Start Date <i class="req">*</i><input name="startDate" type="date" required></label>
+      <label>Preferred Duration <i class="req">*</i><input name="duration" required placeholder="e.g. 3 months"></label>
+      <fieldset class="passport-fieldset">
+        <legend>Are you open to other countries or related fields?</legend>
+        <div class="passport-options">
+          <label><input name="openToOther" type="radio" value="Yes"> Yes</label>
+          <label><input name="openToOther" type="radio" value="No"> No</label>
+        </div>
+      </fieldset>
+      <label>Other preferences (optional)<input name="otherPreferences"></label>
+
+      <div class="full"><strong>4. GUIDANCE REQUIRED</strong></div>
+      <fieldset class="passport-fieldset full">
+        <legend>What support do you need? (Select all that apply)</legend>
+        <div class="support-options">
+          <label><input name="support" type="checkbox" value="Internship placement guidance"> Internship placement guidance</label>
+          <label><input name="support" type="checkbox" value="CV / Resume support"> CV / Resume support</label>
+          <label><input name="support" type="checkbox" value="Interview preparation"> Interview preparation</label>
+          <label><input name="support" type="checkbox" value="Visa guidance"> Visa guidance</label>
+          <label><input name="support" type="checkbox" value="Accommodation guidance"> Accommodation guidance</label>
+          <label><input name="support" type="checkbox" value="Pre-departure guidance"> Pre-departure guidance</label>
+        </div>
+      </fieldset>
+      <label>Estimated Budget (optional)<input name="budget" inputmode="decimal" placeholder="e.g. INR 2,00,000"></label>
+      <label>How will you fund the program? (optional)<input name="funding"></label>
+
+      <div class="full"><strong>5. ADDITIONAL INFORMATION &amp; DOCUMENTS</strong></div>
+      <label class="full">Your career goal / message to our team<textarea name="message" rows="4"></textarea></label>
+      <label>Updated CV / Resume (PDF, max 5 MB) <i class="req">*</i><input name="attachment" type="file" accept=".pdf,application/pdf" required aria-describedby="cv-help"><small id="cv-help" class="field-help">Required. Upload a PDF file no larger than 5 MB.</small></label>
+      <label>Passport Copy (if available)<input name="passportCopy" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><small class="field-help">PDF, JPG, or PNG file, up to 5 MB.</small></label>
+      <label>Academic Documents (if available)<input name="academicDocuments" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"><small class="field-help">PDF, JPG, or PNG file, up to 5 MB.</small></label>
+
+      <div class="full"><strong>6. DECLARATION &amp; CONSENT</strong></div>
 
       <div class="full consent-field">
         <input id="consent" name="consent" type="checkbox" value="yes" required>
-        <label for="consent">I agree that InternAbroad may use my application details and CV to assess my application and contact me. Read the <a href="privacy-policy.html" target="_blank" rel="noopener">Data Policy</a>. <i class="req">*</i></label>
+        <label for="consent">I confirm that the information provided is correct. I agree that InternAbroad may use my application details and CV to review my application, contact me, and provide internship-related guidance. I have read the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>. <i class="req">*</i></label>
       </div>
+      <label>Applicant Signature<input name="signature"></label>
+      <label>Date<input name="signatureDate" type="date"></label>
+      <p class="full">Fields marked with * are mandatory. Please provide accurate information to help us assess your profile.</p>
       <button class="btn btn-gold full" id="submit-application" type="submit"><i class="fa-solid fa-spinner form-spinner" id="submit-spinner" aria-hidden="true" hidden></i><span id="submit-label">Submit My Application</span></button>
       <p class="ok full" id="ok" role="status" hidden></p>
       <p class="form-error full" id="form-error" role="alert" hidden></p>

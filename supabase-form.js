@@ -8,7 +8,7 @@
   const $ = id => document.getElementById(id);
   const f = form.elements;
   const val = n => (f.namedItem(n).value || '').trim();
-  const MAX_CV = 5 * 1024 * 1024;
+  const MAX_DOCUMENT = 5 * 1024 * 1024;
   const dob = f.namedItem('dob');
   const ageValue = f.namedItem('age');
   const ageDisplay = $('age-display');
@@ -70,35 +70,85 @@
     if (!/^[0-9\s().-]+$/.test(val('phone')) || phoneDigits.length < 6 || phoneDigits.length > 14) return fail('Enter a valid phone number (6 to 14 digits).');
     const age = calculateAge(val('dob'));
     if (age === null) return fail('Enter a valid date of birth that is not in the future.');
-    const file = f.namedItem('attachment').files[0];
-    if (file && (file.type !== 'application/pdf' || file.size > MAX_CV)) return fail('Please upload a PDF file no larger than 5 MB.');
+    const acceptedDocuments = {
+      attachment: { label: 'CV / Resume', extensions: ['pdf'], types: ['application/pdf'] },
+      passportCopy: { label: 'Passport copy', extensions: ['pdf', 'jpg', 'jpeg', 'png'], types: ['application/pdf', 'image/jpeg', 'image/png'] },
+      academicDocuments: { label: 'Academic documents', extensions: ['pdf', 'jpg', 'jpeg', 'png'], types: ['application/pdf', 'image/jpeg', 'image/png'] }
+    };
+    const uploads = [];
+    for (const [fieldName, rules] of Object.entries(acceptedDocuments)) {
+      const file = f.namedItem(fieldName).files[0];
+      if (!file) {
+        if (fieldName === 'attachment') return fail('Please attach your updated CV / Resume.');
+        continue;
+      }
+      const extension = file.name.split('.').pop().toLowerCase();
+      if (!rules.extensions.includes(extension) || (file.type && !rules.types.includes(file.type))) {
+        return fail(fieldName === 'attachment'
+          ? 'Your CV / Resume must be a PDF file.'
+          : `${rules.label} must be a PDF, JPG, or PNG file.`);
+      }
+      if (file.size > MAX_DOCUMENT) return fail(`${rules.label} must be 5 MB or smaller.`);
+      uploads.push({ fieldName, label: rules.label, file, path: `${newId()}.${extension}` });
+    }
     if (f.namedItem('botcheck').checked) return success(); // spam trap filled: bots only
     if (!cfg.url || cfg.url.includes('YOUR-PROJECT')) return fail('The form is not connected yet. Please contact us on WhatsApp.');
 
     busy(true);
     try {
-      const cvPath = file ? newId() + '.pdf' : null; // random name, no personal data in the file name
+      const selectedValues = name => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(input => input.value);
+      const supportNeeds = selectedValues('support');
+      const details = [
+        ['Date of birth', `${val('dob')} (Age: ${age})`],
+        ['Gender', val('gender')],
+        ['City & State', val('cityState')],
+        ['Passport status', val('passport')],
+        ['Passport expiry date', val('passportExpiry')],
+        ['Technical qualification / specialisation', val('technicalQualification')],
+        ['College / University', val('college')],
+        ['Current year of study / graduation year', val('studyYear')],
+        ['Work or internship experience', val('workExperience')],
+        ['Experience details', val('experienceDetails')],
+        ['Specific internship role', val('specificRole')],
+        ['Preferred start date', val('startDate')],
+        ['Preferred duration', val('duration')],
+        ['Open to other countries or related fields', val('openToOther')],
+        ['Other preferences', val('otherPreferences')],
+        ['Support requested', supportNeeds.join(', ')],
+        ['Estimated budget', val('budget')],
+        ['Funding method', val('funding')],
+        ['Career goal / message', val('message')],
+        ['Applicant signature', val('signature')],
+        ['Signature date', val('signatureDate')],
+        ...uploads.filter(upload => upload.fieldName !== 'attachment').map(upload => [`${upload.label} file`, upload.path])
+      ].filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`);
       const row = { // 1) save the application row FIRST, so duplicates never leave stray CV files behind
         full_name: val('name'), email: val('email').toLowerCase(), country_code: val('countryCode'),
         phone: val('phone').replace(/\D/g, ''), // digits only, so differently formatted versions count as the same number
-        qualification: val('qualification'), preferred_country: val('country'), preferred_city: val('city'),
+        qualification: val('qualification'), preferred_country: val('country') || null, preferred_city: val('city') || null,
         department: val('domain'),
-        has_passport: form.querySelector('input[name="passport"]:checked').value === 'Yes',
-        message: [`Date of birth: ${val('dob')} (Age: ${age})`, val('message') ? `Message: ${val('message')}` : ''].filter(Boolean).join('\n\n') || null,
-        cv_path: cvPath, consent: true
+        has_passport: val('passport') === 'Valid passport',
+        message: details.join('\n\n') || null,
+        cv_path: uploads.find(upload => upload.fieldName === 'attachment').path, consent: true
       };
       const res = await fetch(`${cfg.url}/rest/v1/applications`, { method: 'POST', headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify(row) });
       if (res.status === 409) return success('Application already received. We will contact you soon.');
       if (!res.ok) throw new Error('Save failed: ' + res.status + ' ' + await res.text());
 
-      let cvFailed = false; // 2) upload the CV to the private "cvs" bucket
-      if (file) {
+      const failedUploads = []; // 2) upload documents to the private "cvs" bucket
+      for (const upload of uploads) {
         try {
-          const up = await fetch(`${cfg.url}/storage/v1/object/cvs/${cvPath}`, { method: 'POST', headers: headers({ 'Content-Type': 'application/pdf' }), body: file });
-          if (!up.ok) throw new Error('CV upload failed: ' + up.status);
-        } catch (err) { console.error(err); cvFailed = true; }
+          const up = await fetch(`${cfg.url}/storage/v1/object/cvs/${upload.path}`, { method: 'POST', headers: headers({ 'Content-Type': upload.file.type || 'application/octet-stream' }), body: upload.file });
+          if (!up.ok) throw new Error(`${upload.label} upload failed: ${up.status}`);
+        } catch (err) { console.error(err); failedUploads.push(upload.path); }
       }
-      success(cvFailed ? 'Your application was received, but your CV could not be uploaded. Please send your CV to us on WhatsApp or email.' : undefined);
+      const cvFailed = failedUploads.length > 0 && uploads.some(upload => upload.fieldName === 'attachment' && failedUploads.includes(upload.path));
+      const optionalDocsFailed = failedUploads.length > 0 && !cvFailed;
+      success(cvFailed
+        ? 'Your application was received, but one or more documents could not be uploaded. Please send them to us on WhatsApp or email.'
+        : optionalDocsFailed
+          ? 'Your application was received, but one or more optional documents could not be uploaded. Please send them to us on WhatsApp or email.'
+          : undefined);
     } catch (err) {
       console.error('Submission failed:', err); // see Console (F12) for the reason
       fail('Sorry, we could not submit your application right now. Please try again or contact us on WhatsApp.');

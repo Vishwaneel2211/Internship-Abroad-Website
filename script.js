@@ -1241,10 +1241,15 @@
           : isRadio ? 'Please select an option.' : 'This field is required.';
       } else if (field.type === 'file' && field.files.length) {
         const file = field.files[0];
-        if (!/\.pdf$/i.test(file.name) || (file.type && file.type !== 'application/pdf')) {
-          message = 'Upload your CV as a PDF file.';
+        const isCv = field.name === 'attachment';
+        const acceptedTypes = isCv
+          ? ['application/pdf']
+          : ['application/pdf', 'image/jpeg', 'image/png'];
+        const acceptedExtensions = isCv ? /\.(pdf)$/i : /\.(pdf|jpe?g|png)$/i;
+        if (!acceptedExtensions.test(file.name) || (file.type && !acceptedTypes.includes(file.type))) {
+          message = isCv ? 'Upload your CV as a PDF file.' : 'Upload this document as a PDF, JPG, or PNG file.';
         } else if (file.size > 5 * 1024 * 1024) {
-          message = 'Your CV must be 5 MB or smaller.';
+          message = 'Each document must be 5 MB or smaller.';
         }
       } else if (value && rules[field.name]) {
         const result = rules[field.name](value);
