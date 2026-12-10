@@ -106,7 +106,7 @@
         ['Current year of study / graduation year', val('studyYear')],
         ['Work or internship experience', val('workExperience')],
         ['Experience details', val('experienceDetails')],
-        ['Specific internship role', val('specificRole')],
+        ['Preferred start month', val('preferredStartMonth')],
         ['Preferred duration', val('duration')],
         ['Open to other countries or related fields', val('openToOther')],
         ['Other preferences', val('otherPreferences')],
