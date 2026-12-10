@@ -12,6 +12,7 @@
     image: document.getElementById('city-image'),
     budget: document.getElementById('city-budget'),
     budgetCity: document.getElementById('city-budget-city'),
+    budgetCountry: document.getElementById('city-budget-country'),
     budgetCards: document.getElementById('city-budget-cards'),
     search: document.getElementById('city-search'),
     department: document.getElementById('city-department'),
@@ -70,6 +71,7 @@
   if (cityBudget) {
     elements.budget.hidden = false;
     elements.budgetCity.textContent = city.name;
+    elements.budgetCountry.textContent = city.country;
     renderBudget(cityBudget);
   } else {
     elements.budget.hidden = true;
@@ -124,7 +126,7 @@
   }
 
   function formatRange(range) {
-    return formatRupees(range[0]) + '–' + formatRupees(range[1]);
+    return formatRupees(range[0]) + '\u00a0– ' + formatRupees(range[1]);
   }
 
   function createBudgetRow(label, value, isTotal) {
