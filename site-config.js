@@ -155,22 +155,21 @@ window.InternAbroadConfig = Object.freeze({
       visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
       duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
       why: 'Explore a wide range of established industries and structured professional environments. Build experience working with international teams in a major European economy.',
-      image: 'assets/images/destinations/germany-berlin.webp',
-      imageAlt: 'Berlin skyline at night with city buildings illuminated',
-      opportunityImage: 'assets/images/opportunities/germany.webp',
-      opportunityImageAlt: 'Professional working on a laptop with Berlin’s Brandenburg Gate and the German flag in the background',
-      photoSource: 'https://www.pexels.com/photo/panoramic-view-of-downtown-of-berlin-germany-by-night-13009490/',
+      image: 'assets/images/opportunities/germany-header.png',
+      imageAlt: 'Colleagues collaborating in a German office overlooking the city',
+      opportunityImage: 'assets/images/opportunities/germany-header.png',
+      opportunityImageAlt: 'Colleagues collaborating in a German office overlooking the city',
       cities: [
         {
           name: 'Berlin',
-          image: 'assets/images/destinations/germany-berlin.webp',
-          imageAlt: 'Berlin skyline at night with city buildings illuminated',
+          image: 'assets/images/opportunities/berlin-header.png',
+          imageAlt: 'Colleagues working in a Berlin office overlooking Brandenburg Gate',
           description: 'Startups, creative studios, and technology firms sit alongside public-sector and research organizations.'
         },
         {
           name: 'Hamburg',
-          image: 'assets/images/destinations/germany-berlin-tv-tower.webp',
-          imageAlt: 'European city skyline beneath a bright sky',
+          image: 'assets/images/opportunities/hamburg-header.png',
+          imageAlt: 'Colleagues working in a Hamburg office overlooking the harbor',
           description: 'Shipping, logistics, aviation, and media companies make the city a strong base for international business.'
         }
       ]
@@ -188,13 +187,15 @@ window.InternAbroadConfig = Object.freeze({
       visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
       duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
       why: 'Explore a varied professional landscape with activity across tourism, shipping, technology, and professional services.',
-      image: 'assets/images/about-team-office.jpg',
-      imageAlt: 'Professionals collaborating in a modern office',
+      image: 'assets/images/opportunities/greece-header.png',
+      imageAlt: 'Professional working in an office overlooking the Acropolis in Athens',
+      opportunityImage: 'assets/images/opportunities/greece-header.png',
+      opportunityImageAlt: 'Professional working in an office overlooking the Acropolis in Athens',
       cities: [
         {
           name: 'Athens',
-          image: 'assets/images/about-team-office.jpg',
-          imageAlt: 'Professionals collaborating in a modern office',
+          image: 'assets/images/opportunities/greece-header.png',
+          imageAlt: 'Professional working in an office overlooking the Acropolis in Athens',
           description: 'Tourism, shipping, technology, and professional services shape a varied business environment in Greece’s capital.'
         }
       ]
@@ -212,13 +213,15 @@ window.InternAbroadConfig = Object.freeze({
       visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
       duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
       why: 'Explore a diverse business environment connecting European and Asian markets, with activity across trade, technology, tourism, and services.',
-      image: 'assets/images/about-team-office.jpg',
-      imageAlt: 'Professionals collaborating in a modern office',
+      image: 'assets/images/opportunities/turkey-header.png',
+      imageAlt: 'Professionals working in an Istanbul office overlooking the Bosphorus',
+      opportunityImage: 'assets/images/opportunities/turkey-header.png',
+      opportunityImageAlt: 'Professionals working in an Istanbul office overlooking the Bosphorus',
       cities: [
         {
           name: 'Istanbul',
-          image: 'assets/images/about-team-office.jpg',
-          imageAlt: 'Professionals collaborating in a modern office',
+          image: 'assets/images/opportunities/turkey-header.png',
+          imageAlt: 'Professionals working in an Istanbul office overlooking the Bosphorus',
           description: 'Trade, logistics, technology, tourism, and services contribute to Istanbul’s international business environment.'
         }
       ]
@@ -236,34 +239,34 @@ window.InternAbroadConfig = Object.freeze({
       visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
       duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
       why: 'Gain exposure to a diverse, internationally connected business hub. Explore opportunities across a broad mix of sectors and professional teams.',
-      image: 'assets/images/destinations/uae-dubai.webp',
-      imageAlt: 'Dubai Marina skyline illuminated beside the waterfront at night',
-      opportunityImage: 'assets/images/opportunities/dubai.webp',
-      opportunityImageAlt: 'Professionals collaborating around a laptop in a Dubai office with the UAE flag in the background',
+      image: 'assets/images/opportunities/uae-header.png',
+      imageAlt: 'Professionals collaborating in a Dubai office with the UAE flag and skyline',
+      opportunityImage: 'assets/images/opportunities/uae-header.png',
+      opportunityImageAlt: 'Professionals collaborating in a Dubai office with the UAE flag and skyline',
       photoSource: 'https://www.pexels.com/photo/vibrant-dubai-marina-skyline-at-night-30554306/',
       cities: [
         {
           name: 'Dubai',
-          image: 'assets/images/destinations/uae-dubai.webp',
-          imageAlt: 'Dubai Marina skyline illuminated beside the waterfront at night',
+          image: 'assets/images/opportunities/uae-header.png',
+          imageAlt: 'Professionals collaborating in a Dubai office with the UAE flag and skyline',
           description: 'Regional headquarters, finance, technology, hospitality, and trade support a broad mix of business roles.'
         },
         {
           name: 'Abu Dhabi',
-          image: 'assets/images/destinations/uae-dubai-burj-khalifa.webp',
-          imageAlt: 'Modern UAE business skyline at dusk',
+          image: 'assets/images/opportunities/abudhabi-header.png',
+          imageAlt: 'Professionals working in an Abu Dhabi office overlooking the waterfront',
           description: 'Energy, finance, government-linked enterprise, and cultural organizations shape its professional landscape.'
         },
         {
           name: 'Sharjah',
-          image: 'assets/images/destinations/uae-dubai.webp',
-          imageAlt: 'Modern UAE business district beside the waterfront',
+          image: 'assets/images/opportunities/sharjah-header.png',
+          imageAlt: 'Professionals collaborating in a Sharjah office overlooking the waterfront',
           description: 'Education, publishing, manufacturing, and logistics offer exposure across established and emerging sectors.'
         },
         {
           name: 'Ajman',
-          image: 'assets/images/destinations/uae-dubai-burj-khalifa.webp',
-          imageAlt: 'Modern UAE commercial skyline',
+          image: 'assets/images/opportunities/ajman-header.png',
+          imageAlt: 'Professionals collaborating in an Ajman office overlooking the waterfront',
           description: 'Growing companies in trade, manufacturing, logistics, and services create practical business exposure.'
         }
       ]
@@ -281,19 +284,11 @@ window.InternAbroadConfig = Object.freeze({
       visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
       duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
       why: 'Experience a globally connected centre for business, technology and trade. Work alongside teams shaped by a mix of regional and international perspectives.',
-      image: 'assets/images/destinations/singapore-skyline.webp',
-      imageAlt: 'Singapore skyline and Singapore Flyer beside the waterfront',
-      opportunityImage: 'assets/images/opportunities/singapore.webp',
+      image: 'assets/images/opportunities/singapore-header.png',
+      imageAlt: 'Professional working on a laptop overlooking Singapore’s skyline and flag',
+      opportunityImage: 'assets/images/opportunities/singapore-header.png',
       opportunityImageAlt: 'Professional working on a laptop overlooking Singapore’s skyline and flag',
-      photoSource: 'https://www.pexels.com/photo/downtown-with-singapore-flyer-16132156/',
-      cities: [
-        {
-          name: 'Singapore',
-          image: 'assets/images/destinations/singapore-skyline.webp',
-          imageAlt: 'Singapore skyline and Singapore Flyer beside the waterfront',
-          description: 'Regional offices in finance, technology, trade, and professional services connect businesses across Asia-Pacific.'
-        }
-      ]
+      cities: []
     },
     {
       id: 'malaysia',
@@ -348,8 +343,8 @@ window.InternAbroadConfig = Object.freeze({
           cities: [
             {
               name: 'Muscat',
-              image: 'assets/images/destinations/gcc-doha.webp',
-              imageAlt: 'Gulf waterfront skyline at dusk',
+              image: 'assets/images/opportunities/muscat-header.png',
+              imageAlt: 'Professionals working in an Oman office overlooking Muscat',
               description: 'Energy, logistics, tourism, and professional services offer experience across a growing regional economy.'
             }
           ]
@@ -369,14 +364,7 @@ window.InternAbroadConfig = Object.freeze({
         {
           name: 'Kuwait',
           flag: 'assets/images/flags/kuwait.svg',
-          cities: [
-            {
-              name: 'Kuwait City',
-              image: 'assets/images/destinations/gcc-doha.webp',
-              imageAlt: 'Gulf waterfront skyline at dusk',
-              description: 'Energy, banking, retail, and professional services are among the city’s prominent business sectors.'
-            }
-          ]
+          cities: []
         }
       ]
     },
@@ -393,16 +381,16 @@ window.InternAbroadConfig = Object.freeze({
       visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
       duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
       why: 'Explore opportunities in a changing regional economy and gain exposure to professional teams in Saudi Arabia’s Eastern Province.',
-      image: 'assets/images/destinations/gcc-riyadh-kingdom-centre.webp',
-      imageAlt: 'Saudi city skyline illuminated at night',
-      opportunityImage: 'assets/images/opportunities/saudi.webp',
-      opportunityImageAlt: 'Colleagues reviewing a laptop in an office overlooking Riyadh, with the Saudi flag in the background',
+      image: 'assets/images/opportunities/dammam-header.png',
+      imageAlt: 'Professionals working in a Dammam office with the Saudi flag and waterfront',
+      opportunityImage: 'assets/images/opportunities/dammam-header.png',
+      opportunityImageAlt: 'Professionals working in a Dammam office with the Saudi flag and waterfront',
       photoSource: 'https://www.pexels.com/photo/view-of-illuminated-kingdom-centre-riyadh-saudi-arabia-35761/',
       cities: [
         {
           name: 'Dammam',
-          image: 'assets/images/destinations/gcc-riyadh-kingdom-centre.webp',
-          imageAlt: 'Saudi city skyline illuminated at night',
+          image: 'assets/images/opportunities/dammam-header.png',
+          imageAlt: 'Professionals working in a Dammam office with the Saudi flag and waterfront',
           description: 'Energy, logistics, manufacturing, and industrial services anchor business activity in the Eastern Province.'
         }
       ]
@@ -420,13 +408,15 @@ window.InternAbroadConfig = Object.freeze({
       visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
       duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
       why: 'Explore professional environments across technology, business, hospitality, and other sectors.',
-      image: 'assets/images/about-team-office.jpg',
-      imageAlt: 'Professionals collaborating in a modern office',
+      image: 'assets/images/opportunities/miami-header.png',
+      imageAlt: 'Professionals collaborating in a Miami office overlooking the waterfront',
+      opportunityImage: 'assets/images/opportunities/miami-header.png',
+      opportunityImageAlt: 'Professionals collaborating in a Miami office overlooking the waterfront',
       cities: [
         {
           name: 'Miami',
-          image: 'assets/images/about-team-office.jpg',
-          imageAlt: 'Professionals collaborating in a modern office',
+          image: 'assets/images/opportunities/miami-header.png',
+          imageAlt: 'Professionals collaborating in a Miami office overlooking the waterfront',
           description: 'International trade, tourism, finance, and technology contribute to Miami’s diverse business landscape.'
         }
       ]
@@ -444,13 +434,15 @@ window.InternAbroadConfig = Object.freeze({
       visa: 'The appropriate permission and application process depend on your circumstances and current rules. Confirm requirements with the relevant authorities before making plans.',
       duration: 'Internships commonly run for a few months; the role, employer and applicable requirements determine the available length.',
       why: 'Explore professional environments across technology, finance, media, and other sectors.',
-      image: 'assets/images/about-team-office.jpg',
-      imageAlt: 'Professionals collaborating in a modern office',
+      image: 'assets/images/opportunities/toronto-header.png',
+      imageAlt: 'Colleagues working in a Toronto office overlooking the CN Tower',
+      opportunityImage: 'assets/images/opportunities/toronto-header.png',
+      opportunityImageAlt: 'Colleagues working in a Toronto office overlooking the CN Tower',
       cities: [
         {
           name: 'Toronto',
-          image: 'assets/images/about-team-office.jpg',
-          imageAlt: 'Professionals collaborating in a modern office',
+          image: 'assets/images/opportunities/toronto-header.png',
+          imageAlt: 'Colleagues working in a Toronto office overlooking the CN Tower',
           description: 'Finance, technology, media, and professional services contribute to Toronto’s diverse business environment.'
         }
       ]

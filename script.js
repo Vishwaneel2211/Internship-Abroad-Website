@@ -86,8 +86,8 @@
     germany: {
       name: 'Germany',
       content: createDestinationPlaceholderContent('Germany'),
-      image: 'assets/images/destinations/germany-berlin-tv-tower.webp',
-      alt: 'Berlin TV Tower rising above the city beneath a bright blue sky',
+      image: 'assets/images/opportunities/germany-header.png',
+      alt: 'Colleagues collaborating in a German office overlooking the city',
       accent: 'rgba(127, 29, 29, 0.20)',
       flags: [{ image: 'assets/images/flags/germany.svg', alt: 'Flag of Germany' }],
       facts: ['Popular fields: IT, Engineering', 'Typical duration: 3-6 months', 'Language: English / German']
@@ -95,8 +95,8 @@
     uae: {
       name: 'UAE',
       content: createDestinationPlaceholderContent('UAE'),
-      image: 'assets/images/destinations/uae-dubai-burj-khalifa.webp',
-      alt: "Burj Khalifa towering above downtown Dubai's modern skyline",
+      image: 'assets/images/opportunities/uae-header.png',
+      alt: 'Professionals collaborating in a Dubai office with the UAE flag and skyline',
       accent: 'rgba(245, 158, 11, 0.20)',
       flags: [{ image: 'assets/images/flags/uae.svg', alt: 'Flag of the United Arab Emirates' }],
       facts: ['Popular fields: Business, IT', 'Typical duration: 3-6 months', 'Language: English / Arabic']
@@ -104,8 +104,8 @@
     singapore: {
       name: 'Singapore',
       content: createDestinationPlaceholderContent('Singapore'),
-      image: 'assets/images/destinations/singapore-skyline.webp',
-      alt: 'Singapore skyline and Singapore Flyer beside the waterfront',
+      image: 'assets/images/opportunities/singapore-header.png',
+      alt: 'Professional working on a laptop overlooking Singapore’s skyline and flag',
       accent: 'rgba(190, 18, 60, 0.20)',
       flags: [{ image: 'assets/images/flags/singapore.svg', alt: 'Flag of Singapore' }],
       facts: ['Popular fields: IT, Finance', 'Typical duration: 3-6 months', 'Language: English / Mandarin']
@@ -276,40 +276,40 @@
 
   const fallbackDestinationHeroImages = {
     'Saudi Arabia': {
-      src: 'assets/images/opportunities/saudi.webp',
-      alt: 'Colleagues collaborating in a Saudi Arabian office'
+      src: 'assets/images/opportunities/dammam-header.png',
+      alt: 'Professionals working in a Dammam office with the Saudi flag and waterfront'
     },
     Kuwait: {
-      src: 'assets/images/destinations/gcc-doha.webp',
-      alt: 'Gulf city skyline along the waterfront at dusk'
+      src: 'assets/images/opportunities/kuwait-header.png',
+      alt: 'Professionals working in a Kuwait City office overlooking the waterfront'
     },
     Oman: {
-      src: 'assets/images/destinations/gcc-doha.webp',
-      alt: 'Gulf city skyline along the waterfront at dusk'
+      src: 'assets/images/opportunities/muscat-header.png',
+      alt: 'Professionals working in an Oman office overlooking Muscat'
     },
     Qatar: {
       src: 'assets/images/destinations/gcc-doha.webp',
       alt: 'Doha skyline along the waterfront at dusk'
     },
     Greece: {
-      src: 'assets/images/about-team-office.jpg',
-      alt: 'Colleagues collaborating in a modern office'
+      src: 'assets/images/opportunities/greece-header.png',
+      alt: 'Professional working in an office overlooking the Acropolis in Athens'
     },
     Canada: {
-      src: 'assets/images/about-team-office.jpg',
-      alt: 'Colleagues collaborating in a modern office'
+      src: 'assets/images/opportunities/canada-header.png',
+      alt: 'Professional working in a Toronto office overlooking the CN Tower'
     },
     Malaysia: {
       src: 'assets/images/opportunities/malaysia-header.png',
       alt: 'Malaysian intern working on a laptop with Kuala Lumpur and the Malaysian flag in the background'
     },
     Turkey: {
-      src: 'assets/images/about-team-office.jpg',
-      alt: 'Colleagues collaborating in a modern office'
+      src: 'assets/images/opportunities/turkey-header.png',
+      alt: 'Professionals working in an Istanbul office overlooking the Bosphorus'
     },
     USA: {
-      src: 'assets/images/opportunities/usa-header.png',
-      alt: 'Intern working on a laptop with the New York City skyline and the United States flag in the background'
+      src: 'assets/images/opportunities/miami-header.png',
+      alt: 'Professionals collaborating in a Miami office overlooking the waterfront'
     }
   };
   $$('[data-demo-countries]').forEach(page => {

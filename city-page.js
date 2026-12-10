@@ -46,6 +46,7 @@
   var description = city.description || '';
 
   elements.view.hidden = false;
+  elements.view.classList.add('city-' + utilities.slugify(city.name));
   elements.breadcrumb.textContent = city.name;
   elements.country.textContent = city.country;
   var titleHighlight = document.createElement('span');

@@ -2234,6 +2234,17 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
   height:100%;
   object-position:center 45%
 }
+.d-tr .destination-hero-image,
+.d-gr .destination-hero-image{
+  inset:0 0 0 auto;
+  width:58%;
+  height:100%;
+  object-position:center 48%
+}
+.city-istanbul .city-page-image-wrap img,
+.city-athens .city-page-image-wrap img{
+  object-position:center 48%
+}
 .destination-hero .container{
   width:min(1200px,92%);
   margin-right:auto;
