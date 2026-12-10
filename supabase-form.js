@@ -71,9 +71,7 @@
     const age = calculateAge(val('dob'));
     if (age === null) return fail('Enter a valid date of birth that is not in the future.');
     const acceptedDocuments = {
-      attachment: { label: 'CV / Resume', extensions: ['pdf'], types: ['application/pdf'] },
-      passportCopy: { label: 'Passport copy', extensions: ['pdf', 'jpg', 'jpeg', 'png'], types: ['application/pdf', 'image/jpeg', 'image/png'] },
-      academicDocuments: { label: 'Academic documents', extensions: ['pdf', 'jpg', 'jpeg', 'png'], types: ['application/pdf', 'image/jpeg', 'image/png'] }
+      attachment: { label: 'CV / Resume', extensions: ['pdf'], types: ['application/pdf'] }
     };
     const uploads = [];
     for (const [fieldName, rules] of Object.entries(acceptedDocuments)) {
@@ -104,13 +102,11 @@
         ['City & State', val('cityState')],
         ['Passport status', val('passport')],
         ['Passport expiry date', val('passportExpiry')],
-        ['Technical qualification / specialisation', val('technicalQualification')],
         ['College / University', val('college')],
         ['Current year of study / graduation year', val('studyYear')],
         ['Work or internship experience', val('workExperience')],
         ['Experience details', val('experienceDetails')],
         ['Specific internship role', val('specificRole')],
-        ['Preferred start date', val('startDate')],
         ['Preferred duration', val('duration')],
         ['Open to other countries or related fields', val('openToOther')],
         ['Other preferences', val('otherPreferences')],
@@ -118,8 +114,6 @@
         ['Estimated budget', val('budget')],
         ['Funding method', val('funding')],
         ['Career goal / message', val('message')],
-        ['Applicant signature', val('signature')],
-        ['Signature date', val('signatureDate')],
         ...uploads.filter(upload => upload.fieldName !== 'attachment').map(upload => [`${upload.label} file`, upload.path])
       ].filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`);
       const row = { // 1) save the application row FIRST, so duplicates never leave stray CV files behind
