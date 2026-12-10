@@ -110,17 +110,6 @@
     return 'apply.html?' + params.toString();
   }
 
-  function createMetaItem(label, value) {
-    var item = document.createElement('div');
-    item.className = 'program-card-meta-item';
-    var labelElement = document.createElement('span');
-    labelElement.textContent = label;
-    var valueElement = document.createElement('strong');
-    valueElement.textContent = value;
-    item.append(labelElement, valueElement);
-    return item;
-  }
-
   function formatRupees(amount) {
     return '₹' + new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(amount);
   }
@@ -165,46 +154,7 @@
   }
 
   function createListingCard(listing) {
-    var card = document.createElement('article');
-    card.className = 'program-card city-listing-card';
-    var copy = document.createElement('div');
-    copy.className = 'program-card-copy';
-
-    var title = document.createElement('h3');
-    title.textContent = listing.isDemo === true
-      ? listing.title.replace(/^Demo:\s*/i, '')
-      : listing.title;
-    if (listing.isDemo === true) {
-      var demoBadge = document.createElement('span');
-      demoBadge.className = 'internship-listing-demo-badge';
-      demoBadge.textContent = 'Demo';
-      title.append(' ', demoBadge);
-    }
-
-    var meta = document.createElement('div');
-    meta.className = 'program-card-meta city-listing-meta';
-    meta.append(
-      createMetaItem('Department', listing.department),
-      createMetaItem('Duration', listing.duration)
-    );
-
-    var summary = document.createElement('p');
-    var listingDescription = String(listing.description || '').trim();
-    summary.textContent = listingDescription.length > 180
-      ? listingDescription.slice(0, 177).trimEnd() + '...'
-      : listingDescription;
-
-    var footer = document.createElement('div');
-    footer.className = 'program-card-footer';
-    var apply = document.createElement('a');
-    apply.className = 'program-card-apply';
-    apply.href = makeApplyHref(listing.department);
-    apply.textContent = listing.isDemo === true ? 'Preview application' : 'Apply';
-    footer.append(apply);
-
-    copy.append(title, meta, summary, footer);
-    card.append(copy);
-    return card;
+    return window.InternAbroadListingCards.create(listing);
   }
 
   function render() {

@@ -12,6 +12,9 @@
   if (!Array.isArray(listings)) {
     throw new Error('InternAbroadInternships must be loaded before destination listings are rendered.');
   }
+  if (!window.InternAbroadListingCards || typeof window.InternAbroadListingCards.create !== 'function') {
+    throw new Error('InternAbroadListingCards must be loaded before destination listings are rendered.');
+  }
 
   const destinationListings = listings.filter(listing => countries.includes(listing.country));
   if (destinationListings.length === 0) {
@@ -100,59 +103,6 @@
   emptyState.textContent = 'No sample listings match these filters. Try changing your search or clearing the filters.';
   emptyState.hidden = true;
 
-  const createCard = listing => {
-    const card = document.createElement('article');
-    card.className = 'program-card city-listing-card';
-    const copy = document.createElement('div');
-    copy.className = 'program-card-copy';
-
-    const cardTitle = document.createElement('h3');
-    cardTitle.textContent = listing.isDemo === true
-      ? listing.title.replace(/^Demo:\s*/i, '')
-      : listing.title;
-    if (listing.isDemo === true) {
-      const badge = document.createElement('span');
-      badge.className = 'internship-listing-demo-badge';
-      badge.textContent = 'Demo';
-      cardTitle.append(' ', badge);
-    }
-
-    const meta = document.createElement('div');
-    meta.className = 'program-card-meta city-listing-meta';
-    [
-      ['Department', listing.department],
-      ['City', listing.city],
-      ['Duration', listing.duration]
-    ].forEach(([label, value]) => {
-      const item = document.createElement('div');
-      item.className = 'program-card-meta-item';
-      const itemLabel = document.createElement('span');
-      itemLabel.textContent = label;
-      const itemValue = document.createElement('strong');
-      itemValue.textContent = value;
-      item.append(itemLabel, itemValue);
-      meta.append(item);
-    });
-
-    const summary = document.createElement('p');
-    summary.textContent = listing.description;
-
-    const footer = document.createElement('div');
-    footer.className = 'program-card-footer';
-    const action = document.createElement('a');
-    action.className = 'program-card-apply';
-    action.href = listing.applyLink || `apply.html?${new URLSearchParams({
-      country: listing.country,
-      city: listing.city,
-      department: listing.department
-    })}`;
-    action.textContent = listing.isDemo === true ? 'Preview application' : 'Apply';
-    footer.append(action);
-    copy.append(cardTitle, meta, summary, footer);
-    card.append(copy);
-    return card;
-  };
-
   const render = () => {
     const query = search.value.trim().toLowerCase();
     const selectedDepartment = department.value;
@@ -183,7 +133,7 @@
       ? `in ${countries[0]}`
       : `across ${countries.join(', ')}`;
     count.textContent = `${countParts.join(' + ') || '0 internships'} ${countLocation}`;
-    grid.replaceChildren(...matches.map(createCard));
+    grid.replaceChildren(...matches.map(window.InternAbroadListingCards.create));
     emptyState.hidden = matches.length > 0;
   };
 

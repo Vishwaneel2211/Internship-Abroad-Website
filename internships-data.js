@@ -1,4 +1,4 @@
-// Add real listings here after replacing these fictional UI samples with verified opportunities.
+// Demo vacancy counts are illustrative only; replace them with verified availability before launch.
 window.InternAbroadInternships = [
   {
     id: 'demo-digital-marketing-dubai',
@@ -18,6 +18,7 @@ window.InternAbroadInternships = [
     city: 'Berlin',
     country: 'Germany',
     duration: '6 months',
+    vacancies: 0,
     description: 'Fictional sample for layout preview: assist with internal help documentation and routine device checks.',
     keywords: ['IT support', 'Documentation', 'Device setup'],
     isDemo: true

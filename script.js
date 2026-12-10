@@ -692,74 +692,7 @@
     departmentFilter.value = requestedDepartment ? requestedDepartment.name : 'all';
 
     const createInternshipCard = listing => {
-      const card = document.createElement('article');
-      card.className = 'internship-listing-card';
-
-      const header = document.createElement('div');
-      header.className = 'internship-listing-header';
-      const title = document.createElement('h4');
-      title.textContent = listing.isDemo === true
-        ? listing.title.replace(/^Demo:\s*/i, '')
-        : listing.title;
-      const department = document.createElement('span');
-      department.className = 'internship-listing-department';
-      department.textContent = listing.department;
-      const badges = document.createElement('div');
-      badges.className = 'internship-listing-badges';
-      badges.append(department);
-      if (listing.isDemo === true) {
-        const demoBadge = document.createElement('span');
-        demoBadge.className = 'internship-listing-demo-badge';
-        demoBadge.textContent = 'Demo';
-        badges.append(demoBadge);
-      }
-      header.append(title, badges);
-
-      const details = document.createElement('dl');
-      details.className = 'internship-listing-details';
-      [
-        ['Location', `${listing.city}, ${listing.country}`, 'fa-location-dot'],
-        ['Duration', listing.duration, 'fa-calendar-days']
-      ].forEach(([label, value, iconClass]) => {
-        const detail = document.createElement('div');
-        const term = document.createElement('dt');
-        term.textContent = label;
-        const description = document.createElement('dd');
-        const icon = document.createElement('i');
-        icon.className = `fa-solid ${iconClass}`;
-        icon.setAttribute('aria-hidden', 'true');
-        description.append(icon, document.createTextNode(` ${value}`));
-        detail.append(term, description);
-        details.append(detail);
-      });
-
-      const description = document.createElement('p');
-      description.className = 'internship-listing-description';
-      description.textContent = listing.description;
-
-      const keywords = document.createElement('ul');
-      keywords.className = 'internship-listing-keywords';
-      keywords.setAttribute('aria-label', 'Listing keywords');
-      listing.keywords.forEach(keyword => {
-        const item = document.createElement('li');
-        item.textContent = keyword;
-        keywords.append(item);
-      });
-
-      const footer = document.createElement('div');
-      footer.className = 'internship-listing-footer';
-      const applyLink = document.createElement('a');
-      applyLink.className = 'btn btn-gold';
-      applyLink.href = listing.applyLink || `apply.html?${new URLSearchParams({
-        country: listing.country,
-        city: listing.city,
-        department: listing.department
-      }).toString()}`;
-      applyLink.textContent = listing.isDemo === true ? 'Preview application' : 'Apply';
-      footer.append(applyLink);
-
-      card.append(header, details, description, keywords, footer);
-      return card;
+      return window.InternAbroadListingCards.create(listing);
     };
 
     const updateInternshipResults = () => {
