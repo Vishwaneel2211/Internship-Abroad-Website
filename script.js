@@ -270,8 +270,9 @@
     actions.append(applyButton, advisorButton);
 
     const contentMount = $('[data-destination-content]', hero.parentElement);
-    if (!contentMount) throw new Error(`Missing destination content mount: ${hero.dataset.destinationHero}`);
-    renderDestinationContent(contentMount, destination, applyButton.href, advisorButton.href);
+    if (contentMount) {
+      renderDestinationContent(contentMount, destination, applyButton.href, advisorButton.href);
+    }
   });
 
   const fallbackDestinationHeroImages = {
@@ -921,7 +922,14 @@
     top.classList.toggle('show', scrollY > 600);
     updateFloatingActions();
   };
-  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  let scrollFrame = 0;
+  addEventListener('scroll', () => {
+    if (scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => {
+      scrollFrame = 0;
+      onScroll();
+    });
+  }, { passive: true }); onScroll();
   addEventListener('resize', updateFloatingActions, { passive: true });
   top.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
   const about = $('#about');

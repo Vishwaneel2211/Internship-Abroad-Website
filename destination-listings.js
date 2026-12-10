@@ -147,6 +147,8 @@
 
   container.append(heading, controls, notice, count, grid, emptyState);
   section.append(container);
-  hero.after(section);
+  const overview = destination.querySelector('[data-destination-overview]');
+  if (overview) overview.after(section);
+  else hero.after(section);
   render();
 })();
