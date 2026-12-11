@@ -1089,7 +1089,13 @@ body.about-in-view .wa,body.about-in-view .top{visibility:hidden;pointer-events:
 @media(max-width:560px){.city-card-grid,.city-country-grid .city-card-grid{grid-template-columns:1fr}.city-section [data-city-groups].city-country-grid{grid-template-columns:1fr}}
 
 /* ===== Destination comparison table ===== */
+.destination-compare-section{padding:64px 0;background:var(--bg)}
+.destination-compare-container{width:min(1200px,calc(100% - 32px));margin:0 auto}
+.destination-compare-heading{margin-bottom:20px;text-align:center}
+.destination-compare-heading h2{margin:0;color:var(--navy)}
+.destination-compare-scroll-hint{margin:0 0 10px;color:var(--text);font-size:.9rem;text-align:right}
 .destination-compare-scroll{overflow-x:auto;border:1px solid #dce5ef;border-radius:0;background:#fff;box-shadow:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.destination-compare-scroll:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .destination-comparison-table{width:100%;min-width:1000px;table-layout:fixed;border-collapse:separate;border-spacing:0;color:var(--text);font-size:1rem;line-height:1.5}
 .destination-comparison-table th,.destination-comparison-table td{padding:18px 20px;border-right:1px solid #e1e8f0;border-bottom:1px solid #e1e8f0;text-align:left;vertical-align:middle}
 .destination-comparison-table thead th{background:var(--navy);color:#fff;font-size:1rem;font-weight:800;white-space:nowrap}
@@ -1100,7 +1106,11 @@ body.about-in-view .wa,body.about-in-view .top{visibility:hidden;pointer-events:
 .destination-comparison-table tbody tr:nth-child(odd) th,.destination-comparison-table tbody tr:nth-child(odd) td{background:#fff}
 .destination-comparison-table tbody tr:nth-child(even) th,.destination-comparison-table tbody tr:nth-child(even) td{background:#F4F7FB}
 .destination-comparison-table tbody tr:last-child th,.destination-comparison-table tbody tr:last-child td{border-bottom:0}
+.destination-compare-note{margin:16px 0 0;color:var(--text);font-size:.9rem;line-height:1.6}
+.destination-compare-note a{color:var(--blue);font-weight:800;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:767px){
+  .destination-compare-section{padding:48px 0}
+  .destination-compare-scroll-hint{text-align:left}
   .destination-comparison-table{min-width:1000px}
   .destination-comparison-table thead th:first-child{position:sticky;left:0;z-index:5}
   .destination-comparison-table tbody th[scope="row"]{position:sticky;left:0;z-index:3}

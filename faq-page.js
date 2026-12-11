@@ -21,6 +21,11 @@
     button.addEventListener('click', () => setCategory(button.dataset.faqCategory));
   });
 
+  const hashCategory = window.location.hash.slice(1);
+  if (sections.some(section => section.dataset.faqSection === hashCategory)) {
+    setCategory(hashCategory);
+  }
+
   questions.forEach(button => {
     button.addEventListener('click', () => {
       const isExpanded = button.getAttribute('aria-expanded') === 'true';
