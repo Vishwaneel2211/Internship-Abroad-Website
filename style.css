@@ -99,6 +99,7 @@ h1{font-size:clamp(2.2rem,5vw,3.8rem);color:#fff}h2{font-size:clamp(1.7rem,3.2vw
 .float-cards i{color:var(--blue)}@keyframes float{50%{transform:translateY(-8px)}}
 /* ===== Layout & cards ===== */
 .split{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center}
+.experienced-details-grid{align-items:stretch}
 .img-frame{border-radius:var(--r);aspect-ratio:4/3;box-shadow:var(--shadow)}
 .grid{display:grid;gap:1.5rem}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
 .mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.5rem}
