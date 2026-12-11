@@ -40,10 +40,10 @@
 .home-page .hero-text h2.pyramid .hero-highlight{color:var(--orange);font-style:italic}
 .home-page .hero-text p.pyramid-p{max-width:560px;margin:1.3rem 0 1.8rem;color:rgba(255,255,255,.86);font-size:1.02rem;line-height:1.7}
 .home-page .hero-text p.pyramid-p span{display:inline;white-space:normal}
-.home-page .hero .btn-gold{background:var(--orange-dark);color:#fff;box-shadow:0 10px 28px rgba(249,115,22,.4)}
-.home-page .hero .btn-gold:hover{background:var(--orange-contrast)}
+.home-page .hero .btn-gold{border-color:var(--orange-dark);background:var(--orange-dark);color:#fff;box-shadow:0 10px 28px rgba(249,115,22,.4)}
+.home-page .hero .btn-gold:hover{border-color:var(--orange-contrast);background:var(--orange-contrast)}
 .home-page .hero .btn-ghost{border-color:#fff;background:#fff;color:var(--navy)}
-.home-page .hero .btn-ghost:hover{background:var(--orange-soft);border-color:var(--orange-soft);color:var(--navy)}
+.home-page .hero .btn-ghost:hover{border-color:var(--orange-soft);background:var(--orange-soft);color:var(--navy)}
 .home-page #hero-stats{display:none}                      /* replaced by the bar at the bottom of the hero */
 
 /* --- right column: glass card with an orange glow --- */
@@ -57,7 +57,7 @@
 .home-page .hero-video-caption{position:absolute;left:0;right:0;bottom:-2.3rem;margin:0;text-align:center;color:rgba(255,255,255,.85);font-size:.85rem;font-weight:600}
 
 /* --- bottom glass stats bar --- */
-.home-page .hero-bar{position:relative;top:0;z-index:1;width:min(1200px,92%);margin:0 auto}
+.home-page .hero-bar{position:relative;top:0;z-index:1;width:min(1320px,94%);margin:0 auto}
 .home-page .hero-bar-list{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;padding:16px 8px;list-style:none;
   border:1px solid rgba(255,255,255,.22);border-radius:18px;background:rgba(255,255,255,.1);
@@ -68,6 +68,8 @@
 .home-page .hero-bar-list i{display:grid;width:44px;height:44px;flex:0 0 44px;place-items:center;border-radius:12px;background:linear-gradient(145deg,var(--orange),var(--orange-dark));color:#fff;font-size:1.05rem}
 .home-page .hero-bar-list strong{display:block;color:#fff;font-size:.98rem;line-height:1.25}
 .home-page .hero-bar-list small{display:block;margin-top:.15rem;color:rgba(255,255,255,.78);font-size:.76rem;line-height:1.35}
+.home-page .hero .btns{flex-wrap:nowrap}
+.home-page .hero .btns .btn{flex:0 1 auto;padding:.8rem 1rem;font-size:.9rem;white-space:nowrap}
 
 /* --- smaller screens --- */
 @media(max-width:1200px){
@@ -83,6 +85,10 @@
   .home-page .hero-media-wrap{width:min(100%,650px);margin:0 auto 2.6rem}
   .home-page .hero-bar-list{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.5rem}
   .home-page .hero-bar-list li:nth-child(2){border-right:0}
+}
+@media(max-width:767px){
+  .home-page .hero .btns{align-items:stretch;flex-direction:column}
+  .home-page .hero .btns .btn{width:100%;white-space:normal}
 }
 @media(max-width:560px){
   .home-page .hero-text h2.pyramid{font-size:clamp(2rem,8vw,2.7rem)}
