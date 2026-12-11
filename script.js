@@ -943,6 +943,64 @@
   /* ---- Mobile menu ---- */
   const burger = $('#burger'), menu = $('#menu');
   if (menu) {
+    const setupNavDropdown = (trigger, dropdown, panel, clickThrough) => {
+      let toggle = trigger;
+      if (clickThrough) {
+        dropdown.classList.add('nav-dropdown-link');
+        trigger.classList.add('nav-dropdown-page-link');
+        toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'nav-dropdown-trigger nav-dropdown-toggle';
+        toggle.setAttribute('aria-label', 'Open How It Works links');
+      } else {
+        trigger.classList.add('nav-dropdown-trigger');
+      }
+      toggle.setAttribute('aria-haspopup', 'true');
+      toggle.setAttribute('aria-expanded', 'false');
+      const arrow = document.createElement('i');
+      arrow.className = 'fa-solid fa-chevron-down';
+      arrow.setAttribute('aria-hidden', 'true');
+      toggle.append(arrow);
+      trigger.parentNode.insertBefore(dropdown, trigger);
+      dropdown.append(trigger);
+      if (clickThrough) dropdown.append(toggle);
+      dropdown.append(panel);
+
+      const isMobileDropdown = () => matchMedia('(max-width: 1200px)').matches;
+      const setExpanded = expanded => {
+        toggle.setAttribute('aria-expanded', String(expanded));
+        if (clickThrough) {
+          toggle.setAttribute('aria-label', (expanded ? 'Close' : 'Open') + ' How It Works links');
+        }
+      };
+      const closeDropdown = () => {
+        dropdown.classList.remove('open');
+        setExpanded(false);
+      };
+      dropdown.addEventListener('mouseenter', () => {
+        if (!isMobileDropdown()) setExpanded(true);
+      });
+      dropdown.addEventListener('mouseleave', () => {
+        if (!dropdown.contains(document.activeElement)) closeDropdown();
+      });
+      dropdown.addEventListener('focusin', () => {
+        if (!isMobileDropdown()) setExpanded(true);
+      });
+      dropdown.addEventListener('focusout', event => {
+        if (!dropdown.contains(event.relatedTarget)) closeDropdown();
+      });
+      toggle.addEventListener('click', event => {
+        event.preventDefault();
+        if (isMobileDropdown()) {
+          const open = dropdown.classList.toggle('open');
+          setExpanded(open);
+        } else {
+          dropdown.classList.add('open');
+          setExpanded(true);
+        }
+      });
+    };
+
     const opportunityLink = $('a[href="#opportunities-menu"]', menu);
     if (opportunityLink) {
       const findDestination = id => DESTINATION_CARD_DATA.find(destination => destination.id === id);
@@ -1008,16 +1066,7 @@
       ];
       const dropdown = document.createElement('div');
       dropdown.className = 'nav-dropdown';
-      opportunityLink.classList.add('nav-dropdown-trigger');
       opportunityLink.id = 'opportunities-menu';
-      opportunityLink.setAttribute('aria-haspopup', 'true');
-      opportunityLink.setAttribute('aria-expanded', 'false');
-      const arrow = document.createElement('i');
-      arrow.className = 'fa-solid fa-chevron-down';
-      arrow.setAttribute('aria-hidden', 'true');
-      opportunityLink.append(arrow);
-      opportunityLink.parentNode.insertBefore(dropdown, opportunityLink);
-      dropdown.append(opportunityLink);
 
       const panel = document.createElement('div');
       panel.className = 'nav-dropdown-panel';
@@ -1072,36 +1121,21 @@
         section.append(countryList);
         panel.append(section);
       });
-      dropdown.append(panel);
+      setupNavDropdown(opportunityLink, dropdown, panel);
+    }
 
-      const isMobileDropdown = () => matchMedia('(max-width: 1200px)').matches;
-      const setExpanded = expanded => opportunityLink.setAttribute('aria-expanded', String(expanded));
-      const closeDropdown = () => {
-        dropdown.classList.remove('open');
-        setExpanded(false);
-      };
-      dropdown.addEventListener('mouseenter', () => {
-        if (!isMobileDropdown()) setExpanded(true);
-      });
-      dropdown.addEventListener('mouseleave', () => {
-        if (!dropdown.contains(document.activeElement)) closeDropdown();
-      });
-      dropdown.addEventListener('focusin', () => {
-        if (!isMobileDropdown()) setExpanded(true);
-      });
-      dropdown.addEventListener('focusout', event => {
-        if (!dropdown.contains(event.relatedTarget)) closeDropdown();
-      });
-      opportunityLink.addEventListener('click', event => {
-        event.preventDefault();
-        if (isMobileDropdown()) {
-          const open = dropdown.classList.toggle('open');
-          setExpanded(open);
-        } else {
-          dropdown.classList.add('open');
-          setExpanded(true);
-        }
-      });
+    const howItWorksLink = $('a[href="how-it-works.html"]', menu);
+    if (howItWorksLink) {
+      const dropdown = document.createElement('div');
+      dropdown.className = 'nav-dropdown';
+      const panel = document.createElement('div');
+      panel.className = 'nav-dropdown-panel nav-dropdown-simple-panel';
+      panel.setAttribute('aria-label', 'How It Works links');
+      const pricingLink = document.createElement('a');
+      pricingLink.href = 'budget-guide.html';
+      pricingLink.textContent = 'Pricing';
+      panel.append(pricingLink);
+      setupNavDropdown(howItWorksLink, dropdown, panel, true);
     }
   }
   const setMenu = open => {
@@ -1109,11 +1143,10 @@
     burger.setAttribute('aria-expanded', open);
     burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     if (!open) {
-      const dropdown = $('.nav-dropdown', menu);
-      if (dropdown) {
+      $$('.nav-dropdown', menu).forEach(dropdown => {
         dropdown.classList.remove('open');
         $('.nav-dropdown-trigger', dropdown).setAttribute('aria-expanded', 'false');
-      }
+      });
     }
     if (open) nav.classList.add('scrolled'); else onScroll();
   };
@@ -1143,8 +1176,11 @@
       const href = link.getAttribute('href');
       const linkPage = href && href.split('#')[0].split('/').pop();
       const isHome = currentPage === 'index.html' && (href === '#home' || href === 'index.html#home');
-      const isOpportunity = isDestinationPage && link.classList.contains('nav-dropdown-trigger');
-      if (isHome || isOpportunity || (linkPage === currentPage && currentPage !== 'index.html')) {
+      const isOpportunity = isDestinationPage && link.id === 'opportunities-menu';
+      const isCurrentPageLink = linkPage === currentPage
+        && currentPage !== 'index.html'
+        && !link.closest('.nav-dropdown-panel');
+      if (isHome || isOpportunity || isCurrentPageLink) {
         link.classList.add('active');
         link.setAttribute('aria-current', 'page');
       }
