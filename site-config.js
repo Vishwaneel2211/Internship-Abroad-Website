@@ -5,7 +5,7 @@ window.InternAbroadConfig = Object.freeze({
   phone: '+91 85919 13634',
   whatsappNumber: '918591913634',
   address: 'Office address here',
-  defaultOgImage: 'assets/images/how-it-works-hero.jpg',
+  defaultOgImage: 'https://www.internabroads.com/assets/images/og-share.jpg',
   registrationFee: {
     label: 'Registration Fee',
     amount: 30000,

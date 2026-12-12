@@ -886,7 +886,7 @@
     navIn.appendChild(tools);
   }
 
-  const yr = $('#yr');
+  const yr = $('#year');
   if (yr) yr.textContent = new Date().getFullYear();
 
   /* ---- Missing photos: hide broken <img> so the gradient fallback shows ---- */
