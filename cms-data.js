@@ -32,8 +32,14 @@
   const ready = (!c.url || c.url.includes('YOUR-PROJECT')) ? Promise.resolve({}) : load();
   window.CMS = { ready };
 
-  // Announcement bar (the strip at the top of every page) is applied automatically
-  ready.then(d => {
+  // Announcement bar: apply only after the page's other scripts have run
+  const pageReady = new Promise(resolve => {
+    const later = () => setTimeout(resolve, 0);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later);
+    else later();
+  });
+
+  Promise.all([ready, pageReady]).then(([d]) => {
     const a = d.settings && d.settings.announcement, bar = document.querySelector('.announcement');
     if (!a || !bar) return;
     if (a.enabled === false) { bar.style.display = 'none'; return; }
