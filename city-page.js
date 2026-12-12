@@ -1078,4 +1078,41 @@
   }
 
   render();
+
+  // Add published vacancies from the CMS to this city's built-in listings
+  function normalise(value) {
+    return String(value || '').trim().toLocaleLowerCase();
+  }
+
+  function toListing(row) {
+    var listing = {};
+    Object.keys(row).forEach(function (key) {
+      if (row[key] !== null) {
+        listing[key] = row[key];
+      }
+    });
+    listing.isDemo = row.demo === true;
+    listing.applyLink = row.apply_link || '';
+    listing.vacanciesUpdated = row.vacancies_updated || '';
+    listing.keywords = row.keywords || [];
+    listing.responsibilities = row.responsibilities || [];
+    return listing;
+  }
+
+  if (window.CMS && window.CMS.ready) {
+    window.CMS.ready.then(function (data) {
+      var added = (data.internships || []).filter(function (row) {
+        return normalise(row.city) === normalise(city.name);
+      }).map(toListing);
+
+      if (!added.length) {
+        return;
+      }
+      cityListings = added.concat(cityListings);
+      elements.demoNotice.hidden = !cityListings.some(function (listing) {
+        return listing.isDemo === true;
+      });
+      render();
+    });
+  }
 })();
