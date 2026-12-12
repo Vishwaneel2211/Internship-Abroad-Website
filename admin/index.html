@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>InternAbroad CMS</title>
+<style>
+:root{--navy:#0F2A5C;--orange:#C2410C;--bg:#F4F7FC;--line:#dbe3ef}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#1E293B}
+header{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--navy);color:#fff}header b{flex:1;font-size:17px}header span{opacity:.8;font-size:13px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line)}
+nav button{padding:8px 14px;border:1px solid var(--line);border-radius:99px;background:#fff;cursor:pointer;font:600 13px inherit;color:var(--navy)}
+nav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+main{max-width:1100px;margin:20px auto;padding:0 20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h2{margin:0 0 12px;color:var(--navy);font-size:20px}
+button,.btn{font:600 14px inherit;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--navy);cursor:pointer}
+button.p{background:var(--orange);border-color:var(--orange);color:#fff}button.d{color:#b91c1c;border-color:#fecaca}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}.bar .sp{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#64748b}tbody tr{cursor:pointer}tbody tr:hover{background:#f8fafc}
+form{display:grid;gap:12px}label{display:grid;gap:5px;font-weight:600;font-size:13px;text-transform:capitalize}label small{font-weight:400;text-transform:none;color:#64748b}
+input,select,textarea{font:inherit;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:9px;width:100%;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
+label.chk{display:flex;align-items:center;gap:8px;text-transform:capitalize}label.chk input{width:auto}
+dl{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;margin:0 0 14px}dt{font-weight:700;color:#64748b;font-size:13px;text-transform:capitalize}dd{margin:0;overflow-wrap:anywhere}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:#EEF3FB;font-size:12px;font-weight:700}
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);padding:11px 18px;border-radius:10px;background:#166534;color:#fff;opacity:0;transition:.25s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{background:#b91c1c}
+.login{max-width:380px;margin:12vh auto}.muted{color:#64748b;font-size:13px}
+@media(max-width:700px){dl{grid-template-columns:1fr}.hide-s{display:none}}
+</style></head>
+<body><div id="app"></div><div id="toast" role="status"></div>
+<script src="../supabase-config.js"></script><script src="../site-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="admin.js"></script></body></html>
