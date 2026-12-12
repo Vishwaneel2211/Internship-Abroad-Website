@@ -12,8 +12,7 @@
   const dob = f.namedItem('dob');
   const ageValue = f.namedItem('age');
   const ageDisplay = $('age-display');
-  const countryCode = f.namedItem('countryCode');
-  const countryCodeDisplay = $('country-code-display');
+  const submittedAt = f.namedItem('submittedAt');
   const localDateValue = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const calculateAge = (birthDate, today = new Date()) => {
     if (!birthDate) return null;
@@ -34,12 +33,11 @@
     form.addEventListener('reset', () => setTimeout(updateAge, 0));
     updateAge();
   }
-  const updateCountryCodeDisplay = () => {
-    if (countryCodeDisplay && countryCode) countryCodeDisplay.textContent = countryCode.value;
+  const updateSubmittedAt = () => {
+    if (submittedAt) submittedAt.value = new Date().toISOString();
   };
-  if (countryCode) countryCode.addEventListener('change', updateCountryCodeDisplay);
-  if (countryCodeDisplay) form.addEventListener('reset', () => setTimeout(updateCountryCodeDisplay, 0));
-  updateCountryCodeDisplay();
+  updateSubmittedAt();
+  form.addEventListener('reset', () => setTimeout(updateSubmittedAt, 0));
 
   const headers = (extra = {}) => {
     const h = { apikey: cfg.key, ...extra };
@@ -49,7 +47,7 @@
   const busy = on => {
     $('submit-application').disabled = on;
     $('submit-spinner').hidden = !on;
-    $('submit-label').textContent = on ? 'Submitting…' : 'Submit My Application';
+    $('submit-label').textContent = on ? 'Submitting...' : 'Submit My Application';
   };
   const fail = msg => { const e = $('form-error'); e.textContent = msg; e.hidden = false; e.scrollIntoView({ block: 'center' }); };
   const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
@@ -58,20 +56,93 @@
     const ok = $('ok'); ok.textContent = msg || 'Thank you! Your application has been received. Our team will contact you soon.';
     ok.hidden = false; ok.scrollIntoView({ block: 'center' });
   };
+  const setInlineError = (field, message) => {
+    const errorId = `${field.name}-error`;
+    const describedBy = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
+    let error = $(errorId);
+    field.classList.toggle('bad', !!message);
+    field.setAttribute('aria-invalid', message ? 'true' : 'false');
+    if (message) {
+      if (!error) {
+        error = document.createElement('span');
+        error.id = errorId;
+        error.className = 'err';
+        error.setAttribute('role', 'alert');
+        const anchor = field.closest('.consent-field') || field.closest('fieldset') || field;
+        anchor.after(error);
+      }
+      error.textContent = message;
+      if (!describedBy.includes(errorId)) describedBy.push(errorId);
+      field.setAttribute('aria-describedby', describedBy.join(' '));
+    } else {
+      if (error) error.remove();
+      const remaining = describedBy.filter(id => id !== errorId);
+      if (remaining.length) field.setAttribute('aria-describedby', remaining.join(' '));
+      else field.removeAttribute('aria-describedby');
+    }
+  };
+  const validateFields = () => {
+    let firstInvalid = null;
+    const checkedRadioGroups = new Set();
+    [...form.querySelectorAll('input, select, textarea')].forEach(field => {
+      if (field.name === 'botcheck' || field.type === 'hidden') return;
+      let message = '';
+      if (field.type === 'radio') {
+        if (checkedRadioGroups.has(field.name)) return;
+        checkedRadioGroups.add(field.name);
+        const group = [...form.querySelectorAll(`input[type="radio"][name="${field.name}"]`)];
+        if (group.some(option => option.required) && !group.some(option => option.checked)) message = 'Please select an option.';
+      } else if (field.required && (field.type === 'checkbox' ? !field.checked : !field.value.trim())) {
+        message = field.type === 'checkbox'
+          ? 'Please provide consent to submit your application.'
+          : field.type === 'file' ? 'Please attach your updated CV / Resume.' : 'This field is required.';
+      }
+      if (!message && field.name === 'email' && field.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(field.value.trim())) {
+        message = 'Enter a valid email address.';
+      }
+      if (!message && field.name === 'phone' && field.value.trim()) {
+        const digits = field.value.replace(/\D/g, '');
+        if (!/^\+\d{1,4}[\d\s().-]*$/.test(field.value.trim()) || digits.length < 10 || digits.length > 15) {
+          message = 'Enter a mobile number with 10 to 15 digits, including the country code.';
+        }
+      }
+      if (!message && field.type === 'file' && field.files.length) {
+        const file = field.files[0];
+        const isCv = field.name === 'attachment';
+        const extension = file.name.split('.').pop().toLowerCase();
+        const allowedExtensions = isCv ? ['pdf'] : ['pdf', 'jpg', 'jpeg', 'png'];
+        const allowedTypes = isCv ? ['application/pdf'] : ['application/pdf', 'image/jpeg', 'image/png'];
+        if (!allowedExtensions.includes(extension) || (file.type && !allowedTypes.includes(file.type))) {
+          message = isCv ? 'Your CV / Resume must be a PDF file.' : 'Upload this document as a PDF, JPG, or PNG file.';
+        } else if (file.size > MAX_DOCUMENT) {
+          const label = isCv ? 'Your CV / Resume' : field.name === 'passportCopy' ? 'Your passport copy' : 'Your academic documents';
+          message = `${label} must be 5 MB or smaller.`;
+        }
+      }
+      setInlineError(field, message);
+      if (message && !firstInvalid) firstInvalid = field;
+    });
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return false;
+    }
+    return true;
+  };
+  let isSubmitting = false;
 
   document.addEventListener('submit', async ev => {
     if (ev.target !== form) return;
     ev.preventDefault(); ev.stopImmediatePropagation();
+    if (isSubmitting) return;
     $('ok').hidden = true; $('form-error').hidden = true;
 
-    if (!form.checkValidity()) return form.reportValidity();
-    if (!/^\+\d{1,4}$/.test(val('countryCode'))) return fail('Enter a valid country code, for example +91.');
-    const phoneDigits = val('phone').replace(/\D/g, '');
-    if (!/^[0-9\s().-]+$/.test(val('phone')) || phoneDigits.length < 6 || phoneDigits.length > 14) return fail('Enter a valid phone number (6 to 14 digits).');
+    if (!validateFields()) return;
     const age = calculateAge(val('dob'));
     if (age === null) return fail('Enter a valid date of birth that is not in the future.');
     const acceptedDocuments = {
-      attachment: { label: 'CV / Resume', extensions: ['pdf'], types: ['application/pdf'] }
+      attachment: { label: 'CV / Resume', extensions: ['pdf'], types: ['application/pdf'] },
+      passportCopy: { label: 'Passport Copy', extensions: ['pdf', 'jpg', 'jpeg', 'png'], types: ['application/pdf', 'image/jpeg', 'image/png'] },
+      academicDocuments: { label: 'Academic Documents', extensions: ['pdf', 'jpg', 'jpeg', 'png'], types: ['application/pdf', 'image/jpeg', 'image/png'] }
     };
     const uploads = [];
     for (const [fieldName, rules] of Object.entries(acceptedDocuments)) {
@@ -92,6 +163,7 @@
     if (f.namedItem('botcheck').checked) return success(); // spam trap filled: bots only
     if (!cfg.url || cfg.url.includes('YOUR-PROJECT')) return fail('The form is not connected yet. Please contact us on WhatsApp.');
 
+    isSubmitting = true;
     busy(true);
     try {
       const selectedValues = name => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map(input => input.value);
@@ -103,10 +175,12 @@
         ['Passport status', val('passport')],
         ['Passport expiry date', val('passportExpiry')],
         ['College / University', val('college')],
-        ['Current year of study / graduation year', val('studyYear')],
+        ['Current year of study', val('currentStudyYear')],
+        ['Expected / actual graduation year', val('studyYear')],
         ['Work or internship experience', val('workExperience')],
         ['Experience details', val('experienceDetails')],
         ['Preferred start month', val('preferredStartMonth')],
+        ['Specific internship role', val('specificRole')],
         ['Preferred duration', val('duration')],
         ['Open to other countries or related fields', val('openToOther')],
         ['Other preferences', val('otherPreferences')],
@@ -114,11 +188,15 @@
         ['Estimated budget', val('budget')],
         ['Funding method', val('funding')],
         ['Career goal / message', val('message')],
+        ['Application submitted at', val('submittedAt')],
         ...uploads.filter(upload => upload.fieldName !== 'attachment').map(upload => [`${upload.label} file`, upload.path])
       ].filter(([, value]) => value).map(([label, value]) => `${label}: ${value}`);
+      const normalizedPhone = val('phone').replace(/\D/g, '');
+      const countryCodeMatch = val('phone').match(/^\+(\d{1,4})/);
+      const callingCodeDigits = countryCodeMatch ? countryCodeMatch[1] : '';
       const row = { // 1) save the application row FIRST, so duplicates never leave stray CV files behind
-        full_name: val('name'), email: val('email').toLowerCase(), country_code: val('countryCode'),
-        phone: val('phone').replace(/\D/g, ''), // digits only, so differently formatted versions count as the same number
+        full_name: val('name'), email: val('email').toLowerCase(), country_code: countryCodeMatch ? `+${callingCodeDigits}` : null,
+        phone: callingCodeDigits ? normalizedPhone.slice(callingCodeDigits.length) : normalizedPhone,
         qualification: val('qualification'), preferred_country: val('country') || null, preferred_city: val('city') || null,
         department: val('domain'),
         has_passport: val('passport') === 'Valid passport',
@@ -146,6 +224,9 @@
     } catch (err) {
       console.error('Submission failed:', err); // see Console (F12) for the reason
       fail('Sorry, we could not submit your application right now. Please try again or contact us on WhatsApp.');
-    } finally { busy(false); }
+    } finally {
+      isSubmitting = false;
+      busy(false);
+    }
   }, true); // capture phase: runs before script.js's handler
 })();

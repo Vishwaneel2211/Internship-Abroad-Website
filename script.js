@@ -4,48 +4,49 @@
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const config = window.InternAbroadConfig || {};
-  const DOMAIN_DATA = config.domains || [];
+  const DOMAIN_DATA = Array.isArray(config.domains) ? config.domains : [];
   const registrationFee = config.registrationFee;
-  const formattedFeeAmount = registrationFee.amount.toLocaleString('en-IN');
-  const feeAmountText = `${registrationFee.currencySymbol}${formattedFeeAmount}`;
-
-  $$('[data-registration-fee]').forEach(element => {
-    element.textContent = `${registrationFee.label}: ${feeAmountText}/-`;
-  });
-  $$('[data-fee-amount]').forEach(element => {
-    element.textContent = feeAmountText;
-  });
-  $$('[data-fee-label]').forEach(element => {
-    element.textContent = registrationFee.label;
-  });
-  $$('[data-fee-notice-summary]').forEach(element => {
-    element.textContent = `${registrationFee.label} ${feeAmountText} · ${registrationFee.summaryUnpaidText} · ${registrationFee.summaryPlacementText}`;
-  });
-  $$('[data-unpaid-faq-answer]').forEach(element => {
-    element.textContent = `No, ${registrationFee.unpaidText.toLowerCase()}`;
-  });
-  $$('[data-other-costs]').forEach(element => {
-    element.textContent = registrationFee.otherCosts;
-  });
-  $$('[data-fee-payment]').forEach(element => {
-    element.textContent = registrationFee.paymentDetails;
-  });
-  $$('[data-fee-acknowledgement]').forEach(element => {
-    element.textContent = registrationFee.acknowledgementTemplate
-      .replace('{feeLabel}', registrationFee.label.toLowerCase())
-      .replace('{amount}', feeAmountText);
-  });
-  const renderFeeList = (selector, items) => {
-    $$(selector).forEach(list => {
-      list.replaceChildren(...items.map(text => {
-        const item = document.createElement('li');
-        item.textContent = text;
-        return item;
-      }));
+  if (registrationFee) {
+    const formattedFeeAmount = registrationFee.amount.toLocaleString('en-IN');
+    const feeAmountText = `${registrationFee.currencySymbol}${formattedFeeAmount}`;
+    $$('[data-registration-fee]').forEach(element => {
+      element.textContent = `${registrationFee.label}: ${feeAmountText}/-`;
     });
-  };
-  renderFeeList('[data-fee-covers]', registrationFee.covers);
-  renderFeeList('[data-fee-not-included]', registrationFee.notIncluded);
+    $$('[data-fee-amount]').forEach(element => {
+      element.textContent = feeAmountText;
+    });
+    $$('[data-fee-label]').forEach(element => {
+      element.textContent = registrationFee.label;
+    });
+    $$('[data-fee-notice-summary]').forEach(element => {
+      element.textContent = `${registrationFee.label} ${feeAmountText} · ${registrationFee.summaryUnpaidText} · ${registrationFee.summaryPlacementText}`;
+    });
+    $$('[data-unpaid-faq-answer]').forEach(element => {
+      element.textContent = `No, ${registrationFee.unpaidText.toLowerCase()}`;
+    });
+    $$('[data-other-costs]').forEach(element => {
+      element.textContent = registrationFee.otherCosts;
+    });
+    $$('[data-fee-payment]').forEach(element => {
+      element.textContent = registrationFee.paymentDetails;
+    });
+    $$('[data-fee-acknowledgement]').forEach(element => {
+      element.textContent = registrationFee.acknowledgementTemplate
+        .replace('{feeLabel}', registrationFee.label.toLowerCase())
+        .replace('{amount}', feeAmountText);
+    });
+    const renderFeeList = (selector, items) => {
+      $$(selector).forEach(list => {
+        list.replaceChildren(...items.map(text => {
+          const item = document.createElement('li');
+          item.textContent = text;
+          return item;
+        }));
+      });
+    };
+    renderFeeList('[data-fee-covers]', registrationFee.covers || []);
+    renderFeeList('[data-fee-not-included]', registrationFee.notIncluded || []);
+  }
   // TODO: Replace these destination-page placeholders with verified content before publishing.
   const createDestinationPlaceholderContent = name => ({
     overview: `Placeholder: Add a verified overview of internship opportunities in ${name}.`,
@@ -366,7 +367,7 @@
     }
   ];
 
-  const DESTINATION_CARD_DATA = config.destinations || [];
+  const DESTINATION_CARD_DATA = Array.isArray(config.destinations) ? config.destinations : [];
   const CITY_PROFILE_COUNT = DESTINATION_CARD_DATA.reduce((count, destination) => {
     const cities = destination.countries
       ? destination.countries.reduce((cityCount, country) => cityCount + (country.cities || []).length, 0)
@@ -379,6 +380,36 @@
     { key: 'cities', label: 'City profiles', value: CITY_PROFILE_COUNT, suffix: '' }
   ];
   const DESTINATION_DETAILS = Object.fromEntries(DESTINATION_CARD_DATA.map(destination => [destination.id, destination]));
+  const GCC_COUNTRY_ROUTES = {
+    oman: { name: 'Oman', href: 'destination-oman.html' },
+    qatar: { name: 'Qatar', href: 'destination-qatar.html' },
+    kuwait: { name: 'Kuwait', href: 'destination-kuwait.html' }
+  };
+  const HOME_REGION_CONFIG = [
+    { id: 'asia', name: 'Asia', description: 'Explore internship destinations across Asia.', countryIds: ['malaysia', 'singapore', 'turkey'] },
+    { id: 'europe', name: 'Europe', description: 'Explore opportunities in European industries and workplaces.', countryIds: ['germany', 'greece'] },
+    { id: 'middle-east', name: 'Middle East', description: 'Explore internship destinations across the Gulf and wider Middle East.', countryIds: ['kuwait', 'oman', 'qatar', 'saudi-arabia', 'uae'] },
+    { id: 'north-america', name: 'North America', description: 'Explore internship destinations in Canada and the United States.', countryIds: ['canada', 'usa'] }
+  ];
+  const gccDestination = DESTINATION_DETAILS.gcc;
+  const getHomepageCountry = id => {
+    const destination = DESTINATION_DETAILS[id];
+    if (destination) return destination;
+    const route = GCC_COUNTRY_ROUTES[id];
+    const country = gccDestination && route && (gccDestination.countries || []).find(item => item.name === route.name);
+    if (!country) return null;
+    return {
+      id,
+      name: country.name,
+      href: route.href,
+      flags: [{ image: country.flag, alt: `Flag of ${country.name}` }]
+    };
+  };
+  const HOMEPAGE_REGIONS = HOME_REGION_CONFIG.map(region => ({
+    ...region,
+    countries: region.countryIds.map(getHomepageCountry).filter(Boolean)
+  }));
+  const HOMEPAGE_COUNTRIES = HOMEPAGE_REGIONS.flatMap(region => region.countries);
   const getDestinationCities = destination => destination.countries
     ? destination.countries.flatMap(country => country.cities.map(city => ({ ...city, country: country.name })))
     : (destination.cities || []).map(city => ({ ...city, country: destination.formCountry || destination.name }));
@@ -435,6 +466,9 @@
       link.append(icon, label);
       return link;
     }));
+    const domainFallback = $('#home-domain-fallback');
+    if (domainFallback) domainFallback.hidden = DOMAIN_DATA.length > 0;
+    homeDomainChips.hidden = DOMAIN_DATA.length === 0;
   }
 
   $$('[data-domain-links]').forEach(container => {
@@ -459,64 +493,57 @@
     element.textContent = DOMAIN_DATA.length;
   });
 
-  const destinationCardGrid = $('#destination-card-grid');
-  if (destinationCardGrid) {
-    destinationCardGrid.replaceChildren(...DESTINATION_CARD_DATA.map(destination => {
-      const card = document.createElement('article');
-      card.className = `dest ph ${destination.theme} destination-card`;
+  const destinationRegionGrid = $('#destination-region-grid');
+  if (destinationRegionGrid) {
+    destinationRegionGrid.replaceChildren(...HOMEPAGE_REGIONS.filter(region => region.countries.length).map(region => {
+      const details = document.createElement('details');
+      details.className = 'destination-region';
+      details.dataset.region = region.id;
 
-      const image = document.createElement('img');
-      image.src = destination.image;
-      image.alt = destination.imageAlt;
-      image.loading = 'lazy';
-      image.decoding = 'async';
-      image.dataset.photoSource = destination.photoSource;
+      const summary = document.createElement('summary');
+      const title = document.createElement('span');
+      title.className = 'destination-region-title';
+      title.textContent = region.name;
+      const count = document.createElement('span');
+      count.className = 'destination-region-count';
+      count.textContent = `${region.countries.length} ${region.countries.length === 1 ? 'country' : 'countries'}`;
+      const description = document.createElement('span');
+      description.className = 'destination-region-description';
+      description.textContent = region.description;
+      summary.append(title, count, description);
 
-      const content = document.createElement('div');
-      content.className = 'dest-t';
-      const copy = document.createElement('div');
-      copy.className = 'dest-copy';
-      const heading = document.createElement('div');
-      heading.className = 'destination-card-heading';
-      const flags = document.createElement('div');
-      flags.className = 'destination-card-flags';
-      const flagImages = destination.flags.map(flagData => {
-        const flag = document.createElement('img');
-        flag.className = 'destination-card-flag';
-        flag.src = flagData.image;
-        flag.alt = flagData.alt;
-        flag.loading = 'lazy';
-        flag.decoding = 'async';
-        return flag;
-      });
-      flags.append(...flagImages);
-      if (destination.flags.length > 1) {
-        flags.classList.add('destination-card-flags-region');
-      }
-      const title = document.createElement('h3');
-      if (destination.flags.length > 1) {
-        heading.classList.add('destination-card-heading-region');
-        title.classList.add('destination-card-region-title');
-        title.textContent = destination.name;
-        heading.append(flags, title);
-      } else {
+      const countries = document.createElement('ul');
+      countries.className = 'destination-region-countries';
+      region.countries.forEach(country => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.className = 'destination-region-country';
+        link.href = country.href;
+        const flagData = country.flags && country.flags[0];
+        if (flagData) {
+          const flag = document.createElement('img');
+          flag.src = flagData.image;
+          flag.alt = '';
+          flag.loading = 'lazy';
+          flag.decoding = 'async';
+          link.append(flag);
+        }
         const name = document.createElement('span');
-        name.textContent = destination.name;
-        title.append(flags, name);
-        heading.append(title);
-      }
-      const description = document.createElement('p');
-      description.textContent = destination.description;
-      const button = document.createElement('button');
-      button.className = 'btn btn-gold sm destination-open';
-      button.type = 'button';
-      button.dataset.destination = destination.id;
-      button.textContent = 'Explore Opportunities';
-      copy.append(heading, description);
-      content.append(copy, button);
-      card.append(image, content);
-      return card;
+        name.textContent = country.name;
+        link.append(name);
+        item.append(link);
+        countries.append(item);
+      });
+
+      details.append(summary, countries);
+      return details;
     }));
+    const destinationFallback = $('#destination-fallback');
+    const destinationFallbackLink = $('#destination-fallback-link');
+    const fallbackHref = HOMEPAGE_COUNTRIES.length ? HOMEPAGE_COUNTRIES[0].href : 'destination-germany.html';
+    if (destinationFallbackLink) destinationFallbackLink.href = fallbackHref;
+    if (destinationFallback) destinationFallback.hidden = HOMEPAGE_COUNTRIES.length > 0;
+    destinationRegionGrid.hidden = HOMEPAGE_COUNTRIES.length === 0;
   }
 
   const destinationPage = $('[data-destination-page]');
@@ -817,40 +844,6 @@
     }
   }
 
-  const destinationDialog = $('#destination-dialog');
-  if (destinationDialog && typeof destinationDialog.showModal === 'function') {
-    const destinationTitle = $('#destination-dialog-title');
-    const destinationFields = $('#destination-fields');
-    const destinationLanguages = $('#destination-languages');
-    const destinationVisa = $('#destination-visa');
-    const destinationDuration = $('#destination-duration');
-    const destinationWhy = $('#destination-why-copy');
-    const destinationPageLink = $('#destination-page-link');
-    const closeDestinationDialog = $('.destination-dialog-close', destinationDialog);
-
-    $$('.destination-open').forEach(button => button.addEventListener('click', () => {
-      const destination = DESTINATION_DETAILS[button.dataset.destination];
-      if (!destination) return;
-      destinationTitle.textContent = destination.name;
-      destinationFields.replaceChildren(...destination.fields.map(field => {
-        const item = document.createElement('li');
-        item.textContent = field;
-        return item;
-      }));
-      destinationLanguages.textContent = destination.languages;
-      destinationVisa.textContent = destination.visa;
-      destinationDuration.textContent = destination.duration;
-      destinationWhy.textContent = destination.why;
-      destinationPageLink.href = destination.href;
-      destinationDialog.showModal();
-    }));
-
-    closeDestinationDialog.addEventListener('click', () => destinationDialog.close());
-    destinationDialog.addEventListener('click', event => {
-      if (event.target === destinationDialog) destinationDialog.close();
-    });
-  }
-
   
   /* ---- Shared branding and contact details ---- */
   $$('[data-brand-name]').forEach(el => el.textContent = config.brandName || 'InternAbroad');
@@ -969,14 +962,20 @@
       const isMobileDropdown = () => matchMedia('(max-width: 1200px)').matches;
       const setExpanded = expanded => {
         toggle.setAttribute('aria-expanded', String(expanded));
+        dropdown.classList.toggle('open', expanded);
         if (clickThrough) {
           toggle.setAttribute('aria-label', (expanded ? 'Close' : 'Open') + ' How It Works links');
         }
       };
       const closeDropdown = () => {
-        dropdown.classList.remove('open');
         setExpanded(false);
       };
+      dropdown.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        closeDropdown();
+        toggle.focus({ preventScroll: true });
+      });
       dropdown.addEventListener('mouseenter', () => {
         if (!isMobileDropdown()) setExpanded(true);
       });
@@ -991,18 +990,20 @@
       });
       toggle.addEventListener('click', event => {
         event.preventDefault();
-        if (isMobileDropdown()) {
-          const open = dropdown.classList.toggle('open');
-          setExpanded(open);
-        } else {
-          dropdown.classList.add('open');
-          setExpanded(true);
-        }
+        const shouldToggle = isMobileDropdown() || event.detail === 0;
+        setExpanded(shouldToggle ? !dropdown.classList.contains('open') : true);
       });
     };
 
-    const opportunityLink = $('a[href="#opportunities-menu"]', menu);
-    if (opportunityLink) {
+    const opportunityAnchor = $('a[href="#opportunities-menu"]', menu);
+    if (opportunityAnchor) {
+      const opportunityLink = document.createElement('button');
+      opportunityLink.type = 'button';
+      opportunityLink.id = 'opportunities-menu';
+      opportunityLink.textContent = 'Opportunities';
+      opportunityLink.setAttribute('aria-controls', 'opportunities-panel');
+      opportunityLink.setAttribute('aria-expanded', 'false');
+      opportunityAnchor.replaceWith(opportunityLink);
       const findDestination = id => DESTINATION_CARD_DATA.find(destination => destination.id === id);
       const createDestinationMenuCountry = (id, name, href) => {
         const destination = findDestination(id);
@@ -1066,10 +1067,10 @@
       ];
       const dropdown = document.createElement('div');
       dropdown.className = 'nav-dropdown';
-      opportunityLink.id = 'opportunities-menu';
 
       const panel = document.createElement('div');
       panel.className = 'nav-dropdown-panel';
+      panel.id = 'opportunities-panel';
       panel.setAttribute('aria-label', 'Internship destinations');
 
       regions.forEach((region, regionIndex) => {
@@ -1124,6 +1125,9 @@
       setupNavDropdown(opportunityLink, dropdown, panel);
     }
 
+    const programsLink = $('a[href="programs.html"]', menu);
+    if (programsLink) programsLink.textContent = 'View all programs';
+
     const howItWorksLink = $('a[href="how-it-works.html"]', menu);
     if (howItWorksLink) {
       const dropdown = document.createElement('div');
@@ -1172,7 +1176,7 @@
     const currentPath = location.pathname.split('/').pop() || 'index.html';
     const isDestinationPage = currentPath.startsWith('destination-') || currentPath === 'city.html';
     const currentPage = currentPath.startsWith('program-') ? 'programs.html' : currentPath;
-    $$('a', menu).forEach(link => {
+    $$('a, button', menu).forEach(link => {
       const href = link.getAttribute('href');
       const linkPage = href && href.split('#')[0].split('/').pop();
       const isHome = currentPage === 'index.html' && (href === '#home' || href === 'index.html#home');
@@ -1259,11 +1263,10 @@
   if (form && ok && formError) {
     const rules = {
       email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || 'Enter a valid email address.',
-      countryCode: v => /^\+[1-9]\d{0,3}$/.test(v) || 'Enter a country calling code, such as +91.',
       phone: v => {
         const digits = v.replace(/\D/g, '');
-        return (/^[\d\s().-]+$/.test(v) && digits.length >= 6 && digits.length <= 14)
-          || 'Enter a phone number with 6 to 14 digits, excluding the country code.';
+        return (/^\+\d{1,4}[\d\s().-]*$/.test(v) && digits.length >= 10 && digits.length <= 15)
+          || 'Enter a mobile number with 10 to 15 digits, including the country code.';
       }
     };
 
@@ -1338,7 +1341,10 @@
     const countrySelect = $('#country');
     const citySelect = $('#city');
     const domainSelect = $('#domain');
-    const destinationByCountry = new Map(DESTINATION_CARD_DATA.map(destination => [destination.formCountry, destination]));
+    const destinationCountryOptions = DESTINATION_CARD_DATA.flatMap(destination => destination.countries
+      ? destination.countries.map(country => ({ name: country.name, cities: country.cities || [] }))
+      : [{ name: destination.formCountry || destination.name, cities: destination.cities || [] }]);
+    const destinationByCountry = new Map(destinationCountryOptions.map(country => [country.name, country]));
     const updateCityOptions = () => {
       if (!countrySelect || !citySelect) return;
       const destination = destinationByCountry.get(countrySelect.value);
@@ -1350,23 +1356,20 @@
         citySelect.disabled = true;
         return;
       }
-      const cities = destination.countries
-        ? destination.countries.flatMap(country => country.cities.map(city => ({ ...city, group: country.name })))
-        : destination.cities.map(city => ({ ...city, group: '' }));
-      cities.forEach(city => {
+      destination.cities.forEach(city => {
         const option = document.createElement('option');
-        option.value = city.group ? `${city.name} (${city.group})` : city.name;
-        option.textContent = option.value;
+        option.value = city.name;
+        option.textContent = city.name;
         citySelect.append(option);
       });
       citySelect.disabled = false;
     };
     if (countrySelect && citySelect) {
       countrySelect.replaceChildren(new Option('Select country', ''));
-      DESTINATION_CARD_DATA.forEach(destination => {
+      destinationCountryOptions.forEach(country => {
         const option = document.createElement('option');
-        option.value = destination.formCountry;
-        option.textContent = destination.formCountry;
+        option.value = country.name;
+        option.textContent = country.name;
         countrySelect.append(option);
       });
       countrySelect.addEventListener('change', updateCityOptions);
@@ -1411,11 +1414,10 @@
       const formData = new FormData(form);
       formData.set('access_key', accessKey);
       formData.set('subject', 'New InternAbroad Internship Application');
-      formData.set('phone', `${formData.get('countryCode')} ${formData.get('phone')}`);
-      formData.delete('countryCode');
+      formData.set('submittedAt', new Date().toISOString());
       submitButton.disabled = true;
       submitButton.setAttribute('aria-busy', 'true');
-      submitLabel.textContent = 'Sending application...';
+      submitLabel.textContent = 'Submitting...';
       submitSpinner.hidden = false;
 
       try {
@@ -1447,16 +1449,9 @@
     const params = new URLSearchParams(location.search);
     const normalizeOptionText = value => String(value || '').trim().toLowerCase();
     const requestedCountry = params.get('country');
-    const countryDestination = DESTINATION_CARD_DATA.find(destination =>
-      normalizeOptionText(destination.formCountry) === normalizeOptionText(requestedCountry)
-      || (destination.countries || []).some(country =>
-        normalizeOptionText(country.name) === normalizeOptionText(requestedCountry)
-      )
-    );
-    const countryValue = countryDestination ? countryDestination.formCountry : requestedCountry;
     const countryOption = countrySelect && [...countrySelect.options].find(option =>
-      normalizeOptionText(option.value) === normalizeOptionText(countryValue)
-      || normalizeOptionText(option.textContent) === normalizeOptionText(countryValue)
+      normalizeOptionText(option.value) === normalizeOptionText(requestedCountry)
+      || normalizeOptionText(option.textContent) === normalizeOptionText(requestedCountry)
     );
 
     if (countryOption) {
@@ -1466,19 +1461,11 @@
       const requestedCity = params.get('city');
       if (requestedCity && citySelect) {
         const requestedCityName = normalizeOptionText(requestedCity).replace(/\s+\([^)]*\)$/, '');
-        const requestedGccCountry = countryDestination && countryDestination.countries
-          ? countryDestination.countries.find(country =>
-            normalizeOptionText(country.name) === normalizeOptionText(requestedCountry)
-          )
-          : null;
         const cityOption = [...citySelect.options].find(option => {
           const optionValue = normalizeOptionText(option.value);
           const optionCityName = optionValue.replace(/\s+\([^)]*\)$/, '');
-          const matchesCity = optionValue === normalizeOptionText(requestedCity)
+          return optionValue === normalizeOptionText(requestedCity)
             || optionCityName === requestedCityName;
-          const matchesCountry = !requestedGccCountry
-            || optionValue.endsWith(' (' + normalizeOptionText(requestedGccCountry.name) + ')');
-          return matchesCity && matchesCountry;
         });
 
         if (cityOption) {

@@ -15,12 +15,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="style.css">
-<style>
-/* Mobile number: country code box joined to the number box */
-.phone-group{display:flex}
-.phone-group input[name="countryCode"]{width:84px;flex:none;text-align:center;font-weight:700;border-top-right-radius:0;border-bottom-right-radius:0}
-.phone-group input[name="phone"]{flex:1;min-width:0;border-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
-</style>
 </head>
 <body class="application-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -70,14 +64,14 @@
           <option>Male</option>
           <option>Female</option>
           <option>Other</option>
+          <option>Prefer not to say</option>
         </select></label>
       <label>City &amp; State <i class="req">*</i><input name="cityState" required autocomplete="address-level2" placeholder="City, State"></label>
 
       <label>Mobile Number (WhatsApp) <i class="req">*</i>
-        <div class="phone-group">
-          <input name="countryCode" type="tel" value="+91" required autocomplete="tel-country-code" aria-label="Phone country calling code" placeholder="+91">
-          <input name="phone" type="tel" required autocomplete="tel-national" aria-label="Mobile number" placeholder="98765 43210">
-        </div></label>
+        <input name="phone" type="tel" required autocomplete="tel" placeholder="+91 98XXXXXXXX" aria-describedby="phone-help">
+        <small id="phone-help" class="field-help">Include country code. Enter 10 to 15 digits.</small>
+      </label>
       <label>Email Address <i class="req">*</i><input name="email" type="email" required autocomplete="email"></label>
 
       <fieldset class="passport-fieldset full">
@@ -93,7 +87,17 @@
       <div class="full"><strong>2. EDUCATION &amp; WORK EXPERIENCE</strong></div>
       <label>Highest Qualification <i class="req">*</i><input name="qualification" required></label>
       <label>College / University <i class="req">*</i><input name="college" required autocomplete="organization"></label>
-      <label>Current Year of Study / Graduation Year <i class="req">*</i><input name="studyYear" required></label>
+      <label>Current Year of Study (optional)<input name="currentStudyYear" placeholder="e.g. 3rd year"></label>
+      <label>Expected / Actual Graduation Year <i class="req">*</i>
+        <select name="studyYear" required>
+          <option value="">Select year</option>
+          <option>2032</option><option>2031</option><option>2030</option><option>2029</option>
+          <option>2028</option><option>2027</option><option>2026</option><option>2025</option>
+          <option>2024</option><option>2023</option><option>2022</option><option>2021</option>
+          <option>2020</option><option>2019</option><option>2018</option><option>2017</option>
+          <option>2016</option><option>2015</option>
+        </select>
+      </label>
       <fieldset class="passport-fieldset">
         <legend>Do you have any work or internship experience? <i class="req">*</i></legend>
         <div class="passport-options">
@@ -106,6 +110,7 @@
       <div class="full"><strong>3. INTERNSHIP PREFERENCES</strong></div>
       <label>Internship Domain / Field of Interest <i class="req">*</i>
         <select name="domain" id="domain" required><option value="">Select department</option></select></label>
+      <label>Specific Internship Role (if selected)<input name="specificRole"></label>
       <div class="preferred-month-picker">
         <label for="preferredStartMonth">Preferred Start Month <i class="req">*</i></label>
         <input id="preferredStartMonth" name="preferredStartMonth" type="text" required pattern="[A-Za-z]+ [0-9]{4}" title="Choose a month and year from the calendar." placeholder="Choose month and year" autocomplete="off" aria-haspopup="dialog" aria-expanded="false" aria-controls="preferred-start-month-calendar">
@@ -141,15 +146,18 @@
           <label><input name="support" type="checkbox" value="Pre-departure guidance"> Pre-departure guidance</label>
         </div>
       </fieldset>
-      <label>Estimated Budget (optional)<input name="budget" inputmode="decimal" placeholder="e.g. INR 2,00,000"></label>
+      <label>Estimated Budget (INR, optional)<input name="budget" inputmode="decimal" placeholder="e.g. 2,00,000"></label>
       <label>How will you fund the program? (optional)<input name="funding"></label>
 
       <div class="full"><strong>5. ADDITIONAL INFORMATION &amp; DOCUMENTS</strong></div>
       <label class="full">Your career goal / message to our team<textarea name="message" rows="4"></textarea></label>
       <label>Updated CV / Resume (PDF, max 5 MB) <i class="req">*</i><input name="attachment" type="file" accept=".pdf,application/pdf" required aria-describedby="cv-help"><small id="cv-help" class="field-help">Required. Upload a PDF file no larger than 5 MB.</small></label>
+      <label>Passport Copy (optional)<input name="passportCopy" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="passport-copy-help"><small id="passport-copy-help" class="field-help">Optional, you can share these later when our team asks.</small></label>
+      <label>Academic Documents (optional)<input name="academicDocuments" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="academic-documents-help"><small id="academic-documents-help" class="field-help">Optional, you can share these later when our team asks.</small></label>
 
       <div class="full"><strong>6. DECLARATION &amp; CONSENT</strong></div>
 
+      <input type="hidden" name="submittedAt" id="submitted-at">
       <div class="full consent-field">
         <input id="consent" name="consent" type="checkbox" value="yes" required>
         <label for="consent">I confirm that the information provided is correct. I agree that InternAbroad may use my application details and CV to review my application, contact me, and provide internship-related guidance. I have read the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>. <i class="req">*</i></label>
@@ -167,7 +175,7 @@
     <div><a href="index.html#home" class="logo"><img src="images/logo.png" alt="InternAbroad - Global Internship Opportunities"></a><p>Guiding graduates and students towards international internship opportunities.</p>
       <div class="socials" aria-hidden="true"><span><i class="fa-brands fa-linkedin-in"></i></span><span><i class="fa-brands fa-instagram"></i></span><span><i class="fa-brands fa-facebook-f"></i></span></div></div>
     <div><h4>Quick Links</h4><a href="index.html#about">About Us</a><a href="how-it-works.html">How It Works</a><a href="faqs.html#faq">FAQs</a><a href="apply.html">Apply Now</a></div>
-    <div><h4>Destinations</h4><a href="destination-germany.html">Germany</a><a href="destination-uae.html">UAE</a><a href="destination-singapore.html">Singapore</a><a href="destination-gcc.html#oman">Oman</a><a href="destination-gcc.html#qatar">Qatar</a><a href="destination-gcc.html#kuwait">Kuwait</a><a href="destination-saudi-arabia.html">Saudi Arabia</a></div>
+    <div><h4>Destinations</h4><a href="destination-germany.html">Germany</a><a href="destination-uae.html">UAE</a><a href="destination-singapore.html">Singapore</a><a href="destination-oman.html">Oman</a><a href="destination-qatar.html">Qatar</a><a href="destination-kuwait.html">Kuwait</a><a href="destination-saudi-arabia.html">Saudi Arabia</a></div>
     <div><h4>Departments</h4><nav class="footer-domain-links" data-domain-links aria-label="Departments"></nav></div>
   </div>
   <div class="container foot-b"><span><span data-email></span> · <span data-phone></span></span><span><a href="privacy-policy.html">Data Policy</a> · <a href="refund-policy.html">Refund and Cancellation Policy</a></span><span>© <span id="yr">2026</span> <span data-brand-name></span>. All rights reserved.</span></div>
