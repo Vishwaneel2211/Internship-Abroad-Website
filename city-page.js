@@ -850,6 +850,10 @@
     elements.view.insertBefore(dohaOverview, resultsSection);
   }
 
+  if (window.InternAbroadTriangleHeaders && typeof window.InternAbroadTriangleHeaders.apply === 'function') {
+    window.InternAbroadTriangleHeaders.apply(elements.view);
+  }
+
   var cityBudgets = window.InternAbroadCityBudgets;
   if (!cityBudgets || typeof cityBudgets !== 'object') {
     throw new Error('InternAbroadCityBudgets must be loaded before city pages are rendered.');

@@ -1555,4 +1555,36 @@
     addEventListener('resize', updateProgramNav, { passive: true });
     updateProgramNav();
   }
+  /* ---- Progressive triangle-shaped destination overview headings ---- */
+  window.InternAbroadTriangleHeaders = window.InternAbroadTriangleHeaders || {};
+  window.InternAbroadTriangleHeaders.apply = function (root) {
+    var scope = root || document;
+    var headings = scope.querySelectorAll('.section [class$="-overview-hero"] h2');
+    headings.forEach(function (heading) {
+      if (heading.querySelector('.overview-triangle-line')) return;
+      var words = heading.textContent.trim().split(/\s+/).filter(Boolean);
+      if (words.length < 6) return;
+      var firstCount = Math.max(3, Math.ceil(words.length * 0.28));
+      var secondCount = Math.max(4, Math.ceil(words.length * 0.36));
+      if (firstCount + secondCount >= words.length) {
+        firstCount = Math.max(2, Math.floor(words.length * 0.22));
+        secondCount = Math.max(3, Math.floor(words.length * 0.32));
+      }
+      var parts = [
+        words.slice(0, firstCount),
+        words.slice(firstCount, firstCount + secondCount),
+        words.slice(firstCount + secondCount)
+      ];
+      heading.replaceChildren();
+      parts.forEach(function (part, index) {
+        if (!part.length) return;
+        var line = document.createElement('span');
+        line.className = 'overview-triangle-line';
+        line.textContent = part.join(' ');
+        heading.append(line);
+      });
+    });
+  };
+  window.InternAbroadTriangleHeaders.apply(document);
+
 })();
