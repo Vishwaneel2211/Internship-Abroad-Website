@@ -1128,19 +1128,6 @@
     const programsLink = $('a[href="programs.html"]', menu);
     if (programsLink) programsLink.textContent = 'View all programs';
 
-    const howItWorksLink = $('a[href="how-it-works.html"]', menu);
-    if (howItWorksLink) {
-      const dropdown = document.createElement('div');
-      dropdown.className = 'nav-dropdown';
-      const panel = document.createElement('div');
-      panel.className = 'nav-dropdown-panel nav-dropdown-simple-panel';
-      panel.setAttribute('aria-label', 'How It Works links');
-      const pricingLink = document.createElement('a');
-      pricingLink.href = 'budget-guide.html';
-      pricingLink.textContent = 'Pricing';
-      panel.append(pricingLink);
-      setupNavDropdown(howItWorksLink, dropdown, panel, true);
-    }
   }
   const setMenu = open => {
     menu.classList.toggle('open', open);
