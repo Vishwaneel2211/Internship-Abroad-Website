@@ -614,24 +614,454 @@ a.card{color:inherit;display:block}
 .destination-content-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:0;padding:0;list-style:none}
 .destination-content-item{padding:1.25rem;border:1px solid rgba(16,42,67,.1);border-radius:var(--r);background:#fff;box-shadow:var(--shadow)}
 .destination-placeholder{max-width:820px;color:#52657a}
-.germany-overview{padding:4.25rem 0}
-.germany-overview-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:2rem}
-.germany-overview h2{margin-bottom:1rem}
-.germany-overview-copy p{max-width:none;padding:1.25rem;border:1px solid var(--border);border-radius:12px;background:#fff;color:#52657a;line-height:1.8}
-.germany-why ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:0;padding:0;list-style:none;color:#334155}
-.germany-why li{padding:1.1rem;border:1px solid var(--border);border-radius:12px;background:#fff;color:#52657a;font-size:inherit;font-weight:400;line-height:1.8;box-shadow:0 5px 16px rgba(15,42,92,.06)}
-.germany-why li+li{margin-top:0}
-.germany-why strong{color:var(--navy)}
-.germany-fields{margin-top:2.25rem}
-.germany-fields h2{margin-bottom:.85rem}
-.germany-field-chips{display:flex;flex-wrap:wrap;gap:.65rem}
-.germany-field-chips span{display:inline-flex;align-items:center;min-height:40px;padding:.55rem 1rem;border:1px solid #d5e1f0;border-radius:999px;background:#fff;color:var(--navy);font-size:.92rem;font-weight:800;box-shadow:0 5px 16px rgba(15,42,92,.06)}
+.germany-overview{padding:5rem 0;background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.germany-overview-grid{display:grid;gap:1.5rem}
+.germany-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,var(--navy) 0%,#173d68 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.germany-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.germany-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.germany-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.germany-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.82);line-height:1.75}
+.germany-overview-facts{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.germany-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.germany-overview-facts i{color:#f7bd38}
+.germany-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.germany-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.germany-heading-icon,.germany-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.germany-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.germany-section-heading h2{margin:0;font-size:1.45rem}
+.germany-field-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.germany-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.75rem;padding:.85rem 1rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.88rem;font-weight:800;transition:.25s ease}
+.germany-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.germany-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.germany-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.germany-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.germany-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.germany-info-card p{margin:0;color:#52657a;line-height:1.7}
+.germany-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.germany-highlight-line i{margin-right:.35rem;color:#b07900}
+.germany-cities{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.germany-cities span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.germany-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.germany-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+.uae-overview{padding:5rem 0;background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.uae-overview-grid{display:grid;gap:1.5rem}
+.uae-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#1d6680 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.uae-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.uae-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.uae-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.uae-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.uae-overview-facts{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.uae-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.uae-overview-facts i{color:#f7bd38}
+.uae-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.uae-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.uae-heading-icon,.uae-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.uae-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.uae-section-heading h2{margin:0;font-size:1.45rem}
+.uae-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.uae-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.uae-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.uae-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.uae-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.uae-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.uae-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.uae-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.uae-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.uae-highlight-line i{margin-right:.35rem;color:#b07900}
+.uae-cities{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.uae-cities span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.uae-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.uae-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+.singapore-overview{padding:5rem 0;background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.singapore-overview-grid{display:grid;gap:1.5rem}
+.singapore-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.singapore-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.singapore-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.singapore-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.singapore-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.singapore-overview-facts{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.singapore-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.singapore-overview-facts i{color:#f7bd38}
+.singapore-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.singapore-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.singapore-heading-icon,.singapore-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.singapore-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.singapore-section-heading h2{margin:0;font-size:1.45rem}
+.singapore-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.singapore-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.singapore-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.singapore-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.singapore-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.singapore-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.singapore-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.singapore-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.singapore-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.singapore-highlight-line i{margin-right:.35rem;color:#b07900}
+.singapore-lifestyle-note{margin-top:.65rem!important}
+.singapore-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.singapore-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.singapore-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.singapore-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+.saudi-overview{padding:5rem 0;background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.saudi-overview-grid{display:grid;gap:1.5rem}
+.saudi-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.saudi-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.saudi-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.saudi-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.saudi-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.saudi-overview-facts{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.saudi-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.saudi-overview-facts i{color:#f7bd38}
+.saudi-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.saudi-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.saudi-heading-icon,.saudi-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.saudi-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.saudi-section-heading h2{margin:0;font-size:1.45rem}
+.saudi-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.saudi-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.saudi-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.saudi-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.saudi-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.saudi-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.saudi-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.saudi-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.saudi-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.saudi-highlight-line i{margin-right:.35rem;color:#b07900}
+.saudi-cities{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.saudi-cities span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.saudi-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.saudi-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+.oman-overview{padding:5rem 0;background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.oman-overview-grid{display:grid;gap:1.5rem}
+.oman-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.oman-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.oman-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.oman-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.oman-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.oman-overview-facts{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.oman-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.oman-overview-facts i{color:#f7bd38}
+.oman-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.oman-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.oman-heading-icon,.oman-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.oman-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.oman-section-heading h2{margin:0;font-size:1.45rem}
+.oman-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.oman-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.oman-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.oman-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.oman-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.oman-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.oman-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.oman-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.oman-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.oman-highlight-line i{margin-right:.35rem;color:#b07900}
+.oman-lifestyle-note{margin-top:.65rem!important}
+.oman-cities{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.oman-cities span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.oman-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.oman-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+.qatar-overview{padding:5rem 0;background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.qatar-overview-grid{display:grid;gap:1.5rem}
+.qatar-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.qatar-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.qatar-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.qatar-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.qatar-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.qatar-overview-facts{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.qatar-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.qatar-overview-facts i{color:#f7bd38}
+.qatar-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.qatar-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.qatar-heading-icon,.qatar-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.qatar-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.qatar-section-heading h2{margin:0;font-size:1.45rem}
+.qatar-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.qatar-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.qatar-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.qatar-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.qatar-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.qatar-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.qatar-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.qatar-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.qatar-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.qatar-highlight-line i{margin-right:.35rem;color:#b07900}
+.qatar-cities{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.qatar-cities span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.qatar-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.qatar-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+.kuwait-overview{padding:5rem 0;background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.kuwait-overview-grid{display:grid;gap:1.5rem}
+.kuwait-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.kuwait-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.kuwait-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.kuwait-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.kuwait-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.kuwait-overview-facts{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.kuwait-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.kuwait-overview-facts i{color:#f7bd38}
+.kuwait-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.kuwait-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.kuwait-heading-icon,.kuwait-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.kuwait-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.kuwait-section-heading h2{margin:0;font-size:1.45rem}
+.kuwait-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.kuwait-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.kuwait-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.kuwait-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.kuwait-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.kuwait-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.kuwait-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.kuwait-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.kuwait-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.kuwait-highlight-line i{margin-right:.35rem;color:#b07900}
+.kuwait-cities{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.kuwait-cities span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.kuwait-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.kuwait-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+.malaysia-overview{padding:5rem 0;background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.malaysia-overview-grid{display:grid;gap:1.5rem}
+.malaysia-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.malaysia-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.malaysia-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.malaysia-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.malaysia-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.malaysia-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.malaysia-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.malaysia-overview-facts i{color:#f7bd38}
+.malaysia-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.malaysia-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.malaysia-heading-icon,.malaysia-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.malaysia-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.malaysia-section-heading h2{margin:0;font-size:1.45rem}
+.malaysia-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.malaysia-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.malaysia-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.malaysia-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.malaysia-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.malaysia-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.malaysia-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.malaysia-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.malaysia-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.malaysia-highlight-line i{margin-right:.35rem;color:#b07900}
+.malaysia-cities{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.malaysia-cities span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.malaysia-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.malaysia-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+.greece-overview{padding:5rem 0;background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.greece-overview-grid{display:grid;gap:1.5rem}
+.greece-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.greece-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.greece-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.greece-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.greece-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.greece-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.greece-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.greece-overview-facts i{color:#f7bd38}
+.greece-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.greece-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.greece-heading-icon,.greece-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.greece-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.greece-section-heading h2{margin:0;font-size:1.45rem}
+.greece-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.greece-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.greece-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.greece-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.greece-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.greece-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.greece-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.greece-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.greece-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.greece-highlight-line i{margin-right:.35rem;color:#b07900}
+.greece-cities{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.greece-cities span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.greece-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.greece-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+.turkey-overview{padding:5rem 0;background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.turkey-overview-grid{display:grid;gap:1.5rem}
+.turkey-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.turkey-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.turkey-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.turkey-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.turkey-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.turkey-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.turkey-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.turkey-overview-facts i{color:#f7bd38}
+.turkey-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.turkey-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.turkey-heading-icon,.turkey-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.turkey-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.turkey-section-heading h2{margin:0;font-size:1.45rem}
+.turkey-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.turkey-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.turkey-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.turkey-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.turkey-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.turkey-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.turkey-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.turkey-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.turkey-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.turkey-highlight-line i{margin-right:.35rem;color:#b07900}
+.turkey-cities{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.turkey-cities span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.turkey-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.turkey-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+.usa-overview{padding:5rem 0;background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.usa-overview-grid{display:grid;gap:1.5rem}
+.usa-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.usa-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.usa-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.usa-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.usa-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.usa-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.usa-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.usa-overview-facts i{color:#f7bd38}
+.usa-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.usa-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.usa-heading-icon,.usa-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.usa-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.usa-section-heading h2{margin:0;font-size:1.45rem}
+.usa-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.usa-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.usa-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.usa-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.usa-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.usa-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.usa-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.usa-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.usa-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.usa-highlight-line i{margin-right:.35rem;color:#b07900}
+.usa-cities{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.usa-cities span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.usa-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.usa-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+.canada-overview{padding:5rem 0;background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.canada-overview-grid{display:grid;gap:1.5rem}
+.canada-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.canada-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.canada-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.canada-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.canada-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.canada-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.canada-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.canada-overview-facts i{color:#f7bd38}
+.canada-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.canada-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.canada-heading-icon,.canada-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.canada-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.canada-section-heading h2{margin:0;font-size:1.45rem}
+.canada-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.canada-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.canada-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.canada-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.canada-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.canada-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.canada-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.canada-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.canada-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.canada-highlight-line i{margin-right:.35rem;color:#b07900}
+.canada-cities{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.canada-cities span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.canada-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.canada-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){
+ .uae-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .singapore-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .saudi-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .oman-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .qatar-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .kuwait-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .malaysia-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .greece-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .turkey-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .usa-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .canada-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media(max-width:767px){
  .germany-overview{padding:3rem 0}
- .germany-overview-grid{grid-template-columns:minmax(0,1fr);gap:2rem}
- .germany-why ul{grid-template-columns:minmax(0,1fr)}
- .germany-field-chips{gap:.5rem}
- .germany-field-chips span{min-height:36px;padding:.45rem .8rem;font-size:.82rem}
+ .germany-overview-hero{padding:1.75rem 1.25rem}
+ .germany-fields-card{padding:1.25rem}
+ .germany-field-grid{grid-template-columns:minmax(0,1fr)}
+ .germany-field-grid>div{min-height:68px}
+ .germany-info-grid{grid-template-columns:minmax(0,1fr)}
+ .germany-info-card{min-height:220px}
+ .uae-overview{padding:3rem 0}
+ .uae-overview-hero{padding:1.75rem 1.25rem}
+ .uae-fields-card{padding:1.25rem}
+ .uae-field-grid{grid-template-columns:minmax(0,1fr)}
+ .uae-field-grid>div{min-height:68px}
+ .uae-info-grid{grid-template-columns:minmax(0,1fr)}
+ .uae-info-card{min-height:220px}
+ .singapore-overview{padding:3rem 0}
+ .singapore-overview-hero{padding:1.75rem 1.25rem}
+ .singapore-fields-card{padding:1.25rem}
+ .singapore-field-grid{grid-template-columns:minmax(0,1fr)}
+ .singapore-field-grid>div{min-height:68px}
+ .singapore-info-grid{grid-template-columns:minmax(0,1fr)}
+ .singapore-info-card{min-height:220px}
+ .saudi-overview{padding:3rem 0}
+ .saudi-overview-hero{padding:1.75rem 1.25rem}
+ .saudi-fields-card{padding:1.25rem}
+ .saudi-field-grid{grid-template-columns:minmax(0,1fr)}
+ .saudi-field-grid>div{min-height:68px}
+ .saudi-info-grid{grid-template-columns:minmax(0,1fr)}
+ .saudi-info-card{min-height:220px}
+ .oman-overview{padding:3rem 0}
+ .oman-overview-hero{padding:1.75rem 1.25rem}
+ .oman-fields-card{padding:1.25rem}
+ .oman-field-grid{grid-template-columns:minmax(0,1fr)}
+ .oman-field-grid>div{min-height:68px}
+ .oman-info-grid{grid-template-columns:minmax(0,1fr)}
+ .oman-info-card{min-height:220px}
+ .qatar-overview{padding:3rem 0}
+ .qatar-overview-hero{padding:1.75rem 1.25rem}
+ .qatar-fields-card{padding:1.25rem}
+ .qatar-field-grid{grid-template-columns:minmax(0,1fr)}
+ .qatar-field-grid>div{min-height:68px}
+ .qatar-info-grid{grid-template-columns:minmax(0,1fr)}
+ .qatar-info-card{min-height:220px}
+ .kuwait-overview{padding:3rem 0}
+ .kuwait-overview-hero{padding:1.75rem 1.25rem}
+ .kuwait-fields-card{padding:1.25rem}
+ .kuwait-field-grid{grid-template-columns:minmax(0,1fr)}
+ .kuwait-field-grid>div{min-height:68px}
+ .kuwait-info-grid{grid-template-columns:minmax(0,1fr)}
+ .kuwait-info-card{min-height:220px}
+ .malaysia-overview{padding:3rem 0}
+ .malaysia-overview-hero{padding:1.75rem 1.25rem}
+ .malaysia-fields-card{padding:1.25rem}
+ .malaysia-field-grid{grid-template-columns:minmax(0,1fr)}
+ .malaysia-field-grid>div{min-height:68px}
+ .malaysia-info-grid{grid-template-columns:minmax(0,1fr)}
+ .malaysia-info-card{min-height:220px}
+ .greece-overview{padding:3rem 0}
+ .greece-overview-hero{padding:1.75rem 1.25rem}
+ .greece-fields-card{padding:1.25rem}
+ .greece-field-grid{grid-template-columns:minmax(0,1fr)}
+ .greece-field-grid>div{min-height:68px}
+ .greece-info-grid{grid-template-columns:minmax(0,1fr)}
+ .greece-info-card{min-height:220px}
+ .turkey-overview{padding:3rem 0}
+ .turkey-overview-hero{padding:1.75rem 1.25rem}
+ .turkey-fields-card{padding:1.25rem}
+ .turkey-field-grid{grid-template-columns:minmax(0,1fr)}
+ .turkey-field-grid>div{min-height:68px}
+ .turkey-info-grid{grid-template-columns:minmax(0,1fr)}
+ .turkey-info-card{min-height:220px}
+ .usa-overview{padding:3rem 0}
+ .usa-overview-hero{padding:1.75rem 1.25rem}
+ .usa-fields-card{padding:1.25rem}
+ .usa-field-grid{grid-template-columns:minmax(0,1fr)}
+ .usa-field-grid>div{min-height:68px}
+ .usa-info-grid{grid-template-columns:minmax(0,1fr)}
+ .usa-info-card{min-height:220px}
+ .canada-overview{padding:3rem 0}
+ .canada-overview-hero{padding:1.75rem 1.25rem}
+ .canada-fields-card{padding:1.25rem}
+ .canada-field-grid{grid-template-columns:minmax(0,1fr)}
+ .canada-field-grid>div{min-height:68px}
+ .canada-info-grid{grid-template-columns:minmax(0,1fr)}
+ .canada-info-card{min-height:220px}
 }
 .destination-faq-list{display:grid;gap:.75rem;max-width:900px}
 .destination-faq-list details{padding:1.1rem 1.25rem;border:1px solid rgba(16,42,67,.1);border-radius:var(--r);background:#fff}
@@ -1086,6 +1516,8 @@ body.about-in-view .wa,body.about-in-view .top{visibility:hidden;pointer-events:
 .city-card-content{padding:18px}
 .city-card h3{margin:0 0 8px;color:var(--navy);font-size:1.05rem}
 .city-card p{display:-webkit-box;min-height:3em;overflow:hidden;margin:0;color:#52657a;font-size:.9rem;line-height:1.5;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+[data-destination-page="uae"] .city-card-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:960px){[data-destination-page="uae"] .city-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:767px){.city-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.city-section [data-city-groups].city-country-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.city-card-grid,.city-country-grid .city-card-grid{grid-template-columns:1fr}.city-section [data-city-groups].city-country-grid{grid-template-columns:1fr}}
 
@@ -1231,6 +1663,409 @@ body.about-in-view .wa,body.about-in-view .top{visibility:hidden;pointer-events:
 .city-page-hero h1 .hero-highlight{color:var(--orange-light)}
 .city-page-description{max-width:680px;margin:18px 0 0;color:var(--white);font-size:1.04rem;line-height:1.7}
 .city-page-hero-cta{margin-top:22px}
+.berlin-city-overview{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.berlin-city-overview-grid{display:grid;gap:1.5rem}
+.berlin-city-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.berlin-city-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.berlin-city-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.berlin-city-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.berlin-city-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.berlin-city-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.berlin-city-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.berlin-city-overview-facts i{color:#f7bd38}
+.berlin-city-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.berlin-city-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.berlin-city-heading-icon,.berlin-city-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.berlin-city-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.berlin-city-section-heading h2{margin:0;font-size:1.45rem}
+.berlin-city-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.berlin-city-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.berlin-city-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.berlin-city-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.berlin-city-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.berlin-city-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.berlin-city-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.berlin-city-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.berlin-city-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.berlin-city-highlight-line i{margin-right:.35rem;color:#b07900}
+.berlin-city-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.berlin-city-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.berlin-city-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.berlin-city-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){.berlin-city-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.berlin-city-overview{padding:3rem 0}.berlin-city-overview-hero,.berlin-city-fields-card{padding:1.25rem}.berlin-city-field-grid,.berlin-city-info-grid{grid-template-columns:minmax(0,1fr)}.berlin-city-field-grid>div{min-height:68px}.berlin-city-info-card{min-height:220px}}
+.hamburg-city-overview{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.hamburg-city-overview-grid{display:grid;gap:1.5rem}
+.hamburg-city-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.hamburg-city-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.hamburg-city-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.hamburg-city-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.hamburg-city-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.hamburg-city-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.hamburg-city-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.hamburg-city-overview-facts i{color:#f7bd38}
+.hamburg-city-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.hamburg-city-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.hamburg-city-heading-icon,.hamburg-city-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.hamburg-city-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.hamburg-city-section-heading h2{margin:0;font-size:1.45rem}
+.hamburg-city-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.hamburg-city-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.hamburg-city-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.hamburg-city-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.hamburg-city-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.hamburg-city-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.hamburg-city-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.hamburg-city-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.hamburg-city-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.hamburg-city-highlight-line i{margin-right:.35rem;color:#b07900}
+.hamburg-city-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.hamburg-city-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.hamburg-city-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.hamburg-city-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){.hamburg-city-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.hamburg-city-overview{padding:3rem 0}.hamburg-city-overview-hero,.hamburg-city-fields-card{padding:1.25rem}.hamburg-city-field-grid,.hamburg-city-info-grid{grid-template-columns:minmax(0,1fr)}.hamburg-city-field-grid>div{min-height:68px}.hamburg-city-info-card{min-height:220px}}
+.dubai-city-overview{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.dubai-city-overview-grid{display:grid;gap:1.5rem}
+.dubai-city-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.dubai-city-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.dubai-city-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.dubai-city-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.dubai-city-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.dubai-city-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.dubai-city-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.dubai-city-overview-facts i{color:#f7bd38}
+.dubai-city-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.dubai-city-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.dubai-city-heading-icon,.dubai-city-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.dubai-city-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.dubai-city-section-heading h2{margin:0;font-size:1.45rem}
+.dubai-city-field-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.dubai-city-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.dubai-city-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.dubai-city-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.dubai-city-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.dubai-city-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.dubai-city-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.dubai-city-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.dubai-city-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.dubai-city-highlight-line i{margin-right:.35rem;color:#b07900}
+.dubai-city-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.dubai-city-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.dubai-city-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.dubai-city-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){.dubai-city-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.dubai-city-overview{padding:3rem 0}.dubai-city-overview-hero,.dubai-city-fields-card{padding:1.25rem}.dubai-city-field-grid,.dubai-city-info-grid{grid-template-columns:minmax(0,1fr)}.dubai-city-field-grid>div{min-height:68px}.dubai-city-info-card{min-height:220px}}
+.abu-dhabi-city-overview{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.abu-dhabi-city-overview-grid{display:grid;gap:1.5rem}
+.abu-dhabi-city-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.abu-dhabi-city-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.abu-dhabi-city-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.abu-dhabi-city-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.abu-dhabi-city-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.abu-dhabi-city-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.abu-dhabi-city-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.abu-dhabi-city-overview-facts i{color:#f7bd38}
+.abu-dhabi-city-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.abu-dhabi-city-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.abu-dhabi-city-heading-icon,.abu-dhabi-city-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.abu-dhabi-city-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.abu-dhabi-city-section-heading h2{margin:0;font-size:1.45rem}
+.abu-dhabi-city-field-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.abu-dhabi-city-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.abu-dhabi-city-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.abu-dhabi-city-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.abu-dhabi-city-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.abu-dhabi-city-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.abu-dhabi-city-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.abu-dhabi-city-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.abu-dhabi-city-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.abu-dhabi-city-highlight-line i{margin-right:.35rem;color:#b07900}
+.abu-dhabi-city-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.abu-dhabi-city-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.abu-dhabi-city-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.abu-dhabi-city-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){.abu-dhabi-city-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.abu-dhabi-city-overview{padding:3rem 0}.abu-dhabi-city-overview-hero,.abu-dhabi-city-fields-card{padding:1.25rem}.abu-dhabi-city-field-grid,.abu-dhabi-city-info-grid{grid-template-columns:minmax(0,1fr)}.abu-dhabi-city-field-grid>div{min-height:68px}.abu-dhabi-city-info-card{min-height:220px}}
+.sharjah-city-overview{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.sharjah-city-overview-grid{display:grid;gap:1.5rem}
+.sharjah-city-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.sharjah-city-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.sharjah-city-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.sharjah-city-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.sharjah-city-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.sharjah-city-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.sharjah-city-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.sharjah-city-overview-facts i{color:#f7bd38}
+.sharjah-city-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.sharjah-city-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.sharjah-city-heading-icon,.sharjah-city-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.sharjah-city-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.sharjah-city-section-heading h2{margin:0;font-size:1.45rem}
+.sharjah-city-field-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.sharjah-city-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.sharjah-city-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.sharjah-city-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.sharjah-city-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.sharjah-city-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.sharjah-city-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.sharjah-city-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.sharjah-city-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.sharjah-city-highlight-line i{margin-right:.35rem;color:#b07900}
+.sharjah-city-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.sharjah-city-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.sharjah-city-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.sharjah-city-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){.sharjah-city-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.sharjah-city-overview{padding:3rem 0}.sharjah-city-overview-hero,.sharjah-city-fields-card{padding:1.25rem}.sharjah-city-field-grid,.sharjah-city-info-grid{grid-template-columns:minmax(0,1fr)}.sharjah-city-field-grid>div{min-height:68px}.sharjah-city-info-card{min-height:220px}}
+.ajman-city-overview{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.ajman-city-overview-grid{display:grid;gap:1.5rem}
+.ajman-city-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.ajman-city-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.ajman-city-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.ajman-city-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.ajman-city-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.ajman-city-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.ajman-city-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.ajman-city-overview-facts i{color:#f7bd38}
+.ajman-city-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.ajman-city-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.ajman-city-heading-icon,.ajman-city-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.ajman-city-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.ajman-city-section-heading h2{margin:0;font-size:1.45rem}
+.ajman-city-field-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.ajman-city-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.ajman-city-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.ajman-city-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.ajman-city-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.ajman-city-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.ajman-city-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.ajman-city-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.ajman-city-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.ajman-city-highlight-line i{margin-right:.35rem;color:#b07900}
+.ajman-city-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.ajman-city-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.ajman-city-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.ajman-city-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){.ajman-city-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.ajman-city-overview{padding:3rem 0}.ajman-city-overview-hero,.ajman-city-fields-card{padding:1.25rem}.ajman-city-field-grid,.ajman-city-info-grid{grid-template-columns:minmax(0,1fr)}.ajman-city-field-grid>div{min-height:68px}.ajman-city-info-card{min-height:220px}}
+.dammam-city-overview{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.dammam-city-overview-grid{display:grid;gap:1.5rem}
+.dammam-city-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.dammam-city-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.dammam-city-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.dammam-city-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.dammam-city-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.dammam-city-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.dammam-city-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.dammam-city-overview-facts i{color:#f7bd38}
+.dammam-city-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.dammam-city-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.dammam-city-heading-icon,.dammam-city-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.dammam-city-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.dammam-city-section-heading h2{margin:0;font-size:1.45rem}
+.dammam-city-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.dammam-city-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.dammam-city-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.dammam-city-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.dammam-city-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.dammam-city-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.dammam-city-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.dammam-city-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.dammam-city-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.dammam-city-highlight-line i{margin-right:.35rem;color:#b07900}
+.dammam-city-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.dammam-city-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.dammam-city-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.dammam-city-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){.dammam-city-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.dammam-city-overview{padding:3rem 0}.dammam-city-overview-hero,.dammam-city-fields-card{padding:1.25rem}.dammam-city-field-grid,.dammam-city-info-grid{grid-template-columns:minmax(0,1fr)}.dammam-city-field-grid>div{min-height:68px}.dammam-city-info-card{min-height:220px}}
+.kuala-lumpur-city-overview{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.kuala-lumpur-city-overview-grid{display:grid;gap:1.5rem}
+.kuala-lumpur-city-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.kuala-lumpur-city-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.kuala-lumpur-city-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.kuala-lumpur-city-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.kuala-lumpur-city-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.kuala-lumpur-city-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.kuala-lumpur-city-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.kuala-lumpur-city-overview-facts i{color:#f7bd38}
+.kuala-lumpur-city-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.kuala-lumpur-city-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.kuala-lumpur-city-heading-icon,.kuala-lumpur-city-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.kuala-lumpur-city-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.kuala-lumpur-city-section-heading h2{margin:0;font-size:1.45rem}
+.kuala-lumpur-city-field-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.kuala-lumpur-city-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.kuala-lumpur-city-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.kuala-lumpur-city-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.kuala-lumpur-city-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.kuala-lumpur-city-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.kuala-lumpur-city-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.kuala-lumpur-city-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.kuala-lumpur-city-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.kuala-lumpur-city-highlight-line i{margin-right:.35rem;color:#b07900}
+.kuala-lumpur-city-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.kuala-lumpur-city-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.kuala-lumpur-city-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.kuala-lumpur-city-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){.kuala-lumpur-city-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.kuala-lumpur-city-overview{padding:3rem 0}.kuala-lumpur-city-overview-hero,.kuala-lumpur-city-fields-card{padding:1.25rem}.kuala-lumpur-city-field-grid,.kuala-lumpur-city-info-grid{grid-template-columns:minmax(0,1fr)}.kuala-lumpur-city-field-grid>div{min-height:68px}.kuala-lumpur-city-info-card{min-height:220px}}
+.athens-city-overview{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.athens-city-overview-grid{display:grid;gap:1.5rem}
+.athens-city-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.athens-city-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.athens-city-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.athens-city-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.athens-city-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.athens-city-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.athens-city-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.athens-city-overview-facts i{color:#f7bd38}
+.athens-city-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.athens-city-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.athens-city-heading-icon,.athens-city-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.athens-city-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.athens-city-section-heading h2{margin:0;font-size:1.45rem}
+.athens-city-field-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.athens-city-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.athens-city-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.athens-city-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.athens-city-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.athens-city-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.athens-city-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.athens-city-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.athens-city-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.athens-city-highlight-line i{margin-right:.35rem;color:#b07900}
+.athens-city-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.athens-city-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.athens-city-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.athens-city-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){.athens-city-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.athens-city-overview{padding:3rem 0}.athens-city-overview-hero,.athens-city-fields-card{padding:1.25rem}.athens-city-field-grid,.athens-city-info-grid{grid-template-columns:minmax(0,1fr)}.athens-city-field-grid>div{min-height:68px}.athens-city-info-card{min-height:220px}}
+.istanbul-city-overview{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.istanbul-city-overview-grid{display:grid;gap:1.5rem}
+.istanbul-city-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.istanbul-city-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.istanbul-city-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.istanbul-city-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.istanbul-city-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.istanbul-city-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.istanbul-city-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.istanbul-city-overview-facts i{color:#f7bd38}
+.istanbul-city-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.istanbul-city-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.istanbul-city-heading-icon,.istanbul-city-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.istanbul-city-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.istanbul-city-section-heading h2{margin:0;font-size:1.45rem}
+.istanbul-city-field-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.istanbul-city-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.istanbul-city-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.istanbul-city-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.istanbul-city-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.istanbul-city-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.istanbul-city-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.istanbul-city-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.istanbul-city-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.istanbul-city-highlight-line i{margin-right:.35rem;color:#b07900}
+.istanbul-city-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.istanbul-city-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.istanbul-city-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.istanbul-city-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){.istanbul-city-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.istanbul-city-overview{padding:3rem 0}.istanbul-city-overview-hero,.istanbul-city-fields-card{padding:1.25rem}.istanbul-city-field-grid,.istanbul-city-info-grid{grid-template-columns:minmax(0,1fr)}.istanbul-city-field-grid>div{min-height:68px}.istanbul-city-info-card{min-height:220px}}
+.miami-city-overview{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.miami-city-overview-grid{display:grid;gap:1.5rem}
+.miami-city-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.miami-city-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.miami-city-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.miami-city-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.miami-city-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.miami-city-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.miami-city-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.miami-city-overview-facts i{color:#f7bd38}
+.miami-city-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.miami-city-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.miami-city-heading-icon,.miami-city-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.miami-city-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.miami-city-section-heading h2{margin:0;font-size:1.45rem}
+.miami-city-field-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.miami-city-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.miami-city-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.miami-city-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.miami-city-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.miami-city-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.miami-city-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.miami-city-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.miami-city-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.miami-city-highlight-line i{margin-right:.35rem;color:#b07900}
+.miami-city-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.miami-city-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.miami-city-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.miami-city-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){.miami-city-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.miami-city-overview{padding:3rem 0}.miami-city-overview-hero,.miami-city-fields-card{padding:1.25rem}.miami-city-field-grid,.miami-city-info-grid{grid-template-columns:minmax(0,1fr)}.miami-city-field-grid>div{min-height:68px}.miami-city-info-card{min-height:220px}}
+.toronto-city-overview{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.toronto-city-overview-grid{display:grid;gap:1.5rem}
+.toronto-city-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.toronto-city-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.toronto-city-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.toronto-city-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.toronto-city-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.toronto-city-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.toronto-city-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.toronto-city-overview-facts i{color:#f7bd38}
+.toronto-city-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.toronto-city-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.toronto-city-heading-icon,.toronto-city-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.toronto-city-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.toronto-city-section-heading h2{margin:0;font-size:1.45rem}
+.toronto-city-field-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.toronto-city-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.toronto-city-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.toronto-city-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.toronto-city-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.toronto-city-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.toronto-city-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.toronto-city-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.toronto-city-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.toronto-city-highlight-line i{margin-right:.35rem;color:#b07900}
+.toronto-city-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.toronto-city-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.toronto-city-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.toronto-city-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){.toronto-city-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.toronto-city-overview{padding:3rem 0}.toronto-city-overview-hero,.toronto-city-fields-card{padding:1.25rem}.toronto-city-field-grid,.toronto-city-info-grid{grid-template-columns:minmax(0,1fr)}.toronto-city-field-grid>div{min-height:68px}.toronto-city-info-card{min-height:220px}}
+.doha-city-overview{background:linear-gradient(180deg,#f7f9fc 0%,#eef3f8 100%)}
+.doha-city-overview-grid{display:grid;gap:1.5rem}
+.doha-city-overview-hero{position:relative;overflow:hidden;padding:2.25rem 2.25rem 2rem;border-radius:20px;background:linear-gradient(135deg,#09233f 0%,#17466c 58%,#275b78 100%);box-shadow:0 18px 40px rgba(15,42,92,.14);color:#fff}
+.doha-city-overview-hero::after{position:absolute;right:-55px;bottom:-105px;width:260px;height:260px;border:38px solid rgba(247,183,49,.12);border-radius:50%;content:""}
+.doha-city-overview-kicker{display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;color:#f7bd38;font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.doha-city-overview-hero h2{max-width:760px;margin:0 0 .85rem;color:#fff;font-size:clamp(1.8rem,3vw,2.65rem);line-height:1.15}
+.doha-city-overview-hero>p{max-width:820px;margin:0;color:rgba(255,255,255,.88)!important;font-size:1.1rem;line-height:1.75}
+.doha-city-overview-facts{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.35rem}
+.doha-city-overview-facts span{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .8rem;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);font-size:.82rem;font-weight:800}
+.doha-city-overview-facts i{color:#f7bd38}
+.doha-city-fields-card{padding:1.75rem;border:1px solid #dde6ef;border-radius:18px;background:#fff;box-shadow:0 12px 30px rgba(15,42,92,.08)}
+.doha-city-section-heading{display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem}
+.doha-city-heading-icon,.doha-city-card-icon{display:grid;width:46px;height:46px;flex:0 0 46px;place-items:center;border-radius:12px;background:#fff4d9;color:#b07900}
+.doha-city-section-heading p{margin:0 0 .15rem;color:#7b8ba0;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.doha-city-section-heading h2{margin:0;font-size:1.45rem}
+.doha-city-field-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.75rem}
+.doha-city-field-grid>div{display:flex;min-height:74px;align-items:center;gap:.65rem;padding:.85rem .8rem;border:1px solid #edf1f5;border-radius:12px;background:#f8fafc;color:var(--navy);font-size:.82rem;font-weight:800;transition:.25s ease}
+.doha-city-field-grid>div i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:9px;background:#edf3fa;color:#1d4e7a;font-size:1rem}
+.doha-city-field-grid>div:hover{border-color:#e5c26d;background:#fff;box-shadow:0 8px 20px rgba(15,42,92,.08);transform:translateY(-2px)}
+.doha-city-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.doha-city-info-card{position:relative;display:flex;min-height:240px;flex-direction:column;padding:1.5rem;border:1px solid #dde6ef;border-radius:16px;background:#fff;box-shadow:0 10px 26px rgba(15,42,92,.07)}
+.doha-city-info-card h2{margin:.85rem 0 .55rem;font-size:1.25rem}
+.doha-city-info-card p{margin:0;color:#52657a!important;line-height:1.7}
+.doha-city-highlight-line{margin-top:.85rem!important;padding:.75rem;border-radius:10px;background:#fff8e8;color:#5e4b20!important;font-size:.88rem;font-weight:700}
+.doha-city-highlight-line i{margin-right:.35rem;color:#b07900}
+.doha-city-areas{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:auto;padding-top:1rem}
+.doha-city-areas span{padding:.38rem .62rem;border:1px solid #dde6ef;border-radius:999px;background:#f7f9fc;color:var(--navy);font-size:.75rem;font-weight:800}
+.doha-city-why-card{background:linear-gradient(145deg,#fff 0%,#fffaf0 100%)}
+.doha-city-why-card>a{display:inline-flex;align-items:center;gap:.5rem;margin-top:auto;padding-top:1.1rem;color:var(--navy);font-size:.88rem;font-weight:800}
+@media(max-width:960px){.doha-city-field-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.doha-city-overview{padding:3rem 0}.doha-city-overview-hero,.doha-city-fields-card{padding:1.25rem}.doha-city-field-grid,.doha-city-info-grid{grid-template-columns:minmax(0,1fr)}.doha-city-field-grid>div{min-height:68px}.doha-city-info-card{min-height:220px}}
 .city-page-image-wrap{position:absolute;inset:0 calc(50% - 50vw) 0 auto;z-index:0;width:58%;overflow:hidden;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
 .city-page-image-wrap img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 45%}
 .city-budget-section{padding:52px 0 64px;background:var(--bg)}
@@ -2462,6 +3297,9 @@ body p:not(.eyebrow):not(.crumb):not(.step-label):not(.city-page-country):not(.p
 }
 body p:where(:not(.eyebrow):not(.crumb):not(.step-label):not(.city-page-country):not(.program-detail-label):not(.program-hero-label):not(.program-field-label):not(.hero-video-caption):not(.faq-nav p):not(.choice-card p)){
   color:#475569!important
+}
+body .germany-overview-hero>p{
+  color:rgba(255,255,255,.88)!important
 }
 .hero-text p.pyramid-p,
 .navy p:not(.eyebrow):not(.crumb),
