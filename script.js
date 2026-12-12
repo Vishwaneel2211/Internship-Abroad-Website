@@ -1559,7 +1559,7 @@
   window.InternAbroadTriangleHeaders = window.InternAbroadTriangleHeaders || {};
   window.InternAbroadTriangleHeaders.apply = function (root) {
     var scope = root || document;
-    var headings = scope.querySelectorAll('.section [class$="-overview-hero"] h2');
+    var headings = scope.querySelectorAll('[class$="-overview-hero"] h2');
     headings.forEach(function (heading) {
       if (heading.querySelector('.overview-triangle-line')) return;
       var words = heading.textContent.trim().split(/\s+/).filter(Boolean);
