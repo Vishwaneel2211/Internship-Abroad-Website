@@ -107,10 +107,11 @@ function edit(k, row) {
   $('#ef').onsubmit = async e => {
     e.preventDefault();
     const o = collect(s.f);
-    if (row && !s.pkText) o[s.pk] = row[s.pk];
     if (k === 'internships' && o.vacancies != null && !o.vacancies_updated) o.vacancies_updated = new Date().toISOString().slice(0, 10);
     if (s.pkText) o[s.pk] = slug(o[s.pk]);
-    const { error } = await sb.from(s.table).upsert(o);
+    const { error } = row && !s.pkText
+      ? await sb.from(s.table).update(o).eq(s.pk, row[s.pk])   // existing entry: the database owns the id
+      : await sb.from(s.table).upsert(o);
     if (error) return toast(error.message, 1);
     toast('Saved'); list(k);
   };
