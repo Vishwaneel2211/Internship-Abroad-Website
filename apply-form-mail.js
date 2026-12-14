@@ -1,6 +1,6 @@
 /* Emails a saved application. Called by supabase-form.js after the Supabase save succeeds. */
 (function () {
-  var SCRIPT_URL = 'https://script.google.com/a/macros/internabroads.com/s/AKfycby0EhrMZiSeFKNWL8QCmngeB_QxgHcrBgbDhS4IcPitXF5f34AANMGyfDwh1b03zk7s/exec';
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby0EhrMZiSeFKNWL8QCmngeB_QxgHcrBgbDhS4IcPitXF5f34AANMGyfDwh1b03zk7s/exec';
 
   // [field name in apply.html, label shown in the PDF]
   var FIELDS = [
