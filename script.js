@@ -1190,7 +1190,7 @@
   });
 
   /* ---- Scroll reveal ---- */
-  const revealEls = $$('.card, .dest, .steps li, .faq details, .form, .slider, .timeline-step, #about .about-image');
+  const revealEls = $$('.card, .dest, .steps li, .faq details, .form, .timeline-step, #about .about-image');
   revealEls.forEach((el, i) => { el.classList.add('rv'); el.style.setProperty('--i', i % 4); });
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); setTimeout(() => e.target.classList.remove('rv', 'in'), 1300); }
@@ -1218,20 +1218,241 @@
     if (d.open) faqs.forEach(o => o !== d && (o.open = false));
   }));
 
-  /* ---- Testimonial slider (home page only) ---- */
-  const slides = $$('.slide'), dots = $('#dots'), prevBtn = $('#prev'), nextBtn = $('#next');
-  if (slides.length && dots && prevBtn && nextBtn) {
-    let cur = 0, timer;
-    slides.forEach(() => dots.appendChild(document.createElement('i')));
-    const show = i => {
-      cur = (i + slides.length) % slides.length;
-      slides.forEach((s, k) => s.classList.toggle('on', k === cur));
-      $$('i', dots).forEach((d, k) => d.classList.toggle('on', k === cur));
+  /* ---- Client testimonials carousel (home page only) ---- */
+  const testimonialTrack = document.getElementById('testimonial-track');
+  const testimonialCarousel = document.getElementById('testimonial-carousel');
+  const testimonialViewport = document.getElementById('testimonial-viewport');
+  const testimonialPrevious = document.getElementById('testimonial-previous');
+  const testimonialNext = document.getElementById('testimonial-next');
+  if (testimonialTrack && testimonialCarousel && testimonialViewport && testimonialPrevious && testimonialNext) {
+    const reviews = [
+      {
+        name: 'Sample Candidate 1',
+        title: 'Internship Participant',
+        company: 'Destination to be added',
+        rating: 5,
+        text: 'The InternAbroad team helped me explore international internship opportunities and understand the steps toward gaining practical experience abroad.',
+        avatar: 'C1',
+        video: 'assets/videos/intro.mp4'
+      },
+      {
+        name: 'Sample Candidate 2',
+        title: 'Internship Participant',
+        company: 'Destination to be added',
+        rating: 5,
+        text: 'The guidance made it easier to learn about internship programs and destinations and prepare for the next step in my career.',
+        avatar: 'C2',
+        video: 'assets/videos/intro.mp4'
+      },
+      {
+        name: 'Sample Candidate 3',
+        title: 'Young Professional',
+        company: 'Destination to be added',
+        rating: 5,
+        text: 'An internship abroad can help build practical skills, experience a new culture, and grow a global professional network.',
+        avatar: 'C3',
+        video: 'assets/videos/intro.mp4'
+      }
+    ];
+    const svgNamespace = 'http://www.w3.org/2000/svg';
+    const starPath = 'M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.8 3.1 1.1-6.5L2.6 9l6.5-.9L12 2.2z';
+    const quotePath = 'M10 11H5.5C5.5 8.5 7 7 9 6L8 3C4.8 4 2.5 6.8 2.5 11v9h9v-9zm11 0h-4.5c0-2.5 1.5-4 3.5-5l-1-3c-3.2 1-5.5 3.8-5.5 8v9h9v-9z';
+    const createSvg = (viewBox, path, className) => {
+      const svg = document.createElementNS(svgNamespace, 'svg');
+      const pathElement = document.createElementNS(svgNamespace, 'path');
+      svg.setAttribute('viewBox', viewBox);
+      svg.setAttribute('aria-hidden', 'true');
+      if (className) svg.classList.add(className);
+      pathElement.setAttribute('d', path);
+      svg.appendChild(pathElement);
+      return svg;
     };
-    const auto = () => { clearInterval(timer); timer = setInterval(() => show(cur + 1), 6000); };
-    prevBtn.onclick = () => { show(cur - 1); auto(); };
-    nextBtn.onclick = () => { show(cur + 1); auto(); };
-    show(0); auto();
+    const avatarSource = initial => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#F8FAFF"/><circle cx="30" cy="30" r="28.5" fill="none" stroke="#F97316"/><text x="30" y="39" text-anchor="middle" font-family="Manrope, sans-serif" font-size="26" font-weight="700" fill="#0F2A5C">${initial}</text></svg>`;
+      return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    };
+    const createCard = (review, reviewIndex) => {
+      const card = document.createElement('article');
+      card.className = 'testimonial-card';
+      card.setAttribute('role', 'group');
+      card.setAttribute('aria-roledescription', 'slide');
+      card.setAttribute('aria-label', `${reviewIndex + 1} of ${reviews.length}: ${review.name}`);
+
+      const videoFrame = document.createElement('div');
+      videoFrame.className = 'testimonial-video-frame';
+      const video = document.createElement('video');
+      video.className = 'testimonial-video';
+      video.controls = true;
+      video.preload = 'none';
+      video.playsInline = true;
+      video.poster = 'assets/images/video-poster.jpg';
+      video.setAttribute('aria-label', 'Temporary placeholder using the InternAbroad introduction video');
+      const videoSource = document.createElement('source');
+      videoSource.src = review.video;
+      videoSource.type = 'video/mp4';
+      video.appendChild(videoSource);
+      videoFrame.appendChild(video);
+      const videoNote = document.createElement('p');
+      videoNote.className = 'testimonial-video-note';
+      videoNote.textContent = 'Temporary intro video';
+
+      const top = document.createElement('div');
+      top.className = 'testimonial-card-top';
+      const stars = document.createElement('div');
+      stars.className = 'testimonial-stars';
+      stars.setAttribute('role', 'img');
+      stars.setAttribute('aria-label', `${review.rating} out of 5 stars`);
+      for (let star = 0; star < review.rating; star += 1) {
+        stars.appendChild(createSvg('0 0 24 24', starPath));
+      }
+      top.append(stars, createSvg('0 0 24 24', quotePath, 'testimonial-quote-icon'));
+
+      const copy = document.createElement('blockquote');
+      copy.className = 'testimonial-copy';
+      copy.textContent = `“${review.text}”`;
+
+      const divider = document.createElement('hr');
+      divider.className = 'testimonial-divider';
+
+      const author = document.createElement('div');
+      author.className = 'testimonial-author';
+      const avatar = document.createElement('img');
+      avatar.className = 'testimonial-avatar';
+      avatar.src = avatarSource(review.avatar);
+      avatar.alt = `${review.name} avatar`;
+      avatar.width = 60;
+      avatar.height = 60;
+
+      const details = document.createElement('div');
+      const name = document.createElement('span');
+      name.className = 'testimonial-author-name';
+      name.textContent = review.name;
+      const meta = document.createElement('span');
+      meta.className = 'testimonial-author-meta';
+      meta.textContent = `${review.title} · ${review.company}`;
+      details.append(name, meta);
+      author.append(avatar, details);
+      card.append(videoFrame, videoNote, top, copy, divider, author);
+      return card;
+    };
+
+    for (let copy = 0; copy < 3; copy += 1) {
+      reviews.forEach((review, index) => testimonialTrack.appendChild(createCard(review, index)));
+    }
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const visibleCardCount = () => Math.round(Number.parseFloat(getComputedStyle(testimonialTrack).getPropertyValue('--visible-cards')) || 1);
+    let currentIndex = reviews.length + Math.floor(visibleCardCount() / 2);
+    let timer = null;
+    let hovering = false;
+    let focused = false;
+    let touchStartX = null;
+
+    const updateCarousel = () => {
+      const visibleCount = visibleCardCount();
+      const firstVisible = currentIndex - Math.floor(visibleCount / 2);
+      const firstCard = testimonialTrack.firstElementChild;
+      const gap = Number.parseFloat(getComputedStyle(testimonialTrack).columnGap) || 0;
+      const step = firstCard.getBoundingClientRect().width + gap;
+      testimonialTrack.style.transform = `translate3d(-${firstVisible * step}px, 0, 0)`;
+      Array.from(testimonialTrack.children).forEach((card, index) => {
+        card.classList.toggle('is-active', index === currentIndex);
+        const isVisible = index >= firstVisible && index < firstVisible + visibleCount;
+        card.setAttribute('aria-hidden', String(!isVisible));
+        if (isVisible) card.removeAttribute('inert');
+        else card.setAttribute('inert', '');
+        if (!isVisible) {
+          const video = card.querySelector('video');
+          if (video && !video.paused) video.pause();
+        }
+      });
+    };
+    const updateTimer = () => {
+      window.clearInterval(timer);
+      timer = null;
+      const videoIsPlaying = Array.from(testimonialTrack.querySelectorAll('video')).some(video => !video.paused);
+      if (!reducedMotion.matches && !hovering && !focused && !document.hidden && !videoIsPlaying) {
+        timer = window.setInterval(() => moveCarousel(1), 5000);
+      }
+    };
+    const normalizeLoopPosition = () => {
+      const reviewCount = reviews.length;
+      let normalizedIndex = currentIndex;
+      while (normalizedIndex < reviewCount) normalizedIndex += reviewCount;
+      while (normalizedIndex >= reviewCount * 2) normalizedIndex -= reviewCount;
+      if (normalizedIndex !== currentIndex) {
+        currentIndex = normalizedIndex;
+        testimonialTrack.style.transition = 'none';
+        updateCarousel();
+        testimonialTrack.offsetWidth;
+        testimonialTrack.style.transition = '';
+      }
+    };
+    const moveCarousel = direction => {
+      currentIndex += direction;
+      updateCarousel();
+      if (reducedMotion.matches) normalizeLoopPosition();
+      updateTimer();
+    };
+
+    testimonialPrevious.addEventListener('click', () => moveCarousel(-1));
+    testimonialNext.addEventListener('click', () => moveCarousel(1));
+    testimonialTrack.addEventListener('transitionend', event => {
+      if (event.target === testimonialTrack && event.propertyName === 'transform') normalizeLoopPosition();
+    });
+    ['play', 'pause', 'ended'].forEach(eventName => {
+      testimonialTrack.addEventListener(eventName, updateTimer, true);
+    });
+    testimonialCarousel.addEventListener('mouseenter', () => {
+      hovering = true;
+      updateTimer();
+    });
+    testimonialCarousel.addEventListener('mouseleave', () => {
+      hovering = false;
+      updateTimer();
+    });
+    testimonialCarousel.addEventListener('focusin', () => {
+      focused = true;
+      updateTimer();
+    });
+    testimonialCarousel.addEventListener('focusout', event => {
+      if (!testimonialCarousel.contains(event.relatedTarget)) {
+        focused = false;
+        updateTimer();
+      }
+    });
+    testimonialCarousel.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'touch' && !event.target.closest('video')) touchStartX = event.clientX;
+      else touchStartX = null;
+    });
+    testimonialCarousel.addEventListener('pointerup', event => {
+      if (touchStartX === null) return;
+      const swipeDistance = event.clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(swipeDistance) >= 45) moveCarousel(swipeDistance < 0 ? 1 : -1);
+    });
+    testimonialCarousel.addEventListener('pointercancel', () => {
+      touchStartX = null;
+    });
+    document.addEventListener('visibilitychange', updateTimer);
+    if ('ResizeObserver' in window) {
+      const testimonialResizeObserver = new ResizeObserver(updateCarousel);
+      testimonialResizeObserver.observe(testimonialViewport);
+    } else {
+      window.addEventListener('resize', () => window.requestAnimationFrame(updateCarousel));
+    }
+    [
+      window.matchMedia('(min-width: 601px)'),
+      window.matchMedia('(min-width: 961px)')
+    ].forEach(query => {
+      if (query.addEventListener) query.addEventListener('change', updateCarousel);
+      else query.addListener(updateCarousel);
+    });
+    if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', updateTimer);
+    else reducedMotion.addListener(updateTimer);
+
+    updateCarousel();
+    updateTimer();
   }
 
   /* ---- Destination buttons pre-select the country in the form ---- */
