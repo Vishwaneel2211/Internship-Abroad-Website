@@ -21,6 +21,7 @@ const S = {
     ['category', 'text', 1], ['question', 'text', 1], ['answer', 'area', 1], ['sort', 'num'], ['published', 'bool']] },
   testimonials: { label: 'Testimonials', table: 'testimonials', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'destination', 'published'], f: [
     ['name', 'text', 1], ['role', 'text'], ['destination', 'text'], ['quote', 'area', 1], ['sort', 'num'], ['published', 'bool']] },
+  home: { label: 'Home page', kind: 'setting', key: 'home', f: [] },
   announcement: { label: 'Announcement bar', kind: 'setting', key: 'announcement', f: [['enabled', 'bool'], ['text', 'text', 1], ['link', 'text']] },
   fee: { label: 'Registration fee', kind: 'setting', key: 'registration_fee', f: [
     ['label', 'text'], ['amount', 'num'], ['currencySymbol', 'text'], ['unpaidText', 'text'], ['placementText', 'area'],
@@ -33,6 +34,8 @@ const S = {
 };
 
 function field([k, t, req, opts], v, dis) {
+  if (t === 'head') return `<h2 style="margin-top:14px">${esc(k)}</h2>`;
+  if (t === 'image' || t === 'poster' || t === 'video') return `<div><label>${lab(k)} <small>(upload a file, or paste its address)</small><input type="text" id="f_${k}" value="${esc(v ?? '')}"></label><input type="file" data-for="f_${k}" accept="${t === 'video' ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp'}"></div>`;
   const id = 'f_' + k, r = req ? ' required' : '', d = dis ? ' disabled' : '', val = Array.isArray(v) ? v.join(t === 'lines' ? '\n' : ', ') : (v ?? '');
   if (t === 'bool') return `<label class="chk"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${lab(k)}</label>`;
   const hint = t === 'lines' ? ' <small>(one per line)</small>' : t === 'list' ? ' <small>(comma separated)</small>' : '';
@@ -45,6 +48,7 @@ function field([k, t, req, opts], v, dis) {
 function collect(F) {
   const o = {};
   for (const [k, t] of F) {
+    if (t === 'head') continue;
     const e = $('#f_' + k); let v;
     if (t === 'bool') v = e.checked;
     else {
@@ -122,11 +126,49 @@ function edit(k, row) {
     toast('Deleted'); list(k);
   };
 }
+/* The Home page form is built from the list in ../home-cms.js; grey text shows what the page says now */
+async function loadHome(s) {
+  if (!window.HOME_FIELDS) {
+    await new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src: '../home-cms.js', onload: ok, onerror: fail })));
+  }
+  s.f = window.HOME_FIELDS.map(([key, type]) => type ? [key, type === 'spans' ? 'lines' : type] : [key, 'head']);
+}
+async function showCurrent() {
+  try {
+    const page = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
+    window.HOME_FIELDS.forEach(([key, type, selector]) => {
+      const el = selector && page.querySelector(selector), box = $('#f_' + key);
+      if (!el || !box) return;
+      const now = type === 'link' ? el.getAttribute('href') : type === 'poster' ? el.getAttribute('poster')
+        : type === 'image' ? el.getAttribute('src') : type === 'video' ? el.querySelector('source')?.getAttribute('src')
+        : type === 'after' ? el.nextSibling?.textContent : type === 'email' || type === 'phone' ? el.getAttribute('href').replace(/^\w+:/, '')
+        : type === 'spans' ? [...el.children].map(c => c.textContent).join('\n') : el.textContent;
+      box.placeholder = (now || '').trim();
+    });
+  } catch (e) { /* the hints are optional */ }
+}
+function wireUploads() {
+  document.querySelectorAll('input[type=file][data-for]').forEach(input => input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    toast('Uploading...');
+    const name = Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9.]+/g, '-');
+    const { error } = await sb.storage.from('site-media').upload(name, file);
+    if (error) return toast(error.message, 1);
+    $('#' + input.dataset.for).value = sb.storage.from('site-media').getPublicUrl(name).data.publicUrl;
+    toast('Uploaded. Now click Save.');
+  });
+}
 async function setting(k) {
   const s = S[k];
+  if (k === 'home') {
+    try { await loadHome(s); } catch (e) { return toast('home-cms.js was not found in the website folder.', 1); }
+  }
   const { data } = await sb.from('site_settings').select('value').eq('key', s.key).maybeSingle();
   const v = (data && data.value) || {};
   $('#main').innerHTML = `<form class="card" id="sf"><div class="bar"><h2>${s.label}</h2></div>${s.f.map(f => field(f, v[f[0]])).join('')}<div class="bar"><button class="p">Save</button></div></form>`;
+  wireUploads();
+  if (k === 'home') showCurrent();
   $('#sf').onsubmit = async e => {
     e.preventDefault();
     const { error } = await sb.from('site_settings').upsert({ key: s.key, value: collect(s.f), updated_at: new Date().toISOString() });
