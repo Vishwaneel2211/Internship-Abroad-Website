@@ -169,20 +169,27 @@
   <div class="container grid g4" id="stats-grid">
   </div>
 </section>
-<!-- TODO: re-enable when real testimonials are available
-<section class="section" id="testimonials">
+<!-- Testimonials markup is here; styles are in style.css and carousel behavior is in script.js. -->
+<section class="section" id="testimonials" aria-labelledby="testimonials-title">
   <div class="container">
-    <p class="eyebrow">Student experiences</p>
-    <h2 class="center">What Students Say About Their Journey.</h2>
-    <div class="slider" id="slider" aria-live="polite">
-      <figure class="slide on"><blockquote>Placeholder testimonial. Replace with a genuine student review.</blockquote><figcaption>Student Name · Course · Destination (placeholder)</figcaption></figure>
-      <figure class="slide"><blockquote>Placeholder testimonial. Replace with a genuine student review.</blockquote><figcaption>Student Name · Course · Destination (placeholder)</figcaption></figure>
-      <figure class="slide"><blockquote>Placeholder testimonial. Replace with a genuine student review.</blockquote><figcaption>Student Name · Course · Destination (placeholder)</figcaption></figure>
-      <div class="s-ctl"><button id="prev" aria-label="Previous testimonial"><i class="fa-solid fa-chevron-left"></i></button><span id="dots"></span><button id="next" aria-label="Next testimonial"><i class="fa-solid fa-chevron-right"></i></button></div>
+    <header class="testimonial-heading">
+      <p class="eyebrow testimonial-label">TESTIMONIALS</p>
+      <h2 class="testimonial-title" id="testimonials-title"><span>INTERNABROADS CANDIDATE STORIES</span></h2>
+    </header>
+    <p class="testimonial-sample-note">Sample testimonial wording and ratings are for layout only. Replace them with verified feedback from InternAbroad candidates before publishing.</p>
+    <div class="testimonial-carousel" id="testimonial-carousel" role="region" aria-roledescription="carousel" aria-label="InternAbroad candidate testimonials">
+      <button class="testimonial-arrow testimonial-previous" id="testimonial-previous" type="button" aria-label="Previous testimonial">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="testimonial-viewport" id="testimonial-viewport">
+        <div class="testimonial-track" id="testimonial-track" aria-live="polite"></div>
+      </div>
+      <button class="testimonial-arrow testimonial-next" id="testimonial-next" type="button" aria-label="Next testimonial">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
     </div>
   </div>
 </section>
--->
 
 <section class="section navy home-contact" id="contact">
   <div class="container">
