@@ -1,6 +1,6 @@
 /* ===== Application form: structured layout (header band, section bands, bordered rows, document table) =====
    Link AFTER style.css. Only affects form.ia-form on apply.html. Field names and ids are untouched. */
-.application-page .ia-apply-wrap{width:min(1080px,94%)}
+.application-page .ia-apply-wrap{width:min(calc(1080px - 1.5cm),94%)}
 .application-page .form.ia-form{position:relative;display:block;max-width:none;margin:0 auto;padding:0;overflow:visible;
   isolation:isolate;border:1px solid rgba(15,42,92,.1);border-radius:22px;background:rgba(255,255,255,.72);box-shadow:0 22px 60px rgba(15,42,92,.14)}
 .ia-form::before{content:"";position:absolute;inset:0;z-index:-1;display:block;pointer-events:none;border-radius:22px;
