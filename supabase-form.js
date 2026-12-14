@@ -201,15 +201,32 @@
         phone: callingCodeDigits ? normalizedPhone.slice(callingCodeDigits.length) : normalizedPhone,
         qualification: val('qualification'), preferred_country: val('country') || null, preferred_city: val('city') || null,
         department: val('domain'),
+        graduation_year: Number(val('studyYear')),
         has_passport: val('passport') === 'Valid passport',
         message: details.join('\n\n') || null,
         cv_path: uploads.find(upload => upload.fieldName === 'attachment').path,
-        consent: f.namedItem('consent').checked,
-        fee_acknowledged: f.namedItem('feeAcknowledged').checked
+        consent: f.namedItem('consent').checked
       };
+      // Sent only if apply.html has this checkbox; reading a missing one would stop every submission
+      const fee = f.namedItem('feeAcknowledged');
+      if (fee) row.fee_acknowledged = fee.checked;
       const res = await fetch(`${cfg.url}/rest/v1/applications`, { method: 'POST', headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify(row) });
       if (res.status === 409) return success('Application already received. We will contact you soon.');
-      if (!res.ok) throw new Error('Save failed: ' + res.status + ' ' + await res.text());
+      if (!res.ok) {
+        const responseText = await res.text();
+        let backendCode = '';
+        try {
+          const responseBody = JSON.parse(responseText);
+          if (typeof responseBody.code === 'string' && /^[A-Z0-9]{4,12}$/i.test(responseBody.code)) backendCode = responseBody.code;
+        } catch (parseError) {
+          console.warn('Could not parse the application API error response.', parseError);
+        }
+        console.error('Supabase replied:', responseText);
+        const error = new Error('Application save failed');
+        error.httpStatus = res.status;
+        error.backendCode = backendCode;
+        throw error;
+      }
 
       const failedUploads = []; // 2) upload documents to the private "cvs" bucket
       for (const upload of uploads) {
@@ -220,15 +237,20 @@
       }
       const cvFailed = failedUploads.length > 0 && uploads.some(upload => upload.fieldName === 'attachment' && failedUploads.includes(upload.path));
       const optionalDocsFailed = failedUploads.length > 0 && !cvFailed;
-            if (window.sendApplicationMail) await window.sendApplicationMail(form);
+      if (window.sendApplicationMail) await window.sendApplicationMail(form);
       success(cvFailed
         ? 'Your application was received, but one or more documents could not be uploaded. Please send them to us on WhatsApp or email.'
         : optionalDocsFailed
           ? 'Your application was received, but one or more optional documents could not be uploaded. Please send them to us on WhatsApp or email.'
           : undefined);
     } catch (err) {
-      console.error('Submission failed:', err); // see Console (F12) for the reason
-      fail('Sorry, we could not submit your application right now. Please try again or contact us on WhatsApp.');
+      console.error('Submission failed:', err);
+      const errorStatus = err && typeof err === 'object' && Number.isInteger(err.httpStatus) ? err.httpStatus : null;
+      const backendCode = err && typeof err === 'object' && typeof err.backendCode === 'string' ? err.backendCode : '';
+      const errorDetail = errorStatus !== null
+        ? ` (HTTP ${errorStatus}${backendCode ? `, ${backendCode}` : ''})`
+        : '';
+      fail(`Sorry, we could not submit your application right now${errorDetail}. Please try again or contact us on WhatsApp.`);
     } finally {
       isSubmitting = false;
       busy(false);
