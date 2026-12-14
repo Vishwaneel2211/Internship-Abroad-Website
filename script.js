@@ -1225,7 +1225,7 @@
   const testimonialPrevious = document.getElementById('testimonial-previous');
   const testimonialNext = document.getElementById('testimonial-next');
   if (testimonialTrack && testimonialCarousel && testimonialViewport && testimonialPrevious && testimonialNext) {
-    const reviews = [
+    let reviews = [
       {
         name: 'Sample Candidate 1',
         title: 'Internship Participant',
@@ -1280,21 +1280,24 @@
 
       const videoFrame = document.createElement('div');
       videoFrame.className = 'testimonial-video-frame';
-      const video = document.createElement('video');
-      video.className = 'testimonial-video';
-      video.controls = true;
-      video.preload = 'none';
-      video.playsInline = true;
-      video.poster = 'assets/images/video-poster.jpg';
-      video.setAttribute('aria-label', 'Temporary placeholder using the InternAbroad introduction video');
-      const videoSource = document.createElement('source');
-      videoSource.src = review.video;
-      videoSource.type = 'video/mp4';
-      video.appendChild(videoSource);
-      videoFrame.appendChild(video);
-      const videoNote = document.createElement('p');
-      videoNote.className = 'testimonial-video-note';
-      videoNote.textContent = 'Temporary intro video';
+      let videoNote = null;
+      if (review.video) {
+        const video = document.createElement('video');
+        video.className = 'testimonial-video';
+        video.controls = true;
+        video.preload = 'none';
+        video.playsInline = true;
+        video.poster = 'assets/images/video-poster.jpg';
+        video.setAttribute('aria-label', `${review.name} testimonial video`);
+        const videoSource = document.createElement('source');
+        videoSource.src = review.video;
+        videoSource.type = /\.webm(?:$|[?#])/i.test(review.video) ? 'video/webm' : 'video/mp4';
+        video.appendChild(videoSource);
+        videoFrame.appendChild(video);
+        videoNote = document.createElement('p');
+        videoNote.className = 'testimonial-video-note';
+        videoNote.textContent = 'Testimonial video';
+      }
 
       const top = document.createElement('div');
       top.className = 'testimonial-card-top';
@@ -1307,9 +1310,13 @@
       }
       top.append(stars, createSvg('0 0 24 24', quotePath, 'testimonial-quote-icon'));
 
+      const headline = document.createElement('h3');
+      headline.className = 'testimonial-headline';
+      headline.textContent = review.headline || '';
+
       const copy = document.createElement('blockquote');
       copy.className = 'testimonial-copy';
-      copy.textContent = `“${review.text}”`;
+      copy.textContent = review.text ? `“${review.text}”` : '';
 
       const divider = document.createElement('hr');
       divider.className = 'testimonial-divider';
@@ -1329,20 +1336,19 @@
       name.textContent = review.name;
       const meta = document.createElement('span');
       meta.className = 'testimonial-author-meta';
-      meta.textContent = `${review.title} · ${review.company}`;
+      meta.textContent = [review.title, review.company].filter(Boolean).join(' · ');
       details.append(name, meta);
       author.append(avatar, details);
-      card.append(videoFrame, videoNote, top, copy, divider, author);
+      if (review.video) card.append(videoFrame, videoNote);
+      card.append(top);
+      if (review.headline) card.append(headline);
+      card.append(copy, divider, author);
       return card;
     };
 
-    for (let copy = 0; copy < 3; copy += 1) {
-      reviews.forEach((review, index) => testimonialTrack.appendChild(createCard(review, index)));
-    }
-
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const visibleCardCount = () => Math.round(Number.parseFloat(getComputedStyle(testimonialTrack).getPropertyValue('--visible-cards')) || 1);
-    let currentIndex = reviews.length + Math.floor(visibleCardCount() / 2);
+    let currentIndex = 0;
     let timer = null;
     let playbackPending = false;
     let hovering = false;
@@ -1422,7 +1428,7 @@
           }
           updateTimer();
         };
-        videoNote.textContent = 'Temporary intro video';
+        videoNote.textContent = 'Playing testimonial video';
         try {
           const playback = video.play();
           if (playback && typeof playback.then === 'function') {
@@ -1446,6 +1452,8 @@
       const video = event.target.closest('.testimonial-video');
       const card = video && video.closest('.testimonial-card');
       if (card) {
+        const videoNote = card.querySelector('.testimonial-video-note');
+        if (videoNote) videoNote.textContent = 'Playing testimonial video';
         const selectedIndex = Array.prototype.indexOf.call(testimonialTrack.children, card);
         if (selectedIndex !== -1 && selectedIndex !== currentIndex) {
           currentIndex = selectedIndex;
@@ -1456,7 +1464,12 @@
       updateTimer();
     }, true);
     ['pause', 'ended'].forEach(eventName => {
-      testimonialTrack.addEventListener(eventName, updateTimer, true);
+      testimonialTrack.addEventListener(eventName, event => {
+        const video = event.target.closest('.testimonial-video');
+        const videoNote = video && video.closest('.testimonial-card').querySelector('.testimonial-video-note');
+        if (videoNote) videoNote.textContent = 'Testimonial video';
+        updateTimer();
+      }, true);
     });
     testimonialCarousel.addEventListener('mouseenter', () => {
       hovering = true;
@@ -1506,8 +1519,44 @@
     if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', updateTimer);
     else reducedMotion.addListener(updateTimer);
 
-    updateCarousel();
-    updateTimer();
+    const renderReviews = nextReviews => {
+      reviews = nextReviews;
+      testimonialTrack.replaceChildren();
+      for (let copy = 0; copy < 3; copy += 1) {
+        reviews.forEach((review, index) => testimonialTrack.appendChild(createCard(review, index)));
+      }
+      currentIndex = reviews.length + Math.floor(visibleCardCount() / 2);
+      playbackPending = false;
+      updateCarousel();
+      updateTimer();
+    };
+    renderReviews(reviews);
+
+    if (window.CMS && window.CMS.ready) {
+      window.CMS.ready.then(data => {
+        const rows = data && Array.isArray(data.testimonials) ? data.testimonials : [];
+        if (!rows.length) return;
+        const cmsReviews = rows.map(row => {
+          const name = typeof row.name === 'string' && row.name.trim() ? row.name.trim() : 'InternAbroad Candidate';
+          const videoUrl = typeof row.video_url === 'string' ? row.video_url.trim() : '';
+          const safeVideoUrl = /^(https?:\/\/|\/|assets\/)/i.test(videoUrl) ? videoUrl : '';
+          const initials = name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+          return {
+            name,
+            title: row.role || '',
+            company: row.destination || '',
+            headline: row.headline || '',
+            text: row.quote || row.description || '',
+            avatar: initials || 'IA',
+            video: safeVideoUrl,
+            rating: 5
+          };
+        });
+        renderReviews(cmsReviews);
+      }).catch(error => {
+        console.error('Could not load CMS testimonials; keeping the default testimonials.', error);
+      });
+    }
   }
 
   /* ---- Destination buttons pre-select the country in the form ---- */

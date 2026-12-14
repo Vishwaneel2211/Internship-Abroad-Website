@@ -19,8 +19,10 @@ const S = {
     ['responsibilities', 'lines'], ['keywords', 'list'], ['vacancies', 'num'], ['vacancies_updated', 'date'], ['apply_link', 'text'], ['demo', 'bool'], ['published', 'bool']] },
   faqs: { label: 'FAQs', table: 'faqs', pk: 'id', order: 'sort', asc: 1, cols: ['category', 'question', 'sort', 'published'], f: [
     ['category', 'text', 1], ['question', 'text', 1], ['answer', 'area', 1], ['sort', 'num'], ['published', 'bool']] },
-  testimonials: { label: 'Testimonials', table: 'testimonials', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'destination', 'published'], f: [
-    ['name', 'text', 1], ['role', 'text'], ['destination', 'text'], ['quote', 'area', 1], ['sort', 'num'], ['published', 'bool']] },
+  testimonials: { label: 'Testimonials', table: 'testimonials', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'headline', 'destination', 'published'], f: [
+    ['headline', 'text', 1, null, 'Headline'], ['quote', 'area', 1, null, 'Detailed description'], ['video_url', 'video', 0, null, 'Testimonial video'],
+    ['name', 'text', 1, null, 'Reviewer name'], ['role', 'text', 0, null, 'Reviewer role'], ['destination', 'text', 0, null, 'Reviewer destination'],
+    ['sort', 'num'], ['published', 'bool']] },
   home: { label: 'Home page', kind: 'setting', key: 'home', f: [] },
   announcement: { label: 'Announcement bar', kind: 'setting', key: 'announcement', f: [['enabled', 'bool'], ['text', 'text', 1], ['link', 'text']] },
   fee: { label: 'Registration fee', kind: 'setting', key: 'registration_fee', f: [
@@ -33,17 +35,18 @@ const S = {
     ['slug', 'text', 1], ['name', 'text', 1], ['destination_id', 'text', 1], ['country', 'text'], ['description', 'area'], ['image', 'text'], ['sort', 'num'], ['published', 'bool']] }
 };
 
-function field([k, t, req, opts], v, dis) {
+function field([k, t, req, opts, label], v, dis) {
+  const title = label || lab(k);
   if (t === 'head') return `<h2 style="margin-top:14px">${esc(k)}</h2>`;
-  if (t === 'image' || t === 'poster' || t === 'video') return `<div><label>${lab(k)} <small>(upload a file, or paste its address)</small><input type="text" id="f_${k}" value="${esc(v ?? '')}"></label><input type="file" data-for="f_${k}" accept="${t === 'video' ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp'}"></div>`;
+  if (t === 'image' || t === 'poster' || t === 'video') return `<div><label>${esc(title)} <small>(upload a file, or paste its address)</small><input type="text" id="f_${k}" value="${esc(v ?? '')}"></label><input type="file" data-for="f_${k}" accept="${t === 'video' ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp'}"></div>`;
   const id = 'f_' + k, r = req ? ' required' : '', d = dis ? ' disabled' : '', val = Array.isArray(v) ? v.join(t === 'lines' ? '\n' : ', ') : (v ?? '');
-  if (t === 'bool') return `<label class="chk"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${lab(k)}</label>`;
+  if (t === 'bool') return `<label class="chk"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${esc(title)}</label>`;
   const hint = t === 'lines' ? ' <small>(one per line)</small>' : t === 'list' ? ' <small>(comma separated)</small>' : '';
   let ctl;
   if (t === 'area' || t === 'lines') ctl = `<textarea id="${id}" rows="${t === 'lines' ? 5 : 4}"${r}>${esc(val)}</textarea>`;
   else if (t === 'select') ctl = `<select id="${id}"${r}><option value="">-</option>${[...new Set([...(opts || []), ...(v ? [v] : [])])].map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
   else ctl = `<input id="${id}" type="${t === 'num' ? 'number' : t === 'date' ? 'date' : 'text'}" value="${esc(val)}"${r}${d}>`;
-  return `<label>${lab(k)}${req ? ' *' : ''}${hint}${ctl}</label>`;
+  return `<label>${esc(title)}${req ? ' *' : ''}${hint}${ctl}</label>`;
 }
 function collect(F) {
   const o = {};
@@ -107,6 +110,7 @@ function edit(k, row) {
   $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2></div>${s.f.map(f => field(f, row ? row[f[0]] : (f[0] === 'published' ? false : f[0] === 'demo' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
     <div class="bar"><button class="p">Save</button><button type="button" id="bk">Cancel</button><span class="sp"></span>${row ? '<button type="button" class="d" id="del">Delete</button>' : ''}</div>
     ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : ''}</form>`;
+  wireUploads();
   $('#bk').onclick = () => list(k);
   $('#ef').onsubmit = async e => {
     e.preventDefault();

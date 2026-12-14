@@ -1150,7 +1150,9 @@ a.card{color:inherit;display:block}
 #testimonials .testimonial-stars svg{width:17px;height:17px;fill:currentColor}
 #testimonials .testimonial-quote-icon{width:34px;height:34px;flex:none;color:var(--text-muted);opacity:.2}
 #testimonials .testimonial-quote-icon path{fill:currentColor}
-#testimonials .testimonial-copy{margin:1rem 0 1.35rem;color:var(--text);font-size:1rem;font-style:normal;line-height:1.8}
+#testimonials .testimonial-headline{margin:1rem 0 .45rem;color:var(--primary);font-size:1.08rem;font-weight:800;line-height:1.45}
+#testimonials .testimonial-headline + .testimonial-copy{margin-top:.25rem}
+#testimonials .testimonial-copy{margin:1rem 0 1.35rem;color:var(--text);font-size:1rem;font-style:normal;line-height:1.8;white-space:pre-line}
 #testimonials .testimonial-divider{margin-top:auto;border:0;border-top:1px solid var(--text-muted-soft)}
 #testimonials .testimonial-author{display:flex;align-items:center;gap:.9rem;padding-top:1.1rem}
 #testimonials .testimonial-avatar{width:60px;height:60px;flex:none;border:1px solid var(--accent-soft);border-radius:50%;object-fit:cover}
