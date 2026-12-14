@@ -1,5 +1,5 @@
 /* Public CMS reader. Load after supabase-config.js and BEFORE the scripts that build listings, FAQs and cities.
-   window.CMS.ready resolves to { internships, faqs, testimonials, destinations, cities, settings }.
+   window.CMS.ready resolves to { internships, faqs, testimonials, destinations, cities, homepage_regions, homepage_region_countries, settings }.
    Each value is an array of PUBLISHED rows, or null if it could not be loaded (use your built-in data as a fallback). */
 (() => {
   'use strict';
@@ -10,11 +10,13 @@
     internships: 'internships?published=eq.true&order=created_at.desc',
     faqs: 'faqs?published=eq.true&order=sort.asc,id.asc',
     testimonials: 'testimonials?published=eq.true&order=sort.asc,id.asc',
+    homepage_regions: 'homepage_regions?published=eq.true&order=sort.asc,id.asc',
+    homepage_region_countries: 'homepage_region_countries?published=eq.true&order=sort.asc,id.asc',
     destinations: 'destination_content?published=eq.true',
     cities: 'cities?published=eq.true&order=sort.asc',
     settings: 'site_settings'
   };
-  const KEY = 'ia-cms-v1', TTL = 60 * 1000;                  // reuse data for 60 seconds so page changes feel instant
+  const KEY = 'ia-cms-v2', TTL = 60 * 1000;                  // reuse data for 60 seconds so page changes feel instant
   const load = async () => {
     try { const s = JSON.parse(sessionStorage.getItem(KEY)); if (s && Date.now() - s.t < TTL) return s.d; } catch (e) {}
     const out = {};

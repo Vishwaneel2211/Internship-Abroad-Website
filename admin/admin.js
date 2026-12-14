@@ -32,7 +32,12 @@ const S = {
     ['destination_id', 'text', 1], ['name', 'text', 1], ['description', 'area'], ['why', 'area'], ['languages', 'area'], ['visa', 'area'], ['duration', 'area'],
     ['fields', 'lines'], ['image', 'text'], ['published', 'bool']] },
   cities: { label: 'Cities', table: 'cities', pk: 'slug', pkText: 1, order: 'name', asc: 1, cols: ['name', 'destination_id', 'published'], f: [
-    ['slug', 'text', 1], ['name', 'text', 1], ['destination_id', 'text', 1], ['country', 'text'], ['description', 'area'], ['image', 'text'], ['sort', 'num'], ['published', 'bool']] }
+    ['slug', 'text', 1], ['name', 'text', 1], ['destination_id', 'text', 1], ['country', 'text'], ['description', 'area'], ['image', 'text'], ['sort', 'num'], ['published', 'bool']] },
+  homepageRegions: { label: 'Homepage regions', table: 'homepage_regions', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'sort', 'published'], f: [
+    ['name', 'text', 1], ['description', 'area', 1], ['sort', 'num'], ['published', 'bool']] },
+  homepageRegionCountries: { label: 'Region countries', table: 'homepage_region_countries', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'sort', 'published'], f: [
+    ['region_id', 'select', 1, [], 'Region'], ['name', 'text', 1], ['href', 'text', 1, null, 'Country page URL'],
+    ['flag_image', 'image', 0, null, 'Country flag image'], ['sort', 'num'], ['published', 'bool']] }
 };
 
 function field([k, t, req, opts, label], v, dis) {
@@ -44,7 +49,11 @@ function field([k, t, req, opts, label], v, dis) {
   const hint = t === 'lines' ? ' <small>(one per line)</small>' : t === 'list' ? ' <small>(comma separated)</small>' : '';
   let ctl;
   if (t === 'area' || t === 'lines') ctl = `<textarea id="${id}" rows="${t === 'lines' ? 5 : 4}"${r}>${esc(val)}</textarea>`;
-  else if (t === 'select') ctl = `<select id="${id}"${r}><option value="">-</option>${[...new Set([...(opts || []), ...(v ? [v] : [])])].map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  else if (t === 'select') {
+    const options = (opts || []).map(option => typeof option === 'string' ? { value: option, label: option } : option);
+    if (v && !options.some(option => option.value === v)) options.push({ value: v, label: v });
+    ctl = `<select id="${id}"${r}><option value="">-</option>${options.map(option => `<option value="${esc(option.value)}"${option.value === v ? ' selected' : ''}>${esc(option.label)}</option>`).join('')}</select>`;
+  }
   else ctl = `<input id="${id}" type="${t === 'num' ? 'number' : t === 'date' ? 'date' : 'text'}" value="${esc(val)}"${r}${d}>`;
   return `<label>${esc(title)}${req ? ' *' : ''}${hint}${ctl}</label>`;
 }
@@ -105,16 +114,28 @@ async function list(k) {
   main.querySelector('tbody').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) edit(k, data[tr.dataset.i]); };
   if (s.import) $('#imp').onclick = importConfig;
 }
-function edit(k, row) {
+async function edit(k, row) {
   const s = S[k];
-  $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2></div>${s.f.map(f => field(f, row ? row[f[0]] : (f[0] === 'published' ? false : f[0] === 'demo' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
+  let fields = s.f;
+  if (k === 'homepageRegionCountries') {
+    const { data: regions, error } = await sb.from('homepage_regions').select('id, name').order('sort', { ascending: true });
+    if (error) return toast(error.message, 1);
+    if (!regions || !regions.length) return toast('Create a homepage region before adding countries.', 1);
+    fields = s.f.map(f => f[0] === 'region_id'
+      ? [f[0], f[1], f[2], regions.map(region => ({ value: region.id, label: region.name })), f[4]]
+      : f);
+  }
+  const defaultPublished = k === 'homepageRegions' || k === 'homepageRegionCountries';
+  $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2></div>${fields.map(f => field(f, row ? row[f[0]] : (f[0] === 'published' ? defaultPublished : f[0] === 'demo' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
     <div class="bar"><button class="p">Save</button><button type="button" id="bk">Cancel</button><span class="sp"></span>${row ? '<button type="button" class="d" id="del">Delete</button>' : ''}</div>
-    ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : ''}</form>`;
+    ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : ''}
+    ${k === 'homepageRegions' ? '<p class="muted">Homepage cards show the number of published countries assigned to each region. Use sort to control display order.</p>' : ''}
+    ${k === 'homepageRegionCountries' ? '<p class="muted">Use a relative page path or an http/https URL. Only published countries appear on the website.</p>' : ''}</form>`;
   wireUploads();
   $('#bk').onclick = () => list(k);
   $('#ef').onsubmit = async e => {
     e.preventDefault();
-    const o = collect(s.f);
+    const o = collect(fields);
     if (k === 'internships' && o.vacancies != null && !o.vacancies_updated) o.vacancies_updated = new Date().toISOString().slice(0, 10);
     if (s.pkText) o[s.pk] = slug(o[s.pk]);
     const { error } = row && !s.pkText

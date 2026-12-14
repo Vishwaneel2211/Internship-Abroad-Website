@@ -409,7 +409,6 @@
     ...region,
     countries: region.countryIds.map(getHomepageCountry).filter(Boolean)
   }));
-  const HOMEPAGE_COUNTRIES = HOMEPAGE_REGIONS.flatMap(region => region.countries);
   const getDestinationCities = destination => destination.countries
     ? destination.countries.flatMap(country => country.cities.map(city => ({ ...city, country: country.name })))
     : (destination.cities || []).map(city => ({ ...city, country: destination.formCountry || destination.name }));
@@ -495,55 +494,89 @@
 
   const destinationRegionGrid = $('#destination-region-grid');
   if (destinationRegionGrid) {
-    destinationRegionGrid.replaceChildren(...HOMEPAGE_REGIONS.filter(region => region.countries.length).map(region => {
-      const details = document.createElement('details');
-      details.className = 'destination-region';
-      details.dataset.region = region.id;
+    const renderRegions = regions => {
+      const countriesInRegions = regions.flatMap(region => region.countries);
+      destinationRegionGrid.replaceChildren(...regions.filter(region => region.countries.length).map(region => {
+        const details = document.createElement('details');
+        details.className = 'destination-region';
+        details.dataset.region = region.id;
 
-      const summary = document.createElement('summary');
-      const title = document.createElement('span');
-      title.className = 'destination-region-title';
-      title.textContent = region.name;
-      const count = document.createElement('span');
-      count.className = 'destination-region-count';
-      count.textContent = `${region.countries.length} ${region.countries.length === 1 ? 'country' : 'countries'}`;
-      const description = document.createElement('span');
-      description.className = 'destination-region-description';
-      description.textContent = region.description;
-      summary.append(title, count, description);
+        const summary = document.createElement('summary');
+        const title = document.createElement('span');
+        title.className = 'destination-region-title';
+        title.textContent = region.name;
+        const count = document.createElement('span');
+        count.className = 'destination-region-count';
+        count.textContent = `${region.countries.length} ${region.countries.length === 1 ? 'country' : 'countries'}`;
+        const description = document.createElement('span');
+        description.className = 'destination-region-description';
+        description.textContent = region.description;
+        summary.append(title, count, description);
 
-      const countries = document.createElement('ul');
-      countries.className = 'destination-region-countries';
-      region.countries.forEach(country => {
-        const item = document.createElement('li');
-        const link = document.createElement('a');
-        link.className = 'destination-region-country';
-        link.href = country.href;
-        const flagData = country.flags && country.flags[0];
-        if (flagData) {
-          const flag = document.createElement('img');
-          flag.src = flagData.image;
-          flag.alt = '';
-          flag.loading = 'lazy';
-          flag.decoding = 'async';
-          link.append(flag);
-        }
-        const name = document.createElement('span');
-        name.textContent = country.name;
-        link.append(name);
-        item.append(link);
-        countries.append(item);
+        const countries = document.createElement('ul');
+        countries.className = 'destination-region-countries';
+        region.countries.forEach(country => {
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          link.className = 'destination-region-country';
+          link.href = country.href;
+          const flagData = country.flags && country.flags[0];
+          if (flagData) {
+            const flag = document.createElement('img');
+            flag.src = flagData.image;
+            flag.alt = '';
+            flag.loading = 'lazy';
+            flag.decoding = 'async';
+            link.append(flag);
+          }
+          const name = document.createElement('span');
+          name.textContent = country.name;
+          link.append(name);
+          item.append(link);
+          countries.append(item);
+        });
+
+        details.append(summary, countries);
+        return details;
+      }));
+      const destinationFallback = $('#destination-fallback');
+      const destinationFallbackLink = $('#destination-fallback-link');
+      const fallbackHref = countriesInRegions.length ? countriesInRegions[0].href : 'destination-germany.html';
+      if (destinationFallbackLink) destinationFallbackLink.href = fallbackHref;
+      if (destinationFallback) destinationFallback.hidden = countriesInRegions.length > 0;
+      destinationRegionGrid.hidden = countriesInRegions.length === 0;
+    };
+    renderRegions(HOMEPAGE_REGIONS);
+    if (window.CMS && window.CMS.ready) {
+      window.CMS.ready.then(data => {
+        if (!data || !Array.isArray(data.homepage_regions) || !Array.isArray(data.homepage_region_countries)) return;
+        const countryRows = data.homepage_region_countries;
+        const isSafeHref = href => {
+          if (typeof href !== 'string' || !href.trim()) return false;
+          try {
+            const protocol = new URL(href, window.location.href).protocol;
+            return protocol === 'http:' || protocol === 'https:';
+          } catch (error) {
+            return false;
+          }
+        };
+        const cmsRegions = data.homepage_regions.map(region => ({
+          id: region.id,
+          name: region.name,
+          description: region.description || '',
+          countries: countryRows
+            .filter(country => country.region_id === region.id && country.name && country.published && isSafeHref(country.href))
+            .map(country => ({
+              name: country.name,
+              href: country.href,
+              flags: country.flag_image ? [{ image: country.flag_image }] : []
+            }))
+        }));
+        renderRegions(cmsRegions);
+      }).catch(error => {
+        console.error('Could not load CMS homepage regions; keeping the default regions.', error);
       });
-
-      details.append(summary, countries);
-      return details;
-    }));
-    const destinationFallback = $('#destination-fallback');
-    const destinationFallbackLink = $('#destination-fallback-link');
-    const fallbackHref = HOMEPAGE_COUNTRIES.length ? HOMEPAGE_COUNTRIES[0].href : 'destination-germany.html';
-    if (destinationFallbackLink) destinationFallbackLink.href = fallbackHref;
-    if (destinationFallback) destinationFallback.hidden = HOMEPAGE_COUNTRIES.length > 0;
-    destinationRegionGrid.hidden = HOMEPAGE_COUNTRIES.length === 0;
+    }
   }
 
   const destinationPage = $('[data-destination-page]');
