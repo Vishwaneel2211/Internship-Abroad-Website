@@ -216,6 +216,7 @@
       }
       const cvFailed = failedUploads.length > 0 && uploads.some(upload => upload.fieldName === 'attachment' && failedUploads.includes(upload.path));
       const optionalDocsFailed = failedUploads.length > 0 && !cvFailed;
+            if (window.sendApplicationMail) await window.sendApplicationMail(form);
       success(cvFailed
         ? 'Your application was received, but one or more documents could not be uploaded. Please send them to us on WhatsApp or email.'
         : optionalDocsFailed
