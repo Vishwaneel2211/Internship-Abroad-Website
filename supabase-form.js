@@ -94,7 +94,9 @@
         if (group.some(option => option.required) && !group.some(option => option.checked)) message = 'Please select an option.';
       } else if (field.required && (field.type === 'checkbox' ? !field.checked : !field.value.trim())) {
         message = field.type === 'checkbox'
-          ? 'Please provide consent to submit your application.'
+          ? field.name === 'feeAcknowledged'
+            ? 'Please acknowledge the internship and registration-fee information.'
+            : 'Please provide consent to submit your application.'
           : field.type === 'file' ? 'Please attach your updated CV / Resume.' : 'This field is required.';
       }
       if (!message && field.name === 'email' && field.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(field.value.trim())) {
@@ -201,7 +203,9 @@
         department: val('domain'),
         has_passport: val('passport') === 'Valid passport',
         message: details.join('\n\n') || null,
-        cv_path: uploads.find(upload => upload.fieldName === 'attachment').path, consent: true
+        cv_path: uploads.find(upload => upload.fieldName === 'attachment').path,
+        consent: f.namedItem('consent').checked,
+        fee_acknowledged: f.namedItem('feeAcknowledged').checked
       };
       const res = await fetch(`${cfg.url}/rest/v1/applications`, { method: 'POST', headers: headers({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify(row) });
       if (res.status === 409) return success('Application already received. We will contact you soon.');

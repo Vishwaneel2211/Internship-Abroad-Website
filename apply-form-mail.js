@@ -14,7 +14,8 @@
     ['duration', 'Preferred duration'], ['country', 'Preferred country'], ['city', 'Preferred city'],
     ['openToOther', 'Open to other countries / fields'], ['otherPreferences', 'Other preferences'],
     ['support', 'Support needed'], ['budget', 'Estimated budget (INR)'], ['funding', 'Funding method'],
-    ['message', 'Career goal / message'], ['consent', 'Consent given']
+    ['message', 'Career goal / message'], ['consent', 'Consent given'],
+    ['feeAcknowledged', 'Fee and unpaid internship information acknowledged']
   ];
   var FILES = [['attachment', 'CV'], ['passportCopy', 'Passport copy'], ['academicDocuments', 'Academic documents']];
 
@@ -34,7 +35,7 @@
       var data = new FormData(form);   // read everything before the form is reset
       var fields = FIELDS.map(function (f) {
         var value = data.getAll(f[0]).join(', ');
-        if (f[0] === 'consent' && value) value = 'Yes';
+        if ((f[0] === 'consent' || f[0] === 'feeAcknowledged') && value) value = 'Yes';
         var el = form.elements.namedItem(f[0]);
         if (value && el && el.tagName === 'SELECT') value = el.options[el.selectedIndex].text;
         return { label: f[1], value: value };
