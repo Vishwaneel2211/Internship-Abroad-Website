@@ -1140,7 +1140,7 @@ a.card{color:inherit;display:block}
 #testimonials .testimonial-carousel{position:relative;margin:0 auto;padding:0 3rem;touch-action:pan-y}
 #testimonials .testimonial-viewport{max-width:100%;overflow:hidden;padding:10px 0 16px}
 #testimonials .testimonial-track{--visible-cards:1;display:flex;gap:1.25rem;align-items:stretch;transition:transform .55s ease}
-#testimonials .testimonial-card{display:flex;flex:0 0 100%;min-width:0;flex-direction:column;padding:1.65rem;border:1px solid var(--border);border-radius:14px;background:var(--card-bg);box-shadow:0 10px 28px rgba(15,42,92,.08);transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease}
+#testimonials .testimonial-card{display:flex;flex:0 0 100%;min-width:0;flex-direction:column;padding:1.65rem;border:1px solid var(--border);border-radius:14px;background:var(--card-bg);box-shadow:0 10px 28px rgba(15,42,92,.08);cursor:pointer;transition:transform .3s ease,border-color .3s ease,box-shadow .3s ease}
 #testimonials .testimonial-card.is-active{transform:translateY(-6px);border-color:var(--accent);box-shadow:0 14px 32px var(--accent-soft)}
 #testimonials .testimonial-video-frame{overflow:hidden;aspect-ratio:16/9;border-radius:10px;background:var(--primary)}
 #testimonials .testimonial-video{display:block;width:100%;height:100%;object-fit:cover}

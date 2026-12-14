@@ -1344,20 +1344,23 @@
     const visibleCardCount = () => Math.round(Number.parseFloat(getComputedStyle(testimonialTrack).getPropertyValue('--visible-cards')) || 1);
     let currentIndex = reviews.length + Math.floor(visibleCardCount() / 2);
     let timer = null;
+    let playbackPending = false;
     let hovering = false;
     let focused = false;
     let touchStartX = null;
 
     const updateCarousel = () => {
       const visibleCount = visibleCardCount();
-      const firstVisible = currentIndex - Math.floor(visibleCount / 2);
+      const visibleRadius = Math.floor(visibleCount / 2);
       const firstCard = testimonialTrack.firstElementChild;
       const gap = Number.parseFloat(getComputedStyle(testimonialTrack).columnGap) || 0;
-      const step = firstCard.getBoundingClientRect().width + gap;
-      testimonialTrack.style.transform = `translate3d(-${firstVisible * step}px, 0, 0)`;
+      const cardWidth = firstCard.getBoundingClientRect().width;
+      const step = cardWidth + gap;
+      const centeredOffset = currentIndex * step + cardWidth / 2 - testimonialViewport.clientWidth / 2;
+      testimonialTrack.style.transform = `translate3d(-${centeredOffset}px, 0, 0)`;
       Array.from(testimonialTrack.children).forEach((card, index) => {
         card.classList.toggle('is-active', index === currentIndex);
-        const isVisible = index >= firstVisible && index < firstVisible + visibleCount;
+        const isVisible = Math.abs(index - currentIndex) <= visibleRadius;
         card.setAttribute('aria-hidden', String(!isVisible));
         if (isVisible) card.removeAttribute('inert');
         else card.setAttribute('inert', '');
@@ -1371,7 +1374,7 @@
       window.clearInterval(timer);
       timer = null;
       const videoIsPlaying = Array.from(testimonialTrack.querySelectorAll('video')).some(video => !video.paused);
-      if (!reducedMotion.matches && !hovering && !focused && !document.hidden && !videoIsPlaying) {
+      if (!reducedMotion.matches && !hovering && !focused && !document.hidden && !videoIsPlaying && !playbackPending) {
         timer = window.setInterval(() => moveCarousel(1), 5000);
       }
     };
@@ -1397,10 +1400,62 @@
 
     testimonialPrevious.addEventListener('click', () => moveCarousel(-1));
     testimonialNext.addEventListener('click', () => moveCarousel(1));
+    testimonialTrack.addEventListener('click', event => {
+      const card = event.target.closest('.testimonial-card');
+      if (!card || card.hasAttribute('inert')) return;
+      const selectedIndex = Array.prototype.indexOf.call(testimonialTrack.children, card);
+      if (selectedIndex === -1) return;
+      if (selectedIndex !== currentIndex) {
+        currentIndex = selectedIndex;
+        updateCarousel();
+      }
+
+      const video = event.target.closest('.testimonial-video');
+      if (video && card.contains(video)) {
+        playbackPending = true;
+        const videoNote = card.querySelector('.testimonial-video-note');
+        const reportPlaybackFailure = error => {
+          playbackPending = false;
+          if (!error || error.name !== 'AbortError') {
+            videoNote.textContent = 'Video playback could not start. Please try again.';
+            console.warn('Testimonial video playback failed.', error);
+          }
+          updateTimer();
+        };
+        videoNote.textContent = 'Temporary intro video';
+        try {
+          const playback = video.play();
+          if (playback && typeof playback.then === 'function') {
+            playback.then(() => {
+              playbackPending = false;
+              updateTimer();
+            }, reportPlaybackFailure);
+          } else {
+            playbackPending = false;
+          }
+        } catch (error) {
+          reportPlaybackFailure(error);
+        }
+      }
+      updateTimer();
+    }, true);
     testimonialTrack.addEventListener('transitionend', event => {
       if (event.target === testimonialTrack && event.propertyName === 'transform') normalizeLoopPosition();
     });
-    ['play', 'pause', 'ended'].forEach(eventName => {
+    testimonialTrack.addEventListener('play', event => {
+      const video = event.target.closest('.testimonial-video');
+      const card = video && video.closest('.testimonial-card');
+      if (card) {
+        const selectedIndex = Array.prototype.indexOf.call(testimonialTrack.children, card);
+        if (selectedIndex !== -1 && selectedIndex !== currentIndex) {
+          currentIndex = selectedIndex;
+          updateCarousel();
+        }
+      }
+      playbackPending = false;
+      updateTimer();
+    }, true);
+    ['pause', 'ended'].forEach(eventName => {
       testimonialTrack.addEventListener(eventName, updateTimer, true);
     });
     testimonialCarousel.addEventListener('mouseenter', () => {
