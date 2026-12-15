@@ -66,26 +66,36 @@
   Promise.all([ready, pageReady]).then(([d]) => {
     const rows = d.offices, foot = document.querySelector('footer .container.grid, footer .container');
     if (!foot) return;
-    const old = document.querySelector('.footer-offices'); if (old) old.remove();
-    if (!rows || !rows.length) return;
-    const wrap = mk('div', 'footer-offices');
-    wrap.style.cssText = 'grid-column:1/-1;width:100%;margin-top:28px;padding-top:24px;border-top:1px solid rgba(255,255,255,.15)';
+    const wrap = foot.querySelector('.footer-offices');
+    if (!Array.isArray(rows)) return;
+    if (!rows.length) {
+      if (wrap) wrap.remove();
+      return;
+    }
+    const officesColumn = wrap || mk('div', 'footer-offices');
     const h4 = mk('h4', '', 'Our Offices'); h4.style.margin = '0 0 14px';
-    const grid = mk('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px';
+    const grid = mk('div', 'footer-office-cms-grid');
     rows.forEach(r => {
-      const card = mk('div'); card.style.cssText = 'line-height:1.6;font-size:14px;overflow-wrap:anywhere';
-      const place = mk('strong', '', ((flag(r.country_code) + ' ' + (r.label || '')).trim()).toUpperCase());
-      place.style.cssText = 'display:block;letter-spacing:.06em';
+      const card = mk('div', 'footer-office-cms-card');
+      const place = mk('strong', 'footer-office-cms-country', (r.label || r.country || '').toUpperCase());
+      if (r.flag && /^[a-z0-9-]+$/i.test(r.flag)) {
+        const image = mk('img', 'footer-office-flag');
+        image.src = `assets/images/flags/${r.flag}.svg`;
+        image.alt = '';
+        image.setAttribute('aria-hidden', 'true');
+        place.prepend(image);
+      } else if (r.country_code) place.prepend(document.createTextNode(flag(r.country_code) + ' '));
       card.append(place);
-      if (r.company_name) { const n = mk('div', '', r.company_name); n.style.fontWeight = '600'; card.append(n); }
+      const company = r.company_name || r.company;
+      if (company) card.append(mk('div', 'footer-office-cms-company', company));
       const line = (name, value, href) => {
-        const p = mk('div'); p.append(mk('strong', '', name + ': '));
+        const p = mk('p', 'footer-office-cms-detail'); p.append(mk('strong', '', name + ': '));
         if (href && ok(href)) { const a = mk('a', '', value); a.href = href; p.append(a); } else p.append(document.createTextNode(value));
         card.append(p);
       };
       if (r.address) {
         line('Address', r.address);
-        const m = mk('a', '', 'View on map');
+        const m = mk('a', 'footer-office-map-link', 'View on map');
         m.href = ok(r.map_link) ? r.map_link : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.address);
         m.target = '_blank'; m.rel = 'noopener'; card.append(m);
       }
@@ -93,6 +103,7 @@
       if (r.email) line('Email', r.email, 'mailto:' + r.email.trim());
       grid.append(card);
     });
-    wrap.append(h4, grid); foot.append(wrap);
+    officesColumn.replaceChildren(h4, grid);
+    if (!wrap) foot.append(officesColumn);
   });
 })();

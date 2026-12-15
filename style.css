@@ -2745,7 +2745,6 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
 .footer-office-list{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden}
 .footer-office-track{display:flex;width:100%;max-width:100%;min-width:0;flex:0 0 100%;transition:transform .4s cubic-bezier(.22,.61,.36,1);will-change:transform}
 .footer-office-page{display:grid;box-sizing:border-box;width:100%;flex:0 0 100%;min-width:0;align-content:start;gap:1rem}
-.footer-offices h4::after{display:none}
 .footer-office-pagination{display:flex;align-items:center;gap:.45rem;margin-left:auto}
 .footer-office-pagination[hidden]{display:none}
 .footer-office-page-button{display:grid;width:36px;height:36px;place-items:center;border:1px solid #d5deeb;border-radius:50%;background:#fff;color:var(--navy);font:700 1.35rem/1 var(--font);cursor:pointer}
@@ -2764,7 +2763,17 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
 .footer-office-label{flex:0 0 auto;font-weight:700}
 .footer .footer-office-detail a{display:inline;min-width:0;margin:0;color:inherit;overflow-wrap:anywhere}
 .footer .footer-office-detail a:hover{color:var(--orange-dark)}
+.footer-office-cms-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.footer-office-cms-card{min-width:0;font-family:var(--font);font-size:.95rem;font-weight:400;line-height:1.5;overflow-wrap:anywhere}
+.footer-office-cms-card strong,.footer-office-cms-card a{font-family:inherit;font-size:inherit;font-weight:inherit;line-height:inherit}
+.footer-office-cms-country{display:block;margin-bottom:.25rem;text-transform:uppercase}
+.footer-office-cms-company{margin-bottom:.25rem}
+.footer-office-cms-detail{margin:.2rem 0;color:inherit;font-size:inherit;line-height:inherit}
+.footer .footer-office-cms-card a{display:inline;margin:0;color:inherit;overflow-wrap:anywhere}
 @media(max-width:400px){.footer-office-detail{white-space:normal}}
+.home-page .footer .f4{grid-template-columns:minmax(0,1.35fr) minmax(0,.72fr) minmax(0,.72fr) minmax(0,1.1fr) minmax(0,1.2fr)}
+@media(max-width:960px){.home-page .footer .f4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.home-page .footer .f4{grid-template-columns:1fr}}
 .footer a:hover{color:var(--orange-dark)}
 .socials a,.socials span{
   width:42px;
