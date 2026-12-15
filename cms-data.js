@@ -1,5 +1,5 @@
 /* Public CMS reader. Load after supabase-config.js and BEFORE the scripts that build listings, FAQs and cities.
-   window.CMS.ready resolves to { internships, faqs, testimonials, destinations, cities, settings }.
+   window.CMS.ready resolves to { internships, faqs, testimonials, destinations, cities, contacts, closedFields, settings }.
    Each value is an array of PUBLISHED rows, or null if it could not be loaded (use your built-in data as a fallback). */
 (() => {
   'use strict';
@@ -13,9 +13,10 @@
     destinations: 'destination_content?published=eq.true',
     cities: 'cities?published=eq.true&order=sort.asc',
     contacts: 'contacts?published=eq.true&order=sort.asc,id.asc',
+    closedFields: 'closed_fields?closed=eq.true',
     settings: 'site_settings'
   };
-  const KEY = 'ia-cms-v4', TTL = 30 * 1000;
+  const KEY = 'ia-cms-v5', TTL = 30 * 1000;
   const load = async () => {
     try {
       Object.keys(sessionStorage).forEach(key => {

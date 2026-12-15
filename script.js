@@ -771,6 +771,20 @@
       updateInternshipResults();
     });
     updateInternshipResults();
+    if (window.CMS && window.CMS.ready) {
+      window.CMS.ready.then(data => {
+        const closed = new Map((data.closedFields || []).map(row => [String(row.department || '').trim().toLowerCase(), row.message]));
+        if (!closed.size) return;
+        internshipListings.forEach(listing => {
+          const key = String(listing.department || '').trim().toLowerCase();
+          if (closed.has(key)) {
+            listing.closed = true;
+            listing.closedMessage = closed.get(key) || 'Applications for this field are currently closed. Please check back later or explore other fields.';
+          }
+        });
+        updateInternshipResults();
+      });
+    }
   }
 
   const programDetailView = $('#program-detail-view');

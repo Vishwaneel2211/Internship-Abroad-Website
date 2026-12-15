@@ -14,9 +14,11 @@ const STATUSES = ['new', 'contacted', 'in_review', 'enrolled', 'closed'];
 /* field = [key, type, required, options]; types: text num date area lines list bool select */
 const S = {
   applications: { label: 'Applications' },
-  internships: { label: 'Internships', table: 'internships', pk: 'id', order: 'created_at', cols: ['title', 'city', 'vacancies', 'published'], f: [
-    ['title', 'text', 1], ['department', 'select', 0, DEPTS], ['city', 'text', 1], ['country', 'text', 1], ['duration', 'text'], ['description', 'area'],
+  internships: { label: 'Internships', table: 'internships', pk: 'id', order: 'created_at', cols: ['title', 'city', 'status', 'vacancies', 'published'], f: [
+    ['title', 'text', 1], ['status', 'select', 0, ['open', 'closed']], ['department', 'select', 0, DEPTS], ['city', 'text', 1], ['country', 'text', 1], ['duration', 'text'], ['description', 'area'],
     ['responsibilities', 'lines'], ['keywords', 'list'], ['vacancies', 'num'], ['vacancies_updated', 'date'], ['apply_link', 'text'], ['demo', 'bool'], ['published', 'bool']] },
+  closed_fields: { label: 'Closed fields', table: 'closed_fields', pk: 'id', order: 'department', asc: 1, cols: ['department', 'message', 'closed'], f: [
+    ['department', 'select', 1, DEPTS], ['message', 'area'], ['closed', 'bool']] },
   faqs: { label: 'FAQs', table: 'faqs', pk: 'id', order: 'sort', asc: 1, cols: ['category', 'question', 'sort', 'published'], f: [
     ['category', 'text', 1], ['question', 'text', 1], ['answer', 'area', 1], ['sort', 'num'], ['published', 'bool']] },
   testimonials: { label: 'Testimonials', table: 'testimonials', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'destination', 'published'], f: [
@@ -106,9 +108,10 @@ async function list(k) {
 }
 function edit(k, row) {
   const s = S[k];
-  $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2></div>${s.f.map(f => field(f, row ? row[f[0]] : (f[0] === 'published' ? false : f[0] === 'demo' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
+  $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2></div>${s.f.map(f => field(f, row ? row[f[0]] : (f[0] === 'published' ? false : f[0] === 'demo' || f[0] === 'closed' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
     <div class="bar"><button class="p">Save</button><button type="button" id="bk">Cancel</button><span class="sp"></span>${row ? '<button type="button" class="d" id="del">Delete</button>' : ''}</div>
-    ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : ''}</form>`;
+    ${k === 'closed_fields' ? '<p class="muted">While "closed" is ticked, every internship in this field shows the closed label and cannot be applied for. Leave the message empty to use the standard wording. Untick or delete the entry to reopen the field.</p>' : ''}
+    ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Set Status to closed to show this one as closed. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : ''}</form>`;
   $('#bk').onclick = () => list(k);
   wireUploads();
   $('#ef').onsubmit = async e => {

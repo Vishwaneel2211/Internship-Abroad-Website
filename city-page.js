@@ -1099,16 +1099,37 @@
     return listing;
   }
 
+  var closedDefault = 'Applications for this field are currently closed. Please check back later or explore other fields.';
+
   if (window.CMS && window.CMS.ready) {
     window.CMS.ready.then(function (data) {
       var added = (data.internships || []).filter(function (row) {
         return normalise(row.city) === normalise(city.name);
       }).map(toListing);
-
-      if (!added.length) {
-        return;
-      }
       cityListings = added.concat(cityListings);
+
+      // Fields closed in the CMS: mark their listings and show one notice per field
+      var closed = {};
+      (data.closedFields || []).forEach(function (row) {
+        closed[normalise(row.department)] = row.message || closedDefault;
+      });
+      var notices = {};
+      cityListings.forEach(function (listing) {
+        var message = closed[normalise(listing.department)];
+        if (message) {
+          listing.closed = true;
+          listing.closedMessage = message;
+          notices[listing.department] = message;
+        }
+      });
+      Object.keys(notices).forEach(function (department) {
+        var notice = document.createElement('p');
+        notice.className = 'city-closed-notice';
+        notice.textContent = department + ': ' + notices[department];
+        notice.style.cssText = 'margin:0 0 12px;padding:10px 12px;border-left:4px solid #C2410C;background:#FFF7ED;border-radius:8px;font-weight:600;color:#7C2D12';
+        elements.listings.parentNode.insertBefore(notice, elements.listings);
+      });
+
       elements.demoNotice.hidden = !cityListings.some(function (listing) {
         return listing.isDemo === true;
       });

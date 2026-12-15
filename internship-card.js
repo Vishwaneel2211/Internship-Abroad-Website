@@ -83,7 +83,12 @@
     chips.className = 'internship-listing-chips';
     const vacancyChip = document.createElement('span');
     vacancyChip.className = 'internship-listing-vacancies';
-    if (vacancyCount > 0) {
+    const isClosed = listing.closed === true || String(listing.status || '').toLowerCase() === 'closed';
+    if (isClosed) {
+      card.classList.add('is-closed');
+      vacancyChip.classList.add('no-vacancies');
+      vacancyChip.textContent = 'Applications closed';
+    } else if (vacancyCount > 0) {
       vacancyChip.classList.add('has-vacancies');
       vacancyChip.textContent = `${vacancyCount} ${vacancyCount === 1 ? 'vacancy' : 'vacancies'}`;
     } else if (vacancyCount === 0) {
@@ -133,7 +138,7 @@
     details.append(document.createTextNode('View details '), createIcon('fa-arrow-right'));
 
     let action;
-    if (vacancyCount !== 0) {
+    if (!isClosed && vacancyCount !== 0) {
       action = document.createElement('a');
       action.className = 'internship-listing-action';
       action.href = listing.applyLink || `apply.html?${new URLSearchParams({
@@ -147,11 +152,19 @@
       action.className = 'internship-listing-action is-unavailable';
       action.type = 'button';
       action.disabled = true;
-      action.textContent = 'Not accepting applications';
+      action.textContent = isClosed ? 'Applications closed' : 'Not accepting applications';
     }
 
     footer.append(details, action);
-    card.append(header, location, chips, description, responsibilities, tags, footer);
+    card.append(header, location, chips, description, responsibilities, tags);
+    if (isClosed) {
+      const note = document.createElement('p');
+      note.className = 'internship-listing-closed-note';
+      note.textContent = listing.closedMessage || 'Applications for this field are currently closed. Please check back later or explore other fields.';
+      note.style.cssText = 'margin:12px 0 0;padding:10px 12px;border-left:4px solid #C2410C;background:#FFF7ED;border-radius:8px;font-weight:600;color:#7C2D12';
+      card.append(note);
+    }
+    card.append(footer);
     return card;
   };
 
