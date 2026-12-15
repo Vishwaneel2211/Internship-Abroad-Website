@@ -110,9 +110,10 @@
   };
   function contacts(rows) {
     const list = document.querySelector('.home-contact-items');
-    if (!list || !rows || !rows.length) return; // nothing published: keep what is in the page
+    if (!list) return;
     list.style.flexWrap = 'wrap';
     const contactTypes = ['email', 'phone', 'whatsapp'];
+    if (!rows) return;
     list.replaceChildren(...rows
       .filter(r => r && contactTypes.includes(String(r.type || '').trim().toLowerCase()) && r.value)
       .sort((a, b) => contactTypes.indexOf(String(a.type || '').trim().toLowerCase()) - contactTypes.indexOf(String(b.type || '').trim().toLowerCase()))
