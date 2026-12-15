@@ -409,6 +409,7 @@
     ...region,
     countries: region.countryIds.map(getHomepageCountry).filter(Boolean)
   }));
+  const HOMEPAGE_COUNTRIES = HOMEPAGE_REGIONS.flatMap(region => region.countries);
   const getDestinationCities = destination => destination.countries
     ? destination.countries.flatMap(country => country.cities.map(city => ({ ...city, country: country.name })))
     : (destination.cities || []).map(city => ({ ...city, country: destination.formCountry || destination.name }));
@@ -494,89 +495,55 @@
 
   const destinationRegionGrid = $('#destination-region-grid');
   if (destinationRegionGrid) {
-    const renderRegions = regions => {
-      const countriesInRegions = regions.flatMap(region => region.countries);
-      destinationRegionGrid.replaceChildren(...regions.filter(region => region.countries.length).map(region => {
-        const details = document.createElement('details');
-        details.className = 'destination-region';
-        details.dataset.region = region.id;
+    destinationRegionGrid.replaceChildren(...HOMEPAGE_REGIONS.filter(region => region.countries.length).map(region => {
+      const details = document.createElement('details');
+      details.className = 'destination-region';
+      details.dataset.region = region.id;
 
-        const summary = document.createElement('summary');
-        const title = document.createElement('span');
-        title.className = 'destination-region-title';
-        title.textContent = region.name;
-        const count = document.createElement('span');
-        count.className = 'destination-region-count';
-        count.textContent = `${region.countries.length} ${region.countries.length === 1 ? 'country' : 'countries'}`;
-        const description = document.createElement('span');
-        description.className = 'destination-region-description';
-        description.textContent = region.description;
-        summary.append(title, count, description);
+      const summary = document.createElement('summary');
+      const title = document.createElement('span');
+      title.className = 'destination-region-title';
+      title.textContent = region.name;
+      const count = document.createElement('span');
+      count.className = 'destination-region-count';
+      count.textContent = `${region.countries.length} ${region.countries.length === 1 ? 'country' : 'countries'}`;
+      const description = document.createElement('span');
+      description.className = 'destination-region-description';
+      description.textContent = region.description;
+      summary.append(title, count, description);
 
-        const countries = document.createElement('ul');
-        countries.className = 'destination-region-countries';
-        region.countries.forEach(country => {
-          const item = document.createElement('li');
-          const link = document.createElement('a');
-          link.className = 'destination-region-country';
-          link.href = country.href;
-          const flagData = country.flags && country.flags[0];
-          if (flagData) {
-            const flag = document.createElement('img');
-            flag.src = flagData.image;
-            flag.alt = '';
-            flag.loading = 'lazy';
-            flag.decoding = 'async';
-            link.append(flag);
-          }
-          const name = document.createElement('span');
-          name.textContent = country.name;
-          link.append(name);
-          item.append(link);
-          countries.append(item);
-        });
-
-        details.append(summary, countries);
-        return details;
-      }));
-      const destinationFallback = $('#destination-fallback');
-      const destinationFallbackLink = $('#destination-fallback-link');
-      const fallbackHref = countriesInRegions.length ? countriesInRegions[0].href : 'destination-germany.html';
-      if (destinationFallbackLink) destinationFallbackLink.href = fallbackHref;
-      if (destinationFallback) destinationFallback.hidden = countriesInRegions.length > 0;
-      destinationRegionGrid.hidden = countriesInRegions.length === 0;
-    };
-    renderRegions(HOMEPAGE_REGIONS);
-    if (window.CMS && window.CMS.ready) {
-      window.CMS.ready.then(data => {
-        if (!data || !Array.isArray(data.homepage_regions) || !Array.isArray(data.homepage_region_countries)) return;
-        const countryRows = data.homepage_region_countries;
-        const isSafeHref = href => {
-          if (typeof href !== 'string' || !href.trim()) return false;
-          try {
-            const protocol = new URL(href, window.location.href).protocol;
-            return protocol === 'http:' || protocol === 'https:';
-          } catch (error) {
-            return false;
-          }
-        };
-        const cmsRegions = data.homepage_regions.map(region => ({
-          id: region.id,
-          name: region.name,
-          description: region.description || '',
-          countries: countryRows
-            .filter(country => country.region_id === region.id && country.name && country.published && isSafeHref(country.href))
-            .map(country => ({
-              name: country.name,
-              href: country.href,
-              flags: country.flag_image ? [{ image: country.flag_image }] : []
-            }))
-        }));
-        renderRegions(cmsRegions);
-      }).catch(error => {
-        console.error('Could not load CMS homepage regions; keeping the default regions.', error);
+      const countries = document.createElement('ul');
+      countries.className = 'destination-region-countries';
+      region.countries.forEach(country => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.className = 'destination-region-country';
+        link.href = country.href;
+        const flagData = country.flags && country.flags[0];
+        if (flagData) {
+          const flag = document.createElement('img');
+          flag.src = flagData.image;
+          flag.alt = '';
+          flag.loading = 'lazy';
+          flag.decoding = 'async';
+          link.append(flag);
+        }
+        const name = document.createElement('span');
+        name.textContent = country.name;
+        link.append(name);
+        item.append(link);
+        countries.append(item);
       });
-    }
+
+      details.append(summary, countries);
+      return details;
+    }));
+    const destinationFallback = $('#destination-fallback');
+    const destinationFallbackLink = $('#destination-fallback-link');
+    const fallbackHref = HOMEPAGE_COUNTRIES.length ? HOMEPAGE_COUNTRIES[0].href : 'destination-germany.html';
+    if (destinationFallbackLink) destinationFallbackLink.href = fallbackHref;
+    if (destinationFallback) destinationFallback.hidden = HOMEPAGE_COUNTRIES.length > 0;
+    destinationRegionGrid.hidden = HOMEPAGE_COUNTRIES.length === 0;
   }
 
   const destinationPage = $('[data-destination-page]');
@@ -1257,36 +1224,7 @@
   const testimonialViewport = document.getElementById('testimonial-viewport');
   const testimonialPrevious = document.getElementById('testimonial-previous');
   const testimonialNext = document.getElementById('testimonial-next');
-  if (testimonialTrack && testimonialCarousel && testimonialViewport && testimonialPrevious && testimonialNext) {
-    let reviews = [
-      {
-        name: 'Sample Candidate 1',
-        title: 'Internship Participant',
-        company: 'Destination to be added',
-        rating: 5,
-        text: 'The InternAbroad team helped me explore international internship opportunities and understand the steps toward gaining practical experience abroad.',
-        avatar: 'C1',
-        video: 'assets/videos/intro.mp4'
-      },
-      {
-        name: 'Sample Candidate 2',
-        title: 'Internship Participant',
-        company: 'Destination to be added',
-        rating: 5,
-        text: 'The guidance made it easier to learn about internship programs and destinations and prepare for the next step in my career.',
-        avatar: 'C2',
-        video: 'assets/videos/intro.mp4'
-      },
-      {
-        name: 'Sample Candidate 3',
-        title: 'Young Professional',
-        company: 'Destination to be added',
-        rating: 5,
-        text: 'An internship abroad can help build practical skills, experience a new culture, and grow a global professional network.',
-        avatar: 'C3',
-        video: 'assets/videos/intro.mp4'
-      }
-    ];
+  const startTestimonials = reviews => {
     const svgNamespace = 'http://www.w3.org/2000/svg';
     const starPath = 'M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.8 3.1 1.1-6.5L2.6 9l6.5-.9L12 2.2z';
     const quotePath = 'M10 11H5.5C5.5 8.5 7 7 9 6L8 3C4.8 4 2.5 6.8 2.5 11v9h9v-9zm11 0h-4.5c0-2.5 1.5-4 3.5-5l-1-3c-3.2 1-5.5 3.8-5.5 8v9h9v-9z';
@@ -1313,25 +1251,21 @@
 
       const videoFrame = document.createElement('div');
       videoFrame.className = 'testimonial-video-frame';
-      let videoNote = null;
-      if (review.video) {
-        const video = document.createElement('video');
-        video.className = 'testimonial-video';
-        video.controls = true;
-        video.preload = 'none';
-        video.playsInline = true;
-        video.poster = 'assets/images/video-poster.jpg';
-        video.setAttribute('aria-label', `${review.name} testimonial video`);
-        const videoSource = document.createElement('source');
-        videoSource.src = review.video;
-        videoSource.type = /\.webm(?:$|[?#])/i.test(review.video) ? 'video/webm' : 'video/mp4';
-        video.appendChild(videoSource);
-        videoFrame.appendChild(video);
-        videoNote = document.createElement('p');
-        videoNote.className = 'testimonial-video-note';
-        videoNote.textContent = 'Testimonial video';
-      }
-
+      const video = document.createElement('video');
+      video.className = 'testimonial-video';
+      video.controls = true;
+      video.preload = 'none';
+      video.playsInline = true;
+      video.poster = 'assets/images/video-poster.jpg';
+      video.setAttribute('aria-label', `Video from ${review.name}`);
+      const videoSource = document.createElement('source');
+      videoSource.src = review.video || '';
+      videoSource.type = /\.webm($|\?)/i.test(review.video || '') ? 'video/webm' : 'video/mp4';
+      video.appendChild(videoSource);
+      videoFrame.appendChild(video);
+      const videoNote = document.createElement('p');
+      videoNote.className = 'testimonial-video-note';
+      
       const top = document.createElement('div');
       top.className = 'testimonial-card-top';
       const stars = document.createElement('div');
@@ -1343,13 +1277,9 @@
       }
       top.append(stars, createSvg('0 0 24 24', quotePath, 'testimonial-quote-icon'));
 
-      const headline = document.createElement('h3');
-      headline.className = 'testimonial-headline';
-      headline.textContent = review.headline || '';
-
       const copy = document.createElement('blockquote');
       copy.className = 'testimonial-copy';
-      copy.textContent = review.text ? `“${review.text}”` : '';
+      copy.textContent = `“${review.text}”`;
 
       const divider = document.createElement('hr');
       divider.className = 'testimonial-divider';
@@ -1374,14 +1304,25 @@
       author.append(avatar, details);
       if (review.video) card.append(videoFrame, videoNote);
       card.append(top);
-      if (review.headline) card.append(headline);
+      if (review.headline) {
+        const headline = document.createElement('h3');
+        headline.className = 'testimonial-headline';
+        headline.textContent = review.headline;
+        headline.style.margin = '12px 0 0';
+        headline.style.fontSize = '1.1rem';
+        card.append(headline);
+      }
       card.append(copy, divider, author);
       return card;
     };
 
+    for (let copy = 0; copy < 3; copy += 1) {
+      reviews.forEach((review, index) => testimonialTrack.appendChild(createCard(review, index)));
+    }
+
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const visibleCardCount = () => Math.round(Number.parseFloat(getComputedStyle(testimonialTrack).getPropertyValue('--visible-cards')) || 1);
-    let currentIndex = 0;
+    let currentIndex = reviews.length + Math.floor(visibleCardCount() / 2);
     let timer = null;
     let playbackPending = false;
     let hovering = false;
@@ -1461,7 +1402,7 @@
           }
           updateTimer();
         };
-        videoNote.textContent = 'Playing testimonial video';
+        videoNote.textContent = '';
         try {
           const playback = video.play();
           if (playback && typeof playback.then === 'function') {
@@ -1485,8 +1426,6 @@
       const video = event.target.closest('.testimonial-video');
       const card = video && video.closest('.testimonial-card');
       if (card) {
-        const videoNote = card.querySelector('.testimonial-video-note');
-        if (videoNote) videoNote.textContent = 'Playing testimonial video';
         const selectedIndex = Array.prototype.indexOf.call(testimonialTrack.children, card);
         if (selectedIndex !== -1 && selectedIndex !== currentIndex) {
           currentIndex = selectedIndex;
@@ -1497,12 +1436,7 @@
       updateTimer();
     }, true);
     ['pause', 'ended'].forEach(eventName => {
-      testimonialTrack.addEventListener(eventName, event => {
-        const video = event.target.closest('.testimonial-video');
-        const videoNote = video && video.closest('.testimonial-card').querySelector('.testimonial-video-note');
-        if (videoNote) videoNote.textContent = 'Testimonial video';
-        updateTimer();
-      }, true);
+      testimonialTrack.addEventListener(eventName, updateTimer, true);
     });
     testimonialCarousel.addEventListener('mouseenter', () => {
       hovering = true;
@@ -1552,44 +1486,29 @@
     if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', updateTimer);
     else reducedMotion.addListener(updateTimer);
 
-    const renderReviews = nextReviews => {
-      reviews = nextReviews;
-      testimonialTrack.replaceChildren();
-      for (let copy = 0; copy < 3; copy += 1) {
-        reviews.forEach((review, index) => testimonialTrack.appendChild(createCard(review, index)));
-      }
-      currentIndex = reviews.length + Math.floor(visibleCardCount() / 2);
-      playbackPending = false;
-      updateCarousel();
-      updateTimer();
-    };
-    renderReviews(reviews);
-
-    if (window.CMS && window.CMS.ready) {
-      window.CMS.ready.then(data => {
-        const rows = data && Array.isArray(data.testimonials) ? data.testimonials : [];
-        if (!rows.length) return;
-        const cmsReviews = rows.map(row => {
-          const name = typeof row.name === 'string' && row.name.trim() ? row.name.trim() : 'InternAbroad Candidate';
-          const videoUrl = typeof row.video_url === 'string' ? row.video_url.trim() : '';
-          const safeVideoUrl = /^(https?:\/\/|\/|assets\/)/i.test(videoUrl) ? videoUrl : '';
-          const initials = name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
-          return {
-            name,
-            title: row.role || '',
-            company: row.destination || '',
-            headline: row.headline || '',
-            text: row.quote || row.description || '',
-            avatar: initials || 'IA',
-            video: safeVideoUrl,
-            rating: 5
-          };
-        });
-        renderReviews(cmsReviews);
-      }).catch(error => {
-        console.error('Could not load CMS testimonials; keeping the default testimonials.', error);
-      });
-    }
+    updateCarousel();
+    updateTimer();
+  };
+  if (testimonialTrack && testimonialCarousel && testimonialViewport && testimonialPrevious && testimonialNext) {
+    const section = document.getElementById('testimonials');
+    section.hidden = true; // shown only when the CMS has published testimonials
+    (window.CMS ? window.CMS.ready : Promise.resolve({})).then(data => {
+      const reviews = (data.testimonials || []).map(row => ({
+        name: row.name || '',
+        title: row.role,
+        company: row.destination,
+        rating: Math.min(5, Math.max(0, Math.round(row.rating ?? 5))),
+        text: row.quote || '',
+        headline: row.headline,
+        avatar: (row.name || '').split(/\s+/).map(word => (word.match(/[\p{L}\p{N}]/u) || [''])[0]).join('').slice(0, 2).toUpperCase(),
+        video: row.video_url
+      }));
+      if (!reviews.length) return;
+      section.hidden = false;
+      const sampleNote = section.querySelector('.testimonial-sample-note');
+      if (sampleNote) sampleNote.hidden = true;
+      startTestimonials(reviews);
+    });
   }
 
   /* ---- Destination buttons pre-select the country in the form ---- */
