@@ -1106,7 +1106,15 @@
       var added = (data.internships || []).filter(function (row) {
         return normalise(row.city) === normalise(city.name);
       }).map(toListing);
-      cityListings = added.concat(cityListings);
+      // A CMS entry replaces the built-in listing with the same title, city and department
+      var keyOf = function (listing) {
+        return [listing.title, listing.city, listing.department].map(normalise).join('|');
+      };
+      var replaced = {};
+      added.forEach(function (listing) { replaced[keyOf(listing)] = true; });
+      cityListings = added.concat(cityListings.filter(function (listing) {
+        return !replaced[keyOf(listing)];
+      }));
 
       // Fields closed in the CMS: mark their listings and show one notice per field
       var closed = {};

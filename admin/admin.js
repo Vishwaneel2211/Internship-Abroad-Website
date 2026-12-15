@@ -14,7 +14,7 @@ const STATUSES = ['new', 'contacted', 'in_review', 'enrolled', 'closed'];
 /* field = [key, type, required, options]; types: text num date area lines list bool select */
 const S = {
   applications: { label: 'Applications' },
-  internships: { label: 'Internships', table: 'internships', pk: 'id', order: 'created_at', cols: ['title', 'city', 'status', 'vacancies', 'published'], f: [
+  internships: { label: 'Internships', table: 'internships', pk: 'id', order: 'created_at', cols: ['title', 'city', 'status', 'vacancies', 'published'], import: 'internships', f: [
     ['title', 'text', 1], ['status', 'select', 0, ['open', 'closed']], ['department', 'select', 0, DEPTS], ['city', 'text', 1], ['country', 'text', 1], ['duration', 'text'], ['description', 'area'],
     ['responsibilities', 'lines'], ['keywords', 'list'], ['vacancies', 'num'], ['vacancies_updated', 'date'], ['apply_link', 'text'], ['demo', 'bool'], ['published', 'bool']] },
   closed_fields: { label: 'Closed fields', table: 'closed_fields', pk: 'id', order: 'department', asc: 1, cols: ['department', 'message', 'closed'], f: [
@@ -100,11 +100,11 @@ async function list(k) {
   const s = S[k], main = $('#main');
   const { data, error } = await sb.from(s.table).select('*').order(s.order, { ascending: !!s.asc });
   if (error) return toast(error.message, 1);
-  main.innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2><span class="sp"></span>${s.import ? '<button id="imp">Import from site-config.js</button>' : ''}<button class="p" id="new">+ New</button></div>
+  main.innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2><span class="sp"></span>${s.import ? `<button id="imp">${s.import === 'internships' ? 'Import existing internships' : 'Import from site-config.js'}</button>` : ''}<button class="p" id="new">+ New</button></div>
     <table><thead><tr>${s.cols.map(c => `<th>${lab(c)}</th>`).join('')}</tr></thead><tbody>${data.map((r, i) => `<tr data-i="${i}">${s.cols.map(c => `<td>${cell(r[c])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${s.cols.length}" class="muted">Nothing here yet.</td></tr>`}</tbody></table></div>`;
   $('#new').onclick = () => edit(k, null);
   main.querySelector('tbody').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) edit(k, data[tr.dataset.i]); };
-  if (s.import) $('#imp').onclick = importConfig;
+  if (s.import) $('#imp').onclick = s.import === 'internships' ? importInternships : importConfig;
 }
 function edit(k, row) {
   const s = S[k];
@@ -181,6 +181,25 @@ async function setting(k) {
     const { error } = await sb.from('site_settings').upsert({ key: s.key, value: collect(s.f), updated_at: new Date().toISOString() });
     toast(error ? error.message : 'Saved', !!error);
   };
+}
+async function importInternships() {
+  const all = window.InternAbroadInternships;
+  if (!Array.isArray(all)) return toast('The website internship list is not loaded in admin/index.html yet. See the instructions.', 1);
+  if (!confirm(`Copy ${all.length} internships from the website files into the CMS? Ones already in the CMS are skipped.`)) return;
+  const { data: have, error: e1 } = await sb.from('internships').select('title,city,department');
+  if (e1) return toast(e1.message, 1);
+  const key = x => [x.title, x.city, x.department].map(v => String(v || '').trim().toLowerCase()).join('|');
+  const known = new Set(have.map(key));
+  const rows = all.filter(x => !known.has(key(x))).map(x => ({
+    title: x.title, department: x.department || null, city: x.city, country: x.country, duration: x.duration || null,
+    description: x.description || null, responsibilities: x.responsibilities || [], keywords: x.keywords || [],
+    vacancies: Number.isInteger(x.vacancies) ? x.vacancies : null, vacancies_updated: x.vacanciesUpdated || null,
+    apply_link: x.applyLink || null, demo: x.isDemo === true, published: true, status: 'open'
+  }));
+  if (!rows.length) return toast('Everything is already in the CMS.');
+  const { error } = await sb.from('internships').insert(rows);
+  toast(error ? error.message : `Imported ${rows.length} internships`, !!error);
+  if (!error) list('internships');
 }
 async function importConfig() {
   const c = window.InternAbroadConfig;
