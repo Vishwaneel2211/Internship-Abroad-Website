@@ -146,8 +146,24 @@
       const [previous, next] = pagination.querySelectorAll('button');
       let page = 0;
       const pageCount = Math.ceil(offices.length / 2);
+      const pages = [];
+      for (let index = 0; index < offices.length; index += 2) {
+        const officePage = document.createElement('div');
+        officePage.className = 'footer-office-page';
+        officePage.append(...offices.slice(index, index + 2));
+        pages.push(officePage);
+      }
+      const track = document.createElement('div');
+      track.className = 'footer-office-track';
+      track.append(...pages);
+      list.replaceChildren(track);
       const renderPage = () => {
-        list.replaceChildren(...offices.slice(page * 2, page * 2 + 2));
+        track.style.transform = `translate3d(-${page * 100}%, 0, 0)`;
+        pages.forEach((officePage, index) => {
+          const inactive = index !== page;
+          officePage.setAttribute('aria-hidden', String(inactive));
+          officePage.inert = inactive;
+        });
         pagination.hidden = pageCount <= 1;
         previous.disabled = page === 0;
         next.disabled = page >= pageCount - 1;
