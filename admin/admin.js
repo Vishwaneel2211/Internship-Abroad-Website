@@ -25,9 +25,6 @@ const S = {
     ['headline', 'text', 1], ['quote', 'area', 1], ['video_url', 'video'], ['name', 'text', 1], ['role', 'text'], ['destination', 'text'], ['rating', 'num'], ['sort', 'num'], ['published', 'bool']] },
   contacts: { label: 'Contacts', table: 'contacts', pk: 'id', order: 'sort', asc: 1, cols: ['type', 'value', 'sort', 'published'], f: [
     ['type', 'select', 1, ['email', 'phone', 'whatsapp', 'address', 'instagram', 'linkedin', 'facebook', 'website']], ['value', 'text', 1], ['sort', 'num'], ['published', 'bool']] },
-  offices: { label: 'Offices', table: 'offices', pk: 'id', order: 'sort', asc: 1, cols: ['country', 'company', 'published'], f: [
-    ['country', 'text', 1], ['flag', 'select', 0, ['india', 'germany', 'canada', 'qatar', 'oman', 'malaysia', 'kuwait', 'greece', 'turkey', 'singapore', 'saudi-arabia', 'uae', 'usa']], ['company', 'text', 1], ['address', 'area', 1], ['phone', 'text'], ['email', 'text'], ['sort', 'num'], ['published', 'bool']] },
-  home: { label: 'Home page', kind: 'setting', key: 'home', f: [] },
   announcement: { label: 'Announcement bar', kind: 'setting', key: 'announcement', f: [['enabled', 'bool'], ['text', 'text', 1], ['link', 'text']] },
   fee: { label: 'Registration fee', kind: 'setting', key: 'registration_fee', f: [
     ['label', 'text'], ['amount', 'num'], ['currencySymbol', 'text'], ['unpaidText', 'text'], ['placementText', 'area'],
@@ -81,20 +78,175 @@ function loginView(msg) {
     start();
   };
 }
+const NAV = [
+  ['Pages', [['page:home', 'Homepage'], ['page:how-it-works', 'How It Works']]],
+  ['Content', [['internships', 'Internships'], ['closed_fields', 'Closed fields'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['faqs', 'FAQs']]],
+  ['Site', [['announcement', 'Announcement bar'], ['fee', 'Registration fee'], ['destinations', 'Destinations'], ['cities', 'Cities']]]
+];
+let unsaved = false;
 async function start() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return loginView();
   const { data: st } = await sb.from('staff').select('user_id').eq('user_id', session.user.id).maybeSingle();
   if (!st) { await sb.auth.signOut(); return loginView('This account is not on the staff list.'); }
-  app.innerHTML = `<header><b>InternAbroad CMS</b><span>${esc(session.user.email)}</span><button id="out">Sign out</button></header><nav id="nav"></nav><main id="main"></main>`;
+  app.innerHTML = `<header class="top"><div><b>InternAbroad CMS</b><small>Content management portal</small></div><span>${esc(session.user.email)}</span><button id="out">Sign out</button></header>
+    <div id="stats"></div><nav id="nav"></nav><div id="body"></div>`;
   $('#out').onclick = async () => { await sb.auth.signOut(); loginView(); };
-  $('#nav').innerHTML = Object.entries(S).map(([k, s]) => `<button data-k="${k}">${s.label}</button>`).join('');
-  $('#nav').onclick = e => { if (e.target.dataset.k) openSection(e.target.dataset.k); };
-  openSection('applications');
+  $('#nav').innerHTML = [['dashboard', 'Dashboard'], ['applications', 'Applications'], ['website', 'Website']].map(([k, l]) => `<button data-t="${k}">${l}</button>`).join('');
+  $('#nav').onclick = e => { if (e.target.dataset.t && leave()) showTab(e.target.dataset.t); };
+  window.onbeforeunload = () => unsaved || null;
+  renderStats();
+  showTab('dashboard');
 }
-function openSection(k) {
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
-  (k === 'applications' ? apps : S[k].kind === 'setting' ? setting : list)(k);
+const leave = () => !unsaved || confirm('You have unsaved changes in the editor. Leave without saving?') && !(unsaved = false);
+async function renderStats() {
+  const n = async (t, q) => { let r = sb.from(t).select('*', { count: 'exact', head: true }); if (q) r = q(r); const { count } = await r; return count ?? '-'; };
+  const v = await Promise.all([n('applications'), n('applications', r => r.eq('status', 'new')), n('internships', r => r.eq('published', true)), n('closed_fields', r => r.eq('closed', true)), n('testimonials', r => r.eq('published', true))]);
+  const box = $('#stats'); if (!box) return;
+  box.innerHTML = [['Total applications', v[0]], ['New applications', v[1], 1], ['Live internships', v[2]], ['Closed fields', v[3]], ['Live testimonials', v[4]]]
+    .map(([l, x, hot]) => `<div class="stat"><small>${l}</small><b${hot ? ' class="hot"' : ''}>${x}</b></div>`).join('');
+}
+function showTab(t, item) {
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  const body = $('#body');
+  if (t === 'website') {
+    body.innerHTML = `<div class="split"><aside id="side">${NAV.map(([g, items]) => `<h4>${g}</h4>${items.map(([k, l]) => `<button data-i="${k}">${l}</button>`).join('')}`).join('')}</aside><main id="main"></main></div>`;
+    $('#side').onclick = e => { if (e.target.dataset.i && leave()) openItem(e.target.dataset.i); };
+    openItem(item || 'page:home');
+  } else {
+    body.innerHTML = '<main id="main"></main>';
+    t === 'applications' ? apps() : dashboard();
+  }
+}
+function openItem(k) {
+  document.querySelectorAll('#side button').forEach(b => b.classList.toggle('on', b.dataset.i === k));
+  if (k.startsWith('page:')) return pageEditor(k.slice(5));
+  (S[k].kind === 'setting' ? setting : list)(k);
+}
+async function dashboard() {
+  renderStats();
+  const { data } = await sb.from('applications').select('*').order('created_at', { ascending: false }).limit(5);
+  $('#main').innerHTML = `<div class="card"><div class="bar"><h2>Quick actions</h2></div><div class="bar">
+      <button class="p" id="q1">Edit homepage</button><button id="q2">Add internship</button><button id="q3">Close a field</button><button id="q4">View all applications</button></div></div>
+    <div class="card"><div class="bar"><h2>Latest applications</h2></div><table><thead><tr><th>Date</th><th>Name</th><th class="hide-s">Country / city</th><th>Status</th></tr></thead><tbody>${(data || []).map(r => `<tr><td>${esc((r.created_at || '').slice(0, 10))}</td><td>${esc(r.full_name)}</td><td class="hide-s">${esc(r.preferred_country)} / ${esc(r.preferred_city)}</td><td><span class="tag">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="4" class="muted">No applications yet.</td></tr>'}</tbody></table></div>`;
+  const go = (item, then) => () => { showTab('website', item); if (then) setTimeout(then, 400); };
+  $('#q1').onclick = go('page:home');
+  $('#q2').onclick = go('internships', () => $('#new') && $('#new').click());
+  $('#q3').onclick = go('closed_fields', () => $('#new') && $('#new').click());
+  $('#q4').onclick = () => showTab('applications');
+}
+
+/* ---------- page editors: sections, draft, preview, publish, version history ---------- */
+async function ensurePageCms() {
+  if (window.PAGE_CMS) return;
+  await new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src: '../home-cms.js', onload: ok, onerror: fail })));
+}
+async function pageEditor(id) {
+  const main = $('#main');
+  try { await ensurePageCms(); } catch (e) { return toast('home-cms.js was not found in the website folder.', 1); }
+  const P = window.PAGE_CMS[id];
+  const [live, draft, vers] = await Promise.all([
+    sb.from('site_settings').select('value').eq('key', P.key).maybeSingle(),
+    sb.from('site_drafts').select('value,updated_at').eq('key', P.key).maybeSingle(),
+    sb.from('content_versions').select('*').eq('key', P.key).order('created_at', { ascending: false }).limit(30)]);
+  if (draft.error || vers.error) return main.innerHTML = '<div class="card"><h2>One-time setup needed</h2><p>Run <b>page-editor.sql</b> in Supabase, then reload this page.</p></div>';
+  const liveV = (live.data && live.data.value) || {};
+  let hidden = {}, versions = vers.data || [];
+  const groups = [];
+  P.fields.forEach(f => { if (f[0] === '@group') groups.push({ title: f[1], box: f[2], items: [] }); else (groups[groups.length - 1] || groups[groups.push({ title: 'Content', items: [] }) - 1]).items.push([f[0], f[1] === 'spans' ? 'lines' : f[1]]); });
+  const flat = groups.flatMap(g => g.items);
+  const current = () => ({ ...collect(flat), __hidden: hidden });
+  const norm = v => {
+    const o = {};
+    Object.entries(v || {}).forEach(([k, x]) => {
+      if (k === '__hidden') { const h = Object.keys(x || {}).filter(t => x[t]).sort(); if (h.length) o[k] = h; }
+      else if (!(x == null || x === '' || x === false || (Array.isArray(x) && !x.length))) o[k] = x;
+    });
+    return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+  };
+  const same = (x, y) => norm(x) === norm(y);
+
+  main.innerHTML = `<div class="edhead"><div><h1>${esc(P.title)} Editor</h1><span class="badge" id="bd"></span><small id="sv"></small></div>
+      <div class="acts"><button id="pv">Preview</button><button id="sd">Save Draft</button><button class="g" id="pb">Publish Live</button></div></div>
+    <div class="edtabs"><button data-v="s" class="on">Sections</button><button data-v="h" id="htab">Version History</button><span class="sp"></span><button id="ex">Expand all</button><button id="co">Collapse all</button></div>
+    <div id="vs"><input id="gs" placeholder="Search sections..." class="gsearch"><form id="gf"></form></div><div id="vh" hidden></div>`;
+
+  function renderSections(val) {
+    hidden = { ...(val.__hidden || {}) };
+    $('#gf').innerHTML = groups.map((g, i) => `<section class="grp" data-g="${i}"><div class="gh"><b>${esc(g.title)}</b><span class="sp"></span>${g.box ? `<button type="button" class="eye${hidden[g.title] ? ' off' : ''}" data-eye="${i}">${hidden[g.title] ? 'Hidden on website' : 'Visible on website'}</button>` : ''}<button type="button" data-tg="${i}">Open</button></div>
+      <div class="gb" hidden>${g.items.map(f => field(f, val[f[0]])).join('')}</div></section>`).join('');
+    wireUploads();
+    hints();
+    status();
+  }
+  async function hints() {
+    try {
+      const doc = new DOMParser().parseFromString(await (await fetch('../' + P.file)).text(), 'text/html');
+      P.fields.forEach(([key, type, selector]) => {
+        const el = key !== '@group' && selector && doc.querySelector(selector), box = $('#f_' + key);
+        if (!el || !box) return;
+        const now = type === 'link' ? el.getAttribute('href') : type === 'poster' ? el.getAttribute('poster') : type === 'image' ? el.getAttribute('src')
+          : type === 'video' ? (el.querySelector('source') || {}).getAttribute && el.querySelector('source').getAttribute('src')
+          : type === 'after' ? (el.nextSibling || {}).textContent : type === 'spans' ? [...el.children].map(c => c.textContent).join('\n') : el.textContent;
+        box.placeholder = (now || '').trim();
+      });
+    } catch (e) { /* hints are optional */ }
+  }
+  function status() {
+    const dirty = !same(current(), liveV);
+    $('#bd').textContent = dirty ? 'UNPUBLISHED CHANGES' : 'PUBLISHED';
+    $('#bd').className = 'badge' + (dirty ? ' warn' : '');
+  }
+  function history() {
+    $('#htab').textContent = `Version History (${versions.length})`;
+    $('#vh').innerHTML = `<div class="card"><h2>Version history</h2>${versions.length ? `<table><thead><tr><th>Published</th><th>Note</th><th></th></tr></thead><tbody>${versions.map((v, i) => `<tr><td>${esc(new Date(v.created_at).toLocaleString())}</td><td>${esc(v.note || '')}</td><td><button data-r="${i}">Restore into editor</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted">Nothing published yet. Each time you click Publish Live, a version is saved here so you can go back.</p>'}</div>`;
+  }
+  const saveDraft = async () => {
+    const { error } = await sb.from('site_drafts').upsert({ key: P.key, value: current(), updated_at: new Date().toISOString() });
+    if (error) { toast(error.message, 1); return false; }
+    unsaved = false; $('#sv').textContent = 'Draft saved just now'; return true;
+  };
+  renderSections((draft.data && draft.data.value) || liveV);
+  history();
+
+  const gf = $('#gf');
+  gf.oninput = gf.onchange = () => { unsaved = true; $('#sv').textContent = 'Unsaved changes'; status(); };
+  gf.onsubmit = e => e.preventDefault();
+  gf.onclick = e => {
+    const t = e.target, sec = t.closest('.grp');
+    if (t.dataset.tg !== undefined) { const b = sec.querySelector('.gb'); b.hidden = !b.hidden; t.textContent = b.hidden ? 'Open' : 'Close'; }
+    if (t.dataset.eye !== undefined) { const g = groups[t.dataset.eye]; hidden[g.title] = !hidden[g.title]; t.classList.toggle('off', !!hidden[g.title]); t.textContent = hidden[g.title] ? 'Hidden on website' : 'Visible on website'; unsaved = true; status(); }
+  };
+  $('#gs').oninput = e => { const q = e.target.value.trim().toLowerCase(); gf.querySelectorAll('.grp').forEach(sec => { sec.hidden = !!q && !sec.textContent.toLowerCase().includes(q); }); };
+  $('#ex').onclick = () => gf.querySelectorAll('.gb').forEach(b => { b.hidden = false; });
+  $('#co').onclick = () => gf.querySelectorAll('.gb').forEach(b => { b.hidden = true; });
+  main.querySelector('.edtabs').onclick = e => { const v = e.target.dataset.v; if (!v) return; main.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $('#vs').hidden = v !== 's'; $('#vh').hidden = v !== 'h'; };
+  $('#sd').onclick = async () => { if (await saveDraft()) toast('Draft saved'); };
+  $('#pb').onclick = async () => {
+    if (!confirm('Publish these changes to the live website?')) return;
+    const value = current();
+    if (!(await saveDraft())) return;
+    const e1 = (await sb.from('site_settings').upsert({ key: P.key, value, updated_at: new Date().toISOString() })).error;
+    if (e1) return toast(e1.message, 1);
+    const ins = await sb.from('content_versions').insert({ key: P.key, value, note: 'Published' }).select().single();
+    if (ins.data) { versions.unshift(ins.data); history(); }
+    Object.keys(liveV).forEach(k => delete liveV[k]); Object.assign(liveV, JSON.parse(JSON.stringify(value)));
+    status(); toast('Published. Visitors will see it within about a minute.');
+  };
+  $('#vh').onclick = e => {
+    if (e.target.dataset.r === undefined) return;
+    renderSections(versions[e.target.dataset.r].value || {}); unsaved = true; $('#sv').textContent = 'Version restored. Save Draft or Publish Live to keep it.';
+    main.querySelector('[data-v="s"]').click();
+  };
+  $('#pv').onclick = () => {
+    const m = document.createElement('div');
+    m.className = 'modal';
+    m.innerHTML = `<div class="mb"><b>Preview of unpublished changes (nothing here is live)</b><button id="px">Close</button></div><iframe src="../${P.file}?ia-preview=1"></iframe>`;
+    document.body.append(m);
+    const f = m.querySelector('iframe');
+    f.onload = () => f.contentWindow.postMessage({ type: 'ia-preview', key: P.key, value: current() }, location.origin);
+    $('#px').onclick = () => m.remove();
+  };
 }
 
 /* ---------- content tables ---------- */
@@ -135,27 +287,6 @@ function edit(k, row) {
     toast('Deleted'); list(k);
   };
 }
-/* The Home page form is built from the list in ../home-cms.js; grey text shows what the page says now */
-async function loadHome(s) {
-  if (!window.HOME_FIELDS) {
-    await new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src: '../home-cms.js', onload: ok, onerror: fail })));
-  }
-  s.f = window.HOME_FIELDS.map(([key, type]) => type ? [key, type === 'spans' ? 'lines' : type] : [key, 'head']);
-}
-async function showCurrent() {
-  try {
-    const page = new DOMParser().parseFromString(await (await fetch('../index.html')).text(), 'text/html');
-    window.HOME_FIELDS.forEach(([key, type, selector]) => {
-      const el = selector && page.querySelector(selector), box = $('#f_' + key);
-      if (!el || !box) return;
-      const now = type === 'link' ? el.getAttribute('href') : type === 'poster' ? el.getAttribute('poster')
-        : type === 'image' ? el.getAttribute('src') : type === 'video' ? el.querySelector('source')?.getAttribute('src')
-        : type === 'after' ? el.nextSibling?.textContent : type === 'email' || type === 'phone' ? el.getAttribute('href').replace(/^\w+:/, '')
-        : type === 'spans' ? [...el.children].map(c => c.textContent).join('\n') : el.textContent;
-      box.placeholder = (now || '').trim();
-    });
-  } catch (e) { /* the hints are optional */ }
-}
 function wireUploads() {
   document.querySelectorAll('input[type=file][data-for]').forEach(input => input.onchange = async () => {
     const file = input.files[0];
@@ -170,23 +301,33 @@ function wireUploads() {
 }
 async function setting(k) {
   const s = S[k];
-  if (k === 'home') {
-    try { await loadHome(s); } catch (e) { return toast('home-cms.js was not found in the website folder.', 1); }
-  }
   const { data } = await sb.from('site_settings').select('value').eq('key', s.key).maybeSingle();
   const v = (data && data.value) || {};
   $('#main').innerHTML = `<form class="card" id="sf"><div class="bar"><h2>${s.label}</h2></div>${s.f.map(f => field(f, v[f[0]])).join('')}<div class="bar"><button class="p">Save</button></div></form>`;
   wireUploads();
-  if (k === 'home') showCurrent();
   $('#sf').onsubmit = async e => {
     e.preventDefault();
     const { error } = await sb.from('site_settings').upsert({ key: s.key, value: collect(s.f), updated_at: new Date().toISOString() });
     toast(error ? error.message : 'Saved', !!error);
   };
 }
+/* Loads the website's own data scripts (listed in programs.html) so the built-in internships can be copied */
+async function loadSiteData() {
+  if (Array.isArray(window.InternAbroadInternships)) return;
+  const html = new DOMParser().parseFromString(await (await fetch('../programs.html')).text(), 'text/html');
+  const skip = /(^|\/)(script|city-page|cms-data|home-cms|supabase-config|admin)\.js|supabase|hero|^https?:/i;
+  const already = [...document.scripts].map(x => x.getAttribute('src'));
+  for (const tag of html.querySelectorAll('script[src]')) {
+    const src = tag.getAttribute('src');
+    if (skip.test(src) || already.includes('../' + src)) continue;
+    await new Promise(done => document.head.append(Object.assign(document.createElement('script'), { src: '../' + src, onload: done, onerror: done })));
+    if (Array.isArray(window.InternAbroadInternships)) return;
+  }
+}
 async function importInternships() {
+  try { await loadSiteData(); } catch (e) { /* reported below */ }
   const all = window.InternAbroadInternships;
-  if (!Array.isArray(all)) return toast('The website internship list is not loaded in admin/index.html yet. See the instructions.', 1);
+  if (!Array.isArray(all)) return toast('Could not find the website internship list. Please send me the file that contains "Digital Marketing Intern".', 1);
   if (!confirm(`Copy ${all.length} internships from the website files into the CMS? Ones already in the CMS are skipped.`)) return;
   const { data: have, error: e1 } = await sb.from('internships').select('title,city,department');
   if (e1) return toast(e1.message, 1);

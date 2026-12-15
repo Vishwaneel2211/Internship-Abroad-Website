@@ -1,10 +1,10 @@
 /* Home page content from the CMS. Load LAST in index.html. A blank CMS box keeps what is written in the page.
-   The same list builds the "Home page" form in the admin, so to add a new item add one line here.
-   Entry: [key, type, selector]. A single item in brackets is a group heading. */
+   The same lists build the page editors in the admin. Entry: [key, type, selector]; G(title, container) starts a section that can be hidden. */
 (() => {
   'use strict';
-  const F = [
-    ['Top banner'],
+  const G = (title, box) => ['@group', title, box || null];
+  const HOME = [
+    G('Top banner'),
     ['hero_eyebrow', 'text', '.hero .eyebrow'],
     ['hero_line_1', 'text', '.hero .pyramid > span:nth-child(1)'],
     ['hero_highlight', 'text', '.hero .hero-highlight'],
@@ -16,18 +16,18 @@
     ['button_2_text', 'text', '.hero .btns a:nth-child(2)'],
     ['button_2_link', 'link', '.hero .btns a:nth-child(2)'],
     ['banner_image', 'image', '.hero picture.bg img'],
-    ['Video'],
+    G('Video', '.hero-media-wrap'),
     ['video', 'video', '#introVideo'],
     ['video_cover_image', 'poster', '#introVideo'],
     ['video_caption', 'text', '.hero-video-caption'],
-    ['Highlights strip'],
+    G('Highlights strip', '.hero-bar'),
     ['strip_1_small_text', 'text', '.hero-bar-list li:nth-child(1) small'],
     ['strip_2_small_text', 'text', '.hero-bar-list li:nth-child(2) small'],
     ['strip_3_title', 'text', '.hero-bar-list li:nth-child(3) strong'],
     ['strip_3_small_text', 'text', '.hero-bar-list li:nth-child(3) small'],
     ['strip_4_title', 'text', '.hero-bar-list li:nth-child(4) strong'],
     ['strip_4_small_text', 'text', '.hero-bar-list li:nth-child(4) small'],
-    ['About us'],
+    G('About us', '#about'),
     ['about_image', 'image', '.about-image img'],
     ['about_eyebrow', 'text', '#about .eyebrow'],
     ['about_heading', 'text', '#about h2'],
@@ -35,15 +35,15 @@
     ['about_paragraph_1', 'area', '#about .about-intro + p'],
     ['about_paragraph_2', 'area', '#about .about-intro + p + p'],
     ['about_link_text', 'first', '.about-learn-more'],
-    ['Internship fields section'],
+    G('Internship fields', '#domains'),
     ['fields_eyebrow', 'text', '#domains .eyebrow'],
     ['fields_heading', 'text', '#domains h2'],
     ['fields_intro', 'area', '#domains .lead'],
-    ['Regions section'],
+    G('Regions', '#destination-explorer'),
     ['regions_eyebrow', 'text', '#destination-explorer .eyebrow'],
     ['regions_heading', 'text', '#destination-explorer h2'],
     ['regions_intro', 'area', '#destination-explorer .lead'],
-    ['Why choose us'],
+    G('Why choose us', '#why'),
     ['why_eyebrow', 'text', '#why .eyebrow'],
     ['why_heading', 'text', '#why h2'],
     ['card_1_title', 'text', '#why .card:nth-child(1) h3'],
@@ -52,18 +52,58 @@
     ['card_2_text', 'area', '#why .card:nth-child(2) p'],
     ['card_3_title', 'text', '#why .card:nth-child(3) h3'],
     ['card_3_text', 'area', '#why .card:nth-child(3) p'],
-    ['Testimonials heading (add the testimonials themselves under Testimonials)'],
+    G('Testimonials heading (testimonials themselves are under Testimonials)', '#testimonials'),
     ['testimonials_eyebrow', 'text', '.testimonial-label'],
     ['testimonials_heading', 'text', '#testimonials-title span'],
-    ['Contact and footer (add emails and numbers under Contacts)'],
+    G('Contact and footer (emails and numbers are under Contacts)', '#contact'),
     ['contact_eyebrow', 'text', '#contact .eyebrow'],
     ['contact_heading', 'text', '#contact h2'],
     ['contact_intro', 'area', '#contact .lead'],
     ['footer_text', 'area', '.footer .grid > div:first-child p']
   ];
-  window.HOME_FIELDS = F;
-  if (!document.body.classList.contains('home-page') || !window.CMS) return;
-
+  const HOW = [
+    G('Page header'),
+    ['hero_eyebrow', 'text', '.how-page-hero .eyebrow'],
+    ['hero_heading', 'text', '.how-page-hero h1'],
+    ['hero_intro', 'area', '.how-page-hero h1 + p'],
+    G('Journey heading', '.timeline-heading'),
+    ['journey_eyebrow', 'text', '.timeline-heading .eyebrow'],
+    ['journey_heading', 'text', '.timeline-heading h2'],
+    ['journey_intro', 'area', '.timeline-heading p:not(.eyebrow)'],
+    G('Step 1', '.process-list .timeline-step:nth-of-type(1)'),
+    ['step_1_title', 'text', '.process-list .timeline-step:nth-of-type(1) h3'],
+    ['step_1_text', 'area', '.process-list .timeline-step:nth-of-type(1) .step-description'],
+    G('Step 2', '.process-list .timeline-step:nth-of-type(2)'),
+    ['step_2_title', 'text', '.process-list .timeline-step:nth-of-type(2) h3'],
+    ['step_2_text', 'area', '.process-list .timeline-step:nth-of-type(2) .step-description'],
+    G('Step 3', '.process-list .timeline-step:nth-of-type(3)'),
+    ['step_3_title', 'text', '.process-list .timeline-step:nth-of-type(3) h3'],
+    ['step_3_text', 'area', '.process-list .timeline-step:nth-of-type(3) .step-description'],
+    G('Step 4', '.process-list .timeline-step:nth-of-type(4)'),
+    ['step_4_title', 'text', '.process-list .timeline-step:nth-of-type(4) h3'],
+    ['step_4_text', 'area', '.process-list .timeline-step:nth-of-type(4) .step-description'],
+    G('Step 5', '.process-list .timeline-step:nth-of-type(5)'),
+    ['step_5_title', 'text', '.process-list .timeline-step:nth-of-type(5) h3'],
+    ['step_5_text', 'area', '.process-list .timeline-step:nth-of-type(5) .step-description'],
+    G('Step 6', '.process-list .timeline-step:nth-of-type(6)'),
+    ['step_6_title', 'text', '.process-list .timeline-step:nth-of-type(6) h3'],
+    ['step_6_text', 'area', '.process-list .timeline-step:nth-of-type(6) .step-description'],
+    G('Step 7', '.process-list .timeline-step:nth-of-type(7)'),
+    ['step_7_title', 'text', '.process-list .timeline-step:nth-of-type(7) h3'],
+    ['step_7_text', 'area', '.process-list .timeline-step:nth-of-type(7) .step-description'],
+    G('Closing message', '.how-closing-message'),
+    ['closing_message', 'text', '.how-closing-message strong'],
+    G('Call to action', '.how-cta'),
+    ['cta_heading', 'text', '.how-cta h2'],
+    ['cta_button_text', 'text', '.how-cta .btn'],
+    ['cta_button_link', 'link', '.how-cta .btn']
+  ];
+  const PAGES = {
+    home: { title: 'Homepage', file: 'index.html', key: 'home', body: 'home-page', fields: HOME },
+    'how-it-works': { title: 'How It Works', file: 'how-it-works.html', key: 'page_how_it_works', body: 'how-works-page', fields: HOW }
+  };
+  window.PAGE_CMS = PAGES;
+  window.HOME_FIELDS = HOME;
   const safe = url => !/^\s*(javascript|data|vbscript):/i.test(url);
   const make = (tag, cls, text) => {
     const e = document.createElement(tag);
@@ -111,20 +151,39 @@
   function contacts(rows) {
     const list = document.querySelector('.home-contact-items');
     if (!list || !rows) return;
-    list.replaceChildren(...rows.filter(r => {
-      const type = String(r && r.type || '').trim().toLowerCase();
-      return CONTACT[type] && String(r.value || '').trim();
-    }).map(r => {
+    list.style.flexWrap = 'wrap';
+    const shown = rows
+      .filter(r => r && CONTACT[String(r.type || '').trim().toLowerCase()] && r.value); // keeps the order set by Sort in the CMS
+    if (!shown.length) return;
+    list.replaceChildren(...shown.map(r => {
       const type = String(r.type).trim().toLowerCase();
-      const value = String(r.value).trim();
-      const [icon, link] = CONTACT[type], a = make('a'), i = make('i', icon), href = link(value);
+      const [icon, link] = CONTACT[type], a = make('a'), i = make('i', icon), href = link(r.value.trim());
       if (safe(href)) a.href = href;
       if (/^https?:/i.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
       i.setAttribute('aria-hidden', 'true');
       const isProfile = /^(instagram|linkedin|facebook|website)$/.test(type);
-      a.append(i, make('span', '', isProfile ? type[0].toUpperCase() + type.slice(1) : value));
+      a.append(i, make('span', '', isProfile ? type[0].toUpperCase() + type.slice(1) : r.value));
       return a;
-    })); // CMS rows are already ordered by their Sort field
+    }));
+  }
+
+
+  const page = Object.values(PAGES).find(p => document.body.classList.contains(p.body));
+  if (!page || !window.CMS) return;
+
+  function applyAll(values) {
+    const hidden = values.__hidden || {};
+    page.fields.forEach(f => {
+      if (f[0] === '@group') {
+        const box = f[2] && document.querySelector(f[2]);
+        if (box) box.style.display = hidden[f[1]] ? 'none' : '';
+        return;
+      }
+      const [key, type, selector] = f, el = selector && document.querySelector(selector), v = values[key];
+      if (!el || !v || !v.length) return;
+      if (key === 'contact_intro') { el.replaceChildren(make('strong', '', String(v).trim())); return; }
+      apply(type, el, v);
+    });
   }
 
   const pageReady = new Promise(resolve => {
@@ -133,20 +192,15 @@
     else later();
   });
 
-  Promise.all([window.CMS.ready, pageReady]).then(([data]) => {
-    const home = (data.settings && data.settings.home) || {};
-    F.forEach(([key, type, selector]) => {
-      const el = selector && document.querySelector(selector);
-      if (el && home[key] && home[key].length) {
-        if (key === 'contact_intro') {
-          const text = String(home[key]).trim();
-          el.replaceChildren();
-          el.appendChild(make('strong', '', text));
-        } else {
-          apply(type, el, home[key]);
-        }
-      }
+  // Preview inside the admin: shows the unpublished draft sent by the editor, never the live settings
+  const preview = /[?&]ia-preview=1/.test(location.search);
+  if (preview) {
+    window.addEventListener('message', e => {
+      if (e.origin === location.origin && e.data && e.data.type === 'ia-preview') applyAll(e.data.value || {});
     });
-    contacts(data.contacts);
+  }
+  Promise.all([window.CMS.ready, pageReady]).then(([data]) => {
+    if (!preview) applyAll((data.settings && data.settings[page.key]) || {});
+    if (page.key === 'home') contacts(data.contacts);
   });
 })();
