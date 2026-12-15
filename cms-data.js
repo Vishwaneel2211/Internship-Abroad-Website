@@ -58,4 +58,41 @@
     if (a.text && link.firstChild) link.firstChild.textContent = a.text + ' ';
     if (a.link) link.setAttribute('href', a.link);
   });
+
+  // Offices: shown in the footer of every page
+  const mk = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const flag = code => /^[A-Za-z]{2}$/.test(code || '') ? [...code.toUpperCase()].map(ch => String.fromCodePoint(0x1F1E6 + ch.charCodeAt(0) - 65)).join('') : '';
+  const ok = u => /^(https?:|mailto:|tel:)/i.test(u || '');
+  Promise.all([ready, pageReady]).then(([d]) => {
+    const rows = d.offices, foot = document.querySelector('footer .container.grid, footer .container');
+    if (!foot) return;
+    const old = document.querySelector('.footer-offices'); if (old) old.remove();
+    if (!rows || !rows.length) return;
+    const wrap = mk('div', 'footer-offices');
+    wrap.style.cssText = 'grid-column:1/-1;width:100%;margin-top:28px;padding-top:24px;border-top:1px solid rgba(255,255,255,.15)';
+    const h4 = mk('h4', '', 'Our Offices'); h4.style.margin = '0 0 14px';
+    const grid = mk('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px';
+    rows.forEach(r => {
+      const card = mk('div'); card.style.cssText = 'line-height:1.6;font-size:14px;overflow-wrap:anywhere';
+      const place = mk('strong', '', ((flag(r.country_code) + ' ' + (r.label || '')).trim()).toUpperCase());
+      place.style.cssText = 'display:block;letter-spacing:.06em';
+      card.append(place);
+      if (r.company_name) { const n = mk('div', '', r.company_name); n.style.fontWeight = '600'; card.append(n); }
+      const line = (name, value, href) => {
+        const p = mk('div'); p.append(mk('strong', '', name + ': '));
+        if (href && ok(href)) { const a = mk('a', '', value); a.href = href; p.append(a); } else p.append(document.createTextNode(value));
+        card.append(p);
+      };
+      if (r.address) {
+        line('Address', r.address);
+        const m = mk('a', '', 'View on map');
+        m.href = ok(r.map_link) ? r.map_link : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.address);
+        m.target = '_blank'; m.rel = 'noopener'; card.append(m);
+      }
+      if (r.phone) line('Phone', r.phone, 'tel:' + r.phone.replace(/[^+\d]/g, ''));
+      if (r.email) line('Email', r.email, 'mailto:' + r.email.trim());
+      grid.append(card);
+    });
+    wrap.append(h4, grid); foot.append(wrap);
+  });
 })();

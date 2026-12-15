@@ -186,45 +186,6 @@
     });
   }
 
-  function offices(rows) {
-    const box = document.querySelector('#contact .container');
-    if (!box) return;
-    const old = box.querySelector('.home-offices'); if (old) old.remove();
-    if (!rows || !rows.length) return;
-    const flag = code => /^[A-Za-z]{2}$/.test(code || '') ? [...code.toUpperCase()].map(ch => String.fromCodePoint(0x1F1E6 + ch.charCodeAt(0) - 65)).join('') : '';
-    const wrap = make('div', 'home-offices'), grid = make('div');
-    wrap.style.cssText = 'margin-top:40px;text-align:left';
-    const title = make('h3', '', 'Our Offices');
-    title.style.cssText = 'text-align:center;margin:0 0 20px;color:#fff';
-    grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px';
-    rows.forEach(r => {
-      const card = make('article');
-      card.style.cssText = 'background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:22px;color:#fff;line-height:1.6';
-      const place = make('p', '', (flag(r.country_code) + ' ' + (r.label || '')).trim());
-      place.style.cssText = 'margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.85';
-      card.append(place);
-      if (r.company_name) { const n = make('p', '', r.company_name); n.style.cssText = 'margin:0 0 8px;font-weight:700;font-size:18px'; card.append(n); }
-      const line = (name, value, href) => {
-        const p = make('p'); p.style.margin = '4px 0';
-        p.append(make('strong', '', name + ': '));
-        if (href && safe(href)) { const a = make('a', '', value); a.href = href; a.style.color = 'inherit'; p.append(a); } else p.append(document.createTextNode(value));
-        card.append(p);
-      };
-      if (r.address) {
-        line('Address', r.address);
-        const map = make('a', '', 'View on map');
-        map.href = r.map_link && safe(r.map_link) ? r.map_link : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.address);
-        map.target = '_blank'; map.rel = 'noopener'; map.style.cssText = 'color:#FDBA74;font-weight:700;text-decoration:underline';
-        card.append(map);
-      }
-      if (r.phone) line('Phone', r.phone, 'tel:' + r.phone.replace(/[^+\d]/g, ''));
-      if (r.email) line('Email', r.email, 'mailto:' + r.email.trim());
-      grid.append(card);
-    });
-    wrap.append(title, grid);
-    box.append(wrap);
-  }
-
   const pageReady = new Promise(resolve => {
     const later = () => setTimeout(resolve, 0);
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', later);
@@ -240,6 +201,6 @@
   }
   Promise.all([window.CMS.ready, pageReady]).then(([data]) => {
     if (!preview) applyAll((data.settings && data.settings[page.key]) || {});
-    if (page.key === 'home') { contacts(data.contacts); offices(data.offices); }
+    if (page.key === 'home') contacts(data.contacts);
   });
 })();
