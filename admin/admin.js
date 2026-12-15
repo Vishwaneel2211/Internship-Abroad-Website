@@ -19,6 +19,9 @@ const S = {
     ['responsibilities', 'lines'], ['keywords', 'list'], ['vacancies', 'num'], ['vacancies_updated', 'date'], ['apply_link', 'text'], ['demo', 'bool'], ['published', 'bool']] },
   closed_fields: { label: 'Closed fields', table: 'closed_fields', pk: 'id', order: 'department', asc: 1, cols: ['department', 'message', 'closed'], f: [
     ['department', 'select', 1, DEPTS], ['message', 'area'], ['closed', 'bool']] },
+  offices: { label: 'Offices', table: 'offices', pk: 'id', order: 'sort', asc: 1, cols: ['label', 'company_name', 'phone', 'sort', 'published'], f: [
+    ['label', 'text', 1, null, 'Place (for example: Mumbai, India)'], ['country_code', 'text', 0, null, 'Flag country code (2 letters, for example IN, DE, AE)'], ['company_name', 'text'],
+    ['address', 'area'], ['map_link', 'text', 0, null, 'Map link (optional; made from the address if empty)'], ['phone', 'text'], ['email', 'text'], ['sort', 'num'], ['published', 'bool']] },
   faqs: { label: 'FAQs', table: 'faqs', pk: 'id', order: 'sort', asc: 1, cols: ['category', 'question', 'sort', 'published'], f: [
     ['category', 'text', 1], ['question', 'text', 1], ['answer', 'area', 1], ['sort', 'num'], ['published', 'bool']] },
   testimonials: { label: 'Testimonials', table: 'testimonials', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'destination', 'published'], f: [
@@ -84,7 +87,7 @@ const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-w
   'destination-kuwait.html', 'destination-saudi-arabia.html', 'destination-malaysia.html', 'destination-singapore.html', 'destination-turkey.html', 'destination-canada.html', 'destination-usa.html'];
 const NAV = [
   ['Pages', [['page:home', 'Homepage'], ['page:how-it-works', 'How It Works']]],
-  ['Content', [['internships', 'Internships'], ['closed_fields', 'Closed fields'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['faqs', 'FAQs']]],
+  ['Content', [['internships', 'Internships'], ['closed_fields', 'Closed fields'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['offices', 'Offices'], ['faqs', 'FAQs']]],
   ['All pages (every text, link and image)', ALL_PAGES.map(f => ['auto:' + f, f.replace('.html', '')])],
   ['Site', [['announcement', 'Announcement bar'], ['fee', 'Registration fee'], ['destinations', 'Destinations'], ['cities', 'Cities']]]
 ];
