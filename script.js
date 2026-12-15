@@ -1224,7 +1224,36 @@
   const testimonialViewport = document.getElementById('testimonial-viewport');
   const testimonialPrevious = document.getElementById('testimonial-previous');
   const testimonialNext = document.getElementById('testimonial-next');
-  const startTestimonials = reviews => {
+  if (testimonialTrack && testimonialCarousel && testimonialViewport && testimonialPrevious && testimonialNext) {
+    const reviews = [
+      {
+        name: 'Sample Candidate 1',
+        title: 'Internship Participant',
+        company: 'Destination to be added',
+        rating: 5,
+        text: 'The InternAbroad team helped me explore international internship opportunities and understand the steps toward gaining practical experience abroad.',
+        avatar: 'C1',
+        video: 'assets/videos/intro.mp4'
+      },
+      {
+        name: 'Sample Candidate 2',
+        title: 'Internship Participant',
+        company: 'Destination to be added',
+        rating: 5,
+        text: 'The guidance made it easier to learn about internship programs and destinations and prepare for the next step in my career.',
+        avatar: 'C2',
+        video: 'assets/videos/intro.mp4'
+      },
+      {
+        name: 'Sample Candidate 3',
+        title: 'Young Professional',
+        company: 'Destination to be added',
+        rating: 5,
+        text: 'An internship abroad can help build practical skills, experience a new culture, and grow a global professional network.',
+        avatar: 'C3',
+        video: 'assets/videos/intro.mp4'
+      }
+    ];
     const svgNamespace = 'http://www.w3.org/2000/svg';
     const starPath = 'M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.8 3.1 1.1-6.5L2.6 9l6.5-.9L12 2.2z';
     const quotePath = 'M10 11H5.5C5.5 8.5 7 7 9 6L8 3C4.8 4 2.5 6.8 2.5 11v9h9v-9zm11 0h-4.5c0-2.5 1.5-4 3.5-5l-1-3c-3.2 1-5.5 3.8-5.5 8v9h9v-9z';
@@ -1257,15 +1286,16 @@
       video.preload = 'none';
       video.playsInline = true;
       video.poster = 'assets/images/video-poster.jpg';
-      video.setAttribute('aria-label', `Video from ${review.name}`);
+      video.setAttribute('aria-label', 'Temporary placeholder using the InternAbroad introduction video');
       const videoSource = document.createElement('source');
-      videoSource.src = review.video || '';
-      videoSource.type = /\.webm($|\?)/i.test(review.video || '') ? 'video/webm' : 'video/mp4';
+      videoSource.src = review.video;
+      videoSource.type = 'video/mp4';
       video.appendChild(videoSource);
       videoFrame.appendChild(video);
       const videoNote = document.createElement('p');
       videoNote.className = 'testimonial-video-note';
-      
+      videoNote.textContent = 'Temporary intro video';
+
       const top = document.createElement('div');
       top.className = 'testimonial-card-top';
       const stars = document.createElement('div');
@@ -1299,20 +1329,10 @@
       name.textContent = review.name;
       const meta = document.createElement('span');
       meta.className = 'testimonial-author-meta';
-      meta.textContent = [review.title, review.company].filter(Boolean).join(' · ');
+      meta.textContent = `${review.title} · ${review.company}`;
       details.append(name, meta);
       author.append(avatar, details);
-      if (review.video) card.append(videoFrame, videoNote);
-      card.append(top);
-      if (review.headline) {
-        const headline = document.createElement('h3');
-        headline.className = 'testimonial-headline';
-        headline.textContent = review.headline;
-        headline.style.margin = '12px 0 0';
-        headline.style.fontSize = '1.1rem';
-        card.append(headline);
-      }
-      card.append(copy, divider, author);
+      card.append(videoFrame, videoNote, top, copy, divider, author);
       return card;
     };
 
@@ -1402,7 +1422,7 @@
           }
           updateTimer();
         };
-        videoNote.textContent = '';
+        videoNote.textContent = 'Temporary intro video';
         try {
           const playback = video.play();
           if (playback && typeof playback.then === 'function') {
@@ -1488,27 +1508,6 @@
 
     updateCarousel();
     updateTimer();
-  };
-  if (testimonialTrack && testimonialCarousel && testimonialViewport && testimonialPrevious && testimonialNext) {
-    const section = document.getElementById('testimonials');
-    section.hidden = true; // shown only when the CMS has published testimonials
-    (window.CMS ? window.CMS.ready : Promise.resolve({})).then(data => {
-      const reviews = (data.testimonials || []).map(row => ({
-        name: row.name || '',
-        title: row.role,
-        company: row.destination,
-        rating: Math.min(5, Math.max(0, Math.round(row.rating ?? 5))),
-        text: row.quote || '',
-        headline: row.headline,
-        avatar: (row.name || '').split(/\s+/).map(word => (word.match(/[\p{L}\p{N}]/u) || [''])[0]).join('').slice(0, 2).toUpperCase(),
-        video: row.video_url
-      }));
-      if (!reviews.length) return;
-      section.hidden = false;
-      const sampleNote = section.querySelector('.testimonial-sample-note');
-      if (sampleNote) sampleNote.hidden = true;
-      startTestimonials(reviews);
-    });
   }
 
   /* ---- Destination buttons pre-select the country in the form ---- */
