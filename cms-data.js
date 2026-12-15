@@ -13,10 +13,11 @@
     destinations: 'destination_content?published=eq.true',
     cities: 'cities?published=eq.true&order=sort.asc',
     contacts: 'contacts?published=eq.true&order=sort.asc,id.asc',
+    offices: 'offices?published=eq.true&order=sort.asc,id.asc',
     closedFields: 'closed_fields?closed=eq.true',
     settings: 'site_settings'
   };
-  const KEY = 'ia-cms-v5', TTL = 30 * 1000;
+  const KEY = 'ia-cms-v6', TTL = 30 * 1000;
   const load = async () => {
     try {
       Object.keys(sessionStorage).forEach(key => {
@@ -51,10 +52,74 @@
 
   Promise.all([ready, pageReady]).then(([d]) => {
     const a = d.settings && d.settings.announcement, bar = document.querySelector('.announcement');
-    if (!a || !bar) return;
-    if (a.enabled === false) { bar.style.display = 'none'; return; }
-    const link = bar.querySelector('a'); if (!link) return;
-    if (a.text && link.firstChild) link.firstChild.textContent = a.text + ' ';
-    if (a.link) link.setAttribute('href', a.link);
+    if (a && bar) {
+      if (a.enabled === false) bar.style.display = 'none';
+      else {
+        const link = bar.querySelector('a');
+        if (link) {
+          if (a.text && link.firstChild) link.firstChild.textContent = a.text + ' ';
+          if (a.link) link.setAttribute('href', a.link);
+        }
+      }
+    }
+
+    if (!Array.isArray(d.offices)) return;
+    document.querySelectorAll('[data-footer-offices]').forEach(list => {
+      list.replaceChildren(...d.offices.map(office => {
+        const article = document.createElement('article');
+        article.className = 'footer-office';
+        const heading = document.createElement('p');
+        heading.className = 'footer-office-country';
+        const supportedFlags = ['india', 'germany', 'canada', 'qatar', 'oman', 'malaysia', 'kuwait', 'greece', 'turkey', 'singapore', 'saudi-arabia', 'uae', 'usa'];
+        const flagCode = String(office.flag || '').trim().toLowerCase();
+        const country = String(office.country || '').toLowerCase();
+        const fallbackFlag = country.indexOf('india') !== -1 ? 'india' : country === 'germany' ? 'germany' : '';
+        const flagName = supportedFlags.includes(flagCode) ? flagCode : fallbackFlag;
+        if (flagName) {
+          const flag = document.createElement('img');
+          flag.className = 'footer-office-flag';
+          flag.setAttribute('aria-hidden', 'true');
+          flag.alt = '';
+          flag.src = `assets/images/flags/${flagName}.svg`;
+          heading.append(flag, ' ');
+        }
+        const countryName = document.createElement('strong');
+        countryName.textContent = office.country || '';
+        heading.append(countryName);
+        article.append(heading);
+
+        if (office.company) {
+          const company = document.createElement('p');
+          company.className = 'footer-office-company';
+          company.textContent = office.company;
+          article.append(company);
+        }
+        if (office.address) {
+          const address = document.createElement('p');
+          address.className = 'footer-office-address';
+          address.textContent = office.address;
+          article.append(address);
+        }
+        if (office.phone) {
+          const phone = document.createElement('p');
+          phone.className = 'footer-office-detail';
+          const link = document.createElement('a');
+          link.href = 'tel:' + String(office.phone).replace(/[^\d+]/g, '');
+          link.textContent = office.phone;
+          phone.append('Phone: ', link);
+          article.append(phone);
+        }
+        if (office.email) {
+          const email = document.createElement('p');
+          email.className = 'footer-office-detail';
+          const link = document.createElement('a');
+          link.href = 'mailto:' + office.email;
+          link.textContent = office.email;
+          email.append('Email: ', link);
+          article.append(email);
+        }
+        return article;
+      }));
+    });
   });
 })();
