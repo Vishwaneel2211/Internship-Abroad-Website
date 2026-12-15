@@ -103,19 +103,25 @@
         if (office.phone) {
           const phone = document.createElement('p');
           phone.className = 'footer-office-detail';
+          const label = document.createElement('span');
+          label.className = 'footer-office-label';
+          label.textContent = 'Phone:';
           const link = document.createElement('a');
           link.href = 'tel:' + String(office.phone).replace(/[^\d+]/g, '');
           link.textContent = office.phone;
-          phone.append('Phone: ', link);
+          phone.append(label, link);
           article.append(phone);
         }
         if (office.email) {
           const email = document.createElement('p');
           email.className = 'footer-office-detail';
+          const label = document.createElement('span');
+          label.className = 'footer-office-label';
+          label.textContent = 'Email:';
           const link = document.createElement('a');
           link.href = 'mailto:' + office.email;
           link.textContent = office.email;
-          email.append('Email: ', link);
+          email.append(label, link);
           article.append(email);
         }
         return article;
