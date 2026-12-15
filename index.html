@@ -74,11 +74,13 @@
       <div class="hero-stats" id="hero-stats" aria-label="InternAbroad at a glance"></div>
     </div>
     <div class="hero-media-wrap">
-      <div class="hero-video is-paused" id="heroVideo">
-        <video id="introVideo" controls preload="metadata" playsinline poster="assets/images/video-poster.jpg" aria-label="InternAbroad introduction video">
+      <div class="hero-video" id="heroVideo">
+        <video id="introVideo" preload="none" playsinline poster="assets/images/video-poster.jpg" aria-hidden="true" tabindex="-1">
           <source src="assets/videos/intro.mp4" type="video/mp4">
-          Your browser does not support the introduction video.
         </video>
+        <button class="hero-video-play" id="heroVideoPlay" type="button" aria-label="Play InternAbroad introduction video" aria-haspopup="dialog" aria-controls="introVideoDialog">
+          <span class="hero-video-play-icon" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+        </button>
       </div>
       <p class="hero-video-caption">Watch the intro video</p>
     </div>
@@ -98,6 +100,19 @@
   </div>
 </section>
 
+<dialog class="hero-video-dialog" id="introVideoDialog" aria-labelledby="introVideoDialogTitle">
+    <div class="hero-video-dialog-inner">
+      <h2 class="hero-video-dialog-title" id="introVideoDialogTitle">InternAbroad introduction video</h2>
+      <button class="hero-video-close" id="introVideoClose" type="button" aria-label="Close video">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+      <video id="introVideoModal" controls preload="none" playsinline aria-label="InternAbroad introduction video">
+        Your browser does not support video playback.
+      </video>
+      <p class="hero-video-status" id="introVideoStatus" role="status" aria-live="polite"></p>
+    </div>
+</dialog>
+
 <!-- 3. ABOUT -->
 <section class="section" id="about">
   <div class="container split about-layout">
@@ -114,7 +129,7 @@
       <p class="about-intro">We help students and young professionals take their first step towards an international career through overseas internship opportunities.</p>
       <p>Our programmes give candidates the chance to gain practical work experience, understand different cultures, adapt to international workplaces and build valuable professional networks. They also get the opportunity to explore local job markets, connect with employers and look for future employment opportunities in their chosen countries.</p>
       <p>Our goal is to help candidates gain the experience, confidence and connections they need to build a successful career abroad.</p>
-      <a class="home-arrow-link about-learn-more" href="how-it-works.html">Learn More <span aria-hidden="true">â†’</span></a>
+      <a class="home-arrow-link about-learn-more" href="how-it-works.html">Learn More <span aria-hidden="true">&rarr;</span></a>
     </div>
   </div>
 </section>
@@ -224,5 +239,6 @@
 <script src="site-config.js"></script>
 <script src="script.js"></script>
 <script src="home-cms.js?v=20261215"></script>
+<script src="hero-video-modal.js"></script>
 </body>
 </html>
