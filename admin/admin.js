@@ -36,9 +36,10 @@ const S = {
     ['slug', 'text', 1], ['name', 'text', 1], ['destination_id', 'text', 1], ['country', 'text'], ['description', 'area'], ['image', 'text'], ['sort', 'num'], ['published', 'bool']] }
 };
 
-function field([k, t, req, opts], v, dis) {
+function field([k, t, req, opts, label], v, dis) {
+  const L = label || lab(k);
   if (t === 'head') return `<h2 style="margin-top:14px">${esc(k)}</h2>`;
-  if (t === 'image' || t === 'poster' || t === 'video') return `<div><label>${lab(k)} <small>(upload a file, or paste its address)</small><input type="text" id="f_${k}" value="${esc(v ?? '')}"></label><input type="file" data-for="f_${k}" accept="${t === 'video' ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp'}"></div>`;
+  if (t === 'image' || t === 'poster' || t === 'video') return `<div><label>${esc(L)} <small>(upload a file, or paste its address)</small><input type="text" id="f_${k}" value="${esc(v ?? '')}"></label><input type="file" data-for="f_${k}" accept="${t === 'video' ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp'}"></div>`;
   const id = 'f_' + k, r = req ? ' required' : '', d = dis ? ' disabled' : '', val = Array.isArray(v) ? v.join(t === 'lines' ? '\n' : ', ') : (v ?? '');
   if (t === 'bool') return `<label class="chk"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${lab(k)}</label>`;
   const hint = t === 'lines' ? ' <small>(one per line)</small>' : t === 'list' ? ' <small>(comma separated)</small>' : '';
@@ -46,7 +47,7 @@ function field([k, t, req, opts], v, dis) {
   if (t === 'area' || t === 'lines') ctl = `<textarea id="${id}" rows="${t === 'lines' ? 5 : 4}"${r}>${esc(val)}</textarea>`;
   else if (t === 'select') ctl = `<select id="${id}"${r}><option value="">-</option>${[...new Set([...(opts || []), ...(v ? [v] : [])])].map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
   else ctl = `<input id="${id}" type="${t === 'num' ? 'number' : t === 'date' ? 'date' : 'text'}" value="${esc(val)}"${r}${d}>`;
-  return `<label>${lab(k)}${req ? ' *' : ''}${hint}${ctl}</label>`;
+  return `<label>${esc(L)}${req ? ' *' : ''}${hint}${ctl}</label>`;
 }
 function collect(F) {
   const o = {};
@@ -78,9 +79,13 @@ function loginView(msg) {
     start();
   };
 }
+const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-works.html', 'faqs.html', 'apply.html', 'fresher.html', 'experienced.html', 'program-details.html', 'city.html',
+  'privacy-policy.html', 'refund-policy.html', 'destination-germany.html', 'destination-greece.html', 'destination-uae.html', 'destination-oman.html', 'destination-qatar.html',
+  'destination-kuwait.html', 'destination-saudi-arabia.html', 'destination-malaysia.html', 'destination-singapore.html', 'destination-turkey.html', 'destination-canada.html', 'destination-usa.html'];
 const NAV = [
   ['Pages', [['page:home', 'Homepage'], ['page:how-it-works', 'How It Works']]],
   ['Content', [['internships', 'Internships'], ['closed_fields', 'Closed fields'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['faqs', 'FAQs']]],
+  ['All pages (every text, link and image)', ALL_PAGES.map(f => ['auto:' + f, f.replace('.html', '')])],
   ['Site', [['announcement', 'Announcement bar'], ['fee', 'Registration fee'], ['destinations', 'Destinations'], ['cities', 'Cities']]]
 ];
 let unsaved = false;
@@ -121,6 +126,7 @@ function showTab(t, item) {
 function openItem(k) {
   document.querySelectorAll('#side button').forEach(b => b.classList.toggle('on', b.dataset.i === k));
   if (k.startsWith('page:')) return pageEditor(k.slice(5));
+  if (k.startsWith('auto:')) return pageEditor(k);
   (S[k].kind === 'setting' ? setting : list)(k);
 }
 async function dashboard() {
@@ -141,10 +147,94 @@ async function ensurePageCms() {
   if (window.PAGE_CMS) return;
   await new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src: '../home-cms.js', onload: ok, onerror: fail })));
 }
+/* Reads a page and lists every text, link and image in it, so the whole page can be edited */
+async function scanPage(file) {
+  const res = await fetch('../' + file);
+  if (!res.ok) throw new Error(file + ' was not found (' + res.status + ')');
+  const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+  const P = { title: file.replace('.html', ''), file, key: 'pagex_' + file, auto: true, fields: [], map: {}, orig: {}, boxes: {}, removed: {} };
+  const selOf = el => {
+    const parts = [];
+    for (let n = el; n && n.nodeType === 1 && n !== doc.documentElement; n = n.parentNode) {
+      if (n.id && /^[A-Za-z][\w-]*$/.test(n.id)) { parts.unshift('#' + n.id); break; }
+      const tag = n.tagName.toLowerCase();
+      if (tag === 'body' || tag === 'head') { parts.unshift(tag); break; }
+      const same = [...n.parentNode.children].filter(c => c.tagName === n.tagName);
+      parts.unshift(same.length > 1 ? `${tag}:nth-of-type(${same.indexOf(n) + 1})` : tag);
+    }
+    return parts.join(' > ');
+  };
+  const hash = s => { let h = 5381; for (const c of s) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return 'x' + h.toString(36); };
+  const NAMES = { h1: 'Heading 1', h2: 'Heading 2', h3: 'Heading 3', h4: 'Heading 4', h5: 'Heading 5', h6: 'Heading 6', p: 'Paragraph', a: 'Link text', li: 'List item', button: 'Button',
+    summary: 'Question', th: 'Table heading', td: 'Table cell', dt: 'Term', dd: 'Details', label: 'Label', blockquote: 'Quote', figcaption: 'Caption' };
+  const SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'TEMPLATE', 'CODE', 'PRE']);
+  const used = new Set();
+  const add = (el, attr, n, orig, label, type) => {
+    const sel = selOf(el), h = hash([sel, attr, n].join('|'));
+    if (used.has(h)) return; used.add(h);
+    const short = (attr ? '' : ': ' + orig.slice(0, 40) + (orig.length > 40 ? '...' : ''));
+    P.map[h] = [sel, attr, n, orig]; P.orig[h] = orig;
+    cur.items.push([h, type || (orig.length > 100 ? 'area' : 'text'), 0, null, label + short]);
+  };
+  let cur;
+  const group = (title, root) => {
+    let t = title, i = 2; while (P.fields.some(f => f[0] === '@group' && f[1] === t)) t = title + ' ' + i++;
+    cur = { items: [] };
+    P.fields.push(['@group', t, root ? selOf(root) : null]);
+    return t;
+  };
+  const flush = () => cur && cur.items.forEach(it => P.fields.push(it));
+  // page title and search description
+  group('Page title and search description');
+  const ttl = doc.querySelector('title');
+  if (ttl && ttl.firstChild) add(ttl, null, 0, ttl.firstChild.textContent.trim(), 'Browser tab title');
+  const meta = doc.querySelector('meta[name="description"]');
+  if (meta && meta.getAttribute('content')) add(meta, 'content', 0, meta.getAttribute('content'), 'Search description', 'area');
+  flush();
+  const body = doc.body, mainEl = doc.querySelector('main') || body;
+  const roots = [...mainEl.children].filter(c => !SKIP.has(c.tagName.toUpperCase()) && !c.matches('header.nav, nav, .announcement, .progress, .skip'));
+  const foot = doc.querySelector('footer');
+  if (foot && !mainEl.contains(foot)) roots.push(foot);
+  const walk = el => {
+    if (SKIP.has(el.tagName.toUpperCase()) || el.matches('.announcement, [hidden]')) return;
+    const tag = el.tagName.toLowerCase();
+    [...el.childNodes].forEach((node, n) => {
+      if (node.nodeType === 3 && node.textContent.trim()) add(el, null, n, node.textContent.trim(), NAMES[tag] || 'Text');
+    });
+    if (tag === 'img') { if (el.getAttribute('src')) add(el, 'src', 0, el.getAttribute('src'), 'Image address', 'image'); if (el.getAttribute('alt')) add(el, 'alt', 0, el.getAttribute('alt'), 'Image description'); }
+    if (tag === 'a' && el.getAttribute('href')) add(el, 'href', 0, el.getAttribute('href'), 'Link address' + (el.textContent.trim() ? ' (' + el.textContent.trim().slice(0, 25) + ')' : ''));
+    if (tag === 'source' && el.getAttribute('src')) add(el, 'src', 0, el.getAttribute('src'), 'Video address', 'video');
+    if (tag === 'video' && el.getAttribute('poster')) add(el, 'poster', 0, el.getAttribute('poster'), 'Video cover image', 'image');
+    [...el.children].forEach(walk);
+  };
+  roots.forEach(root => {
+    const head = root.querySelector('h1, h2, h3');
+    const title = root.tagName === 'FOOTER' ? 'Footer' : (head ? head.innerHTML.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().slice(0, 50) : '') || (root.id ? '#' + root.id : root.tagName.toLowerCase() + (root.className ? '.' + String(root.className).split(' ')[0] : ''));
+    const t = group(title, root);
+    P.boxes[t] = P.fields.find(f => f[0] === '@group' && f[1] === t)[2];
+    walk(root);
+    flush();
+  });
+  P.fields = P.fields.filter((f, i, all) => f[0] !== '@group' || (all[i + 1] && all[i + 1][0] !== '@group'));
+  Object.keys(P.boxes).forEach(t => { if (!P.fields.some(f => f[0] === '@group' && f[1] === t)) delete P.boxes[t]; });
+  P.finish = v => {
+    Object.keys(P.orig).forEach(h => { if (v[h] === P.orig[h] || v[h] == null) delete v[h]; });
+    v.__removed = Object.fromEntries(Object.entries(P.removed).filter(e => e[1]));
+    v.__map = Object.fromEntries(Object.keys(P.map).filter(h => v[h] != null || v.__removed[h]).map(h => [h, P.map[h]]));
+    v.__boxes = P.boxes;
+    return v;
+  };
+  return P;
+}
 async function pageEditor(id) {
   const main = $('#main');
-  try { await ensurePageCms(); } catch (e) { return toast('home-cms.js was not found in the website folder.', 1); }
-  const P = window.PAGE_CMS[id];
+  let P;
+  if (id.startsWith('auto:')) {
+    try { P = await scanPage(id.slice(5)); } catch (e) { return main.innerHTML = `<div class="card"><h2>Page not found</h2><p class="muted">${esc(e.message)}. This page may not exist on your site, so there is nothing to edit.</p></div>`; }
+  } else {
+    try { await ensurePageCms(); } catch (e) { return toast('home-cms.js was not found in the website folder.', 1); }
+    P = window.PAGE_CMS[id];
+  }
   const [live, draft, vers] = await Promise.all([
     sb.from('site_settings').select('value').eq('key', P.key).maybeSingle(),
     sb.from('site_drafts').select('value,updated_at').eq('key', P.key).maybeSingle(),
@@ -153,13 +243,14 @@ async function pageEditor(id) {
   const liveV = (live.data && live.data.value) || {};
   let hidden = {}, versions = vers.data || [];
   const groups = [];
-  P.fields.forEach(f => { if (f[0] === '@group') groups.push({ title: f[1], box: f[2], items: [] }); else (groups[groups.length - 1] || groups[groups.push({ title: 'Content', items: [] }) - 1]).items.push([f[0], f[1] === 'spans' ? 'lines' : f[1]]); });
+  P.fields.forEach(f => { if (f[0] === '@group') groups.push({ title: f[1], box: f[2], items: [] }); else (groups[groups.length - 1] || groups[groups.push({ title: 'Content', items: [] }) - 1]).items.push([f[0], f[1] === 'spans' ? 'lines' : f[1], 0, null, P.auto ? f[4] : undefined]); });
   const flat = groups.flatMap(g => g.items);
-  const current = () => ({ ...collect(flat), __hidden: hidden });
+  const current = () => { const v = { ...collect(flat), __hidden: hidden }; return P.finish ? P.finish(v) : v; };
   const norm = v => {
     const o = {};
     Object.entries(v || {}).forEach(([k, x]) => {
-      if (k === '__hidden') { const h = Object.keys(x || {}).filter(t => x[t]).sort(); if (h.length) o[k] = h; }
+      if (k === '__map' || k === '__boxes') return;
+      if (k === '__hidden' || k === '__removed') { const h = Object.keys(x || {}).filter(t => x[t]).sort(); if (h.length) o[k] = h; }
       else if (!(x == null || x === '' || x === false || (Array.isArray(x) && !x.length))) o[k] = x;
     });
     return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
@@ -173,13 +264,15 @@ async function pageEditor(id) {
 
   function renderSections(val) {
     hidden = { ...(val.__hidden || {}) };
+    if (P.auto) P.removed = { ...(val.__removed || {}) };
     $('#gf').innerHTML = groups.map((g, i) => `<section class="grp" data-g="${i}"><div class="gh"><b>${esc(g.title)}</b><span class="sp"></span>${g.box ? `<button type="button" class="eye${hidden[g.title] ? ' off' : ''}" data-eye="${i}">${hidden[g.title] ? 'Hidden on website' : 'Visible on website'}</button>` : ''}<button type="button" data-tg="${i}">Open</button></div>
-      <div class="gb" hidden>${g.items.map(f => field(f, val[f[0]])).join('')}</div></section>`).join('');
+      <div class="gb" hidden>${g.items.map(f => P.auto ? `<div class="fi${P.removed[f[0]] ? ' rm' : ''}">${field(f, val[f[0]] ?? P.orig[f[0]])}<button type="button" class="rmv" data-del="${f[0]}">${P.removed[f[0]] ? 'Restore' : 'Remove'}</button></div>` : field(f, val[f[0]])).join('')}</div></section>`).join('');
     wireUploads();
     hints();
     status();
   }
   async function hints() {
+    if (P.auto) return;
     try {
       const doc = new DOMParser().parseFromString(await (await fetch('../' + P.file)).text(), 'text/html');
       P.fields.forEach(([key, type, selector]) => {
@@ -215,6 +308,7 @@ async function pageEditor(id) {
   gf.onclick = e => {
     const t = e.target, sec = t.closest('.grp');
     if (t.dataset.tg !== undefined) { const b = sec.querySelector('.gb'); b.hidden = !b.hidden; t.textContent = b.hidden ? 'Open' : 'Close'; }
+    if (t.dataset.del !== undefined) { P.removed[t.dataset.del] = !P.removed[t.dataset.del]; t.closest('.fi').classList.toggle('rm', !!P.removed[t.dataset.del]); t.textContent = P.removed[t.dataset.del] ? 'Restore' : 'Remove'; unsaved = true; status(); }
     if (t.dataset.eye !== undefined) { const g = groups[t.dataset.eye]; hidden[g.title] = !hidden[g.title]; t.classList.toggle('off', !!hidden[g.title]); t.textContent = hidden[g.title] ? 'Hidden on website' : 'Visible on website'; unsaved = true; status(); }
   };
   $('#gs').oninput = e => { const q = e.target.value.trim().toLowerCase(); gf.querySelectorAll('.grp').forEach(sec => { sec.hidden = !!q && !sec.textContent.toLowerCase().includes(q); }); };
