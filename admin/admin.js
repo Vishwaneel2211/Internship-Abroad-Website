@@ -182,9 +182,23 @@ async function setting(k) {
     toast(error ? error.message : 'Saved', !!error);
   };
 }
+/* Loads the website's own data scripts (listed in programs.html) so the built-in internships can be copied */
+async function loadSiteData() {
+  if (Array.isArray(window.InternAbroadInternships)) return;
+  const html = new DOMParser().parseFromString(await (await fetch('../programs.html')).text(), 'text/html');
+  const skip = /(^|\/)(script|city-page|cms-data|home-cms|supabase-config|admin)\.js|supabase|hero|^https?:/i;
+  const already = [...document.scripts].map(x => x.getAttribute('src'));
+  for (const tag of html.querySelectorAll('script[src]')) {
+    const src = tag.getAttribute('src');
+    if (skip.test(src) || already.includes('../' + src)) continue;
+    await new Promise(done => document.head.append(Object.assign(document.createElement('script'), { src: '../' + src, onload: done, onerror: done })));
+    if (Array.isArray(window.InternAbroadInternships)) return;
+  }
+}
 async function importInternships() {
+  try { await loadSiteData(); } catch (e) { /* reported below */ }
   const all = window.InternAbroadInternships;
-  if (!Array.isArray(all)) return toast('The website internship list is not loaded in admin/index.html yet. See the instructions.', 1);
+  if (!Array.isArray(all)) return toast('Could not find the website internship list. Please send me the file that contains "Digital Marketing Intern".', 1);
   if (!confirm(`Copy ${all.length} internships from the website files into the CMS? Ones already in the CMS are skipped.`)) return;
   const { data: have, error: e1 } = await sb.from('internships').select('title,city,department');
   if (e1) return toast(e1.message, 1);
