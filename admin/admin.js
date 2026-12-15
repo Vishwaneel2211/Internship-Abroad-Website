@@ -22,7 +22,7 @@ const S = {
   testimonials: { label: 'Testimonials', table: 'testimonials', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'destination', 'published'], f: [
     ['headline', 'text', 1], ['quote', 'area', 1], ['video_url', 'video'], ['name', 'text', 1], ['role', 'text'], ['destination', 'text'], ['rating', 'num'], ['sort', 'num'], ['published', 'bool']] },
   contacts: { label: 'Contacts', table: 'contacts', pk: 'id', order: 'sort', asc: 1, cols: ['type', 'value', 'sort', 'published'], f: [
-    ['type', 'select', 1, ['email', 'phone', 'whatsapp', 'address', 'instagram', 'linkedin', 'facebook', 'website']], ['value', 'text', 1], ['sort', 'num'], ['published', 'bool']] },
+    ['type', 'select', 1, ['email', 'phone', 'whatsapp', 'instagram', 'linkedin', 'facebook', 'website']], ['value', 'text', 1], ['sort', 'num'], ['published', 'bool']] },
   home: { label: 'Home page', kind: 'setting', key: 'home', f: [] },
   announcement: { label: 'Announcement bar', kind: 'setting', key: 'announcement', f: [['enabled', 'bool'], ['text', 'text', 1], ['link', 'text']] },
   fee: { label: 'Registration fee', kind: 'setting', key: 'registration_fee', f: [

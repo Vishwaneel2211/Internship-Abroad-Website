@@ -114,10 +114,11 @@
     list.style.flexWrap = 'wrap';
     const contactTypes = ['email', 'phone', 'whatsapp'];
     list.replaceChildren(...rows
-      .filter(r => contactTypes.includes(r.type) && r.value)
-      .sort((a, b) => contactTypes.indexOf(a.type) - contactTypes.indexOf(b.type))
+      .filter(r => r && contactTypes.includes(String(r.type || '').trim().toLowerCase()) && r.value)
+      .sort((a, b) => contactTypes.indexOf(String(a.type || '').trim().toLowerCase()) - contactTypes.indexOf(String(b.type || '').trim().toLowerCase()))
       .map(r => {
-      const [icon, link] = CONTACT[r.type], a = make('a'), i = make('i', icon), href = link(r.value.trim());
+      const type = String(r.type || '').trim().toLowerCase();
+      const [icon, link] = CONTACT[type], a = make('a'), i = make('i', icon), href = link(r.value.trim());
       if (safe(href)) a.href = href;
       if (/^https?:/i.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
       i.setAttribute('aria-hidden', 'true');
