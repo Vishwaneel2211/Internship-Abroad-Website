@@ -2742,6 +2742,12 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
 .footer h4{display:flex;align-items:center;gap:.55rem;color:var(--navy)}
 .footer h4::after{display:block;width:24px;height:6px;border-radius:999px;background:var(--gold-grad);content:""}
 .footer-office-list{display:grid;gap:1rem}
+.footer-offices h4::after{display:none}
+.footer-office-pagination{display:flex;align-items:center;gap:.45rem;margin-left:auto}
+.footer-office-pagination[hidden]{display:none}
+.footer-office-page-button{display:grid;width:36px;height:36px;place-items:center;border:1px solid #d5deeb;border-radius:50%;background:#fff;color:var(--navy);font:700 1.35rem/1 var(--font);cursor:pointer}
+.footer-office-page-button:hover:not(:disabled){border-color:var(--orange);color:var(--orange-dark)}
+.footer-office-page-button:disabled{opacity:.45;cursor:default}
 .footer-office{min-width:0}
 .footer-office p{margin:.22rem 0;color:inherit;font-size:inherit;line-height:1.45}
 .footer-office-country{color:var(--navy)!important;font-weight:800;text-transform:uppercase}

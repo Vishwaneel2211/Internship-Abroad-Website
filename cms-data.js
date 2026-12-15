@@ -17,7 +17,7 @@
     closedFields: 'closed_fields?closed=eq.true',
     settings: 'site_settings'
   };
-  const KEY = 'ia-cms-v6', TTL = 30 * 1000;
+  const KEY = 'ia-cms-v7', TTL = 30 * 1000;
   const load = async () => {
     try {
       Object.keys(sessionStorage).forEach(key => {
@@ -65,7 +65,7 @@
 
     if (!Array.isArray(d.offices)) return;
     document.querySelectorAll('[data-footer-offices]').forEach(list => {
-      list.replaceChildren(...d.offices.map(office => {
+      const offices = d.offices.map(office => {
         const article = document.createElement('article');
         article.className = 'footer-office';
         const heading = document.createElement('p');
@@ -119,7 +119,53 @@
           article.append(email);
         }
         return article;
-      }));
+      });
+      const wrapper = list.parentElement;
+      if (!wrapper) return;
+      let pagination = wrapper.querySelector('.footer-office-pagination');
+      if (!pagination) {
+        pagination = document.createElement('nav');
+        pagination.className = 'footer-office-pagination';
+        pagination.setAttribute('aria-label', 'Office pages');
+        const previous = document.createElement('button');
+        previous.type = 'button';
+        previous.className = 'footer-office-page-button';
+        previous.setAttribute('aria-label', 'Previous offices');
+        previous.textContent = '\u2039';
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.className = 'footer-office-page-button';
+        next.setAttribute('aria-label', 'Next offices');
+        next.textContent = '\u203a';
+        pagination.append(previous, next);
+        const title = wrapper.querySelector('h4');
+        if (title) title.append(pagination);
+        else list.before(pagination);
+      }
+
+      const [previous, next] = pagination.querySelectorAll('button');
+      let page = 0;
+      const pageCount = Math.ceil(offices.length / 2);
+      const renderPage = () => {
+        list.replaceChildren(...offices.slice(page * 2, page * 2 + 2));
+        pagination.hidden = pageCount <= 1;
+        previous.disabled = page === 0;
+        next.disabled = page >= pageCount - 1;
+        pagination.setAttribute('aria-label', `Office page ${page + 1} of ${pageCount}`);
+      };
+      previous.onclick = () => {
+        if (page > 0) {
+          page -= 1;
+          renderPage();
+        }
+      };
+      next.onclick = () => {
+        if (page < pageCount - 1) {
+          page += 1;
+          renderPage();
+        }
+      };
+      renderPage();
     });
   });
 })();
