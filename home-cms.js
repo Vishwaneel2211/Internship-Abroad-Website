@@ -110,20 +110,19 @@
   };
   function contacts(rows) {
     const list = document.querySelector('.home-contact-items');
-    if (!list) return;
+    if (!list || !rows) return;
     list.style.flexWrap = 'wrap';
-    const contactTypes = ['email', 'phone', 'whatsapp'];
-    if (!rows) return;
-    list.replaceChildren(...rows
-      .filter(r => r && contactTypes.includes(String(r.type || '').trim().toLowerCase()) && r.value)
-      .sort((a, b) => contactTypes.indexOf(String(a.type || '').trim().toLowerCase()) - contactTypes.indexOf(String(b.type || '').trim().toLowerCase()))
-      .map(r => {
-      const type = String(r.type || '').trim().toLowerCase();
+    const shown = rows
+      .filter(r => r && CONTACT[String(r.type || '').trim().toLowerCase()] && r.value); // keeps the order set by Sort in the CMS
+    if (!shown.length) return;
+    list.replaceChildren(...shown.map(r => {
+      const type = String(r.type).trim().toLowerCase();
       const [icon, link] = CONTACT[type], a = make('a'), i = make('i', icon), href = link(r.value.trim());
       if (safe(href)) a.href = href;
       if (/^https?:/i.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
       i.setAttribute('aria-hidden', 'true');
-      a.append(i, make('span', '', r.value));
+      const isProfile = /^(instagram|linkedin|facebook|website)$/.test(type);
+      a.append(i, make('span', '', isProfile ? type[0].toUpperCase() + type.slice(1) : r.value));
       return a;
     }));
   }
