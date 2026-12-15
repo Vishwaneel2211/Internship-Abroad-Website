@@ -112,13 +112,16 @@
     const list = document.querySelector('.home-contact-items');
     if (!list || !rows || !rows.length) return; // nothing published: keep what is in the page
     list.style.flexWrap = 'wrap';
-    list.replaceChildren(...rows.filter(r => CONTACT[r.type] && r.value).map(r => {
+    const contactTypes = ['email', 'phone', 'whatsapp'];
+    list.replaceChildren(...rows
+      .filter(r => contactTypes.includes(r.type) && r.value)
+      .sort((a, b) => contactTypes.indexOf(a.type) - contactTypes.indexOf(b.type))
+      .map(r => {
       const [icon, link] = CONTACT[r.type], a = make('a'), i = make('i', icon), href = link(r.value.trim());
       if (safe(href)) a.href = href;
       if (/^https?:/i.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
       i.setAttribute('aria-hidden', 'true');
-      const isProfile = /^(instagram|linkedin|facebook|website)$/.test(r.type);
-      a.append(i, make('span', '', isProfile ? r.type[0].toUpperCase() + r.type.slice(1) : r.value));
+      a.append(i, make('span', '', r.value));
       return a;
     }));
   }
@@ -133,7 +136,15 @@
     const home = (data.settings && data.settings.home) || {};
     F.forEach(([key, type, selector]) => {
       const el = selector && document.querySelector(selector);
-      if (el && home[key] && home[key].length) apply(type, el, home[key]);
+      if (el && home[key] && home[key].length) {
+        if (key === 'contact_intro') {
+          const text = String(home[key]).trim();
+          el.replaceChildren();
+          el.appendChild(make('strong', '', text));
+        } else {
+          apply(type, el, home[key]);
+        }
+      }
     });
     contacts(data.contacts);
   });
