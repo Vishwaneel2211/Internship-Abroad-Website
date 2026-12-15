@@ -1224,8 +1224,8 @@
   const testimonialViewport = document.getElementById('testimonial-viewport');
   const testimonialPrevious = document.getElementById('testimonial-previous');
   const testimonialNext = document.getElementById('testimonial-next');
-  if (testimonialTrack && testimonialCarousel && testimonialViewport && testimonialPrevious && testimonialNext) {
-    const reviews = [
+  const startTestimonials = published => {
+    const samples = [
       {
         name: 'Sample Candidate 1',
         title: 'Internship Participant',
@@ -1254,6 +1254,20 @@
         video: 'assets/videos/intro.mp4'
       }
     ];
+    // Published CMS testimonials replace the samples; the card design stays the same
+    const fromCms = (published || []).map(row => ({
+      name: row.name || '',
+      title: row.role,
+      company: row.destination,
+      rating: Math.min(5, Math.max(0, Math.round(row.rating ?? 5))),
+      text: row.quote || '',
+      avatar: (row.name || '').split(/\s+/).map(word => (word.match(/[\p{L}\p{N}]/u) || [''])[0]).join('').slice(0, 2).toUpperCase(),
+      video: row.video_url || 'assets/videos/intro.mp4',
+      caption: row.headline || ''
+    }));
+    const reviews = fromCms.length ? fromCms : samples;
+    const sampleNote = document.querySelector('.testimonial-sample-note');
+    if (sampleNote) sampleNote.hidden = fromCms.length > 0;
     const svgNamespace = 'http://www.w3.org/2000/svg';
     const starPath = 'M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.8 3.1 1.1-6.5L2.6 9l6.5-.9L12 2.2z';
     const quotePath = 'M10 11H5.5C5.5 8.5 7 7 9 6L8 3C4.8 4 2.5 6.8 2.5 11v9h9v-9zm11 0h-4.5c0-2.5 1.5-4 3.5-5l-1-3c-3.2 1-5.5 3.8-5.5 8v9h9v-9z';
@@ -1286,15 +1300,16 @@
       video.preload = 'none';
       video.playsInline = true;
       video.poster = 'assets/images/video-poster.jpg';
-      video.setAttribute('aria-label', 'Temporary placeholder using the InternAbroad introduction video');
+      video.setAttribute('aria-label', `Video for the testimonial from ${review.name}`);
       const videoSource = document.createElement('source');
       videoSource.src = review.video;
-      videoSource.type = 'video/mp4';
+      videoSource.type = /\.webm($|\?)/i.test(review.video) ? 'video/webm' : 'video/mp4';
       video.appendChild(videoSource);
       videoFrame.appendChild(video);
       const videoNote = document.createElement('p');
       videoNote.className = 'testimonial-video-note';
-      videoNote.textContent = 'Temporary intro video';
+      videoNote.textContent = review.caption ?? 'Temporary intro video';
+      videoNote.dataset.caption = videoNote.textContent;
 
       const top = document.createElement('div');
       top.className = 'testimonial-card-top';
@@ -1329,7 +1344,7 @@
       name.textContent = review.name;
       const meta = document.createElement('span');
       meta.className = 'testimonial-author-meta';
-      meta.textContent = `${review.title} · ${review.company}`;
+      meta.textContent = [review.title, review.company].filter(Boolean).join(' · ');
       details.append(name, meta);
       author.append(avatar, details);
       card.append(videoFrame, videoNote, top, copy, divider, author);
@@ -1422,7 +1437,7 @@
           }
           updateTimer();
         };
-        videoNote.textContent = 'Temporary intro video';
+        videoNote.textContent = videoNote.dataset.caption;
         try {
           const playback = video.play();
           if (playback && typeof playback.then === 'function') {
@@ -1508,6 +1523,9 @@
 
     updateCarousel();
     updateTimer();
+  };
+  if (testimonialTrack && testimonialCarousel && testimonialViewport && testimonialPrevious && testimonialNext) {
+    (window.CMS ? window.CMS.ready : Promise.resolve({})).then(data => startTestimonials(data.testimonials));
   }
 
   /* ---- Destination buttons pre-select the country in the form ---- */
