@@ -53,14 +53,12 @@
     ['card_3_title', 'text', '#why .card:nth-child(3) h3'],
     ['card_3_text', 'area', '#why .card:nth-child(3) p'],
     ['Testimonials heading (add the testimonials themselves under Testimonials)'],
-    ['testimonials_eyebrow', 'own'],
-    ['testimonials_heading', 'own'],
-    ['Contact and footer'],
+    ['testimonials_eyebrow', 'text', '.testimonial-label'],
+    ['testimonials_heading', 'text', '#testimonials-title span'],
+    ['Contact and footer (add emails and numbers under Contacts)'],
     ['contact_eyebrow', 'text', '#contact .eyebrow'],
     ['contact_heading', 'text', '#contact h2'],
     ['contact_intro', 'area', '#contact .lead'],
-    ['contact_email', 'email', '#contact [data-email-link]'],
-    ['contact_phone', 'phone', '#contact [data-phone-link]'],
     ['footer_text', 'area', '.footer .grid > div:first-child p']
   ];
   window.HOME_FIELDS = F;
@@ -100,23 +98,29 @@
     }
   }
 
-  function testimonials(rows, home) {
-    const contact = document.getElementById('contact');
-    if (!rows || !rows.length || !contact || document.getElementById('testimonials')) return;
-    const section = make('section', 'section'), box = make('div', 'container'), grid = make('div', 'grid g3');
-    section.id = 'testimonials';
-    rows.forEach(r => {
-      const card = make('figure', 'card');
-      card.style.margin = '0';
-      card.append(make('blockquote', '', r.quote), make('figcaption', '', [r.name, r.role, r.destination].filter(Boolean).join(' · ')));
-      card.firstChild.style.margin = '0 0 12px';
-      card.lastChild.style.fontWeight = '700';
-      grid.append(card);
-    });
-    box.append(make('p', 'eyebrow', home.testimonials_eyebrow || 'Student experiences'),
-      make('h2', 'center', home.testimonials_heading || 'What Students Say'), grid);
-    section.append(box);
-    contact.before(section);
+  const CONTACT = {
+    email: ['fa-solid fa-envelope', v => 'mailto:' + v],
+    phone: ['fa-solid fa-phone', v => 'tel:' + v.replace(/[^+\d]/g, '')],
+    whatsapp: ['fa-brands fa-whatsapp', v => 'https://wa.me/' + v.replace(/\D/g, '')],
+    address: ['fa-solid fa-location-dot', v => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v)],
+    instagram: ['fa-brands fa-instagram', v => v],
+    linkedin: ['fa-brands fa-linkedin-in', v => v],
+    facebook: ['fa-brands fa-facebook-f', v => v],
+    website: ['fa-solid fa-globe', v => v]
+  };
+  function contacts(rows) {
+    const list = document.querySelector('.home-contact-items');
+    if (!list || !rows || !rows.length) return; // nothing published: keep what is in the page
+    list.style.flexWrap = 'wrap';
+    list.replaceChildren(...rows.filter(r => CONTACT[r.type] && r.value).map(r => {
+      const [icon, link] = CONTACT[r.type], a = make('a'), i = make('i', icon), href = link(r.value.trim());
+      if (safe(href)) a.href = href;
+      if (/^https?:/i.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
+      i.setAttribute('aria-hidden', 'true');
+      const isProfile = /^(instagram|linkedin|facebook|website)$/.test(r.type);
+      a.append(i, make('span', '', isProfile ? r.type[0].toUpperCase() + r.type.slice(1) : r.value));
+      return a;
+    }));
   }
 
   const pageReady = new Promise(resolve => {
@@ -131,6 +135,6 @@
       const el = selector && document.querySelector(selector);
       if (el && home[key] && home[key].length) apply(type, el, home[key]);
     });
-    testimonials(data.testimonials, home);
+    contacts(data.contacts);
   });
 })();
