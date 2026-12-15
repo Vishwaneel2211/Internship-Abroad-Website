@@ -112,7 +112,34 @@ h1{font-size:clamp(2.2rem,5vw,3.8rem);color:#fff}h2{font-size:clamp(1.7rem,3.2vw
 .float-cards i{color:var(--blue)}@keyframes float{50%{transform:translateY(-8px)}}
 /* ===== Layout & cards ===== */
 .split{display:grid;grid-template-columns:1fr 1fr;gap:3.5rem;align-items:center}
+.experienced-intro-copy{text-align:justify}
+.experienced-intro-copy p+p{margin-top:.6em}
+.fresher-intro-copy{text-align:justify}
+.fresher-intro-copy p+p{margin-top:.6em}
+.remote-internship-copy p+p{margin-top:1em}
+.remote-internship-list{display:grid;gap:.45rem;margin:1rem 0;padding-left:1.25rem}
+.remote-subheading{margin:0 0 1.5rem}
+.remote-benefits .card,.remote-process .card{height:100%}
+.remote-step-number{display:inline-block;margin-bottom:.5rem;color:var(--orange-dark);font-size:.82rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.remote-note{margin-top:1.5rem;text-align:center;color:var(--muted)}
+.remote-apply-button{margin-top:1.5rem}
+.experienced-page-crumb .breadcrumb-triangle{display:inline-block;width:0;height:0;margin:0 .4rem;border-top:.32rem solid transparent;border-bottom:.32rem solid transparent;border-left:.42rem solid currentColor;vertical-align:middle}
+.skilled-worker-copy p+p{margin-top:1em}
+.skilled-worker-list{display:grid;gap:.55rem;margin:1rem 0;padding-left:1.25rem}
+.skilled-worker-important{margin-top:1.5rem}
+.skilled-worker-note{margin-top:1.5rem;text-align:center;color:var(--muted)}
+.skilled-worker-step{display:inline-block;margin-bottom:.5rem;color:var(--orange-dark);font-size:.82rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.skilled-worker-cta{margin-top:1.5rem}
+.fresher-content-list{display:grid;gap:.45rem;margin:1rem 0;padding-left:1.25rem}
+.fresher-support-grid{align-items:stretch}
+.fresher-destination-note{margin-top:1.5rem;color:var(--muted)}
+.fresher-cta{margin-top:1.5rem}
+.fresher-closing-copy{max-width:1200px;margin:0 auto;text-align:justify}
+.fresher-closing-copy p+p{margin-top:.6em}
+.fresher-benefits-grid .card:nth-child(7){grid-column:2}
+.hero-triangle-title .hero-triangle-line{display:block}
 .experienced-details-grid{align-items:stretch}
+@media(max-width:960px){.fresher-benefits-grid .card:nth-child(7){grid-column:1}}
 .img-frame{border-radius:var(--r);aspect-ratio:4/3;box-shadow:var(--shadow)}
 .grid{display:grid;gap:1.5rem}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
 .mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.5rem}
@@ -1324,6 +1351,7 @@ body.about-in-view .wa,body.about-in-view .top{visibility:hidden;pointer-events:
 .how-works-page main{padding-top:0}
 .how-page-hero{min-height:430px;align-items:center;padding-top:calc(var(--fixed-header-height) + 3rem);padding-bottom:5rem}
 .how-page-hero h1{max-width:850px;color:#fff;font-size:clamp(2.5rem,5vw,4rem)}
+.how-page-hero .experienced-hero-title{max-width:1200px;font-size:clamp(1.8rem,3.5vw,3.2rem)}
 .how-page-hero .eyebrow{margin-left:0}
 .how-page-hero>div>p:last-child{max-width:700px;margin:1rem 0 0;color:#dbe5f0;font-size:1.08rem}
 .how-intro{padding-top:0}
