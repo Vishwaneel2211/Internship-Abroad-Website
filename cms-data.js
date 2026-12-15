@@ -97,7 +97,17 @@
         if (office.address) {
           const address = document.createElement('p');
           address.className = 'footer-office-address';
-          address.textContent = office.address;
+          const label = document.createElement('span');
+          label.className = 'footer-office-label';
+          label.textContent = 'Address:';
+          const addressText = String(office.address);
+          const mapLink = document.createElement('a');
+          mapLink.className = 'footer-office-map-link';
+          mapLink.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addressText);
+          mapLink.target = '_blank';
+          mapLink.rel = 'noopener noreferrer';
+          mapLink.textContent = 'View on map';
+          address.append(label, ' ', addressText, ' ', mapLink);
           article.append(address);
         }
         if (office.phone) {

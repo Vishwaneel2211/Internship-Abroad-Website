@@ -2758,8 +2758,10 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
 .footer-office-flag{display:inline-block;width:20px;height:14px;margin-right:.3rem;object-fit:cover;vertical-align:-.15em}
 .footer-office-company{color:inherit!important}
 .footer-office-address{white-space:pre-line}
+.footer .footer-office-map-link{color:var(--orange-dark);text-decoration:underline;text-underline-offset:.12em}
+.footer .footer-office-map-link:hover{color:var(--orange)}
 .footer-office-detail{display:flex;align-items:baseline;gap:.3em}
-.footer-office-label{flex:0 0 auto}
+.footer-office-label{flex:0 0 auto;font-weight:700}
 .footer .footer-office-detail a{display:inline;min-width:0;margin:0;color:inherit;overflow-wrap:anywhere}
 .footer .footer-office-detail a:hover{color:var(--orange-dark)}
 @media(max-width:400px){.footer-office-detail{white-space:normal}}
