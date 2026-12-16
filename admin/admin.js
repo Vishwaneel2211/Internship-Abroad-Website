@@ -178,6 +178,7 @@ async function siteCheck() {
     ...FILE_MARKERS.map(async ([f, m, why]) => { const r = await get('../' + f + '?nocache=' + Date.now()); add(r.ok && r.text.includes(m), `File ${f} is the latest version`, !r.ok ? `${f} was not found in your website folder.` : r.text.includes(m) ? '' : `This is an OLD copy, so ${why}. Copy the newest ${f} into your website folder, replacing the old one.`); }),
     ...ALL_PAGES.map(async f => { const r = await get('../' + f + '?nocache=' + Date.now()); const ok = r.ok && r.text.includes('cms-data.js') && r.text.includes('page-cms.js'); add(ok, `Page ${f} is connected to the CMS`, !r.ok ? `${f} was not found.` : ok ? '' : `Run "py add_page_cms.py" in your website folder (it adds the missing lines to every page).`); })
   ]);
+  { const r = await get(`${CFG.url}/rest/v1/site_settings?key=eq.internships_mode&select=value&_t=${Date.now()}`); let on = false; try { on = JSON.parse(r.text)[0].value.cms === true; } catch (e) {} add(on, 'Website shows the internships from the CMS', on ? '' : 'Open CMS > Internships and click "Import built-in listings" once (or run internships-from-cms.sql). After that, edits, new internships and deletions in the CMS show on every page.'); }
   rows.sort((x, y) => x.ok - y.ok || x.title.localeCompare(y.title));
   const bad = rows.filter(r => !r.ok).length;
   $('#sc').className = ''; $('#sc').style.padding = '0';
@@ -476,9 +477,11 @@ async function importInternships() {
     vacancies: Number.isInteger(x.vacancies) ? x.vacancies : null, vacancies_updated: x.vacanciesUpdated || null,
     apply_link: x.applyLink || null, demo: x.isDemo === true, published: true, status: 'open'
   }));
-  if (!rows.length) return toast('Everything is already in the CMS.');
+  const useCms = () => sb.from('site_settings').upsert({ key: 'internships_mode', value: { cms: true } }, { onConflict: 'key' });
+  if (!rows.length) { await useCms(); return toast('Everything is already in the CMS. The website now shows only what is in the CMS.'); }
   const { error } = await sb.from('internships').insert(rows);
-  toast(error ? error.message : `Imported ${rows.length} internships`, !!error);
+  if (!error) await useCms();
+  toast(error ? error.message : `Imported ${rows.length} internships. The website now shows only what is in the CMS.`, !!error);
   if (!error) list('internships');
 }
 async function importConfig() {

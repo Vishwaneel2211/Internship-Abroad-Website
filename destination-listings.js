@@ -152,34 +152,22 @@
   else hero.after(section);
   render();
 
-  /* CMS: apply each internship's open/closed status, and show CMS-added internships for these countries */
+  /* CMS: the website shows what is in the CMS (edit, add and delete internships there) */
   if (window.CMS && window.CMS.ready) {
     window.CMS.ready.then(data => {
+      if (!Array.isArray(data.internships)) return;
       const norm = value => String(value || '').trim().toLowerCase();
-      const keyOf = l => [l.title, l.city, l.department].map(norm).join('|');
-      const rows = (data.internships || []).filter(row => countries.some(c => norm(c) === norm(row.country)));
-      if (!rows.length) return;
-      const byKey = new Map(destinationListings.map(listing => [keyOf(listing), listing]));
-      rows.forEach(row => {
-        const closed = String(row.status || '').toLowerCase() === 'closed';
-        const closedMessage = row.closed_message || 'No live vacancies';
-        const existing = byKey.get(keyOf(row));
-        if (existing) {
-          existing.closed = closed;
-          existing.closedMessage = closedMessage;
-          return;
-        }
-        const listing = {};
-        Object.keys(row).forEach(key => { if (row[key] !== null) listing[key] = row[key]; });
-        listing.isDemo = row.demo === true;
-        listing.applyLink = row.apply_link || '';
-        listing.vacanciesUpdated = row.vacancies_updated || '';
-        listing.keywords = row.keywords || [];
-        listing.responsibilities = row.responsibilities || [];
-        listing.closed = closed;
-        listing.closedMessage = closedMessage;
-        destinationListings.unshift(listing);
-      });
+      const mapped = data.internships
+        .filter(row => countries.some(c => norm(c) === norm(row.country)))
+        .map(window.CMS.toListing);
+      if (window.CMS.cmsOnly(data)) {
+        destinationListings.splice(0, destinationListings.length, ...mapped);
+      } else {
+        const keyOf = l => [l.title, l.city, l.department].map(norm).join('|');
+        const byKey = new Map(mapped.map(l => [keyOf(l), l]));
+        destinationListings.forEach((listing, i) => { const m = byKey.get(keyOf(listing)); if (m) { destinationListings[i] = m; byKey.delete(keyOf(listing)); } });
+        destinationListings.unshift(...byKey.values());
+      }
       notice.hidden = !destinationListings.some(listing => listing.isDemo === true);
       render();
     });

@@ -773,15 +773,17 @@
     updateInternshipResults();
     if (window.CMS && window.CMS.ready) {
       window.CMS.ready.then(data => {
-        const keyOf = l => [l.title, l.city, l.department].map(x => String(x || '').trim().toLowerCase()).join('|');
-        const rows = new Map((data.internships || []).map(row => [keyOf(row), row]));
-        if (!rows.size) return;
-        internshipListings.forEach(listing => {
-          const row = rows.get(keyOf(listing));
-          if (!row) return;
-          listing.closed = String(row.status || '').toLowerCase() === 'closed';
-          listing.closedMessage = row.closed_message || 'No live vacancies';
-        });
+        if (!Array.isArray(data.internships)) return;
+        const mapped = data.internships.map(window.CMS.toListing);
+        if (window.CMS.cmsOnly(data)) {
+          // The website shows exactly what is in the CMS
+          internshipListings.splice(0, internshipListings.length, ...mapped);
+        } else {
+          const keyOf = l => [l.title, l.city, l.department].map(x => String(x || '').trim().toLowerCase()).join('|');
+          const byKey = new Map(mapped.map(l => [keyOf(l), l]));
+          internshipListings.forEach((listing, i) => { const m = byKey.get(keyOf(listing)); if (m) { internshipListings[i] = m; byKey.delete(keyOf(listing)); } });
+          internshipListings.push(...byKey.values());
+        }
         updateInternshipResults();
       });
     }

@@ -1,1872 +1,1129 @@
-/* InternAbroad website scripts: vanilla JS, no dependencies */
-(() => {
+(function () {
   'use strict';
-  const $ = (s, c = document) => c.querySelector(s);
-  const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-  const config = window.InternAbroadConfig || {};
-  const DOMAIN_DATA = Array.isArray(config.domains) ? config.domains : [];
-  const registrationFee = config.registrationFee;
-  if (registrationFee) {
-    const formattedFeeAmount = registrationFee.amount.toLocaleString('en-IN');
-    const feeAmountText = `${registrationFee.currencySymbol}${formattedFeeAmount}`;
-    $$('[data-registration-fee]').forEach(element => {
-      element.textContent = `${registrationFee.label}: ${feeAmountText}/-`;
-    });
-    $$('[data-fee-amount]').forEach(element => {
-      element.textContent = feeAmountText;
-    });
-    $$('[data-fee-label]').forEach(element => {
-      element.textContent = registrationFee.label;
-    });
-    $$('[data-fee-notice-summary]').forEach(element => {
-      element.textContent = `${registrationFee.label} ${feeAmountText} · ${registrationFee.summaryUnpaidText} · ${registrationFee.summaryPlacementText}`;
-    });
-    $$('[data-unpaid-faq-answer]').forEach(element => {
-      element.textContent = `No, ${registrationFee.unpaidText.toLowerCase()}`;
-    });
-    $$('[data-other-costs]').forEach(element => {
-      element.textContent = registrationFee.otherCosts;
-    });
-    $$('[data-fee-payment]').forEach(element => {
-      element.textContent = registrationFee.paymentDetails;
-    });
-    $$('[data-fee-acknowledgement]').forEach(element => {
-      element.textContent = registrationFee.acknowledgementTemplate
-        .replace('{feeLabel}', registrationFee.label.toLowerCase())
-        .replace('{amount}', feeAmountText);
-    });
-    const renderFeeList = (selector, items) => {
-      $$(selector).forEach(list => {
-        list.replaceChildren(...items.map(text => {
-          const item = document.createElement('li');
-          item.textContent = text;
-          return item;
-        }));
-      });
-    };
-    renderFeeList('[data-fee-covers]', registrationFee.covers || []);
-    renderFeeList('[data-fee-not-included]', registrationFee.notIncluded || []);
-  }
-  // TODO: Replace these destination-page placeholders with verified content before publishing.
-  const createDestinationPlaceholderContent = name => ({
-    overview: `Placeholder: Add a verified overview of internship opportunities in ${name}.`,
-    popularFields: [
-      `Placeholder: Confirm popular field 1 for ${name}.`,
-      `Placeholder: Confirm popular field 2 for ${name}.`,
-      `Placeholder: Confirm popular field 3 for ${name}.`
-    ],
-    reasons: [
-      `Placeholder: Add a verified reason 1 to consider ${name}.`,
-      `Placeholder: Add a verified reason 2 to consider ${name}.`,
-      `Placeholder: Add a verified reason 3 to consider ${name}.`
-    ],
-    included: [
-      `Placeholder: Confirm included item 1 for ${name}.`,
-      `Placeholder: Confirm included item 2 for ${name}.`,
-      `Placeholder: Confirm included item 3 for ${name}.`
-    ],
-    faqs: [
-      {
-        question: 'Which internship fields are available?',
-        answer: `Placeholder: Confirm current fields and availability for ${name}.`
-      },
-      {
-        question: 'What is the typical duration?',
-        answer: `Placeholder: Confirm typical placement durations for ${name}.`
-      },
-      {
-        question: 'What does the program include?',
-        answer: `Placeholder: Confirm the services or resources available for ${name}.`
-      }
-    ],
-    cta: `Placeholder: Add verified next-step guidance for prospective interns in ${name}.`
-  });
 
-  // TODO: Confirm these placeholder quick facts with destination program owners.
-  const DESTINATION_HERO_CONFIG = {
-    germany: {
-      name: 'Germany',
-      content: createDestinationPlaceholderContent('Germany'),
-      image: 'assets/images/opportunities/germany-header.png',
-      alt: 'Colleagues collaborating in a German office overlooking the city',
-      accent: 'rgba(127, 29, 29, 0.20)',
-      flags: [{ image: 'assets/images/flags/germany.svg', alt: 'Flag of Germany' }],
-      facts: ['Popular fields: IT, Engineering', 'Typical duration: 3-6 months', 'Language: English / German']
-    },
-    uae: {
-      name: 'UAE',
-      content: createDestinationPlaceholderContent('UAE'),
-      image: 'assets/images/opportunities/uae-header.png',
-      alt: 'Professionals collaborating in a Dubai office with the UAE flag and skyline',
-      accent: 'rgba(245, 158, 11, 0.20)',
-      flags: [{ image: 'assets/images/flags/uae.svg', alt: 'Flag of the United Arab Emirates' }],
-      facts: ['Popular fields: Business, IT', 'Typical duration: 3-6 months', 'Language: English / Arabic']
-    },
-    singapore: {
-      name: 'Singapore',
-      content: createDestinationPlaceholderContent('Singapore'),
-      image: 'assets/images/opportunities/singapore-header.png',
-      alt: 'Professional working on a laptop overlooking Singapore’s skyline and flag',
-      accent: 'rgba(190, 18, 60, 0.20)',
-      flags: [{ image: 'assets/images/flags/singapore.svg', alt: 'Flag of Singapore' }],
-      facts: ['Popular fields: IT, Finance', 'Typical duration: 3-6 months', 'Language: English / Mandarin']
-    },
-    gcc: {
-      name: 'GCC Countries',
-      content: createDestinationPlaceholderContent('GCC Countries'),
-      image: 'assets/images/destinations/gcc-riyadh-kingdom-centre.webp',
-      alt: "Riyadh's illuminated Kingdom Centre tower rises above the surrounding city at night",
-      accent: 'rgba(15, 118, 110, 0.20)',
-      flags: [
-        { image: 'assets/images/flags/saudi-arabia.svg', alt: 'Flag of Saudi Arabia' },
-        { image: 'assets/images/flags/uae.svg', alt: 'Flag of the United Arab Emirates' },
-        { image: 'assets/images/flags/qatar.svg', alt: 'Flag of Qatar' },
-        { image: 'assets/images/flags/kuwait.svg', alt: 'Flag of Kuwait' }
-      ],
-      facts: ['Popular fields: Business, Engineering', 'Typical duration: 3-6 months', 'Language: English / Arabic']
-    }
+  var elements = {
+    view: document.getElementById('city-view'),
+    notFound: document.getElementById('city-not-found'),
+    title: document.getElementById('city-title'),
+    breadcrumb: document.getElementById('city-breadcrumb'),
+    country: document.getElementById('city-country'),
+    description: document.getElementById('city-description'),
+    heroCta: document.getElementById('city-hero-cta'),
+    image: document.getElementById('city-image'),
+    budget: document.getElementById('city-budget'),
+    budgetCity: document.getElementById('city-budget-city'),
+    budgetCountry: document.getElementById('city-budget-country'),
+    budgetCards: document.getElementById('city-budget-cards'),
+    search: document.getElementById('city-search'),
+    department: document.getElementById('city-department'),
+    clear: document.getElementById('city-clear'),
+    demoNotice: document.getElementById('city-demo-notice'),
+    count: document.getElementById('city-result-count'),
+    listings: document.getElementById('city-listings'),
+    emptyState: document.getElementById('city-no-listings'),
+    noResults: document.getElementById('city-no-results')
   };
 
-  const renderDestinationContent = (mount, destination, applyHref, advisorHref) => {
-    const makeSection = (id, title, isAlt = false) => {
-      const section = document.createElement('section');
-      section.className = `section destination-content-section${isAlt ? ' alt' : ''}`;
-      section.setAttribute('aria-labelledby', `destination-${id}-title`);
-
-      const container = document.createElement('div');
-      container.className = 'container';
-      const heading = document.createElement('h2');
-      heading.id = `destination-${id}-title`;
-      heading.textContent = title;
-      container.append(heading);
-      section.append(container);
-
-      return { section, container };
-    };
-
-    const makePlaceholderList = items => {
-      const list = document.createElement('ul');
-      list.className = 'destination-content-grid';
-      items.forEach(text => {
-        const item = document.createElement('li');
-        item.className = 'destination-content-item';
-        item.textContent = text;
-        list.append(item);
-      });
-      return list;
-    };
-
-    const overview = makeSection('overview', 'Overview');
-    const overviewText = document.createElement('p');
-    overviewText.className = 'destination-placeholder';
-    overviewText.textContent = destination.content.overview;
-    overview.container.append(overviewText);
-
-    const fields = makeSection('popular-fields', 'Popular fields', true);
-    fields.container.append(makePlaceholderList(destination.content.popularFields));
-
-    const reasons = makeSection('why-choose', `Why choose ${destination.name}`);
-    reasons.container.append(makePlaceholderList(destination.content.reasons));
-
-    const included = makeSection('whats-included', "What's included", true);
-    included.container.append(makePlaceholderList(destination.content.included));
-
-    const faq = makeSection('faq', 'FAQ');
-    const faqList = document.createElement('div');
-    faqList.className = 'destination-faq-list';
-    destination.content.faqs.forEach(item => {
-      const details = document.createElement('details');
-      const question = document.createElement('summary');
-      question.textContent = item.question;
-      const answer = document.createElement('p');
-      answer.textContent = item.answer;
-      details.append(question, answer);
-      faqList.append(details);
-    });
-    faq.container.append(faqList);
-
-    const cta = document.createElement('section');
-    cta.className = 'destination-country-cta';
-    cta.setAttribute('aria-labelledby', 'destination-country-cta-title');
-    const ctaImage = document.createElement('img');
-    ctaImage.className = 'destination-country-cta-image';
-    ctaImage.src = destination.image;
-    ctaImage.alt = '';
-    ctaImage.loading = 'lazy';
-    ctaImage.decoding = 'async';
-
-    const ctaInner = document.createElement('div');
-    ctaInner.className = 'destination-country-cta-inner';
-    const ctaCopy = document.createElement('div');
-    ctaCopy.className = 'destination-country-cta-copy';
-    const ctaHeading = document.createElement('h2');
-    ctaHeading.id = 'destination-country-cta-title';
-    ctaHeading.textContent = `Explore internships in ${destination.name}`;
-    const ctaText = document.createElement('p');
-    ctaText.className = 'destination-placeholder';
-    ctaText.textContent = destination.content.cta;
-    ctaCopy.append(ctaHeading, ctaText);
-
-    const ctaActions = document.createElement('div');
-    ctaActions.className = 'destination-country-cta-actions';
-    const applyButton = document.createElement('a');
-    applyButton.className = 'btn btn-gold';
-    applyButton.href = applyHref;
-    applyButton.textContent = `Apply for ${destination.name}`;
-    const advisorButton = document.createElement('a');
-    advisorButton.className = 'btn btn-ghost';
-    advisorButton.href = advisorHref;
-    advisorButton.textContent = 'Talk to an advisor';
-    ctaActions.append(applyButton, advisorButton);
-    ctaInner.append(ctaCopy, ctaActions);
-    cta.append(ctaImage, ctaInner);
-
-    mount.replaceChildren(overview.section, fields.section, reasons.section, included.section, faq.section, cta);
-  };
-
-  $$('[data-destination-hero]').forEach(hero => {
-    const destination = DESTINATION_HERO_CONFIG[hero.dataset.destinationHero];
-    if (!destination) throw new Error(`Missing destination hero config: ${hero.dataset.destinationHero}`);
-
-    const image = document.createElement('img');
-    image.className = 'destination-hero-image';
-    image.src = destination.image;
-    image.alt = destination.alt;
-    image.fetchPriority = 'high';
-    image.decoding = 'async';
-    hero.style.setProperty('--destination-accent', destination.accent);
-    hero.prepend(image);
-
-    const crumb = $('.crumb', hero);
-    const flags = document.createElement('span');
-    flags.className = 'destination-hero-flags';
-    destination.flags.forEach(flag => {
-      const flagImage = document.createElement('img');
-      flagImage.src = flag.image;
-      flagImage.alt = flag.alt;
-      flags.append(flagImage);
-    });
-    crumb.prepend(flags);
-
-    const intro = $('p:not(.crumb)', hero);
-    const facts = document.createElement('ul');
-    facts.className = 'destination-hero-facts';
-    facts.setAttribute('aria-label', 'Destination quick facts');
-    destination.facts.forEach(fact => {
-      const item = document.createElement('li');
-      item.className = 'destination-hero-fact';
-      item.textContent = fact;
-      facts.append(item);
-    });
-    intro.after(facts);
-
-    const applyButton = $('.btn-gold', hero);
-    const actions = document.createElement('div');
-    actions.className = 'destination-hero-actions';
-    const advisorButton = document.createElement('a');
-    advisorButton.className = 'btn btn-ghost';
-    advisorButton.href = 'apply.html#apply';
-    advisorButton.textContent = 'Talk to an advisor';
-    applyButton.before(actions);
-    actions.append(applyButton, advisorButton);
-
-    const contentMount = $('[data-destination-content]', hero.parentElement);
-    if (contentMount) {
-      renderDestinationContent(contentMount, destination, applyButton.href, advisorButton.href);
-    }
-  });
-
-  const fallbackDestinationHeroImages = {
-    'Saudi Arabia': {
-      src: 'assets/images/opportunities/dammam-header.png',
-      alt: 'Professionals working in a Dammam office with the Saudi flag and waterfront'
-    },
-    Kuwait: {
-      src: 'assets/images/opportunities/kuwait-header.png',
-      alt: 'Professionals working in a Kuwait City office overlooking the waterfront'
-    },
-    Oman: {
-      src: 'assets/images/opportunities/muscat-header.png',
-      alt: 'Professionals working in an Oman office overlooking Muscat'
-    },
-    Qatar: {
-      src: 'assets/images/destinations/gcc-doha.webp',
-      alt: 'Doha skyline along the waterfront at dusk'
-    },
-    Greece: {
-      src: 'assets/images/opportunities/greece-header.png',
-      alt: 'Professional working in an office overlooking the Acropolis in Athens'
-    },
-    Canada: {
-      src: 'assets/images/opportunities/canada-header.png',
-      alt: 'Professional working in a Toronto office overlooking the CN Tower'
-    },
-    Malaysia: {
-      src: 'assets/images/opportunities/malaysia-header.png',
-      alt: 'Malaysian intern working on a laptop with Kuala Lumpur and the Malaysian flag in the background'
-    },
-    Turkey: {
-      src: 'assets/images/opportunities/turkey-header.png',
-      alt: 'Professionals working in an Istanbul office overlooking the Bosphorus'
-    },
-    USA: {
-      src: 'assets/images/opportunities/miami-header.png',
-      alt: 'Professionals collaborating in a Miami office overlooking the waterfront'
-    }
-  };
-  $$('[data-demo-countries]').forEach(page => {
-    const hero = $('.destination-hero', page);
-    if (!hero || $('.destination-hero-image', hero)) return;
-
-    const country = page.dataset.demoCountries.split(',')[0].trim();
-    const imageConfig = fallbackDestinationHeroImages[country];
-    if (!imageConfig) throw new Error(`Missing destination hero image: ${country}`);
-
-    const image = document.createElement('img');
-    image.className = 'destination-hero-image';
-    image.src = imageConfig.src;
-    image.alt = imageConfig.alt;
-    image.fetchPriority = 'high';
-    image.decoding = 'async';
-    hero.prepend(image);
-
-  });
-  $$('.destination-hero').forEach(hero => {
-    if ($('.destination-hero-decoration', hero)) return;
-    const decoration = document.createElement('span');
-    decoration.className = 'destination-hero-decoration';
-    decoration.setAttribute('aria-hidden', 'true');
-    const shape = document.createElement('span');
-    shape.className = 'destination-hero-shape';
-    decoration.append(shape);
-    hero.append(decoration);
-  });
-
-  /* ---- Timeline duration cards: edit these plans separately ---- */
-  const INTERNSHIP_TIMELINES = [
-    {
-      name: 'Short Internship',
-      duration: '4-8 weeks',
-      intakes: 'Jan / May / Sept',
-      eligibility: 'Final-year students',
-      included: ['Placement matching', 'Application guidance', 'Host organization orientation']
-    },
-    {
-      name: 'Standard Internship',
-      duration: '3-6 months',
-      intakes: 'Jan / May / Sept',
-      eligibility: 'Graduates and young professionals',
-      included: ['Placement matching', 'Pre-departure support', 'Regular program check-ins']
-    },
-    {
-      name: 'Extended Internship',
-      duration: '6-12 months',
-      intakes: 'Jan / May / Sept',
-      eligibility: 'Graduates and young professionals',
-      included: ['Placement matching', 'Long-term career guidance', 'Completion certificate support']
-    }
-  ];
-
-  const DESTINATION_CARD_DATA = Array.isArray(config.destinations) ? config.destinations : [];
-  const CITY_PROFILE_COUNT = DESTINATION_CARD_DATA.reduce((count, destination) => {
-    const cities = destination.countries
-      ? destination.countries.reduce((cityCount, country) => cityCount + (country.cities || []).length, 0)
-      : (destination.cities || []).length;
-    return count + cities;
-  }, 0);
-  const STATS = [
-    { key: 'destinations', label: 'Destinations', value: DESTINATION_CARD_DATA.length, suffix: '' },
-    { key: 'departments', label: 'Departments', value: DOMAIN_DATA.length, suffix: '' },
-    { key: 'cities', label: 'City profiles', value: CITY_PROFILE_COUNT, suffix: '' }
-  ];
-  const DESTINATION_DETAILS = Object.fromEntries(DESTINATION_CARD_DATA.map(destination => [destination.id, destination]));
-  const GCC_COUNTRY_ROUTES = {
-    oman: { name: 'Oman', href: 'destination-oman.html' },
-    qatar: { name: 'Qatar', href: 'destination-qatar.html' },
-    kuwait: { name: 'Kuwait', href: 'destination-kuwait.html' }
-  };
-  const HOME_REGION_CONFIG = [
-    { id: 'asia', name: 'Asia', description: 'Explore internship destinations across Asia.', countryIds: ['malaysia', 'singapore', 'turkey'] },
-    { id: 'europe', name: 'Europe', description: 'Explore opportunities in European industries and workplaces.', countryIds: ['germany', 'greece'] },
-    { id: 'middle-east', name: 'Middle East', description: 'Explore internship destinations across the Gulf and wider Middle East.', countryIds: ['kuwait', 'oman', 'qatar', 'saudi-arabia', 'uae'] },
-    { id: 'north-america', name: 'North America', description: 'Explore internship destinations in Canada and the United States.', countryIds: ['canada', 'usa'] }
-  ];
-  const gccDestination = DESTINATION_DETAILS.gcc;
-  const getHomepageCountry = id => {
-    const destination = DESTINATION_DETAILS[id];
-    if (destination) return destination;
-    const route = GCC_COUNTRY_ROUTES[id];
-    const country = gccDestination && route && (gccDestination.countries || []).find(item => item.name === route.name);
-    if (!country) return null;
-    return {
-      id,
-      name: country.name,
-      href: route.href,
-      flags: [{ image: country.flag, alt: `Flag of ${country.name}` }]
-    };
-  };
-  const HOMEPAGE_REGIONS = HOME_REGION_CONFIG.map(region => ({
-    ...region,
-    countries: region.countryIds.map(getHomepageCountry).filter(Boolean)
-  }));
-  const HOMEPAGE_COUNTRIES = HOMEPAGE_REGIONS.flatMap(region => region.countries);
-  const getDestinationCities = destination => destination.countries
-    ? destination.countries.flatMap(country => country.cities.map(city => ({ ...city, country: country.name })))
-    : (destination.cities || []).map(city => ({ ...city, country: destination.formCountry || destination.name }));
-  const getCityPageHref = city => {
-    const slug = window.InternAbroadCityUtils
-      ? window.InternAbroadCityUtils.slugify(city.name)
-      : String(city.name).toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    return `city.html?city=${encodeURIComponent(slug)}`;
-  };
-  const createCityCard = (city, linkToCity = false) => {
-    const card = document.createElement(linkToCity ? 'a' : 'article');
-    card.className = 'city-card';
-    if (linkToCity) {
-      card.href = getCityPageHref(city);
-      card.setAttribute('aria-label', `View internships in ${city.name}`);
-    }
-    const image = document.createElement('img');
-    image.src = city.image;
-    image.alt = city.imageAlt || city.name;
-    image.loading = 'lazy';
-    image.decoding = 'async';
-    const content = document.createElement('div');
-    content.className = 'city-card-content';
-    const title = document.createElement('h3');
-    title.textContent = city.name;
-    const description = document.createElement('p');
-    description.textContent = city.description;
-    content.append(title, description);
-    if (linkToCity) {
-      const action = document.createElement('span');
-      action.className = 'city-card-link';
-      action.textContent = 'View internships';
-      const arrow = document.createElement('i');
-      arrow.className = 'fa-solid fa-arrow-right';
-      arrow.setAttribute('aria-hidden', 'true');
-      action.append(arrow);
-      content.append(action);
-    }
-    card.append(image, content);
-    return card;
-  };
-
-  const homeDomainChips = $('#home-domain-chips');
-  if (homeDomainChips) {
-    homeDomainChips.replaceChildren(...DOMAIN_DATA.slice(0, 6).map(domain => {
-      const link = document.createElement('a');
-      link.className = 'home-domain-chip';
-      link.href = `programs.html?domain=${encodeURIComponent(domain.id)}#internship-search`;
-      const icon = document.createElement('i');
-      icon.className = domain.icon;
-      icon.setAttribute('aria-hidden', 'true');
-      const label = document.createElement('span');
-      label.textContent = domain.name;
-      link.append(icon, label);
-      return link;
-    }));
-    const domainFallback = $('#home-domain-fallback');
-    if (domainFallback) domainFallback.hidden = DOMAIN_DATA.length > 0;
-    homeDomainChips.hidden = DOMAIN_DATA.length === 0;
+  if (Object.keys(elements).some(function (key) { return !elements[key]; })) {
+    throw new Error('The city page is missing required content elements.');
   }
 
-  $$('[data-domain-links]').forEach(container => {
-    container.replaceChildren(...DOMAIN_DATA.map(domain => {
-      const link = document.createElement('a');
-      link.href = `programs.html?domain=${encodeURIComponent(domain.id)}`;
-      link.textContent = domain.name;
-      return link;
-    }));
-  });
+  var config = window.InternAbroadConfig;
+  var utilities = window.InternAbroadCityUtils;
+  var citySlug = new URLSearchParams(window.location.search).get('city');
+  var city = utilities.getCityBySlug(citySlug);
 
-  $$('[data-domain-chips]').forEach(container => {
-    container.replaceChildren(...DOMAIN_DATA.map(domain => {
-      const link = document.createElement('a');
-      link.className = 'chip';
-      link.href = `programs.html?domain=${encodeURIComponent(domain.id)}`;
-      link.textContent = domain.name;
-      return link;
-    }));
-  });
-  $$('[data-domain-count]').forEach(element => {
-    element.textContent = DOMAIN_DATA.length;
-  });
-
-  const destinationRegionGrid = $('#destination-region-grid');
-  if (destinationRegionGrid) {
-    destinationRegionGrid.replaceChildren(...HOMEPAGE_REGIONS.filter(region => region.countries.length).map(region => {
-      const details = document.createElement('details');
-      details.className = 'destination-region';
-      details.dataset.region = region.id;
-
-      const summary = document.createElement('summary');
-      const title = document.createElement('span');
-      title.className = 'destination-region-title';
-      title.textContent = region.name;
-      const count = document.createElement('span');
-      count.className = 'destination-region-count';
-      count.textContent = `${region.countries.length} ${region.countries.length === 1 ? 'country' : 'countries'}`;
-      const description = document.createElement('span');
-      description.className = 'destination-region-description';
-      description.textContent = region.description;
-      summary.append(title, count, description);
-
-      const countries = document.createElement('ul');
-      countries.className = 'destination-region-countries';
-      region.countries.forEach(country => {
-        const item = document.createElement('li');
-        const link = document.createElement('a');
-        link.className = 'destination-region-country';
-        link.href = country.href;
-        const flagData = country.flags && country.flags[0];
-        if (flagData) {
-          const flag = document.createElement('img');
-          flag.src = flagData.image;
-          flag.alt = '';
-          flag.loading = 'lazy';
-          flag.decoding = 'async';
-          link.append(flag);
-        }
-        const name = document.createElement('span');
-        name.textContent = country.name;
-        link.append(name);
-        item.append(link);
-        countries.append(item);
-      });
-
-      details.append(summary, countries);
-      return details;
-    }));
-    const destinationFallback = $('#destination-fallback');
-    const destinationFallbackLink = $('#destination-fallback-link');
-    const fallbackHref = HOMEPAGE_COUNTRIES.length ? HOMEPAGE_COUNTRIES[0].href : 'destination-germany.html';
-    if (destinationFallbackLink) destinationFallbackLink.href = fallbackHref;
-    if (destinationFallback) destinationFallback.hidden = HOMEPAGE_COUNTRIES.length > 0;
-    destinationRegionGrid.hidden = HOMEPAGE_COUNTRIES.length === 0;
+  if (!city) {
+    elements.view.hidden = true;
+    elements.notFound.hidden = false;
+    document.title = 'City not found | InternAbroad';
+    return;
   }
 
-  const destinationPage = $('[data-destination-page]');
-  if (destinationPage) {
-    const destination = DESTINATION_DETAILS[destinationPage.dataset.destinationPage];
-    const cityGroupsContainer = $('[data-city-groups]', destinationPage);
-    if (destination && cityGroupsContainer) {
-      const appendCityCard = (container, city) => container.append(createCityCard(city, true));
-      const appendCountryGroup = (name, flagImage, cities) => {
-        const group = document.createElement('section');
-        group.className = 'city-country-group';
-        group.id = window.InternAbroadCityUtils.slugify(name);
-        const heading = document.createElement('h3');
-        heading.className = 'city-country-heading';
-        if (flagImage) {
-          const flag = document.createElement('img');
-          flag.src = flagImage;
-          flag.alt = '';
-          flag.loading = 'lazy';
-          flag.decoding = 'async';
-          heading.append(flag);
-        }
-        heading.append(document.createTextNode(name));
-        const grid = document.createElement('div');
-        grid.className = 'city-card-grid';
-        cities.forEach(city => appendCityCard(grid, city));
-        group.append(heading, grid);
-        cityGroupsContainer.append(group);
-      };
-      if (destination.countries) {
-        cityGroupsContainer.classList.add('city-country-grid');
-        destination.countries.forEach(country => {
-          appendCountryGroup(country.name, country.flag, country.cities);
-        });
-      } else {
-        const flag = destination.flags && destination.flags[0] ? destination.flags[0].image : '';
-        appendCountryGroup(destination.formCountry || destination.name, flag, destination.cities || []);
-      }
+  var destination = config.destinations.find(function (item) {
+    return item.id === city.destinationId;
+  });
+  var cityListings = utilities.getListingsForCity(city.name);
+  var description = city.description || '';
+
+  elements.view.hidden = false;
+  elements.view.classList.add('city-' + utilities.slugify(city.name));
+  elements.breadcrumb.textContent = city.name;
+  elements.country.textContent = city.country;
+  var titleHighlight = document.createElement('span');
+  titleHighlight.className = 'hero-highlight';
+  titleHighlight.textContent = city.name;
+  elements.title.replaceChildren(document.createTextNode('Internships in '), titleHighlight);
+  elements.description.textContent = description;
+  elements.heroCta.href = 'apply.html?' + new URLSearchParams({
+    country: city.country,
+    city: city.name
+  }).toString();
+  elements.heroCta.textContent = 'Ask about ' + city.name;
+  elements.image.src = city.image || '';
+  elements.image.alt = city.imageAlt || city.name;
+  elements.image.style.removeProperty('display');
+
+  if (city.slug === 'berlin') {
+    var berlinOverview = document.createElement('section');
+    berlinOverview.className = 'section berlin-city-overview';
+    berlinOverview.setAttribute('aria-labelledby', 'berlin-overview-title');
+    berlinOverview.innerHTML = [
+      '<div class="container berlin-city-overview-grid">',
+      '  <article class="berlin-city-overview-hero">',
+      '    <div class="berlin-city-overview-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Berlin overview</div>',
+      '    <h2 id="berlin-overview-title">',
+      '      <span class="overview-triangle-line">Explore</span>',
+      '      <span class="overview-triangle-line">Opportunities in Technology,</span>',
+      '      <span class="overview-triangle-line">Startups and Creative Industries</span>',
+      '    </h2>',
+      '    <p>Berlin is Germany’s capital and one of Europe’s leading hubs for startups, technology, digital media and research. With a strong international work culture and many English-speaking companies, it is an ideal destination for students looking to gain experience in fast-growing digital, creative and corporate environments.</p>',
+      '    <div class="berlin-city-overview-facts" aria-label="Berlin highlights">',
+      '      <span><i class="fa-solid fa-code" aria-hidden="true"></i> Technology hub</span>',
+      '      <span><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Startup culture</span>',
+      '      <span><i class="fa-solid fa-palette" aria-hidden="true"></i> Creative industries</span>',
+      '    </div>',
+      '  </article>',
+      '  <article class="berlin-city-fields-card">',
+      '    <div class="berlin-city-section-heading">',
+      '      <span class="berlin-city-heading-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>',
+      '      <div><p>Explore your path</p><h2>Popular Internship Fields</h2></div>',
+      '    </div>',
+      '    <div class="berlin-city-field-grid">',
+      '      <div><i class="fa-solid fa-code" aria-hidden="true"></i><span>IT &amp; Software Development</span></div>',
+      '      <div><i class="fa-solid fa-brain" aria-hidden="true"></i><span>AI &amp; Data Science</span></div>',
+      '      <div><i class="fa-solid fa-lightbulb" aria-hidden="true"></i><span>Startups &amp; Entrepreneurship</span></div>',
+      '      <div><i class="fa-solid fa-bullhorn" aria-hidden="true"></i><span>Digital Marketing &amp; Media</span></div>',
+      '      <div><i class="fa-solid fa-palette" aria-hidden="true"></i><span>Design &amp; UX/UI</span></div>',
+      '      <div><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Finance &amp; FinTech</span></div>',
+      '      <div><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span>Healthcare &amp; Biotech</span></div>',
+      '      <div><i class="fa-solid fa-car" aria-hidden="true"></i><span>Automotive &amp; Mobility</span></div>',
+      '      <div><i class="fa-solid fa-leaf" aria-hidden="true"></i><span>Energy &amp; Sustainability</span></div>',
+      '      <div><i class="fa-solid fa-users" aria-hidden="true"></i><span>Business &amp; Management</span></div>',
+      '    </div>',
+      '  </article>',
+      '  <div class="berlin-city-info-grid">',
+      '    <article class="berlin-city-info-card">',
+      '      <span class="berlin-city-card-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>',
+      '      <h2>Future Job Opportunities</h2>',
+      '      <p>Berlin offers strong long-term prospects in software engineering, data science, FinTech, healthcare, mobility and creative media.</p>',
+      '      <p class="berlin-city-highlight-line"><i class="fa-solid fa-passport" aria-hidden="true"></i> Graduates can explore full-time roles and post-study or skilled worker visa pathways in Germany.</p>',
+      '    </article>',
+      '    <article class="berlin-city-info-card">',
+      '      <span class="berlin-city-card-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>',
+      '      <h2>Food &amp; Lifestyle</h2>',
+      '      <p>Experience Currywurst, Berliner Pfannkuchen, Döner Kebab and international street food. Enjoy museums, parks, vibrant neighborhoods and efficient public transport.</p>',
+      '      <div class="berlin-city-areas" aria-label="Popular Berlin areas">',
+      '        <span>Mitte</span><span>Kreuzberg</span><span>Charlottenburg</span><span>Prenzlauer Berg</span><span>Friedrichshain</span>',
+      '      </div>',
+      '    </article>',
+      '    <article class="berlin-city-info-card berlin-city-why-card">',
+      '      <span class="berlin-city-card-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span>',
+      '      <h2>Why Choose Berlin?</h2>',
+      '      <p>A great destination for students interested in tech startups, AI, creative media, international networking and modern European work culture.</p>',
+      '      <a href="apply.html?country=Germany&amp;city=Berlin">Start your Berlin journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>',
+      '    </article>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    var resultsSection = elements.view.querySelector('.city-results-section');
+    elements.view.insertBefore(berlinOverview, resultsSection);
+  }
+
+  if (city.slug === 'hamburg') {
+    var hamburgOverview = document.createElement('section');
+    hamburgOverview.className = 'section hamburg-city-overview';
+    hamburgOverview.setAttribute('aria-labelledby', 'hamburg-overview-title');
+    hamburgOverview.innerHTML = [
+      '<div class="container hamburg-city-overview-grid">',
+      '  <article class="hamburg-city-overview-hero">',
+      '    <div class="hamburg-city-overview-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Hamburg overview</div>',
+      '    <h2 id="hamburg-overview-title">',
+      '      <span class="overview-triangle-line">Explore</span>',
+      '      <span class="overview-triangle-line">Opportunities in Maritime Trade,</span>',
+      '      <span class="overview-triangle-line">Aviation and Global Logistics</span>',
+      '    </h2>',
+      '    <p>Hamburg is Germany’s largest port city and a major Northern European center for international trade, aviation, logistics and renewable energy. It offers a strong mix of global corporations and maritime enterprises, making it well suited for students interested in supply chains, engineering and international business.</p>',
+      '    <div class="hamburg-city-overview-facts" aria-label="Hamburg highlights">',
+      '      <span><i class="fa-solid fa-ship" aria-hidden="true"></i> Maritime trade</span>',
+      '      <span><i class="fa-solid fa-plane" aria-hidden="true"></i> Aviation hub</span>',
+      '      <span><i class="fa-solid fa-truck-fast" aria-hidden="true"></i> Global logistics</span>',
+      '    </div>',
+      '  </article>',
+      '  <article class="hamburg-city-fields-card">',
+      '    <div class="hamburg-city-section-heading">',
+      '      <span class="hamburg-city-heading-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>',
+      '      <div><p>Explore your path</p><h2>Popular Internship Fields</h2></div>',
+      '    </div>',
+      '    <div class="hamburg-city-field-grid">',
+      '      <div><i class="fa-solid fa-anchor" aria-hidden="true"></i><span>Maritime &amp; Shipping</span></div>',
+      '      <div><i class="fa-solid fa-truck-fast" aria-hidden="true"></i><span>Supply Chain &amp; Logistics</span></div>',
+      '      <div><i class="fa-solid fa-plane-departure" aria-hidden="true"></i><span>Aviation &amp; Aerospace</span></div>',
+      '      <div><i class="fa-solid fa-wind" aria-hidden="true"></i><span>Renewable Energy</span></div>',
+      '      <div><i class="fa-solid fa-gears" aria-hidden="true"></i><span>Mechanical &amp; Electrical Engineering</span></div>',
+      '      <div><i class="fa-solid fa-earth-europe" aria-hidden="true"></i><span>International Trade &amp; Commerce</span></div>',
+      '      <div><i class="fa-solid fa-newspaper" aria-hidden="true"></i><span>Media &amp; Publishing</span></div>',
+      '      <div><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span>Life Sciences &amp; Healthcare</span></div>',
+      '      <div><i class="fa-solid fa-laptop-code" aria-hidden="true"></i><span>IT &amp; Digitalization</span></div>',
+      '      <div><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Business &amp; Finance</span></div>',
+      '    </div>',
+      '  </article>',
+      '  <div class="hamburg-city-info-grid">',
+      '    <article class="hamburg-city-info-card">',
+      '      <span class="hamburg-city-card-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>',
+      '      <h2>Future Job Opportunities</h2>',
+      '      <p>Hamburg provides steady career opportunities in logistics, aerospace, maritime engineering, renewable energy, foreign trade and corporate management.</p>',
+      '      <p class="hamburg-city-highlight-line"><i class="fa-solid fa-passport" aria-hidden="true"></i> Candidates can pursue employment subject to company requirements and German work visa regulations.</p>',
+      '    </article>',
+      '    <article class="hamburg-city-info-card">',
+      '      <span class="hamburg-city-card-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>',
+      '      <h2>Food &amp; Lifestyle</h2>',
+      '      <p>Try Fischbrötchen and Franzbrötchen, along with fresh seafood near the harbor. Enjoy waterfront promenades, historic warehouse districts, canals and cultural venues.</p>',
+      '      <div class="hamburg-city-areas" aria-label="Popular Hamburg areas">',
+      '        <span>HafenCity</span><span>Speicherstadt</span><span>Altona</span><span>St. Pauli</span><span>Eimsbüttel</span>',
+      '      </div>',
+      '    </article>',
+      '    <article class="hamburg-city-info-card hamburg-city-why-card">',
+      '      <span class="hamburg-city-card-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span>',
+      '      <h2>Why Choose Hamburg?</h2>',
+      '      <p>An ideal destination for students interested in global logistics, aviation, maritime operations, engineering and international trade.</p>',
+      '      <a href="apply.html?country=Germany&amp;city=Hamburg">Start your Hamburg journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>',
+      '    </article>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    var resultsSection = elements.view.querySelector('.city-results-section');
+    elements.view.insertBefore(hamburgOverview, resultsSection);
+  }
+
+  if (city.slug === 'dubai') {
+    var dubaiOverview = document.createElement('section');
+    dubaiOverview.className = 'section dubai-city-overview';
+    dubaiOverview.setAttribute('aria-labelledby', 'dubai-overview-title');
+    dubaiOverview.innerHTML = [
+      '<div class="container dubai-city-overview-grid">',
+      '  <article class="dubai-city-overview-hero">',
+      '    <div class="dubai-city-overview-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Dubai overview</div>',
+      '    <h2 id="dubai-overview-title">',
+      '      <span class="overview-triangle-line">Explore</span>',
+      '      <span class="overview-triangle-line">Global Finance, Tourism,</span>',
+      '      <span class="overview-triangle-line">Tech and International Trade</span>',
+      '    </h2>',
+      '    <p>Dubai is the commercial and tourism center of the UAE, known for its global corporate headquarters, luxury hospitality, aviation hubs and specialized business free zones. It offers a fast-paced, multicultural workplace ideal for students seeking exposure to international business and service industries.</p>',
+      '    <div class="dubai-city-overview-facts" aria-label="Dubai highlights">',
+      '      <span><i class="fa-solid fa-building-columns" aria-hidden="true"></i> Global finance</span>',
+      '      <span><i class="fa-solid fa-plane" aria-hidden="true"></i> Aviation hub</span>',
+      '      <span><i class="fa-solid fa-globe" aria-hidden="true"></i> International trade</span>',
+      '    </div>',
+      '  </article>',
+      '  <article class="dubai-city-fields-card">',
+      '    <div class="dubai-city-section-heading">',
+      '      <span class="dubai-city-heading-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>',
+      '      <div><p>Explore your path</p><h2>Popular Internship Fields</h2></div>',
+      '    </div>',
+      '    <div class="dubai-city-field-grid">',
+      '      <div><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><span>Tourism &amp; Hospitality</span></div>',
+      '      <div><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Finance &amp; FinTech</span></div>',
+      '      <div><i class="fa-solid fa-plane-departure" aria-hidden="true"></i><span>Aviation &amp; Logistics</span></div>',
+      '      <div><i class="fa-solid fa-building" aria-hidden="true"></i><span>Real Estate &amp; Construction</span></div>',
+      '      <div><i class="fa-solid fa-laptop-code" aria-hidden="true"></i><span>IT &amp; Digital Innovation</span></div>',
+      '      <div><i class="fa-solid fa-bullhorn" aria-hidden="true"></i><span>Media &amp; Marketing</span></div>',
+      '      <div><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span>Retail &amp; Luxury Goods</span></div>',
+      '      <div><i class="fa-solid fa-users" aria-hidden="true"></i><span>Business &amp; Consulting</span></div>',
+      '    </div>',
+      '  </article>',
+      '  <div class="dubai-city-info-grid">',
+      '    <article class="dubai-city-info-card">',
+      '      <span class="dubai-city-card-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>',
+      '      <h2>Future Job Opportunities</h2>',
+      '      <p>Dubai provides broad career prospects across finance, hospitality, technology, logistics, real estate and media.</p>',
+      '      <p class="dubai-city-highlight-line"><i class="fa-solid fa-language" aria-hidden="true"></i> English is the primary language of business in multinational companies and free zones.</p>',
+      '    </article>',
+      '    <article class="dubai-city-info-card">',
+      '      <span class="dubai-city-card-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>',
+      '      <h2>Food &amp; Lifestyle</h2>',
+      '      <p>Enjoy Emirati dishes such as Al Harees and Luqaimat, plus Indian, Lebanese and international dining. Experience skyscrapers, beaches, desert safaris, shopping malls and vibrant nightlife.</p>',
+      '      <div class="dubai-city-areas" aria-label="Popular Dubai areas">',
+      '        <span>Downtown Dubai</span><span>Dubai Marina</span><span>Business Bay</span><span>DIFC</span><span>Jumeirah</span>',
+      '      </div>',
+      '    </article>',
+      '    <article class="dubai-city-info-card dubai-city-why-card">',
+      '      <span class="dubai-city-card-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span>',
+      '      <h2>Why Choose Dubai?</h2>',
+      '      <p>An ideal destination for students interested in global finance, luxury hospitality, media, tech startups and international trade.</p>',
+      '      <a href="apply.html?country=UAE&amp;city=Dubai">Start your Dubai journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>',
+      '    </article>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    var resultsSection = elements.view.querySelector('.city-results-section');
+    elements.view.insertBefore(dubaiOverview, resultsSection);
+  }
+
+  if (city.slug === 'abu-dhabi') {
+    var abuDhabiOverview = document.createElement('section');
+    abuDhabiOverview.className = 'section abu-dhabi-city-overview';
+    abuDhabiOverview.setAttribute('aria-labelledby', 'abu-dhabi-overview-title');
+    abuDhabiOverview.innerHTML = [
+      '<div class="container abu-dhabi-city-overview-grid">',
+      '  <article class="abu-dhabi-city-overview-hero">',
+      '    <div class="abu-dhabi-city-overview-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Abu Dhabi overview</div>',
+      '    <h2 id="abu-dhabi-overview-title">',
+      '      <span class="overview-triangle-line">Experience</span>',
+      '      <span class="overview-triangle-line">Energy, Government,</span>',
+      '      <span class="overview-triangle-line">Sustainability and Culture</span>',
+      '    </h2>',
+      '    <p>Abu Dhabi is the capital of the UAE and the center of the nation’s energy, sovereign investment, aerospace and clean-tech sectors. It offers structured corporate and institutional environments with major investments in sustainability, healthcare and cultural tourism.</p>',
+      '    <div class="abu-dhabi-city-overview-facts" aria-label="Abu Dhabi highlights">',
+      '      <span><i class="fa-solid fa-fire-flame-simple" aria-hidden="true"></i> Energy sector</span>',
+      '      <span><i class="fa-solid fa-leaf" aria-hidden="true"></i> Sustainability</span>',
+      '      <span><i class="fa-solid fa-landmark" aria-hidden="true"></i> Government &amp; culture</span>',
+      '    </div>',
+      '  </article>',
+      '  <article class="abu-dhabi-city-fields-card">',
+      '    <div class="abu-dhabi-city-section-heading">',
+      '      <span class="abu-dhabi-city-heading-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>',
+      '      <div><p>Explore your path</p><h2>Popular Internship Fields</h2></div>',
+      '    </div>',
+      '    <div class="abu-dhabi-city-field-grid">',
+      '      <div><i class="fa-solid fa-fire-flame-simple" aria-hidden="true"></i><span>Oil, Gas &amp; Energy</span></div>',
+      '      <div><i class="fa-solid fa-solar-panel" aria-hidden="true"></i><span>Renewable Energy &amp; Sustainability</span></div>',
+      '      <div><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Finance &amp; Investment</span></div>',
+      '      <div><i class="fa-solid fa-plane-departure" aria-hidden="true"></i><span>Aviation &amp; Aerospace</span></div>',
+      '      <div><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span>Healthcare &amp; Biotech</span></div>',
+      '      <div><i class="fa-solid fa-trowel-bricks" aria-hidden="true"></i><span>Construction &amp; Infrastructure</span></div>',
+      '      <div><i class="fa-solid fa-masks-theater" aria-hidden="true"></i><span>Cultural &amp; Creative Industries</span></div>',
+      '      <div><i class="fa-solid fa-brain" aria-hidden="true"></i><span>IT &amp; Artificial Intelligence</span></div>',
+      '    </div>',
+      '  </article>',
+      '  <div class="abu-dhabi-city-info-grid">',
+      '    <article class="abu-dhabi-city-info-card">',
+      '      <span class="abu-dhabi-city-card-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>',
+      '      <h2>Future Job Opportunities</h2>',
+      '      <p>Abu Dhabi offers stable, long-term career opportunities in energy, clean technology, aerospace, banking, healthcare and public-sector initiatives.</p>',
+      '      <p class="abu-dhabi-city-highlight-line"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i> Candidates with strong technical, engineering or analytical qualifications are especially valued.</p>',
+      '    </article>',
+      '    <article class="abu-dhabi-city-info-card">',
+      '      <span class="abu-dhabi-city-card-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>',
+      '      <h2>Food &amp; Lifestyle</h2>',
+      '      <p>Savor Machboos and grilled seafood alongside diverse international dining. Enjoy waterfront promenades, mangrove kayaking, cultural landmarks, theme parks and a family-friendly pace of life.</p>',
+      '      <div class="abu-dhabi-city-areas" aria-label="Popular Abu Dhabi areas">',
+      '        <span>Al Maryah Island</span><span>Yas Island</span><span>Saadiyat Island</span><span>Al Reem Island</span><span>Masdar City</span>',
+      '      </div>',
+      '    </article>',
+      '    <article class="abu-dhabi-city-info-card abu-dhabi-city-why-card">',
+      '      <span class="abu-dhabi-city-card-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span>',
+      '      <h2>Why Choose Abu Dhabi?</h2>',
+      '      <p>A strong destination for students interested in energy, sustainability, engineering, finance, healthcare and cultural institutions.</p>',
+      '      <a href="apply.html?country=UAE&amp;city=Abu%20Dhabi">Start your Abu Dhabi journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>',
+      '    </article>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    var resultsSection = elements.view.querySelector('.city-results-section');
+    elements.view.insertBefore(abuDhabiOverview, resultsSection);
+  }
+
+  if (city.slug === 'sharjah') {
+    var sharjahOverview = document.createElement('section');
+    sharjahOverview.className = 'section sharjah-city-overview';
+    sharjahOverview.setAttribute('aria-labelledby', 'sharjah-overview-title');
+    sharjahOverview.innerHTML = [
+      '<div class="container sharjah-city-overview-grid">',
+      '  <article class="sharjah-city-overview-hero">',
+      '    <div class="sharjah-city-overview-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Sharjah overview</div>',
+      '    <h2 id="sharjah-overview-title">',
+      '      <span class="overview-triangle-line">Explore</span>',
+      '      <span class="overview-triangle-line">Manufacturing, Maritime</span>',
+      '      <span class="overview-triangle-line">Logistics, Education and Culture</span>',
+      '    </h2>',
+      '    <p>Sharjah is recognized as the cultural and industrial heart of the UAE, uniquely featuring seaports on both the Arabian Gulf and the Indian Ocean. It combines a massive manufacturing and logistics base with major academic and innovation hubs.</p>',
+      '    <div class="sharjah-city-overview-facts" aria-label="Sharjah highlights">',
+      '      <span><i class="fa-solid fa-industry" aria-hidden="true"></i> Manufacturing hub</span>',
+      '      <span><i class="fa-solid fa-ship" aria-hidden="true"></i> Maritime logistics</span>',
+      '      <span><i class="fa-solid fa-landmark" aria-hidden="true"></i> Culture &amp; education</span>',
+      '    </div>',
+      '  </article>',
+      '  <article class="sharjah-city-fields-card">',
+      '    <div class="sharjah-city-section-heading">',
+      '      <span class="sharjah-city-heading-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>',
+      '      <div><p>Explore your path</p><h2>Popular Internship Fields</h2></div>',
+      '    </div>',
+      '    <div class="sharjah-city-field-grid">',
+      '      <div><i class="fa-solid fa-anchor" aria-hidden="true"></i><span>Maritime &amp; Port Logistics</span></div>',
+      '      <div><i class="fa-solid fa-industry" aria-hidden="true"></i><span>Advanced Manufacturing</span></div>',
+      '      <div><i class="fa-solid fa-leaf" aria-hidden="true"></i><span>GreenTech &amp; Waste Management</span></div>',
+      '      <div><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span>Education &amp; Research</span></div>',
+      '      <div><i class="fa-solid fa-masks-theater" aria-hidden="true"></i><span>Culture, Arts &amp; Publishing</span></div>',
+      '      <div><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span>Healthcare &amp; Medical Services</span></div>',
+      '      <div><i class="fa-solid fa-gears" aria-hidden="true"></i><span>Engineering &amp; Construction</span></div>',
+      '      <div><i class="fa-solid fa-users" aria-hidden="true"></i><span>Business &amp; SME Operations</span></div>',
+      '    </div>',
+      '  </article>',
+      '  <div class="sharjah-city-info-grid">',
+      '    <article class="sharjah-city-info-card">',
+      '      <span class="sharjah-city-card-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>',
+      '      <h2>Future Job Opportunities</h2>',
+      '      <p>Sharjah offers steady employment in industrial manufacturing, supply chain management, education, healthcare and environmental services.</p>',
+      '      <p class="sharjah-city-highlight-line"><i class="fa-solid fa-city" aria-hidden="true"></i> Its proximity to Dubai allows professionals to live affordably while working across both emirates.</p>',
+      '    </article>',
+      '    <article class="sharjah-city-info-card">',
+      '      <span class="sharjah-city-card-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>',
+      '      <h2>Food &amp; Lifestyle</h2>',
+      '      <p>Experience authentic Arabic and South Asian street food, traditional souqs and waterfront cafes. Explore museums, heritage districts, desert parks and quiet beaches.</p>',
+      '      <div class="sharjah-city-areas" aria-label="Popular Sharjah areas">',
+      '        <span>University City</span><span>Al Majaz</span><span>Al Qasba</span><span>Saif Zone</span><span>Hamriyah Free Zone</span>',
+      '      </div>',
+      '    </article>',
+      '    <article class="sharjah-city-info-card sharjah-city-why-card">',
+      '      <span class="sharjah-city-card-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span>',
+      '      <h2>Why Choose Sharjah?</h2>',
+      '      <p>A great destination for students interested in industrial manufacturing, maritime logistics, environmental technology, education and cultural heritage.</p>',
+      '      <a href="apply.html?country=UAE&amp;city=Sharjah">Start your Sharjah journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>',
+      '    </article>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    var resultsSection = elements.view.querySelector('.city-results-section');
+    elements.view.insertBefore(sharjahOverview, resultsSection);
+  }
+
+  if (city.slug === 'ajman') {
+    var ajmanOverview = document.createElement('section');
+    ajmanOverview.className = 'section ajman-city-overview';
+    ajmanOverview.setAttribute('aria-labelledby', 'ajman-overview-title');
+    ajmanOverview.innerHTML = [
+      '<div class="container ajman-city-overview-grid">',
+      '  <article class="ajman-city-overview-hero">',
+      '    <div class="ajman-city-overview-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Ajman overview</div>',
+      '    <h2 id="ajman-overview-title">',
+      '      <span class="overview-triangle-line">Gain</span>',
+      '      <span class="overview-triangle-line">Hands-On Experience in</span>',
+      '      <span class="overview-triangle-line">Manufacturing, Trade and Real Estate</span>',
+      '    </h2>',
+      '    <p>Ajman is the smallest emirate in the UAE, offering an accessible, cost-effective hub for small-to-medium enterprises, manufacturing, maritime trade and real estate. It provides close-knit working environments where interns often gain broad, practical operational exposure.</p>',
+      '    <div class="ajman-city-overview-facts" aria-label="Ajman highlights">',
+      '      <span><i class="fa-solid fa-industry" aria-hidden="true"></i> SME manufacturing</span>',
+      '      <span><i class="fa-solid fa-globe" aria-hidden="true"></i> Import-export trade</span>',
+      '      <span><i class="fa-solid fa-water" aria-hidden="true"></i> Coastal lifestyle</span>',
+      '    </div>',
+      '  </article>',
+      '  <article class="ajman-city-fields-card">',
+      '    <div class="ajman-city-section-heading">',
+      '      <span class="ajman-city-heading-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>',
+      '      <div><p>Explore your path</p><h2>Popular Internship Fields</h2></div>',
+      '    </div>',
+      '    <div class="ajman-city-field-grid">',
+      '      <div><i class="fa-solid fa-industry" aria-hidden="true"></i><span>Manufacturing &amp; Production</span></div>',
+      '      <div><i class="fa-solid fa-box-open" aria-hidden="true"></i><span>Food Processing &amp; Packaging</span></div>',
+      '      <div><i class="fa-solid fa-earth-asia" aria-hidden="true"></i><span>Import-Export &amp; Trading</span></div>',
+      '      <div><i class="fa-solid fa-truck-fast" aria-hidden="true"></i><span>Logistics &amp; Transportation</span></div>',
+      '      <div><i class="fa-solid fa-building" aria-hidden="true"></i><span>Real Estate &amp; Construction</span></div>',
+      '      <div><i class="fa-solid fa-gears" aria-hidden="true"></i><span>Mechanical &amp; Electrical Engineering</span></div>',
+      '      <div><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><span>Hospitality &amp; Retail</span></div>',
+      '      <div><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i><span>Accounting &amp; Office Administration</span></div>',
+      '    </div>',
+      '  </article>',
+      '  <div class="ajman-city-info-grid">',
+      '    <article class="ajman-city-info-card">',
+      '      <span class="ajman-city-card-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>',
+      '      <h2>Future Job Opportunities</h2>',
+      '      <p>Ajman offers practical entry-level opportunities in trading companies, factories, logistics firms and real estate agencies.</p>',
+      '      <p class="ajman-city-highlight-line"><i class="fa-solid fa-road" aria-hidden="true"></i> Its central location in the Northern Emirates provides easy access to Sharjah and Dubai.</p>',
+      '    </article>',
+      '    <article class="ajman-city-info-card">',
+      '      <span class="ajman-city-card-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>',
+      '      <h2>Food &amp; Lifestyle</h2>',
+      '      <p>Enjoy affordable Arabic, Indian and Pakistani cuisine, fresh coastal seafood and relaxed corniche cafes. Experience uncrowded beaches, mangrove reserves and a budget-friendly coastal lifestyle.</p>',
+      '      <div class="ajman-city-areas" aria-label="Popular Ajman areas">',
+      '        <span>Ajman Corniche</span><span>Al Jurf</span><span>Ajman Free Zone</span><span>Al Nuaimiya</span><span>Al Zorah</span>',
+      '      </div>',
+      '    </article>',
+      '    <article class="ajman-city-info-card ajman-city-why-card">',
+      '      <span class="ajman-city-card-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span>',
+      '      <h2>Why Choose Ajman?</h2>',
+      '      <p>A practical destination for students interested in manufacturing, import-export trading, supply chain operations and SME business management.</p>',
+      '      <a href="apply.html?country=UAE&amp;city=Ajman">Start your Ajman journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>',
+      '    </article>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    var resultsSection = elements.view.querySelector('.city-results-section');
+    elements.view.insertBefore(ajmanOverview, resultsSection);
+  }
+
+  if (city.slug === 'dammam') {
+    var dammamOverview = document.createElement('section');
+    dammamOverview.className = 'section dammam-city-overview';
+    dammamOverview.setAttribute('aria-labelledby', 'dammam-overview-title');
+    dammamOverview.innerHTML = [
+      '<div class="container dammam-city-overview-grid">',
+      '  <article class="dammam-city-overview-hero">',
+      '    <div class="dammam-city-overview-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Dammam overview</div>',
+      '    <h2 id="dammam-overview-title">',
+      '      <span class="overview-triangle-line">Explore the Hub of</span>',
+      '      <span class="overview-triangle-line">Saudi Arabia’s Oil, Maritime</span>',
+      '      <span class="overview-triangle-line">Logistics and Industrial Sectors</span>',
+      '    </h2>',
+      '    <p>Dammam is the capital of Saudi Arabia’s Eastern Province and the Gulf-facing anchor of the Dammam–Dhahran–Al Khobar metropolitan area. It offers strong practical exposure for students interested in energy, logistics and engineering.</p>',
+      '    <div class="dammam-city-overview-facts" aria-label="Dammam highlights">',
+      '      <span><i class="fa-solid fa-fire-flame-simple" aria-hidden="true"></i> Oil &amp; gas</span>',
+      '      <span><i class="fa-solid fa-ship" aria-hidden="true"></i> Maritime logistics</span>',
+      '      <span><i class="fa-solid fa-industry" aria-hidden="true"></i> Industrial engineering</span>',
+      '    </div>',
+      '  </article>',
+      '  <article class="dammam-city-fields-card">',
+      '    <div class="dammam-city-section-heading">',
+      '      <span class="dammam-city-heading-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>',
+      '      <div><p>Explore your path</p><h2>Popular Internship Fields</h2></div>',
+      '    </div>',
+      '    <div class="dammam-city-field-grid">',
+      '      <div><i class="fa-solid fa-fire-flame-simple" aria-hidden="true"></i><span>Oil &amp; Gas</span></div>',
+      '      <div><i class="fa-solid fa-anchor" aria-hidden="true"></i><span>Maritime &amp; Port Logistics</span></div>',
+      '      <div><i class="fa-solid fa-truck-fast" aria-hidden="true"></i><span>Supply Chain &amp; Warehousing</span></div>',
+      '      <div><i class="fa-solid fa-industry" aria-hidden="true"></i><span>Manufacturing &amp; Industrial Operations</span></div>',
+      '      <div><i class="fa-solid fa-gears" aria-hidden="true"></i><span>Mechanical &amp; Electrical Engineering</span></div>',
+      '      <div><i class="fa-solid fa-trowel-bricks" aria-hidden="true"></i><span>Construction &amp; Infrastructure</span></div>',
+      '      <div><i class="fa-solid fa-leaf" aria-hidden="true"></i><span>Energy Transition &amp; Sustainability</span></div>',
+      '      <div><i class="fa-solid fa-microchip" aria-hidden="true"></i><span>IT &amp; Industrial Digitalization</span></div>',
+      '      <div><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Business, Finance &amp; Administration</span></div>',
+      '    </div>',
+      '  </article>',
+      '  <div class="dammam-city-info-grid">',
+      '    <article class="dammam-city-info-card">',
+      '      <span class="dammam-city-card-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>',
+      '      <h2>Future Job Opportunities</h2>',
+      '      <p>Dammam offers steady career prospects in oil and gas services, maritime shipping, logistics, manufacturing and infrastructure engineering.</p>',
+      '      <p class="dammam-city-highlight-line"><i class="fa-solid fa-passport" aria-hidden="true"></i> Opportunities depend on employer demand, Saudization policies and work visa regulations.</p>',
+      '    </article>',
+      '    <article class="dammam-city-info-card">',
+      '      <span class="dammam-city-card-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>',
+      '      <h2>Food &amp; Lifestyle</h2>',
+      '      <p>Enjoy Kabsa, Mandi and Arabian Gulf seafood alongside Indian, Pakistani and Arabic restaurants. Explore the Dammam Corniche and waterfront parks, with easy access to Al Khobar and Bahrain.</p>',
+      '      <div class="dammam-city-areas" aria-label="Popular Dammam areas">',
+      '        <span>Al Shati</span><span>Al Faisaliah</span><span>Al Mazroueiya</span><span>Al Rawdah</span><span>Second Industrial City</span>',
+      '      </div>',
+      '    </article>',
+      '    <article class="dammam-city-info-card dammam-city-why-card">',
+      '      <span class="dammam-city-card-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span>',
+      '      <h2>Why Choose Dammam?</h2>',
+      '      <p>An ideal destination for students interested in oil and gas, port logistics, supply chain management, manufacturing and heavy engineering.</p>',
+      '      <a href="apply.html?country=Saudi%20Arabia&amp;city=Dammam">Start your Dammam journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>',
+      '    </article>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    var resultsSection = elements.view.querySelector('.city-results-section');
+    elements.view.insertBefore(dammamOverview, resultsSection);
+  }
+
+  if (city.slug === 'kuala-lumpur') {
+    var kualaLumpurOverview = document.createElement('section');
+    kualaLumpurOverview.className = 'section kuala-lumpur-city-overview';
+    kualaLumpurOverview.setAttribute('aria-labelledby', 'kuala-lumpur-overview-title');
+    kualaLumpurOverview.innerHTML = [
+      '<div class="container kuala-lumpur-city-overview-grid">',
+      '  <article class="kuala-lumpur-city-overview-hero">',
+      '    <div class="kuala-lumpur-city-overview-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Kuala Lumpur overview</div>',
+      '    <h2 id="kuala-lumpur-overview-title">',
+      '      <span class="overview-triangle-line">Experience Corporate Finance, Tech</span>',
+      '      <span class="overview-triangle-line">Startups and Regional Business Headquarters</span>',
+      '    </h2>',
+      '    <p>Kuala Lumpur is the capital of Malaysia and its primary center for corporate headquarters, banking, FinTech, digital media and international services. Home to multinational regional offices and fast-growing startups, it provides an energetic, English-friendly workplace for students seeking hands-on corporate and digital exposure.</p>',
+      '    <div class="kuala-lumpur-city-overview-facts" aria-label="Kuala Lumpur highlights">',
+      '      <span><i class="fa-solid fa-building-columns" aria-hidden="true"></i> Corporate finance</span>',
+      '      <span><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Tech startups</span>',
+      '      <span><i class="fa-solid fa-earth-asia" aria-hidden="true"></i> Regional headquarters</span>',
+      '    </div>',
+      '  </article>',
+      '  <article class="kuala-lumpur-city-fields-card">',
+      '    <div class="kuala-lumpur-city-section-heading">',
+      '      <span class="kuala-lumpur-city-heading-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>',
+      '      <div><p>Explore your path</p><h2>Popular Internship Fields</h2></div>',
+      '    </div>',
+      '    <div class="kuala-lumpur-city-field-grid">',
+      '      <div><i class="fa-solid fa-building-columns" aria-hidden="true"></i><span>Finance, Banking &amp; FinTech</span></div>',
+      '      <div><i class="fa-solid fa-laptop-code" aria-hidden="true"></i><span>IT &amp; Software Development</span></div>',
+      '      <div><i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Business Consulting &amp; Strategy</span></div>',
+      '      <div><i class="fa-solid fa-bullhorn" aria-hidden="true"></i><span>E-Commerce &amp; Digital Marketing</span></div>',
+      '      <div><i class="fa-solid fa-palette" aria-hidden="true"></i><span>Media, Design &amp; Communications</span></div>',
+      '      <div><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><span>Tourism, Retail &amp; Hospitality</span></div>',
+      '      <div><i class="fa-solid fa-building" aria-hidden="true"></i><span>Construction &amp; Real Estate</span></div>',
+      '      <div><i class="fa-solid fa-users" aria-hidden="true"></i><span>Human Resources &amp; Operations</span></div>',
+      '    </div>',
+      '  </article>',
+      '  <div class="kuala-lumpur-city-info-grid">',
+      '    <article class="kuala-lumpur-city-info-card">',
+      '      <span class="kuala-lumpur-city-card-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>',
+      '      <h2>Future Job Opportunities</h2>',
+      '      <p>Kuala Lumpur offers strong career opportunities in financial services, IT, consulting, digital marketing, e-commerce and multinational shared service centers.</p>',
+      '      <p class="kuala-lumpur-city-highlight-line"><i class="fa-solid fa-passport" aria-hidden="true"></i> Regional roles depend on company requirements and employment visa eligibility.</p>',
+      '    </article>',
+      '    <article class="kuala-lumpur-city-info-card">',
+      '      <span class="kuala-lumpur-city-card-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>',
+      '      <h2>Food &amp; Lifestyle</h2>',
+      '      <p>Savor street food at Jalan Alor, Indian banana leaf meals, Chinese dim sum and modern cafes. Explore the Petronas Twin Towers, cultural districts and MRT and LRT rail networks.</p>',
+      '      <div class="kuala-lumpur-city-areas" aria-label="Popular Kuala Lumpur areas">',
+      '        <span>KLCC</span><span>Bukit Bintang</span><span>Bangsar</span><span>Mont Kiara</span><span>KL Sentral</span>',
+      '      </div>',
+      '    </article>',
+      '    <article class="kuala-lumpur-city-info-card kuala-lumpur-city-why-card">',
+      '      <span class="kuala-lumpur-city-card-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span>',
+      '      <h2>Why Choose Kuala Lumpur?</h2>',
+      '      <p>An ideal destination for students interested in corporate finance, tech startups, digital marketing, consulting and international business headquarters.</p>',
+      '      <a href="apply.html?country=Malaysia&amp;city=Kuala%20Lumpur">Start your Kuala Lumpur journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>',
+      '    </article>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    var resultsSection = elements.view.querySelector('.city-results-section');
+    elements.view.insertBefore(kualaLumpurOverview, resultsSection);
+  }
+
+  if (city.slug === 'athens') {
+    var athensOverview = document.createElement('section');
+    athensOverview.className = 'section athens-city-overview';
+    athensOverview.setAttribute('aria-labelledby', 'athens-overview-title');
+    athensOverview.innerHTML = [
+      '<div class="container athens-city-overview-grid">',
+      '  <article class="athens-city-overview-hero">',
+      '    <div class="athens-city-overview-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Athens overview</div>',
+      '    <h2 id="athens-overview-title">',
+      '      <span class="overview-triangle-line">Experience Shipping</span>',
+      '      <span class="overview-triangle-line">Clusters, Startup Innovation,</span>',
+      '      <span class="overview-triangle-line">Finance and Cultural Heritage</span>',
+      '    </h2>',
+      '    <p>Athens is the capital and economic engine of Greece, housing major corporate headquarters, startups and the neighboring Piraeus maritime cluster. It combines a fast-growing English-friendly tech and consulting scene with year-round tourism and historic landmarks.</p>',
+      '    <div class="athens-city-overview-facts" aria-label="Athens highlights">',
+      '      <span><i class="fa-solid fa-ship" aria-hidden="true"></i> Maritime cluster</span>',
+      '      <span><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Startup innovation</span>',
+      '      <span><i class="fa-solid fa-landmark" aria-hidden="true"></i> Cultural heritage</span>',
+      '    </div>',
+      '  </article>',
+      '  <article class="athens-city-fields-card">',
+      '    <div class="athens-city-section-heading">',
+      '      <span class="athens-city-heading-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>',
+      '      <div><p>Explore your path</p><h2>Popular Internship Fields</h2></div>',
+      '    </div>',
+      '    <div class="athens-city-field-grid">',
+      '      <div><i class="fa-solid fa-ship" aria-hidden="true"></i><span>Shipping &amp; Maritime Logistics</span></div>',
+      '      <div><i class="fa-solid fa-laptop-code" aria-hidden="true"></i><span>IT &amp; Tech Startups</span></div>',
+      '      <div><i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Business &amp; Management Consulting</span></div>',
+      '      <div><i class="fa-solid fa-building-columns" aria-hidden="true"></i><span>Finance &amp; FinTech</span></div>',
+      '      <div><i class="fa-solid fa-landmark" aria-hidden="true"></i><span>Tourism, Culture &amp; Events</span></div>',
+      '      <div><i class="fa-solid fa-palette" aria-hidden="true"></i><span>Design &amp; Digital Media</span></div>',
+      '      <div><i class="fa-solid fa-users" aria-hidden="true"></i><span>HR &amp; Shared Services</span></div>',
+      '      <div><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span>Healthcare &amp; Rehabilitation</span></div>',
+      '    </div>',
+      '  </article>',
+      '  <div class="athens-city-info-grid">',
+      '    <article class="athens-city-info-card">',
+      '      <span class="athens-city-card-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>',
+      '      <h2>Future Job Opportunities</h2>',
+      '      <p>Athens offers long-term prospects in maritime operations, software engineering, consulting, finance and tourism management.</p>',
+      '      <p class="athens-city-highlight-line"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i> Candidates with analytical, digital or business skills are well positioned for full-time opportunities.</p>',
+      '    </article>',
+      '    <article class="athens-city-info-card">',
+      '      <span class="athens-city-card-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>',
+      '      <h2>Food &amp; Lifestyle</h2>',
+      '      <p>Enjoy Gyros, Souvlaki, Koulouri, Greek coffee and rooftop dining. Explore the Acropolis, lively neighborhoods, museums, the Athens Riviera and metro and tram networks.</p>',
+      '      <div class="athens-city-areas" aria-label="Popular Athens areas">',
+      '        <span>Syntagma</span><span>Monastiraki</span><span>Kolonaki</span><span>Marousi</span><span>Piraeus</span>',
+      '      </div>',
+      '    </article>',
+      '    <article class="athens-city-info-card athens-city-why-card">',
+      '      <span class="athens-city-card-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span>',
+      '      <h2>Why Choose Athens?</h2>',
+      '      <p>An ideal destination for students interested in global maritime business, tech startups, corporate consulting, finance and historical culture.</p>',
+      '      <a href="apply.html?country=Greece&amp;city=Athens">Start your Athens journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>',
+      '    </article>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    var resultsSection = elements.view.querySelector('.city-results-section');
+    elements.view.insertBefore(athensOverview, resultsSection);
+  }
+
+  if (city.slug === 'istanbul') {
+    var istanbulOverview = document.createElement('section');
+    istanbulOverview.className = 'section istanbul-city-overview';
+    istanbulOverview.setAttribute('aria-labelledby', 'istanbul-overview-title');
+    istanbulOverview.innerHTML = [
+      '<div class="container istanbul-city-overview-grid">',
+      '  <article class="istanbul-city-overview-hero">',
+      '    <div class="istanbul-city-overview-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Istanbul overview</div>',
+      '    <h2 id="istanbul-overview-title">',
+      '      <span class="overview-triangle-line">Experience</span>',
+      '      <span class="overview-triangle-line">Corporate Finance, Tech Startups,</span>',
+      '      <span class="overview-triangle-line">Trade and Media Across Two Continents</span>',
+      '    </h2>',
+      '    <p>Istanbul is Turkey’s largest city and commercial powerhouse, straddling Europe and Asia across the Bosphorus Strait. It offers a fast-paced international environment for students seeking corporate, creative or trade experience.</p>',
+      '    <div class="istanbul-city-overview-facts" aria-label="Istanbul highlights">',
+      '      <span><i class="fa-solid fa-building-columns" aria-hidden="true"></i> Corporate finance</span>',
+      '      <span><i class="fa-solid fa-gamepad" aria-hidden="true"></i> Gaming &amp; startups</span>',
+      '      <span><i class="fa-solid fa-earth-europe" aria-hidden="true"></i> Global trade</span>',
+      '    </div>',
+      '  </article>',
+      '  <article class="istanbul-city-fields-card">',
+      '    <div class="istanbul-city-section-heading">',
+      '      <span class="istanbul-city-heading-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>',
+      '      <div><p>Explore your path</p><h2>Popular Internship Fields</h2></div>',
+      '    </div>',
+      '    <div class="istanbul-city-field-grid">',
+      '      <div><i class="fa-solid fa-building-columns" aria-hidden="true"></i><span>Finance, Banking &amp; FinTech</span></div>',
+      '      <div><i class="fa-solid fa-gamepad" aria-hidden="true"></i><span>IT, Software &amp; Gaming</span></div>',
+      '      <div><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i><span>E-Commerce &amp; Retail Operations</span></div>',
+      '      <div><i class="fa-solid fa-earth-asia" aria-hidden="true"></i><span>Import-Export &amp; Trade</span></div>',
+      '      <div><i class="fa-solid fa-clapperboard" aria-hidden="true"></i><span>Media, Advertising &amp; Creative Arts</span></div>',
+      '      <div><i class="fa-solid fa-ship" aria-hidden="true"></i><span>Maritime &amp; Aviation Logistics</span></div>',
+      '      <div><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><span>Tourism, Hospitality &amp; Events</span></div>',
+      '      <div><i class="fa-solid fa-building" aria-hidden="true"></i><span>Architecture &amp; Urban Development</span></div>',
+      '    </div>',
+      '  </article>',
+      '  <div class="istanbul-city-info-grid">',
+      '    <article class="istanbul-city-info-card">',
+      '      <span class="istanbul-city-card-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>',
+      '      <h2>Future Job Opportunities</h2>',
+      '      <p>Istanbul concentrates multinational headquarters, financial institutions and tech startups, creating demand in software, FinTech, e-commerce, trade and media.</p>',
+      '      <p class="istanbul-city-highlight-line"><i class="fa-solid fa-language" aria-hidden="true"></i> Candidates with analytical, digital or English-language skills are well positioned for regional roles.</p>',
+      '    </article>',
+      '    <article class="istanbul-city-info-card">',
+      '      <span class="istanbul-city-card-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>',
+      '      <h2>Food &amp; Lifestyle</h2>',
+      '      <p>Enjoy Simit, Balık Ekmek, Meyhane dining and Bosphorus-side restaurants. Explore historic sites, shopping districts, galleries and metro, tram and ferry networks.</p>',
+      '      <div class="istanbul-city-areas" aria-label="Popular Istanbul areas">',
+      '        <span>Levent</span><span>Maslak</span><span>Ataşehir</span><span>Şişli</span><span>Kadıköy</span>',
+      '      </div>',
+      '    </article>',
+      '    <article class="istanbul-city-info-card istanbul-city-why-card">',
+      '      <span class="istanbul-city-card-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span>',
+      '      <h2>Why Choose Istanbul?</h2>',
+      '      <p>An ideal destination for students interested in finance, tech and gaming startups, global trade, media and dynamic cross-cultural city life.</p>',
+      '      <a href="apply.html?country=Turkey&amp;city=Istanbul">Start your Istanbul journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>',
+      '    </article>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    var resultsSection = elements.view.querySelector('.city-results-section');
+    elements.view.insertBefore(istanbulOverview, resultsSection);
+  }
+
+  if (city.slug === 'miami') {
+    var miamiOverview = document.createElement('section');
+    miamiOverview.className = 'section miami-city-overview';
+    miamiOverview.setAttribute('aria-labelledby', 'miami-overview-title');
+    miamiOverview.innerHTML = [
+      '<div class="container miami-city-overview-grid">',
+      '  <article class="miami-city-overview-hero">',
+      '    <div class="miami-city-overview-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Miami overview</div>',
+      '    <h2 id="miami-overview-title">',
+      '      <span class="overview-triangle-line">Experience International</span>',
+      '      <span class="overview-triangle-line">Finance, Hospitality, Trade and Tech Growth</span>',
+      '    </h2>',
+      '    <p>Miami is a major economic hub in South Florida and the commercial gateway linking North America, Latin America and the Caribbean. Known for tourism, international banking, cruise ports and a growing tech and FinTech scene, it offers a vibrant, multicultural environment.</p>',
+      '    <div class="miami-city-overview-facts" aria-label="Miami highlights">',
+      '      <span><i class="fa-solid fa-building-columns" aria-hidden="true"></i> International finance</span>',
+      '      <span><i class="fa-solid fa-earth-americas" aria-hidden="true"></i> Americas gateway</span>',
+      '      <span><i class="fa-solid fa-water" aria-hidden="true"></i> Coastal lifestyle</span>',
+      '    </div>',
+      '  </article>',
+      '  <article class="miami-city-fields-card">',
+      '    <div class="miami-city-section-heading">',
+      '      <span class="miami-city-heading-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>',
+      '      <div><p>Explore your path</p><h2>Popular Internship Fields</h2></div>',
+      '    </div>',
+      '    <div class="miami-city-field-grid">',
+      '      <div><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Finance, Banking &amp; FinTech</span></div>',
+      '      <div><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><span>Tourism, Hospitality &amp; Events</span></div>',
+      '      <div><i class="fa-solid fa-ship" aria-hidden="true"></i><span>International Trade &amp; Logistics</span></div>',
+      '      <div><i class="fa-solid fa-laptop-code" aria-hidden="true"></i><span>IT &amp; Tech Startups</span></div>',
+      '      <div><i class="fa-solid fa-building" aria-hidden="true"></i><span>Real Estate &amp; Construction</span></div>',
+      '      <div><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span>Healthcare &amp; Life Sciences</span></div>',
+      '      <div><i class="fa-solid fa-bullhorn" aria-hidden="true"></i><span>Media, Marketing &amp; Entertainment</span></div>',
+      '      <div><i class="fa-solid fa-plane" aria-hidden="true"></i><span>Aviation &amp; Aerospace</span></div>',
+      '    </div>',
+      '  </article>',
+      '  <div class="miami-city-info-grid">',
+      '    <article class="miami-city-info-card">',
+      '      <span class="miami-city-card-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>',
+      '      <h2>Future Job Opportunities</h2>',
+      '      <p>Miami provides strong career opportunities in international finance, hospitality management, global trade, healthcare and technology.</p>',
+      '      <p class="miami-city-highlight-line"><i class="fa-solid fa-language" aria-hidden="true"></i> English and Spanish skills are especially valuable for multinational firms serving the Americas.</p>',
+      '    </article>',
+      '    <article class="miami-city-info-card">',
+      '      <span class="miami-city-card-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>',
+      '      <h2>Food &amp; Lifestyle</h2>',
+      '      <p>Enjoy Cuban sandwiches, empanadas, ceviche, Cuban coffee and fresh coastal seafood. Explore beaches, waterfront promenades, art districts and tropical weather.</p>',
+      '      <div class="miami-city-areas" aria-label="Popular Miami areas">',
+      '        <span>Brickell</span><span>Downtown Miami</span><span>Wynwood</span><span>Miami Beach</span><span>Coral Gables</span>',
+      '      </div>',
+      '    </article>',
+      '    <article class="miami-city-info-card miami-city-why-card">',
+      '      <span class="miami-city-card-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span>',
+      '      <h2>Why Choose Miami?</h2>',
+      '      <p>A great destination for students interested in international finance, luxury hospitality, global trade, tech hubs and vibrant coastal city life.</p>',
+      '      <a href="apply.html?country=USA&amp;city=Miami">Start your Miami journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>',
+      '    </article>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    var resultsSection = elements.view.querySelector('.city-results-section');
+    elements.view.insertBefore(miamiOverview, resultsSection);
+  }
+
+  if (city.slug === 'toronto') {
+    var torontoOverview = document.createElement('section');
+    torontoOverview.className = 'section toronto-city-overview';
+    torontoOverview.setAttribute('aria-labelledby', 'toronto-overview-title');
+    torontoOverview.innerHTML = [
+      '<div class="container toronto-city-overview-grid">',
+      '  <article class="toronto-city-overview-hero">',
+      '    <div class="toronto-city-overview-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Toronto overview</div>',
+      '    <h2 id="toronto-overview-title">',
+      '      <span class="overview-triangle-line">Experience</span>',
+      '      <span class="overview-triangle-line">North American Finance, AI</span>',
+      '      <span class="overview-triangle-line">Innovation, Media and Corporate Headquarters</span>',
+      '    </h2>',
+      '    <p>Toronto is Canada’s largest city and its primary financial, commercial and media capital. Home to major banks, the Toronto Stock Exchange, leading AI research hubs and global corporate offices, it offers an energetic, multicultural environment for high-impact corporate and tech internships.</p>',
+      '    <div class="toronto-city-overview-facts" aria-label="Toronto highlights">',
+      '      <span><i class="fa-solid fa-building-columns" aria-hidden="true"></i> North American finance</span>',
+      '      <span><i class="fa-solid fa-brain" aria-hidden="true"></i> AI innovation</span>',
+      '      <span><i class="fa-solid fa-tower-observation" aria-hidden="true"></i> Corporate headquarters</span>',
+      '    </div>',
+      '  </article>',
+      '  <article class="toronto-city-fields-card">',
+      '    <div class="toronto-city-section-heading">',
+      '      <span class="toronto-city-heading-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>',
+      '      <div><p>Explore your path</p><h2>Popular Internship Fields</h2></div>',
+      '    </div>',
+      '    <div class="toronto-city-field-grid">',
+      '      <div><i class="fa-solid fa-building-columns" aria-hidden="true"></i><span>Banking, Finance &amp; FinTech</span></div>',
+      '      <div><i class="fa-solid fa-brain" aria-hidden="true"></i><span>IT, AI &amp; Software Engineering</span></div>',
+      '      <div><i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span>Management Consulting &amp; Strategy</span></div>',
+      '      <div><i class="fa-solid fa-clapperboard" aria-hidden="true"></i><span>Media, Entertainment &amp; Publishing</span></div>',
+      '      <div><i class="fa-solid fa-palette" aria-hidden="true"></i><span>Marketing, Design &amp; Communications</span></div>',
+      '      <div><i class="fa-solid fa-trowel-bricks" aria-hidden="true"></i><span>Engineering &amp; Infrastructure</span></div>',
+      '      <div><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span>Healthcare &amp; Biomedical Research</span></div>',
+      '      <div><i class="fa-solid fa-truck-fast" aria-hidden="true"></i><span>Supply Chain, Retail &amp; Hospitality</span></div>',
+      '    </div>',
+      '  </article>',
+      '  <div class="toronto-city-info-grid">',
+      '    <article class="toronto-city-info-card">',
+      '      <span class="toronto-city-card-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>',
+      '      <h2>Future Job Opportunities</h2>',
+      '      <p>Toronto offers strong demand in software development, AI, finance, consulting and healthcare across corporate headquarters and tech companies.</p>',
+      '      <p class="toronto-city-highlight-line"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i> Technical degrees, analytical skills and prior internship experience support full-time opportunities.</p>',
+      '    </article>',
+      '    <article class="toronto-city-info-card">',
+      '      <span class="toronto-city-card-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>',
+      '      <h2>Food &amp; Lifestyle</h2>',
+      '      <p>Enjoy global street food at Kensington and St. Lawrence markets, plus Indian, Chinese and Caribbean neighborhoods and waterfront dining.</p>',
+      '      <div class="toronto-city-areas" aria-label="Popular Toronto areas">',
+      '        <span>Financial District</span><span>Downtown Core</span><span>King West</span><span>Yorkville</span><span>North York</span>',
+      '      </div>',
+      '    </article>',
+      '    <article class="toronto-city-info-card toronto-city-why-card">',
+      '      <span class="toronto-city-card-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span>',
+      '      <h2>Why Choose Toronto?</h2>',
+      '      <p>An ideal destination for students interested in global banking, AI and tech startups, consulting, media and a diverse metropolitan lifestyle.</p>',
+      '      <a href="apply.html?country=Canada&amp;city=Toronto">Start your Toronto journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>',
+      '    </article>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    var resultsSection = elements.view.querySelector('.city-results-section');
+    elements.view.insertBefore(torontoOverview, resultsSection);
+  }
+
+  if (city.slug === 'doha') {
+    var dohaOverview = document.createElement('section');
+    dohaOverview.className = 'section doha-city-overview';
+    dohaOverview.setAttribute('aria-labelledby', 'doha-overview-title');
+    dohaOverview.innerHTML = [
+      '<div class="container doha-city-overview-grid">',
+      '  <article class="doha-city-overview-hero">',
+      '    <div class="doha-city-overview-kicker"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Doha overview</div>',
+      '    <h2 id="doha-overview-title">',
+      '      <span class="overview-triangle-line">Explore</span>',
+      '      <span class="overview-triangle-line">Energy, Global Finance,</span>',
+      '      <span class="overview-triangle-line">Aviation and Digital Transformation</span>',
+      '    </h2>',
+      '    <p>Doha is the capital and economic heart of Qatar, combining a world-leading liquefied natural gas industry with rapid diversification into finance, technology, aviation and hospitality under Qatar National Vision 2030. It offers a structured, modern workplace for students seeking regional and global business exposure.</p>',
+      '    <div class="doha-city-overview-facts" aria-label="Doha highlights">',
+      '      <span><i class="fa-solid fa-fire-flame-simple" aria-hidden="true"></i> LNG &amp; energy</span>',
+      '      <span><i class="fa-solid fa-plane" aria-hidden="true"></i> Aviation hub</span>',
+      '      <span><i class="fa-solid fa-laptop-code" aria-hidden="true"></i> Digital transformation</span>',
+      '    </div>',
+      '  </article>',
+      '  <article class="doha-city-fields-card">',
+      '    <div class="doha-city-section-heading">',
+      '      <span class="doha-city-heading-icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></span>',
+      '      <div><p>Explore your path</p><h2>Popular Internship Fields</h2></div>',
+      '    </div>',
+      '    <div class="doha-city-field-grid">',
+      '      <div><i class="fa-solid fa-fire-flame-simple" aria-hidden="true"></i><span>Oil, Gas &amp; LNG</span></div>',
+      '      <div><i class="fa-solid fa-chart-line" aria-hidden="true"></i><span>Finance, Banking &amp; FinTech</span></div>',
+      '      <div><i class="fa-solid fa-plane-departure" aria-hidden="true"></i><span>Aviation &amp; Logistics</span></div>',
+      '      <div><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>IT, AI &amp; Cybersecurity</span></div>',
+      '      <div><i class="fa-solid fa-building" aria-hidden="true"></i><span>Construction &amp; Architecture</span></div>',
+      '      <div><i class="fa-solid fa-bell-concierge" aria-hidden="true"></i><span>Tourism, Hospitality &amp; Events</span></div>',
+      '      <div><i class="fa-solid fa-heart-pulse" aria-hidden="true"></i><span>Healthcare &amp; HealthTech</span></div>',
+      '      <div><i class="fa-solid fa-solar-panel" aria-hidden="true"></i><span>Renewable Energy &amp; Sustainability</span></div>',
+      '      <div><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i><span>Business, Legal &amp; Compliance</span></div>',
+      '    </div>',
+      '  </article>',
+      '  <div class="doha-city-info-grid">',
+      '    <article class="doha-city-info-card">',
+      '      <span class="doha-city-card-icon"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span>',
+      '      <h2>Future Job Opportunities</h2>',
+      '      <p>Doha offers strong career prospects across energy, digital transformation, financial services, healthcare, construction and hospitality.</p>',
+      '      <p class="doha-city-highlight-line"><i class="fa-solid fa-passport" aria-hidden="true"></i> Opportunities depend on employer sponsorship and Qatari work visa regulations.</p>',
+      '    </article>',
+      '    <article class="doha-city-info-card">',
+      '      <span class="doha-city-card-icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>',
+      '      <h2>Food &amp; Lifestyle</h2>',
+      '      <p>Savor Machboos, Harees and international dining. Explore Souq Waqif, the Doha Corniche, world-class museums, shopping malls and the Doha Metro.</p>',
+      '      <div class="doha-city-areas" aria-label="Popular Doha areas">',
+      '        <span>West Bay</span><span>Lusail</span><span>Msheireb Downtown</span><span>The Pearl-Qatar</span><span>Education City</span>',
+      '      </div>',
+      '    </article>',
+      '    <article class="doha-city-info-card doha-city-why-card">',
+      '      <span class="doha-city-card-icon"><i class="fa-solid fa-award" aria-hidden="true"></i></span>',
+      '      <h2>Why Choose Doha?</h2>',
+      '      <p>An ideal destination for students interested in energy engineering, corporate finance, aviation, digital transformation and international hospitality.</p>',
+      '      <a href="apply.html?country=Qatar&amp;city=Doha">Start your Doha journey <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>',
+      '    </article>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    var resultsSection = elements.view.querySelector('.city-results-section');
+    elements.view.insertBefore(dohaOverview, resultsSection);
+  }
+
+  if (window.InternAbroadTriangleHeaders && typeof window.InternAbroadTriangleHeaders.apply === 'function') {
+    window.InternAbroadTriangleHeaders.apply(elements.view);
+  }
+
+  var cityBudgets = window.InternAbroadCityBudgets;
+  if (!cityBudgets || typeof cityBudgets !== 'object') {
+    throw new Error('InternAbroadCityBudgets must be loaded before city pages are rendered.');
+  }
+  var cityBudget = cityBudgets[city.slug];
+  if (cityBudget) {
+    elements.budget.hidden = false;
+    elements.budgetCity.textContent = city.name;
+    elements.budgetCountry.textContent = city.country;
+    renderBudget(cityBudget);
+  } else {
+    elements.budget.hidden = true;
+  }
+  elements.demoNotice.hidden = !cityListings.some(function (listing) {
+    return listing.isDemo === true;
+  });
+
+  var metaDescription = document.querySelector('meta[name="description"]');
+  var socialTitle = document.querySelector('meta[property="og:title"]');
+  var socialDescription = document.querySelector('meta[property="og:description"]');
+  document.title = 'Internships in ' + city.name + ', ' + city.country + ' | InternAbroad';
+  if (metaDescription) {
+    metaDescription.content = 'Explore internship listings in ' + city.name + ', ' + city.country + '. ' + description;
+  }
+  if (socialTitle) {
+    socialTitle.content = document.title;
+  }
+  if (socialDescription) {
+    socialDescription.content = 'Explore internship listings in ' + city.name + ', ' + city.country + '. ' + description;
+  }
+
+  config.domains.forEach(function (domain) {
+    elements.department.add(new Option(domain.name, domain.name));
+  });
+
+  elements.search.value = new URLSearchParams(window.location.search).get('q') || '';
+
+  function makeApplyHref(department) {
+    var params = new URLSearchParams();
+    params.set('country', city.country);
+    params.set('city', city.name);
+    if (department) {
+      params.set('department', department);
     }
+    return 'apply.html?' + params.toString();
   }
 
-  const programCityGroups = $('#program-city-groups');
-  if (programCityGroups) {
-    programCityGroups.classList.add('program-city-country-grid');
-    const appendCountryGroup = (name, flagImage, cities, destinationId) => {
-      if (!cities.length) return;
-      const group = document.createElement('section');
-      group.className = 'city-country-group';
-      group.dataset.destinationId = destinationId;
-      const heading = document.createElement('h3');
-      heading.className = 'city-country-heading';
-      const flag = document.createElement('img');
-      flag.src = flagImage;
-      flag.alt = '';
-      flag.loading = 'lazy';
-      flag.decoding = 'async';
-      heading.append(flag, document.createTextNode(name));
-      const grid = document.createElement('div');
-      grid.className = 'city-card-grid';
-      cities.forEach(city => grid.append(createCityCard(city)));
-      group.append(heading, grid);
-      programCityGroups.append(group);
-    };
-
-    DESTINATION_CARD_DATA.forEach(destination => {
-      if (destination.countries) {
-        destination.countries.forEach(country => appendCountryGroup(country.name, country.flag, country.cities, destination.id));
-      } else {
-        appendCountryGroup(destination.name, destination.flags[0].image, destination.cities || [], destination.id);
-      }
-    });
+  function formatRupees(amount) {
+    return '₹' + new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(amount);
   }
 
-  const internshipGrid = $('#internship-program-grid');
-  if (internshipGrid) {
-    internshipGrid.innerHTML = INTERNSHIP_TIMELINES.map(program => `
-      <article class="card internship-card">
-        <h3>${program.name}</h3>
-        <dl class="internship-details">
-          <div><dt>Duration</dt><dd>${program.duration}</dd></div>
-          <div><dt>Intake months</dt><dd>${program.intakes}</dd></div>
-          <div><dt>Eligibility</dt><dd>${program.eligibility}</dd></div>
-        </dl>
-        <h4>What's included</h4>
-        <ul class="internship-includes">
-          ${program.included.map(item => `<li><i class="fa-solid fa-check"></i>${item}</li>`).join('')}
-        </ul>
-      </article>
-    `).join('');
+  function formatRange(range) {
+    return formatRupees(range[0]) + '\u00a0– ' + formatRupees(range[1]);
   }
 
-  const statsGrid = $('#stats-grid');
-  if (statsGrid) {
-    statsGrid.innerHTML = STATS.map(stat => `
-      <div><b class="count" data-count="${stat.value}" data-suffix="${stat.suffix}">0</b><span>${stat.label}</span></div>
-    `).join('');
+  function createBudgetRow(label, value, isTotal) {
+    var row = document.createElement('div');
+    row.className = isTotal ? 'city-budget-row city-budget-total' : 'city-budget-row';
+    var rowLabel = document.createElement('span');
+    rowLabel.textContent = label;
+    var rowValue = document.createElement('strong');
+    rowValue.textContent = value;
+    row.append(rowLabel, rowValue);
+    return row;
   }
-  const heroStats = $('#hero-stats');
-  if (heroStats) {
-    heroStats.innerHTML = STATS.map(stat => `
-      <div class="hero-stat"><strong>${stat.value.toLocaleString()}</strong><span>${stat.label}</span></div>
-    `).join('');
-  }
-  $$('[data-site-stat]').forEach(element => {
-    const stat = STATS.find(item => item.key === element.dataset.siteStat);
-    if (!stat) throw new Error(`Unknown site statistic: ${element.dataset.siteStat}`);
-    element.textContent = stat.value.toLocaleString();
-  });
 
-  const internshipSearchSection = $('#internship-search');
-  if (internshipSearchSection) {
-    const internshipListings = window.InternAbroadInternships;
-    if (!Array.isArray(internshipListings)) {
-      throw new Error('InternAbroadInternships must be loaded before initializing internship filters.');
-    }
-
-    const profileFilter = $('#internship-profile-filter', internshipSearchSection);
-    const locationFilter = $('#internship-location-filter', internshipSearchSection);
-    const departmentFilter = $('#internship-department-filter', internshipSearchSection);
-    const durationFilter = $('#internship-duration-filter', internshipSearchSection);
-    const clearFiltersButton = $('#clear-internship-filters', internshipSearchSection);
-    const resultCount = $('#internship-result-count', internshipSearchSection);
-    const demoNotice = $('#internship-demo-notice', internshipSearchSection);
-    const listingsGrid = $('#internship-listings', internshipSearchSection);
-    const emptyState = $('#internship-empty-state', internshipSearchSection);
-    const noResults = $('#internship-no-results', internshipSearchSection);
-
-    departmentFilter.replaceChildren(
-      new Option('All departments', 'all'),
-      ...DOMAIN_DATA.map(domain => new Option(domain.name, domain.name))
+  function createBudgetCard(budget) {
+    var card = document.createElement('article');
+    card.className = 'city-budget-card';
+    var title = document.createElement('h3');
+    title.textContent = budget.duration;
+    var rows = document.createElement('div');
+    rows.className = 'city-budget-rows';
+    rows.append(
+      createBudgetRow('Registration Fee', formatRupees(budget.registrationFee)),
+      createBudgetRow('Shared Accommodation & Food', formatRange(budget.accommodationAndFood)),
+      createBudgetRow('Visa, Flights & Insurance', formatRange(budget.visaFlightsInsurance)),
+      createBudgetRow('Total Estimated Budget', formatRange(budget.total), true)
     );
-    const cityUtils = window.InternAbroadCityUtils;
-    if (!cityUtils || typeof cityUtils.getAllCities !== 'function') {
-      throw new Error('InternAbroadCityUtils must be loaded before initializing internship filters.');
+    card.append(title, rows);
+    return card;
+  }
+
+  function renderBudget(budgets) {
+    elements.budgetCards.replaceChildren();
+    budgets.forEach(function (budget) {
+      elements.budgetCards.append(createBudgetCard(budget));
+    });
+  }
+
+  function createListingCard(listing) {
+    return window.InternAbroadListingCards.create(listing);
+  }
+
+  function render() {
+    var query = elements.search.value.trim().toLocaleLowerCase();
+    var selectedDepartment = elements.department.value.toLocaleLowerCase();
+    var matches = cityListings.filter(function (listing) {
+      var departmentMatches = !selectedDepartment
+        || String(listing.department || '').toLocaleLowerCase() === selectedDepartment;
+      var searchableText = [
+        listing.title,
+        listing.department,
+        listing.description
+      ].concat(Array.isArray(listing.keywords) ? listing.keywords : [])
+        .join(' ')
+        .toLocaleLowerCase();
+
+      return departmentMatches && (!query || searchableText.includes(query));
+    });
+
+    var realCount = matches.filter(function (listing) {
+      return listing.isDemo !== true;
+    }).length;
+    var demoCount = matches.length - realCount;
+    var countParts = [];
+    if (realCount > 0) {
+      countParts.push(realCount + (realCount === 1 ? ' internship' : ' internships'));
     }
-
-    const locationLookup = new Map();
-    const citiesByCountry = new Map();
-    cityUtils.getAllCities().forEach(city => {
-      if (!citiesByCountry.has(city.country)) {
-        citiesByCountry.set(city.country, []);
-      }
-      citiesByCountry.get(city.country).push(city);
-    });
-    internshipListings.forEach(listing => {
-      if (!citiesByCountry.has(listing.country)) {
-        citiesByCountry.set(listing.country, []);
-      }
-      const cities = citiesByCountry.get(listing.country);
-      const citySlug = cityUtils.slugify(listing.city);
-      if (!cities.some(city => city.slug === citySlug)) {
-        cities.push({ name: listing.city, slug: citySlug });
-      }
-    });
-
-    locationFilter.replaceChildren(new Option('All locations', ''));
-    citiesByCountry.forEach((cities, country) => {
-      const countrySlug = cityUtils.slugify(country);
-      const group = document.createElement('optgroup');
-      group.label = country;
-      const countryValue = `country:${countrySlug}`;
-      locationLookup.set(countryValue, { country: country });
-      group.append(new Option(`All ${country} locations`, countryValue));
-      cities.forEach(city => {
-        const cityValue = `city:${countrySlug}:${city.slug}`;
-        locationLookup.set(cityValue, { country: country, city: city.name });
-        group.append(new Option(city.name, cityValue));
-      });
-      locationFilter.append(group);
-    });
-
-    const requestedDomain = new URLSearchParams(location.search).get('domain');
-    const requestedDepartment = DOMAIN_DATA.find(domain => domain.id === requestedDomain);
-    departmentFilter.value = requestedDepartment ? requestedDepartment.name : 'all';
-
-    const createInternshipCard = listing => {
-      return window.InternAbroadListingCards.create(listing);
-    };
-
-    const updateInternshipResults = () => {
-      const profileQuery = profileFilter.value.trim().toLowerCase();
-      const selectedLocation = locationLookup.get(locationFilter.value);
-      const selectedDepartment = departmentFilter.value;
-      const durationQuery = durationFilter.value.trim().toLowerCase();
-      const matchingListings = internshipListings.filter(listing => {
-        const profileText = [listing.title, listing.department, listing.description, ...listing.keywords]
-          .join(' ')
-          .toLowerCase();
-        return (!profileQuery || profileText.includes(profileQuery))
-          && (!selectedLocation || (
-            listing.country.toLowerCase() === selectedLocation.country.toLowerCase()
-            && (!selectedLocation.city || listing.city.toLowerCase() === selectedLocation.city.toLowerCase())
-          ))
-          && (selectedDepartment === 'all' || listing.department === selectedDepartment)
-          && (!durationQuery || listing.duration.toLowerCase().includes(durationQuery));
-      });
-
-      listingsGrid.replaceChildren(...matchingListings.map(createInternshipCard));
-      const realCount = matchingListings.filter(listing => listing.isDemo !== true).length;
-      const demoCount = matchingListings.length - realCount;
-      const countParts = [];
-      if (realCount > 0) {
-        countParts.push(`${realCount} ${realCount === 1 ? 'internship' : 'internships'}`);
-      }
-      if (demoCount > 0) {
-        countParts.push(`${demoCount} ${demoCount === 1 ? 'demo listing' : 'demo listings'}`);
-      }
-      resultCount.textContent = `${countParts.join(' + ') || '0 internships'} found`;
-      demoNotice.hidden = !internshipListings.some(listing => listing.isDemo === true);
-      emptyState.hidden = internshipListings.length > 0;
-      noResults.hidden = internshipListings.length === 0 || matchingListings.length > 0;
-    };
-
-    [profileFilter, durationFilter].forEach(input => {
-      input.addEventListener('input', updateInternshipResults);
-    });
-    [locationFilter, departmentFilter].forEach(select => {
-      select.addEventListener('change', updateInternshipResults);
-    });
-    clearFiltersButton.addEventListener('click', () => {
-      profileFilter.value = '';
-      locationFilter.value = '';
-      departmentFilter.value = 'all';
-      durationFilter.value = '';
-      updateInternshipResults();
-    });
-    updateInternshipResults();
-    if (window.CMS && window.CMS.ready) {
-      window.CMS.ready.then(data => {
-        const key = l => [l.title, l.city, l.department].map(x => String(x || '').trim().toLowerCase()).join('|');
-        const rows = new Map((data.internships || []).map(row => [key(row), row]));
-        if (!rows.size) return;
-        internshipListings.forEach(listing => {
-          const row = rows.get(key(listing));
-          if (!row) return;
-          listing.closed = String(row.status || '').toLowerCase() === 'closed';
-          listing.closedMessage = row.closed_message || 'No live vacancies';
-        });
-        updateInternshipResults();
-      });
+    if (demoCount > 0) {
+      countParts.push(demoCount + (demoCount === 1 ? ' demo listing' : ' demo listings'));
     }
-  }
+    elements.count.textContent = (countParts.join(' + ') || '0 internships') + ' in ' + city.name;
+    elements.listings.replaceChildren();
+    elements.emptyState.replaceChildren();
+    elements.emptyState.hidden = cityListings.length > 0;
+    elements.noResults.hidden = cityListings.length === 0 || matches.length > 0;
 
-  const programDetailView = $('#program-detail-view');
-  if (programDetailView) {
-    const programDetailNotFound = $('#program-detail-not-found');
-    const requestedDomain = new URLSearchParams(location.search).get('domain');
-    const domain = DOMAIN_DATA.find(item => item.id === requestedDomain);
-
-    if (!domain) {
-      programDetailNotFound.hidden = false;
-    } else {
-      const setText = (selector, value) => {
-        $(selector).textContent = value;
-      };
-      const fillList = (selector, items) => {
-        const list = $(selector);
-        list.replaceChildren(...items.map(text => {
-          const item = document.createElement('li');
-          item.textContent = text;
-          return item;
-        }));
-      };
-
-      document.title = `${domain.name} | InternAbroad`;
-      const metaDescription = $('meta[name="description"]');
-      if (metaDescription) metaDescription.content = domain.description;
-      const ogTitle = $('meta[property="og:title"]');
-      if (ogTitle) ogTitle.content = document.title;
-      const ogDescription = $('meta[property="og:description"]');
-      if (ogDescription) ogDescription.content = domain.description;
-
-      setText('#program-detail-category', 'INTERNSHIP DEPARTMENT');
-      setText('#program-detail-breadcrumb', domain.name);
-      setText('#program-detail-title', domain.name);
-      setText('#program-detail-summary', domain.description);
-      setText('#program-detail-overview', domain.description);
-      const image = $('#program-detail-image');
-      image.src = domain.image;
-      image.alt = domain.imageAlt;
-      const applicationHref = `apply.html?domain=${encodeURIComponent(domain.id)}`;
-      $('#program-detail-apply').href = applicationHref;
-      $('#program-detail-consult').href = applicationHref;
-      const enquiryHref = `https://wa.me/${config.whatsappNumber || ''}?text=${encodeURIComponent(`Hi, I'm interested in the ${domain.name} internship department. Could you share more details?`)}`;
-      $('#program-detail-whatsapp').href = enquiryHref;
-      $('#program-detail-whatsapp-cta').href = enquiryHref;
-      fillList('#program-detail-activities', domain.responsibilities);
-
-      const relatedGrid = $('#program-detail-related');
-      const relatedDomains = DOMAIN_DATA.filter(item => item.id !== domain.id).slice(0, 3);
-      relatedGrid.replaceChildren(...relatedDomains.map(relatedDomain => {
-        const card = document.createElement('article');
-        card.className = 'program-related-card';
-        const link = document.createElement('a');
-        link.href = `program-details.html?domain=${encodeURIComponent(relatedDomain.id)}`;
-        const relatedImage = document.createElement('img');
-        relatedImage.src = relatedDomain.image;
-        relatedImage.alt = relatedDomain.imageAlt;
-        relatedImage.loading = 'lazy';
-        const category = document.createElement('span');
-        category.textContent = 'INTERNSHIP DEPARTMENT';
-        const title = document.createElement('h3');
-        title.textContent = relatedDomain.name;
-        const action = document.createElement('span');
-        action.className = 'program-related-action';
-        action.textContent = 'View department →';
-        link.append(relatedImage, category, title, action);
-        card.append(link);
-        return card;
-      }));
-      programDetailView.hidden = false;
-    }
-  }
-
-  
-  /* ---- Shared branding and contact details ---- */
-  $$('[data-brand-name]').forEach(el => el.textContent = config.brandName || 'InternAbroad');
-  $$('[data-email]').forEach(el => el.textContent = config.email || '');
-  $$('[data-phone]').forEach(el => el.textContent = config.phone || '');
-  $$('[data-address]').forEach(el => el.textContent = config.address || '');
-  $$('[data-email-link]').forEach(el => el.href = 'mailto:' + (config.email || ''));
-  $$('[data-phone-link]').forEach(el => el.href = 'tel:' + (config.phone || '').replace(/[^+\d]/g, ''));
-  $$('[data-whatsapp]').forEach(el => {
-    el.href = el.href.replace(/wa\.me\/[^?]+/, 'wa.me/' + (config.whatsappNumber || ''));
-  });
-  $$('[data-wa]').forEach(a => {
-    a.href = a.href.includes('wa.me/')
-      ? a.href.replace(/wa\.me\/[^?]+/, 'wa.me/' + (config.whatsappNumber || ''))
-      : a.href;
-  });
-
-  /* ---- Shared announcement bar and header ---- */
-  if (!$('.announcement')) {
-    const announcement = document.createElement('div');
-    announcement.className = 'announcement';
-    announcement.innerHTML = '<a href="apply.html"></a>';
-    document.body.prepend(announcement);
-  }
-  const announcementLink = $('.announcement a');
-  if (announcementLink) {
-    announcementLink.textContent = config.announcementText || 'Plan your 2027 International Internship - Apply today!';
-    const chevron = document.createElement('i');
-    chevron.className = 'fa-solid fa-chevron-right';
-    chevron.setAttribute('aria-hidden', 'true');
-    announcementLink.append(chevron);
-    announcementLink.href = 'apply.html';
-  }
-
-  const navIn = $('.nav-in');
-  if (navIn && !$('.nav-tools')) {
-    const tools = document.createElement('div');
-    tools.className = 'nav-tools';
-    tools.innerHTML = '<a href="#opportunities-menu" aria-label="Search opportunities"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></a><a href="programs.html" aria-label="Saved internship programs"><i class="fa-regular fa-heart" aria-hidden="true"></i></a>';
-    navIn.appendChild(tools);
-  }
-
-  const yr = $('#year');
-  if (yr) yr.textContent = new Date().getFullYear();
-
-  /* ---- Missing photos: hide broken <img> so the gradient fallback shows ---- */
-  $$('img').forEach(img => {
-    const hide = () => img.style.display = 'none';
-    img.addEventListener('error', hide);
-    if (img.complete && !img.naturalWidth) hide();
-  });
-
-  /* ---- Sticky nav, back-to-top ---- */
-  const nav = $('#nav'), top = $('#top');
-  const floatingActions = $('#program-detail-floating-actions');
-  const floatingContent = $$('.program-detail-panel, .program-detail-apply-card, .program-related-card, .program-detail-cta');
-  const updateFloatingActions = () => {
-    if (!floatingActions) return;
-    const controls = floatingActions.getBoundingClientRect();
-    const overlapsContent = floatingContent.some(content => {
-      const rect = content.getBoundingClientRect();
-      return rect.top < controls.bottom && rect.bottom > controls.top
-        && rect.left < controls.right && rect.right > controls.left;
-    });
-    floatingActions.classList.toggle('is-obstructing-content', overlapsContent);
-  };
-  const onScroll = () => {
-    nav.classList.toggle('scrolled', scrollY > 40);
-    top.classList.toggle('show', scrollY > 600);
-    updateFloatingActions();
-  };
-  let scrollFrame = 0;
-  addEventListener('scroll', () => {
-    if (scrollFrame) return;
-    scrollFrame = requestAnimationFrame(() => {
-      scrollFrame = 0;
-      onScroll();
-    });
-  }, { passive: true }); onScroll();
-  addEventListener('resize', updateFloatingActions, { passive: true });
-  top.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
-  const about = $('#about');
-  if (about) {
-    const aboutVisibility = new IntersectionObserver(([entry]) => {
-      document.body.classList.toggle('about-in-view', entry.isIntersecting);
-    });
-    aboutVisibility.observe(about);
-  }
-
-  /* ---- Mobile menu ---- */
-  const burger = $('#burger'), menu = $('#menu');
-  if (menu) {
-    const setupNavDropdown = (trigger, dropdown, panel, clickThrough) => {
-      let toggle = trigger;
-      if (clickThrough) {
-        dropdown.classList.add('nav-dropdown-link');
-        trigger.classList.add('nav-dropdown-page-link');
-        toggle = document.createElement('button');
-        toggle.type = 'button';
-        toggle.className = 'nav-dropdown-trigger nav-dropdown-toggle';
-        toggle.setAttribute('aria-label', 'Open How It Works links');
-      } else {
-        trigger.classList.add('nav-dropdown-trigger');
-      }
-      toggle.setAttribute('aria-haspopup', 'true');
-      toggle.setAttribute('aria-expanded', 'false');
-      const arrow = document.createElement('i');
-      arrow.className = 'fa-solid fa-chevron-down';
-      arrow.setAttribute('aria-hidden', 'true');
-      toggle.append(arrow);
-      trigger.parentNode.insertBefore(dropdown, trigger);
-      dropdown.append(trigger);
-      if (clickThrough) dropdown.append(toggle);
-      dropdown.append(panel);
-
-      const isMobileDropdown = () => matchMedia('(max-width: 1200px)').matches;
-      const setExpanded = expanded => {
-        toggle.setAttribute('aria-expanded', String(expanded));
-        dropdown.classList.toggle('open', expanded);
-        if (clickThrough) {
-          toggle.setAttribute('aria-label', (expanded ? 'Close' : 'Open') + ' How It Works links');
-        }
-      };
-      const closeDropdown = () => {
-        setExpanded(false);
-      };
-      dropdown.addEventListener('keydown', event => {
-        if (event.key !== 'Escape') return;
-        event.preventDefault();
-        closeDropdown();
-        toggle.focus({ preventScroll: true });
-      });
-      dropdown.addEventListener('mouseenter', () => {
-        if (!isMobileDropdown()) setExpanded(true);
-      });
-      dropdown.addEventListener('mouseleave', () => {
-        if (!dropdown.contains(document.activeElement)) closeDropdown();
-      });
-      dropdown.addEventListener('focusin', () => {
-        if (!isMobileDropdown()) setExpanded(true);
-      });
-      dropdown.addEventListener('focusout', event => {
-        if (!dropdown.contains(event.relatedTarget)) closeDropdown();
-      });
-      toggle.addEventListener('click', event => {
-        event.preventDefault();
-        const shouldToggle = isMobileDropdown() || event.detail === 0;
-        setExpanded(shouldToggle ? !dropdown.classList.contains('open') : true);
-      });
-    };
-
-    const opportunityAnchor = $('a[href="#opportunities-menu"]', menu);
-    if (opportunityAnchor) {
-      const opportunityLink = document.createElement('button');
-      opportunityLink.type = 'button';
-      opportunityLink.id = 'opportunities-menu';
-      opportunityLink.textContent = 'Opportunities';
-      opportunityLink.setAttribute('aria-controls', 'opportunities-panel');
-      opportunityLink.setAttribute('aria-expanded', 'false');
-      opportunityAnchor.replaceWith(opportunityLink);
-      const findDestination = id => DESTINATION_CARD_DATA.find(destination => destination.id === id);
-      const createDestinationMenuCountry = (id, name, href) => {
-        const destination = findDestination(id);
-        return {
-          name,
-          href,
-          flag: destination && destination.flags ? destination.flags[0] : null,
-          cities: destination ? (destination.cities || []) : []
-        };
-      };
-      const gccDestination = findDestination('gcc');
-      const createGccMenuCountry = (name, href) => {
-        const country = gccDestination && Array.isArray(gccDestination.countries)
-          ? gccDestination.countries.find(item => item.name === name)
-          : null;
-        return {
-          name,
-          href,
-          flag: country ? { image: country.flag, alt: `Flag of ${name}` } : null,
-          cities: country ? (country.cities || []) : []
-        };
-      };
-      const uaeMenuCountry = createDestinationMenuCountry('uae', 'UAE', 'destination-uae.html');
-      const uaeCityOrder = ['Dubai', 'Abu Dhabi', 'Ajman', 'Sharjah'];
-      uaeMenuCountry.cities = uaeCityOrder
-        .map(name => uaeMenuCountry.cities.find(city => city.name === name))
-        .filter(Boolean);
-      const regions = [
-        {
-          name: 'Asia',
-          countries: [
-            createDestinationMenuCountry('singapore', 'Singapore', 'destination-singapore.html'),
-            createDestinationMenuCountry('malaysia', 'Malaysia', 'destination-malaysia.html')
-          ]
-        },
-        {
-          name: 'Europe',
-          countries: [
-            createDestinationMenuCountry('germany', 'Germany', 'destination-germany.html'),
-            createDestinationMenuCountry('greece', 'Greece', 'destination-greece.html'),
-            createDestinationMenuCountry('turkey', 'Turkey', 'destination-turkey.html')
-          ]
-        },
-        {
-          name: 'Middle East',
-          countries: [
-            uaeMenuCountry,
-            createGccMenuCountry('Qatar', 'destination-qatar.html'),
-            createGccMenuCountry('Oman', 'destination-oman.html'),
-            createGccMenuCountry('Kuwait', 'destination-kuwait.html'),
-            createDestinationMenuCountry('saudi-arabia', 'Saudi Arabia', 'destination-saudi-arabia.html')
-          ]
-        },
-        {
-          name: 'North America',
-          countries: [
-            createDestinationMenuCountry('usa', 'USA', 'destination-usa.html'),
-            createDestinationMenuCountry('canada', 'Canada', 'destination-canada.html')
-          ]
-        }
-      ];
-      const dropdown = document.createElement('div');
-      dropdown.className = 'nav-dropdown';
-
-      const panel = document.createElement('div');
-      panel.className = 'nav-dropdown-panel';
-      panel.id = 'opportunities-panel';
-      panel.setAttribute('aria-label', 'Internship destinations');
-
-      regions.forEach((region, regionIndex) => {
-        const section = document.createElement('section');
-        section.className = 'nav-dropdown-region';
-        const heading = document.createElement('h2');
-        heading.id = `nav-dropdown-region-${regionIndex}`;
-        heading.textContent = region.name;
-        section.setAttribute('aria-labelledby', heading.id);
-        section.append(heading);
-
-        const countryList = document.createElement('ul');
-        countryList.className = 'nav-dropdown-countries';
-        region.countries.forEach(country => {
-          const countryItem = document.createElement('li');
-          countryItem.className = 'nav-dropdown-country';
-          const countryLink = document.createElement('a');
-          countryLink.className = 'nav-dropdown-country-link';
-          countryLink.href = country.href;
-          if (country.flag && country.flag.image) {
-            const flag = document.createElement('img');
-            flag.className = 'nav-dropdown-flag';
-            flag.src = country.flag.image;
-            flag.alt = '';
-            flag.setAttribute('aria-hidden', 'true');
-            countryLink.append(flag);
-          }
-          const countryName = document.createElement('span');
-          countryName.textContent = country.name;
-          countryLink.append(countryName);
-          countryItem.append(countryLink);
-
-          if (country.cities.length) {
-            const cityList = document.createElement('ul');
-            cityList.className = 'nav-dropdown-city-list';
-            cityList.setAttribute('aria-label', `${country.name} city profiles`);
-            country.cities.forEach(city => {
-              const cityItem = document.createElement('li');
-              const cityLink = document.createElement('a');
-              cityLink.href = getCityPageHref(city);
-              cityLink.textContent = city.name;
-              cityItem.append(cityLink);
-              cityList.append(cityItem);
-            });
-            countryItem.append(cityList);
-          }
-          countryList.append(countryItem);
-        });
-        section.append(countryList);
-        panel.append(section);
-      });
-      setupNavDropdown(opportunityLink, dropdown, panel);
-    }
-
-    const programsLink = $('a[href="programs.html"]', menu);
-    if (programsLink) programsLink.textContent = 'View all programs';
-
-  }
-  const setMenu = open => {
-    menu.classList.toggle('open', open);
-    burger.setAttribute('aria-expanded', open);
-    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    if (!open) {
-      $$('.nav-dropdown', menu).forEach(dropdown => {
-        dropdown.classList.remove('open');
-        $('.nav-dropdown-trigger', dropdown).setAttribute('aria-expanded', 'false');
-      });
-    }
-    if (open) nav.classList.add('scrolled'); else onScroll();
-  };
-  burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
-  const opportunityLink = $('#opportunities-menu', menu);
-  $$('a[href="#opportunities-menu"]').forEach(link => {
-    if (link === opportunityLink) return;
-    link.addEventListener('click', event => {
-      event.preventDefault();
-      if (matchMedia('(max-width: 1200px)').matches) setMenu(true);
-      const dropdown = $('.nav-dropdown', menu);
-      if (!dropdown || !opportunityLink) return;
-      dropdown.classList.add('open');
-      opportunityLink.setAttribute('aria-expanded', 'true');
-      opportunityLink.focus({ preventScroll: true });
-    });
-  });
-  $$('a', menu).forEach(a => a.addEventListener('click', () => {
-    if (a.classList.contains('nav-dropdown-trigger')) return;
-    setMenu(false);
-  }));
-  if (menu) {
-    const currentPath = location.pathname.split('/').pop() || 'index.html';
-    const isDestinationPage = currentPath.startsWith('destination-') || currentPath === 'city.html';
-    const currentPage = currentPath.startsWith('program-') ? 'programs.html' : currentPath;
-    $$('a, button', menu).forEach(link => {
-      const href = link.getAttribute('href');
-      const linkPage = href && href.split('#')[0].split('/').pop();
-      const isHome = currentPage === 'index.html' && (href === '#home' || href === 'index.html#home');
-      const isOpportunity = isDestinationPage && link.id === 'opportunities-menu';
-      const isCurrentPageLink = linkPage === currentPage
-        && currentPage !== 'index.html'
-        && !link.closest('.nav-dropdown-panel');
-      if (isHome || isOpportunity || isCurrentPageLink) {
-        link.classList.add('active');
-        link.setAttribute('aria-current', 'page');
-      }
-    });
-  }
-
-  $$('.footer').forEach(footer => {
-    if ($('.socials', footer)) return;
-    const firstColumn = $('.container > div', footer);
-    if (!firstColumn) return;
-    const socials = document.createElement('div');
-    socials.className = 'socials';
-    socials.setAttribute('aria-hidden', 'true');
-    socials.innerHTML = '<span><i class="fa-brands fa-linkedin-in"></i></span><span><i class="fa-brands fa-instagram"></i></span><span><i class="fa-brands fa-facebook-f"></i></span>';
-    firstColumn.append(socials);
-  });
-
-  /* ---- Scroll reveal ---- */
-  const revealEls = $$('.card, .dest, .steps li, .faq details, .form, .timeline-step, #about .about-image');
-  revealEls.forEach((el, i) => { el.classList.add('rv'); el.style.setProperty('--i', i % 4); });
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); setTimeout(() => e.target.classList.remove('rv', 'in'), 1300); }
-  }), { threshold: .12 });
-  revealEls.forEach(el => io.observe(el));
-
-  /* ---- Counters: animate config-derived facts when they enter the viewport ---- */
-  const co = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return;
-    const el = e.target, end = +el.dataset.count;
-    co.unobserve(el);
-    if (!(end > 0)) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.textContent = end + (el.dataset.suffix || '');
+    if (cityListings.length === 0) {
+      var message = document.createElement('p');
+      message.textContent = 'No listings published for ' + city.name + ' yet. Tell us your interest and our team will contact you';
+      var apply = document.createElement('a');
+      apply.className = 'btn btn-gold';
+      apply.href = makeApplyHref('');
+      apply.textContent = 'Apply';
+      elements.emptyState.append(message, apply);
       return;
     }
-    let n = 0; const step = Math.max(1, Math.ceil(end / 60));
-    const t = setInterval(() => { n = Math.min(end, n + step); el.textContent = n + (el.dataset.suffix || ''); if (n >= end) clearInterval(t); }, 25);
-  }), { threshold: .5 });
-  $$('.count').forEach(el => co.observe(el));
 
-  /* ---- FAQ: one open at a time ---- */
-  const faqs = $$('.faq details');
-  faqs.forEach(d => d.addEventListener('toggle', () => {
-    if (d.open) faqs.forEach(o => o !== d && (o.open = false));
-  }));
-
-  /* ---- Client testimonials carousel (home page only) ---- */
-  const testimonialTrack = document.getElementById('testimonial-track');
-  const testimonialCarousel = document.getElementById('testimonial-carousel');
-  const testimonialViewport = document.getElementById('testimonial-viewport');
-  const testimonialPrevious = document.getElementById('testimonial-previous');
-  const testimonialNext = document.getElementById('testimonial-next');
-  const startTestimonials = published => {
-    const samples = [
-      {
-        name: 'Sample Candidate 1',
-        title: 'Internship Participant',
-        company: 'Destination to be added',
-        rating: 5,
-        text: 'The InternAbroad team helped me explore international internship opportunities and understand the steps toward gaining practical experience abroad.',
-        avatar: 'C1',
-        video: 'assets/videos/intro.mp4'
-      },
-      {
-        name: 'Sample Candidate 2',
-        title: 'Internship Participant',
-        company: 'Destination to be added',
-        rating: 5,
-        text: 'The guidance made it easier to learn about internship programs and destinations and prepare for the next step in my career.',
-        avatar: 'C2',
-        video: 'assets/videos/intro.mp4'
-      },
-      {
-        name: 'Sample Candidate 3',
-        title: 'Young Professional',
-        company: 'Destination to be added',
-        rating: 5,
-        text: 'An internship abroad can help build practical skills, experience a new culture, and grow a global professional network.',
-        avatar: 'C3',
-        video: 'assets/videos/intro.mp4'
-      }
-    ];
-    // Published CMS testimonials replace the samples; the card design stays the same
-    const fromCms = (published || []).map(row => ({
-      name: row.name || '',
-      title: row.role,
-      company: row.destination,
-      rating: Math.min(5, Math.max(0, Math.round(row.rating ?? 5))),
-      text: row.quote || '',
-      avatar: (row.name || '').split(/\s+/).map(word => (word.match(/[\p{L}\p{N}]/u) || [''])[0]).join('').slice(0, 2).toUpperCase(),
-      video: row.video_url || 'assets/videos/intro.mp4',
-      caption: row.headline || ''
-    }));
-    const reviews = fromCms.length ? fromCms : samples;
-    const sampleNote = document.querySelector('.testimonial-sample-note');
-    if (sampleNote) sampleNote.hidden = fromCms.length > 0;
-    const svgNamespace = 'http://www.w3.org/2000/svg';
-    const starPath = 'M12 2.2l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17l-5.8 3.1 1.1-6.5L2.6 9l6.5-.9L12 2.2z';
-    const quotePath = 'M10 11H5.5C5.5 8.5 7 7 9 6L8 3C4.8 4 2.5 6.8 2.5 11v9h9v-9zm11 0h-4.5c0-2.5 1.5-4 3.5-5l-1-3c-3.2 1-5.5 3.8-5.5 8v9h9v-9z';
-    const createSvg = (viewBox, path, className) => {
-      const svg = document.createElementNS(svgNamespace, 'svg');
-      const pathElement = document.createElementNS(svgNamespace, 'path');
-      svg.setAttribute('viewBox', viewBox);
-      svg.setAttribute('aria-hidden', 'true');
-      if (className) svg.classList.add(className);
-      pathElement.setAttribute('d', path);
-      svg.appendChild(pathElement);
-      return svg;
-    };
-    const avatarSource = initial => {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><circle cx="30" cy="30" r="29" fill="#F8FAFF"/><circle cx="30" cy="30" r="28.5" fill="none" stroke="#F97316"/><text x="30" y="39" text-anchor="middle" font-family="Manrope, sans-serif" font-size="26" font-weight="700" fill="#0F2A5C">${initial}</text></svg>`;
-      return `data:image/svg+xml,${encodeURIComponent(svg)}`;
-    };
-    const createCard = (review, reviewIndex) => {
-      const card = document.createElement('article');
-      card.className = 'testimonial-card';
-      card.setAttribute('role', 'group');
-      card.setAttribute('aria-roledescription', 'slide');
-      card.setAttribute('aria-label', `${reviewIndex + 1} of ${reviews.length}: ${review.name}`);
-
-      const videoFrame = document.createElement('div');
-      videoFrame.className = 'testimonial-video-frame';
-      const video = document.createElement('video');
-      video.className = 'testimonial-video';
-      video.controls = true;
-      video.preload = 'none';
-      video.playsInline = true;
-      video.poster = 'assets/images/video-poster.jpg';
-      video.setAttribute('aria-label', `Video for the testimonial from ${review.name}`);
-      const videoSource = document.createElement('source');
-      videoSource.src = review.video;
-      videoSource.type = /\.webm($|\?)/i.test(review.video) ? 'video/webm' : 'video/mp4';
-      video.appendChild(videoSource);
-      videoFrame.appendChild(video);
-      const videoNote = document.createElement('p');
-      videoNote.className = 'testimonial-video-note';
-      videoNote.textContent = review.caption ?? 'Temporary intro video';
-      videoNote.dataset.caption = videoNote.textContent;
-
-      const top = document.createElement('div');
-      top.className = 'testimonial-card-top';
-      const stars = document.createElement('div');
-      stars.className = 'testimonial-stars';
-      stars.setAttribute('role', 'img');
-      stars.setAttribute('aria-label', `${review.rating} out of 5 stars`);
-      for (let star = 0; star < review.rating; star += 1) {
-        stars.appendChild(createSvg('0 0 24 24', starPath));
-      }
-      top.append(stars, createSvg('0 0 24 24', quotePath, 'testimonial-quote-icon'));
-
-      const copy = document.createElement('blockquote');
-      copy.className = 'testimonial-copy';
-      copy.textContent = `“${review.text}”`;
-
-      const divider = document.createElement('hr');
-      divider.className = 'testimonial-divider';
-
-      const author = document.createElement('div');
-      author.className = 'testimonial-author';
-      const avatar = document.createElement('img');
-      avatar.className = 'testimonial-avatar';
-      avatar.src = avatarSource(review.avatar);
-      avatar.alt = `${review.name} avatar`;
-      avatar.width = 60;
-      avatar.height = 60;
-
-      const details = document.createElement('div');
-      const name = document.createElement('span');
-      name.className = 'testimonial-author-name';
-      name.textContent = review.name;
-      const meta = document.createElement('span');
-      meta.className = 'testimonial-author-meta';
-      meta.textContent = [review.title, review.company].filter(Boolean).join(' · ');
-      details.append(name, meta);
-      author.append(avatar, details);
-      card.append(videoFrame, videoNote, top, copy, divider, author);
-      return card;
-    };
-
-    for (let copy = 0; copy < 3; copy += 1) {
-      reviews.forEach((review, index) => testimonialTrack.appendChild(createCard(review, index)));
-    }
-
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const visibleCardCount = () => Math.round(Number.parseFloat(getComputedStyle(testimonialTrack).getPropertyValue('--visible-cards')) || 1);
-    let currentIndex = reviews.length + Math.floor(visibleCardCount() / 2);
-    let timer = null;
-    let playbackPending = false;
-    let hovering = false;
-    let focused = false;
-    let touchStartX = null;
-
-    const updateCarousel = () => {
-      const visibleCount = visibleCardCount();
-      const visibleRadius = Math.floor(visibleCount / 2);
-      const firstCard = testimonialTrack.firstElementChild;
-      const gap = Number.parseFloat(getComputedStyle(testimonialTrack).columnGap) || 0;
-      const cardWidth = firstCard.getBoundingClientRect().width;
-      const step = cardWidth + gap;
-      const centeredOffset = currentIndex * step + cardWidth / 2 - testimonialViewport.clientWidth / 2;
-      testimonialTrack.style.transform = `translate3d(-${centeredOffset}px, 0, 0)`;
-      Array.from(testimonialTrack.children).forEach((card, index) => {
-        card.classList.toggle('is-active', index === currentIndex);
-        const isVisible = Math.abs(index - currentIndex) <= visibleRadius;
-        card.setAttribute('aria-hidden', String(!isVisible));
-        if (isVisible) card.removeAttribute('inert');
-        else card.setAttribute('inert', '');
-        if (!isVisible) {
-          const video = card.querySelector('video');
-          if (video && !video.paused) video.pause();
-        }
-      });
-    };
-    const updateTimer = () => {
-      window.clearInterval(timer);
-      timer = null;
-      const videoIsPlaying = Array.from(testimonialTrack.querySelectorAll('video')).some(video => !video.paused);
-      if (!reducedMotion.matches && !hovering && !focused && !document.hidden && !videoIsPlaying && !playbackPending) {
-        timer = window.setInterval(() => moveCarousel(1), 5000);
-      }
-    };
-    const normalizeLoopPosition = () => {
-      const reviewCount = reviews.length;
-      let normalizedIndex = currentIndex;
-      while (normalizedIndex < reviewCount) normalizedIndex += reviewCount;
-      while (normalizedIndex >= reviewCount * 2) normalizedIndex -= reviewCount;
-      if (normalizedIndex !== currentIndex) {
-        currentIndex = normalizedIndex;
-        testimonialTrack.style.transition = 'none';
-        updateCarousel();
-        testimonialTrack.offsetWidth;
-        testimonialTrack.style.transition = '';
-      }
-    };
-    const moveCarousel = direction => {
-      currentIndex += direction;
-      updateCarousel();
-      if (reducedMotion.matches) normalizeLoopPosition();
-      updateTimer();
-    };
-
-    testimonialPrevious.addEventListener('click', () => moveCarousel(-1));
-    testimonialNext.addEventListener('click', () => moveCarousel(1));
-    testimonialTrack.addEventListener('click', event => {
-      const card = event.target.closest('.testimonial-card');
-      if (!card || card.hasAttribute('inert')) return;
-      const selectedIndex = Array.prototype.indexOf.call(testimonialTrack.children, card);
-      if (selectedIndex === -1) return;
-      if (selectedIndex !== currentIndex) {
-        currentIndex = selectedIndex;
-        updateCarousel();
-      }
-
-      const video = event.target.closest('.testimonial-video');
-      if (video && card.contains(video)) {
-        playbackPending = true;
-        const videoNote = card.querySelector('.testimonial-video-note');
-        const reportPlaybackFailure = error => {
-          playbackPending = false;
-          if (!error || error.name !== 'AbortError') {
-            videoNote.textContent = 'Video playback could not start. Please try again.';
-            console.warn('Testimonial video playback failed.', error);
-          }
-          updateTimer();
-        };
-        videoNote.textContent = videoNote.dataset.caption;
-        try {
-          const playback = video.play();
-          if (playback && typeof playback.then === 'function') {
-            playback.then(() => {
-              playbackPending = false;
-              updateTimer();
-            }, reportPlaybackFailure);
-          } else {
-            playbackPending = false;
-          }
-        } catch (error) {
-          reportPlaybackFailure(error);
-        }
-      }
-      updateTimer();
-    }, true);
-    testimonialTrack.addEventListener('transitionend', event => {
-      if (event.target === testimonialTrack && event.propertyName === 'transform') normalizeLoopPosition();
+    matches.forEach(function (listing) {
+      elements.listings.append(createListingCard(listing));
     });
-    testimonialTrack.addEventListener('play', event => {
-      const video = event.target.closest('.testimonial-video');
-      const card = video && video.closest('.testimonial-card');
-      if (card) {
-        const selectedIndex = Array.prototype.indexOf.call(testimonialTrack.children, card);
-        if (selectedIndex !== -1 && selectedIndex !== currentIndex) {
-          currentIndex = selectedIndex;
-          updateCarousel();
-        }
-      }
-      playbackPending = false;
-      updateTimer();
-    }, true);
-    ['pause', 'ended'].forEach(eventName => {
-      testimonialTrack.addEventListener(eventName, updateTimer, true);
-    });
-    testimonialCarousel.addEventListener('mouseenter', () => {
-      hovering = true;
-      updateTimer();
-    });
-    testimonialCarousel.addEventListener('mouseleave', () => {
-      hovering = false;
-      updateTimer();
-    });
-    testimonialCarousel.addEventListener('focusin', () => {
-      focused = true;
-      updateTimer();
-    });
-    testimonialCarousel.addEventListener('focusout', event => {
-      if (!testimonialCarousel.contains(event.relatedTarget)) {
-        focused = false;
-        updateTimer();
-      }
-    });
-    testimonialCarousel.addEventListener('pointerdown', event => {
-      if (event.pointerType === 'touch' && !event.target.closest('video')) touchStartX = event.clientX;
-      else touchStartX = null;
-    });
-    testimonialCarousel.addEventListener('pointerup', event => {
-      if (touchStartX === null) return;
-      const swipeDistance = event.clientX - touchStartX;
-      touchStartX = null;
-      if (Math.abs(swipeDistance) >= 45) moveCarousel(swipeDistance < 0 ? 1 : -1);
-    });
-    testimonialCarousel.addEventListener('pointercancel', () => {
-      touchStartX = null;
-    });
-    document.addEventListener('visibilitychange', updateTimer);
-    if ('ResizeObserver' in window) {
-      const testimonialResizeObserver = new ResizeObserver(updateCarousel);
-      testimonialResizeObserver.observe(testimonialViewport);
-    } else {
-      window.addEventListener('resize', () => window.requestAnimationFrame(updateCarousel));
-    }
-    [
-      window.matchMedia('(min-width: 601px)'),
-      window.matchMedia('(min-width: 961px)')
-    ].forEach(query => {
-      if (query.addEventListener) query.addEventListener('change', updateCarousel);
-      else query.addListener(updateCarousel);
-    });
-    if (reducedMotion.addEventListener) reducedMotion.addEventListener('change', updateTimer);
-    else reducedMotion.addListener(updateTimer);
-
-    updateCarousel();
-    updateTimer();
-  };
-  if (testimonialTrack && testimonialCarousel && testimonialViewport && testimonialPrevious && testimonialNext) {
-    (window.CMS ? window.CMS.ready : Promise.resolve({})).then(data => startTestimonials(data.testimonials));
   }
 
-  /* ---- Destination buttons pre-select the country in the form ---- */
-  $$('[data-country]').forEach(b => b.addEventListener('click', () => {
-    const sel = $('#country');
-    if (!sel) return;
-    const opt = [...sel.options].find(o => o.text.startsWith(b.dataset.country));
-    if (opt) {
-      sel.value = opt.value;
-      sel.dispatchEvent(new Event('change'));
+  function updateSearchUrl() {
+    var url = new URL(window.location.href);
+    var query = elements.search.value.trim();
+    if (query) {
+      url.searchParams.set('q', query);
+    } else {
+      url.searchParams.delete('q');
     }
-  }));
+    window.history.replaceState({}, '', url);
+    render();
+  }
 
-  /* ---- Application form validation and Web3Forms submission ---- */
-  const form = $('#form'), ok = $('#ok'), formError = $('#form-error');
-  if (form && ok && formError) {
-    const rules = {
-      email: v => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || 'Enter a valid email address.',
-      phone: v => {
-        const digits = v.replace(/\D/g, '');
-        return (/^\+\d{1,4}[\d\s().-]*$/.test(v) && digits.length >= 10 && digits.length <= 15)
-          || 'Enter a mobile number with 10 to 15 digits, including the country code.';
+  elements.search.addEventListener('input', updateSearchUrl);
+  elements.department.addEventListener('change', render);
+  elements.clear.addEventListener('click', function () {
+    elements.search.value = '';
+    elements.department.value = '';
+    updateSearchUrl();
+    elements.search.focus();
+  });
+  window.addEventListener('popstate', function () {
+    elements.search.value = new URLSearchParams(window.location.search).get('q') || '';
+    render();
+  });
+
+  if (!destination) {
+    throw new Error('The city destination could not be found in InternAbroadConfig.');
+  }
+
+  render();
+
+  // Add published vacancies from the CMS to this city's built-in listings
+  function normalise(value) {
+    return String(value || '').trim().toLocaleLowerCase();
+  }
+
+  function toListing(row) {
+    var listing = {};
+    Object.keys(row).forEach(function (key) {
+      if (row[key] !== null) {
+        listing[key] = row[key];
       }
-    };
+    });
+    listing.isDemo = row.demo === true;
+    listing.applyLink = row.apply_link || '';
+    listing.vacanciesUpdated = row.vacancies_updated || '';
+    listing.keywords = row.keywords || [];
+    listing.responsibilities = row.responsibilities || [];
+    listing.closed = String(row.status || '').toLowerCase() === 'closed';
+    listing.closedMessage = row.closed_message || 'No live vacancies';
+    return listing;
+  }
 
-    function check(field) {
-      const isRadio = field.type === 'radio';
-      const radioGroup = isRadio
-        ? $$('input[type="radio"]', form).filter(option => option.name === field.name)
-        : [];
-      const value = field.type === 'checkbox'
-        ? field.checked
-        : isRadio ? radioGroup.some(option => option.checked) : field.value.trim();
-      const validationTarget = isRadio ? field.closest('fieldset') : field;
-      const groupedField = field.closest('.phone-group, .phone-input-group');
-      const consentField = field.closest('.consent-field');
-      let message = '';
-      if (field.required && !value) {
-        message = field.type === 'checkbox'
-          ? 'Please provide consent to submit your application.'
-          : isRadio ? 'Please select an option.' : 'This field is required.';
-      } else if (field.type === 'file' && field.files.length) {
-        const file = field.files[0];
-        const isCv = field.name === 'attachment';
-        const acceptedTypes = isCv
-          ? ['application/pdf']
-          : ['application/pdf', 'image/jpeg', 'image/png'];
-        const acceptedExtensions = isCv ? /\.(pdf)$/i : /\.(pdf|jpe?g|png)$/i;
-        if (!acceptedExtensions.test(file.name) || (file.type && !acceptedTypes.includes(file.type))) {
-          message = isCv ? 'Upload your CV as a PDF file.' : 'Upload this document as a PDF, JPG, or PNG file.';
-        } else if (file.size > 5 * 1024 * 1024) {
-          message = 'Each document must be 5 MB or smaller.';
-        }
-      } else if (value && rules[field.name]) {
-        const result = rules[field.name](value);
-        if (result !== true) message = result;
-      }
-
-      field.classList.toggle('bad', !!message);
-      validationTarget.classList.toggle('bad', !!message);
-      if (field.name === 'phone' && groupedField) groupedField.classList.toggle('bad', !!message);
-      validationTarget.setAttribute('aria-invalid', message ? 'true' : 'false');
-      const errorId = `${field.name}-error`;
-      const errorContainer = isRadio ? validationTarget.parentElement : consentField ? consentField.parentElement : groupedField ? groupedField.parentElement : field.parentElement;
-      const errorAnchor = consentField || groupedField || validationTarget;
-      let error = errorContainer.querySelector(`#${errorId}`);
-      const describedBy = (validationTarget.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
-      if (message) {
-        if (!error) {
-          error = document.createElement('span');
-          error.id = errorId;
-          error.className = isRadio || consentField ? 'err full' : 'err';
-          error.setAttribute('role', 'alert');
-          errorAnchor.after(error);
-        }
-        error.textContent = message;
-        if (!describedBy.includes(errorId)) describedBy.push(errorId);
+  if (window.CMS && window.CMS.ready) {
+    window.CMS.ready.then(function (data) {
+      var added = (data.internships || []).filter(function (row) {
+        return normalise(row.city) === normalise(city.name);
+      }).map(toListing);
+      // A CMS entry replaces the built-in listing with the same title, city and department
+      var keyOf = function (listing) {
+        return [listing.title, listing.city, listing.department].map(normalise).join('|');
+      };
+      var replaced = {};
+      added.forEach(function (listing) { replaced[keyOf(listing)] = true; });
+      if (window.CMS.cmsOnly && window.CMS.cmsOnly(data)) {
+        cityListings = added;
       } else {
-        if (error) error.remove();
-        const remaining = describedBy.filter(id => id !== errorId);
-        if (remaining.length) validationTarget.setAttribute('aria-describedby', remaining.join(' '));
-        else validationTarget.removeAttribute('aria-describedby');
+        cityListings = added.concat(cityListings.filter(function (listing) {
+          return !replaced[keyOf(listing)];
+        }));
       }
-      if (message) validationTarget.setAttribute('aria-describedby', describedBy.join(' '));
-      return !message;
-    }
 
-    const formFields = $$('input, select, textarea', form).filter(field => field.name !== 'botcheck');
-    formFields.forEach(field => {
-      field.addEventListener('blur', () => check(field));
-      field.addEventListener(field.type === 'checkbox' || field.type === 'file' || field.tagName === 'SELECT' ? 'change' : 'input', () => check(field));
+      elements.demoNotice.hidden = !cityListings.some(function (listing) {
+        return listing.isDemo === true;
+      });
+      render();
     });
-
-    const countrySelect = $('#country');
-    const citySelect = $('#city');
-    const domainSelect = $('#domain');
-    const destinationCountryOptions = DESTINATION_CARD_DATA.flatMap(destination => destination.countries
-      ? destination.countries.map(country => ({ name: country.name, cities: country.cities || [] }))
-      : [{ name: destination.formCountry || destination.name, cities: destination.cities || [] }]);
-    const destinationByCountry = new Map(destinationCountryOptions.map(country => [country.name, country]));
-    const updateCityOptions = () => {
-      if (!countrySelect || !citySelect) return;
-      const destination = destinationByCountry.get(countrySelect.value);
-      const placeholder = document.createElement('option');
-      placeholder.value = '';
-      placeholder.textContent = destination ? 'Select city' : 'Select a country first';
-      citySelect.replaceChildren(placeholder);
-      if (!destination) {
-        citySelect.disabled = true;
-        return;
-      }
-      destination.cities.forEach(city => {
-        const option = document.createElement('option');
-        option.value = city.name;
-        option.textContent = city.name;
-        citySelect.append(option);
-      });
-      citySelect.disabled = false;
-    };
-    if (countrySelect && citySelect) {
-      countrySelect.replaceChildren(new Option('Select country', ''));
-      destinationCountryOptions.forEach(country => {
-        const option = document.createElement('option');
-        option.value = country.name;
-        option.textContent = country.name;
-        countrySelect.append(option);
-      });
-      countrySelect.addEventListener('change', updateCityOptions);
-      form.addEventListener('reset', () => setTimeout(updateCityOptions, 0));
-    }
-    if (domainSelect) {
-      domainSelect.replaceChildren(new Option('Select department', ''));
-      DOMAIN_DATA.forEach(domain => {
-        const option = document.createElement('option');
-        option.value = domain.id;
-        option.textContent = domain.name;
-        domainSelect.append(option);
-      });
-    }
-
-    const submitButton = $('#submit-application');
-    const submitLabel = $('#submit-label');
-    const submitSpinner = $('#submit-spinner');
-    form.addEventListener('submit', async event => {
-      event.preventDefault();
-      ok.hidden = true;
-      formError.hidden = true;
-
-      const valid = formFields.map(check).every(Boolean);
-      if (!valid) {
-        formFields.find(field => field.classList.contains('bad')).focus();
-        return;
-      }
-      if ($('[name=botcheck]', form).checked) {
-        formError.textContent = 'We could not verify this submission. Please reload the page and try again.';
-        formError.hidden = false;
-        return;
-      }
-
-      const accessKey = window.InternAbroadFormConfig && window.InternAbroadFormConfig.web3formsAccessKey;
-      if (!accessKey) {
-        formError.textContent = 'The application form is not configured yet. Please contact our team directly.';
-        formError.hidden = false;
-        return;
-      }
-
-      const formData = new FormData(form);
-      formData.set('access_key', accessKey);
-      formData.set('subject', 'New InternAbroad Internship Application');
-      formData.set('submittedAt', new Date().toISOString());
-      submitButton.disabled = true;
-      submitButton.setAttribute('aria-busy', 'true');
-      submitLabel.textContent = 'Submitting...';
-      submitSpinner.hidden = false;
-
-      try {
-        const response = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          body: formData
-        });
-        const result = await response.json();
-        if (!response.ok || !result.success) {
-          throw new Error(result.message || 'The form service could not accept your application.');
-        }
-        form.reset();
-        ok.textContent = 'Your application was submitted successfully. Our team will be in touch soon.';
-        ok.hidden = false;
-        ok.scrollIntoView({ block: 'center' });
-      } catch (error) {
-        console.error('Application submission failed:', error);
-        formError.textContent = 'We could not send your application. Please check your connection and try again; your entries have been kept.';
-        formError.hidden = false;
-        formError.scrollIntoView({ block: 'center' });
-      } finally {
-        submitButton.disabled = false;
-        submitButton.removeAttribute('aria-busy');
-        submitLabel.textContent = 'Submit My Application';
-        submitSpinner.hidden = true;
-      }
-    });
-
-    const params = new URLSearchParams(location.search);
-    const normalizeOptionText = value => String(value || '').trim().toLowerCase();
-    const requestedCountry = params.get('country');
-    const countryOption = countrySelect && [...countrySelect.options].find(option =>
-      normalizeOptionText(option.value) === normalizeOptionText(requestedCountry)
-      || normalizeOptionText(option.textContent) === normalizeOptionText(requestedCountry)
-    );
-
-    if (countryOption) {
-      countrySelect.value = countryOption.value;
-      countrySelect.dispatchEvent(new Event('change', { bubbles: true }));
-
-      const requestedCity = params.get('city');
-      if (requestedCity && citySelect) {
-        const requestedCityName = normalizeOptionText(requestedCity).replace(/\s+\([^)]*\)$/, '');
-        const cityOption = [...citySelect.options].find(option => {
-          const optionValue = normalizeOptionText(option.value);
-          const optionCityName = optionValue.replace(/\s+\([^)]*\)$/, '');
-          return optionValue === normalizeOptionText(requestedCity)
-            || optionCityName === requestedCityName;
-        });
-
-        if (cityOption) {
-          citySelect.value = cityOption.value;
-          citySelect.dispatchEvent(new Event('change', { bubbles: true }));
-        }
-      }
-    } else {
-      updateCityOptions();
-    }
-
-    const requestedDepartment = params.get('department') || params.get('domain');
-    if (domainSelect && requestedDepartment) {
-      const matchingDepartment = [...domainSelect.options].find(option =>
-        normalizeOptionText(option.value) === normalizeOptionText(requestedDepartment)
-        || normalizeOptionText(option.textContent) === normalizeOptionText(requestedDepartment)
-      );
-      if (matchingDepartment) domainSelect.value = matchingDepartment.value;
-    }
   }
-
-  /* ---- Scroll progress bar + hero rings parallax ---- */
-  const bar = $('#progress'), rings = $('.rings');
-  addEventListener('scroll', () => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    if (bar && max > 0) bar.style.width = (scrollY / max * 100) + '%';
-    if (rings && scrollY < 900) rings.style.transform = `translateY(calc(-50% + ${scrollY * .15}px))`;
-  }, { passive: true });
-
-  /* ---- Card spotlight follows the pointer ---- */
-  $$('.card').forEach(c => c.addEventListener('pointermove', e => {
-    const r = c.getBoundingClientRect();
-    c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-    c.style.setProperty('--my', (e.clientY - r.top) + 'px');
-  }));
-
-  /* ---- Process line draws when visible ---- */
-  const steps = $('.steps');
-  if (steps) new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { steps.classList.add('go'); o.disconnect(); } }), { threshold: .3 }).observe(steps);
-
-  /* ---- Highlight current section in the menu ---- */
-  const links = $$('.menu a[href^="#"]:not(.btn)');
-  const spy = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting) links.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id));
-  }), { rootMargin: '-45% 0px -50% 0px' });
-  links.forEach(l => { const s = $(l.getAttribute('href')); if (s) spy.observe(s); });
-
-  const programNav = $('.program-nav');
-  if (programNav) {
-    const programLinks = $$('.program-tabs a', programNav);
-    const programSections = programLinks
-      .map(link => $(link.getAttribute('href')))
-      .filter(Boolean);
-    let activeSectionId = '';
-    const updateProgramNav = () => {
-      const activationLine = (innerWidth <= 960 ? 108 : 128) + programNav.offsetHeight + 12;
-      const currentSection = programSections
-        .filter(section => section.getBoundingClientRect().top <= activationLine)
-        .pop() || programSections[0];
-      if (!currentSection || currentSection.id === activeSectionId) return;
-      activeSectionId = currentSection.id;
-      programLinks.forEach(link => {
-        const isCurrent = link.hash === `#${activeSectionId}`;
-        link.classList.toggle('active', isCurrent);
-        if (isCurrent) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      });
-      if (innerWidth <= 767) {
-        const activeLink = programLinks.find(link => link.hash === `#${activeSectionId}`);
-        if (activeLink) activeLink.scrollIntoView({ block: 'nearest', inline: 'center' });
-      }
-    };
-    addEventListener('scroll', updateProgramNav, { passive: true });
-    addEventListener('resize', updateProgramNav, { passive: true });
-    updateProgramNav();
-  }
-  /* ---- Progressive triangle-shaped destination overview headings ---- */
-  window.InternAbroadTriangleHeaders = window.InternAbroadTriangleHeaders || {};
-  window.InternAbroadTriangleHeaders.apply = function (root) {
-    var scope = root || document;
-    var headings = scope.querySelectorAll('[class$="-overview-hero"] h2');
-    headings.forEach(function (heading) {
-      if (heading.querySelector('.overview-triangle-line')) return;
-      var words = heading.textContent.trim().split(/\s+/).filter(Boolean);
-      if (words.length < 6) return;
-      var firstCount = Math.max(3, Math.ceil(words.length * 0.28));
-      var secondCount = Math.max(4, Math.ceil(words.length * 0.36));
-      if (firstCount + secondCount >= words.length) {
-        firstCount = Math.max(2, Math.floor(words.length * 0.22));
-        secondCount = Math.max(3, Math.floor(words.length * 0.32));
-      }
-      var parts = [
-        words.slice(0, firstCount),
-        words.slice(firstCount, firstCount + secondCount),
-        words.slice(firstCount + secondCount)
-      ];
-      heading.replaceChildren();
-      parts.forEach(function (part, index) {
-        if (!part.length) return;
-        var line = document.createElement('span');
-        line.className = 'overview-triangle-line';
-        line.textContent = part.join(' ');
-        heading.append(line);
-      });
-    });
-  };
-  window.InternAbroadTriangleHeaders.apply(document);
-
 })();

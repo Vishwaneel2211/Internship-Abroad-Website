@@ -1,7 +1,7 @@
 /* Public CMS reader. Load after supabase-config.js and BEFORE the scripts that build listings, FAQs and cities.
    window.CMS.ready resolves to { internships, faqs, testimonials, destinations, cities, contacts, offices, settings }.
    Each value is an array of PUBLISHED rows, or null if it could not be loaded (use your built-in data as a fallback). */
-/* cms-data version: ia-cms-live-2026-12-16 (always loads fresh data; no browser caching) */
+/* cms-data version: ia-cms-live-2026-12-16b (always loads fresh data; no browser caching) */
 (() => {
   'use strict';
   const c = window.SupabaseConfig || {};
@@ -34,7 +34,24 @@
     return fetchAll();
   };
   const ready = (!c.url || c.url.includes('YOUR-PROJECT')) ? Promise.resolve({}) : load();
-  window.CMS = { ready };
+  // Turns a CMS internship row into the shape the website's listing cards expect
+  const toListing = row => {
+    const l = {};
+    Object.keys(row).forEach(k => { if (row[k] !== null) l[k] = row[k]; });
+    l.title = row.title || ''; l.city = row.city || ''; l.country = row.country || ''; l.department = row.department || '';
+    l.duration = row.duration || ''; l.description = row.description || '';
+    l.isDemo = row.demo === true;
+    l.applyLink = row.apply_link || '';
+    l.vacanciesUpdated = row.vacancies_updated || '';
+    l.keywords = row.keywords || [];
+    l.responsibilities = row.responsibilities || [];
+    l.closed = String(row.status || '').toLowerCase() === 'closed';
+    l.closedMessage = row.closed_message || 'No live vacancies';
+    return l;
+  };
+  // When true, the website shows ONLY the internships in the CMS (edit, add and delete there)
+  const cmsOnly = d => !!(d && d.settings && d.settings.internships_mode && d.settings.internships_mode.cms === true && Array.isArray(d.internships));
+  window.CMS = { ready, toListing, cmsOnly };
 
   // Announcement bar: apply only after the page's other scripts have run
   const pageReady = new Promise(resolve => {
