@@ -71,7 +71,6 @@
 
   // Offices: each office becomes a column in the footer grid (same look as Quick Links / Destinations)
   const mk = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-  const flag = code => /^[A-Za-z]{2}$/.test(code || '') ? [...code.toUpperCase()].map(ch => String.fromCodePoint(0x1F1E6 + ch.charCodeAt(0) - 65)).join('') : '';
   const ok = u => /^(https?:|mailto:|tel:)/i.test(u || '');
   Promise.all([ready, pageReady]).then(([d]) => {
     const rows = d.offices, grid = document.querySelector('footer .container.grid, footer .container');
@@ -81,7 +80,16 @@
     rows.forEach(r => {
       const col = mk('div', 'footer-office');
       col.style.overflowWrap = 'anywhere';
-      col.append(mk('h4', '', (flag(r.country_code) + ' ' + (r.label || 'Office')).trim()));
+      const h = mk('h4');
+      if (/^[A-Za-z]{2}$/.test(r.country_code || '')) {
+        const img = document.createElement('img');
+        img.src = 'https://flagcdn.com/w40/' + r.country_code.toLowerCase() + '.png';
+        img.alt = ''; img.width = 24; img.height = 16; img.loading = 'lazy';
+        img.style.cssText = 'display:inline-block;vertical-align:middle;margin:0 8px 3px 0;border-radius:2px;object-fit:cover';
+        h.append(img);
+      }
+      h.append(document.createTextNode(r.label || 'Office'));
+      col.append(h);
       if (r.company_name) { const n = mk('p', '', r.company_name); n.style.fontWeight = '600'; col.append(n); }
       if (r.address) col.append(mk('p', '', r.address));
       const link = (text, href, blank) => { const a = mk('a', '', text); if (ok(href)) a.href = href; if (blank) { a.target = '_blank'; a.rel = 'noopener'; } col.append(a); };
