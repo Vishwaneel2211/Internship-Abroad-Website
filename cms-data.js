@@ -74,7 +74,7 @@
   const ok = u => /^(https?:|mailto:|tel:)/i.test(u || '');
   Promise.all([ready, pageReady]).then(([d]) => {
     const rows = d.offices, grid = document.querySelector('footer .container.grid, footer .container');
-    if (!grid) return;
+    if (!grid || document.querySelector('footer .footer-offices')) return; // footer-office-carousel.js draws the offices on this site
     document.querySelectorAll('.footer-office').forEach(x => x.remove());
     if (!rows || !rows.length) return;
     rows.forEach(r => {

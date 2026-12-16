@@ -11,6 +11,7 @@
   const flag = code => /^[A-Za-z]{2}$/.test(code || '')
     ? [...code.toUpperCase()].map(character => String.fromCodePoint(0x1F1E6 + character.charCodeAt(0) - 65)).join('')
     : '';
+  const LOCAL_FLAGS = { ae: 'uae', de: 'germany', sg: 'singapore', sa: 'saudi-arabia', qa: 'qatar', kw: 'kuwait' };
   const officeList = $('footer .footer-offices .footer-office-list');
   const footerGrid = $('footer .container.grid, footer .container');
   if (!officeList || !footerGrid) return;
@@ -72,13 +73,25 @@
   const createOfficeCard = row => {
     const card = mk('div', 'footer-office-cms-card');
     const country = mk('strong', 'footer-office-cms-country', (row.label || row.country || '').toUpperCase());
-    if (row.flag && /^[a-z0-9-]+$/i.test(row.flag)) {
+    const code = /^[A-Za-z]{2}$/.test(row.country_code || '') ? row.country_code.toLowerCase() : '';
+    if (code) {
+      // Country chosen in the CMS dropdown: use your own flag file when you have one, otherwise a standard flag image
+      const image = mk('img', 'footer-office-flag');
+      const remote = `https://flagcdn.com/w40/${code}.png`;
+      image.alt = '';
+      image.setAttribute('aria-hidden', 'true');
+      if (LOCAL_FLAGS[code]) {
+        image.src = `assets/images/flags/${LOCAL_FLAGS[code]}.svg`;
+        image.onerror = () => { image.onerror = null; image.src = remote; };
+      } else image.src = remote;
+      country.prepend(image);
+    } else if (row.flag && /^[a-z0-9-]+$/i.test(row.flag)) {
       const image = mk('img', 'footer-office-flag');
       image.src = `assets/images/flags/${row.flag}.svg`;
       image.alt = '';
       image.setAttribute('aria-hidden', 'true');
       country.prepend(image);
-    } else if (row.country_code) country.prepend(document.createTextNode(flag(row.country_code) + ' '));
+    }
     card.append(country);
 
     const company = row.company_name || row.company;
