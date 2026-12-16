@@ -7,10 +7,10 @@
   if (footer) {
     footer.id = 'footer';
 
-    $$('a[href="index.html#contact"], a[href="#contact"]').forEach(link => {
-      link.href = footer.ownerDocument.location.pathname.endsWith('index.html')
-        ? '#footer'
-        : 'index.html#footer';
+    $$('a[href="index.html#contact"], a[href="index.html#footer"], a[href="#contact"]').forEach(link => {
+      const isHomepage = /(^|\/)index\.html$/.test(location.pathname)
+        || location.pathname.endsWith('/');
+      link.href = isHomepage ? '#footer' : 'index.html#footer';
     });
 
     if (location.hash === '#footer') {
