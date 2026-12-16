@@ -1,7 +1,7 @@
 /* Public CMS reader. Load after supabase-config.js and BEFORE the scripts that build listings, FAQs and cities.
    window.CMS.ready resolves to { internships, faqs, testimonials, destinations, cities, contacts, offices, settings }.
    Each value is an array of PUBLISHED rows, or null if it could not be loaded (use your built-in data as a fallback). */
-/* cms-data version: ia-cms-live-2026-12-16b (always loads fresh data; no browser caching) */
+/* cms-data version: ia-cms-live-2026-12-16c (always loads fresh data; no browser caching) */
 (() => {
   'use strict';
   const c = window.SupabaseConfig || {};
@@ -18,10 +18,10 @@
     settings: 'site_settings'
   };
   const fetchAll = async () => {
-    const out = {}, stamp = Date.now();
+    const out = {};
     await Promise.all(Object.entries(SOURCES).map(async ([name, path]) => {
       try {
-        const r = await fetch(`${c.url}/rest/v1/${path}${path.includes('?') ? '&' : '?'}_t=${stamp}`, { headers, cache: 'no-store' });
+        const r = await fetch(`${c.url}/rest/v1/${path}`, { headers, cache: 'no-store' });
         if (!r.ok) throw new Error(r.status);
         const rows = await r.json();
         out[name] = name === 'settings' ? Object.fromEntries(rows.map(x => [x.key, x.value])) : rows;
