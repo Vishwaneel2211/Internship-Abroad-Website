@@ -87,7 +87,7 @@
     if (isClosed) {
       card.classList.add('is-closed');
       vacancyChip.classList.add('no-vacancies');
-      vacancyChip.textContent = 'Applications closed';
+      vacancyChip.textContent = 'No live vacancies';
     } else if (vacancyCount > 0) {
       vacancyChip.classList.add('has-vacancies');
       vacancyChip.textContent = `${vacancyCount} ${vacancyCount === 1 ? 'vacancy' : 'vacancies'}`;
@@ -157,10 +157,10 @@
 
     footer.append(details, action);
     card.append(header, location, chips, description, responsibilities, tags);
-    if (isClosed) {
+    if (isClosed && listing.closedMessage && listing.closedMessage !== 'No live vacancies') {
       const note = document.createElement('p');
       note.className = 'internship-listing-closed-note';
-      note.textContent = listing.closedMessage || 'Applications for this field are currently closed. Please check back later or explore other fields.';
+      note.textContent = listing.closedMessage;
       note.style.cssText = 'margin:12px 0 0;padding:10px 12px;border-left:4px solid #C2410C;background:#FFF7ED;border-radius:8px;font-weight:600;color:#7C2D12';
       card.append(note);
     }

@@ -1,5 +1,5 @@
 /* Public CMS reader. Load after supabase-config.js and BEFORE the scripts that build listings, FAQs and cities.
-   window.CMS.ready resolves to { internships, faqs, testimonials, destinations, cities, contacts, closedFields, settings }.
+   window.CMS.ready resolves to { internships, faqs, testimonials, destinations, cities, contacts, offices, settings }.
    Each value is an array of PUBLISHED rows, or null if it could not be loaded (use your built-in data as a fallback). */
 (() => {
   'use strict';
@@ -14,10 +14,9 @@
     cities: 'cities?published=eq.true&order=sort.asc',
     contacts: 'contacts?published=eq.true&order=sort.asc,id.asc',
     offices: 'offices?published=eq.true&order=sort.asc,id.asc',
-    closedFields: 'closed_fields?closed=eq.true',
     settings: 'site_settings'
   };
-  const KEY = 'ia-cms-v6', TTL = 30 * 1000;
+  const KEY = 'ia-cms-v7', TTL = 30 * 1000;
   const load = async () => {
     try {
       Object.keys(sessionStorage).forEach(key => {
@@ -59,111 +58,26 @@
     if (a.link) link.setAttribute('href', a.link);
   });
 
-  // Offices: shown in the footer of every page
+  // Offices: each office becomes a column in the footer grid (same look as Quick Links / Destinations)
   const mk = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const flag = code => /^[A-Za-z]{2}$/.test(code || '') ? [...code.toUpperCase()].map(ch => String.fromCodePoint(0x1F1E6 + ch.charCodeAt(0) - 65)).join('') : '';
   const ok = u => /^(https?:|mailto:|tel:)/i.test(u || '');
-  const setupOfficeCarousel = list => {
-    if (list.querySelector('.footer-office-track')) return;
-    const cards = [...list.children].filter(card => card.matches('.footer-office, .footer-office-cms-card'));
-    const officesColumn = list.closest('.footer-offices');
-    const existingPagination = officesColumn.querySelector('.footer-office-pagination');
-    if (existingPagination) existingPagination.remove();
-    if (cards.length <= 3) return;
-
-    const track = mk('div', 'footer-office-track');
-    track.setAttribute('aria-label', 'Our offices');
-    const pages = [];
-    for (let i = 0; i < cards.length; i += 3) {
-      const page = mk('div', 'footer-office-page');
-      page.setAttribute('role', 'group');
-      page.setAttribute('aria-label', `Offices ${i + 1} to ${Math.min(i + 3, cards.length)} of ${cards.length}`);
-      page.append(...cards.slice(i, i + 3));
-      pages.push(page);
-      track.append(page);
-    }
-
-    list.classList.add('is-carousel');
-    list.replaceChildren(track);
-    const pagination = mk('div', 'footer-office-pagination');
-    const previous = mk('button', 'footer-office-page-button', '←');
-    previous.type = 'button';
-    previous.setAttribute('aria-label', 'Show previous offices');
-    previous.hidden = true;
-    const next = mk('button', 'footer-office-page-button', '→');
-    next.type = 'button';
-    next.setAttribute('aria-label', 'Show next offices');
-    pagination.append(previous, next);
-    list.after(pagination);
-
-    let currentPage = 0;
-    const showPage = pageIndex => {
-      const direction = pageIndex >= currentPage ? 'forward' : 'backward';
-      currentPage = pageIndex;
-      track.style.transform = `translateX(-${currentPage * 100}%)`;
-      pages.forEach((page, index) => {
-        const isCurrentPage = index === currentPage;
-        page.setAttribute('aria-hidden', String(!isCurrentPage));
-        page.inert = !isCurrentPage;
-        page.classList.toggle('is-current', isCurrentPage);
-        page.classList.toggle('is-forward', isCurrentPage && direction === 'forward');
-        page.classList.toggle('is-backward', isCurrentPage && direction === 'backward');
-      });
-      previous.hidden = currentPage === 0;
-      next.hidden = currentPage === pages.length - 1;
-    };
-    previous.addEventListener('click', () => showPage(currentPage - 1));
-    next.addEventListener('click', () => showPage(currentPage + 1));
-    showPage(0);
-  };
-
-  pageReady.then(() => {
-    document.querySelectorAll('footer .footer-offices .footer-office-list').forEach(setupOfficeCarousel);
-  });
-
   Promise.all([ready, pageReady]).then(([d]) => {
-    const rows = d.offices, foot = document.querySelector('footer .container.grid, footer .container');
-    if (!foot) return;
-    const wrap = foot.querySelector('.footer-offices');
-    if (!Array.isArray(rows)) return;
-    if (!rows.length) {
-      if (wrap) wrap.remove();
-      return;
-    }
-    const officesColumn = wrap || mk('div', 'footer-offices');
-    const h4 = mk('h4', '', 'Our Offices'); h4.style.margin = '0 0 14px';
-    const list = mk('div', 'footer-office-list');
-    list.setAttribute('data-footer-offices', '');
+    const rows = d.offices, grid = document.querySelector('footer .container.grid, footer .container');
+    if (!grid) return;
+    document.querySelectorAll('.footer-office').forEach(x => x.remove());
+    if (!rows || !rows.length) return;
     rows.forEach(r => {
-      const card = mk('div', 'footer-office-cms-card');
-      const place = mk('strong', 'footer-office-cms-country', (r.label || r.country || '').toUpperCase());
-      if (r.flag && /^[a-z0-9-]+$/i.test(r.flag)) {
-        const image = mk('img', 'footer-office-flag');
-        image.src = `assets/images/flags/${r.flag}.svg`;
-        image.alt = '';
-        image.setAttribute('aria-hidden', 'true');
-        place.prepend(image);
-      } else if (r.country_code) place.prepend(document.createTextNode(flag(r.country_code) + ' '));
-      card.append(place);
-      const company = r.company_name || r.company;
-      if (company) card.append(mk('div', 'footer-office-cms-company', company));
-      const line = (name, value, href) => {
-        const p = mk('p', 'footer-office-cms-detail'); p.append(mk('strong', '', name + ': '));
-        if (href && ok(href)) { const a = mk('a', '', value); a.href = href; p.append(a); } else p.append(document.createTextNode(value));
-        card.append(p);
-      };
-      if (r.address) {
-        line('Address', r.address);
-        const m = mk('a', 'footer-office-map-link', 'View on map');
-        m.href = ok(r.map_link) ? r.map_link : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.address);
-        m.target = '_blank'; m.rel = 'noopener'; card.append(m);
-      }
-      if (r.phone) line('Phone', r.phone, 'tel:' + r.phone.replace(/[^+\d]/g, ''));
-      if (r.email) line('Email', r.email, 'mailto:' + r.email.trim());
-      list.append(card);
+      const col = mk('div', 'footer-office');
+      col.style.overflowWrap = 'anywhere';
+      col.append(mk('h4', '', (flag(r.country_code) + ' ' + (r.label || 'Office')).trim()));
+      if (r.company_name) { const n = mk('p', '', r.company_name); n.style.fontWeight = '600'; col.append(n); }
+      if (r.address) col.append(mk('p', '', r.address));
+      const link = (text, href, blank) => { const a = mk('a', '', text); if (ok(href)) a.href = href; if (blank) { a.target = '_blank'; a.rel = 'noopener'; } col.append(a); };
+      if (r.address) link('View on map', ok(r.map_link) ? r.map_link : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.address), true);
+      if (r.phone) link(r.phone, 'tel:' + r.phone.replace(/[^+\d]/g, ''));
+      if (r.email) link(r.email.trim(), 'mailto:' + r.email.trim());
+      grid.append(col);
     });
-    officesColumn.replaceChildren(h4, list);
-    if (!wrap) foot.append(officesColumn);
-    setupOfficeCarousel(list);
   });
 })();
