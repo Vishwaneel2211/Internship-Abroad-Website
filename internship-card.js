@@ -79,6 +79,14 @@
     );
 
     const vacancyCount = getVacancyCount(listing);
+    const companyName = String(listing.company || '').trim();
+    let companyLine = null;
+    if (companyName) {
+      companyLine = document.createElement('p');
+      companyLine.className = 'internship-listing-company';
+      companyLine.style.cssText = 'margin:4px 0 10px;font-weight:600;opacity:.85';
+      companyLine.append(createIcon('fa-building'), document.createTextNode(' ' + companyName));
+    }
     const chips = document.createElement('div');
     chips.className = 'internship-listing-chips';
     const vacancyChip = document.createElement('span');
@@ -102,7 +110,13 @@
       vacancyChip,
       createChip('internship-listing-chip', 'fa-briefcase', listing.department),
       createChip('internship-listing-chip', 'fa-clock', listing.duration),
-      createChip('internship-listing-chip internship-listing-unpaid', 'fa-circle-info', 'Unpaid internship')
+      (() => {
+        const amount = String(listing.stipend || '').trim();
+        if (!amount) return createChip('internship-listing-chip internship-listing-unpaid', 'fa-circle-info', 'Unpaid internship');
+        const paid = createChip('internship-listing-chip internship-listing-paid', 'fa-money-bill-wave', 'Paid: ' + amount);
+        paid.style.cssText = 'background:#ECFDF5;border-color:#A7F3D0;color:#065F46';
+        return paid;
+      })()
     );
 
     const description = document.createElement('p');
@@ -156,7 +170,7 @@
     }
 
     footer.append(details, action);
-    card.append(header, location, chips, description, responsibilities, tags);
+    card.append(header, location, ...(companyLine ? [companyLine] : []), chips, description, responsibilities, tags);
     if (isClosed && listing.closedMessage && listing.closedMessage !== 'No live vacancies') {
       const note = document.createElement('p');
       note.className = 'internship-listing-closed-note';

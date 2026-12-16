@@ -18,7 +18,7 @@ const STATUSES = ['new', 'contacted', 'in_review', 'enrolled', 'closed'];
 const S = {
   applications: { label: 'Applications' },
   internships: { label: 'Internships', table: 'internships', pk: 'id', order: 'created_at', cols: ['title', 'city', 'status', 'vacancies', 'published'], import: 'internships', f: [
-    ['title', 'text', 1], ['status', 'select', 0, ['open', 'closed'], 'Status (choose "closed" to show the No live vacancies box on the website)'], ['closed_message', 'text', 0, null, 'No live vacancies box text (shown when status is closed; you can edit it)'], ['department', 'select', 0, DEPTS], ['city', 'text', 1], ['country', 'text', 1], ['duration', 'text'], ['description', 'area'],
+    ['title', 'text', 1], ['status', 'select', 0, ['open', 'closed'], 'Status (choose "closed" to show the No live vacancies box on the website)'], ['closed_message', 'text', 0, null, 'No live vacancies box text (shown when status is closed; you can edit it)'], ['department', 'select', 0, DEPTS], ['city', 'text', 1], ['country', 'text', 1], ['company', 'text', 0, null, 'Company name in this country (shown on the card)'], ['duration', 'text'], ['stipend', 'text', 0, null, 'Paid amount (for example: AED 1,500 / month). Leave empty if unpaid'], ['description', 'area'],
     ['responsibilities', 'lines'], ['keywords', 'list'], ['vacancies', 'num'], ['vacancies_updated', 'date'], ['apply_link', 'text'], ['demo', 'bool'], ['published', 'bool']] },
   region_countries: { label: 'Region countries', table: 'region_countries', pk: 'id', order: 'sort', asc: 1, cols: ['region', 'name', 'sort', 'published'], import: 'regions', f: [
     ['region', 'select', 1, REGIONS, 'Region'], ['name', 'text', 1, null, 'Country name (as shown on the website)'], ['country_code', 'country', 1, null, 'Country flag (choose the country)'],
@@ -163,7 +163,7 @@ const FILE_MARKERS = [
   ['page-cms.js', 'pagex_', 'edits made in "All pages" will not appear']
 ];
 const DB_CHECKS = [
-  ['internships', 'id,status,closed_message,published', 'Run closed-to-internships.sql in Supabase'],
+  ['internships', 'id,status,closed_message,stipend,company,published', 'Run paid-company.sql in Supabase'],
   ['offices', 'id,label,country_code,company_name,address,map_link,phone,email,sort,published', 'Run the offices column fix SQL in Supabase'],
   ['testimonials', 'id,headline,quote,video_url,published', 'Run testimonials-contacts.sql in Supabase'],
   ['contacts', 'id,type,value,sort,published', 'Run testimonials-contacts.sql in Supabase'],
