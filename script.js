@@ -773,14 +773,14 @@
     updateInternshipResults();
     if (window.CMS && window.CMS.ready) {
       window.CMS.ready.then(data => {
-        const closed = new Map((data.closedFields || []).map(row => [String(row.department || '').trim().toLowerCase(), row.message]));
-        if (!closed.size) return;
+        const keyOf = l => [l.title, l.city, l.department].map(x => String(x || '').trim().toLowerCase()).join('|');
+        const rows = new Map((data.internships || []).map(row => [keyOf(row), row]));
+        if (!rows.size) return;
         internshipListings.forEach(listing => {
-          const key = String(listing.department || '').trim().toLowerCase();
-          if (closed.has(key)) {
-            listing.closed = true;
-            listing.closedMessage = closed.get(key) || 'Applications for this field are currently closed. Please check back later or explore other fields.';
-          }
+          const row = rows.get(keyOf(listing));
+          if (!row) return;
+          listing.closed = String(row.status || '').toLowerCase() === 'closed';
+          listing.closedMessage = row.closed_message || 'No live vacancies';
         });
         updateInternshipResults();
       });
