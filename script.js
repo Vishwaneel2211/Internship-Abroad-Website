@@ -3,6 +3,22 @@
   'use strict';
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+  const footer = $('footer.footer');
+  if (footer) {
+    footer.id = 'footer';
+
+    $$('a[href="index.html#contact"], a[href="#contact"]').forEach(link => {
+      link.href = footer.ownerDocument.location.pathname.endsWith('index.html')
+        ? '#footer'
+        : 'index.html#footer';
+    });
+
+    if (location.hash === '#footer') {
+      requestAnimationFrame(() => {
+        footer.scrollIntoView({ block: 'start' });
+      });
+    }
+  }
   const config = window.InternAbroadConfig || {};
   const DOMAIN_DATA = Array.isArray(config.domains) ? config.domains : [];
   const registrationFee = config.registrationFee;
