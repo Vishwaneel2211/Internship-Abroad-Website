@@ -151,4 +151,37 @@
   if (overview) overview.after(section);
   else hero.after(section);
   render();
+
+  /* CMS: apply each internship's open/closed status, and show CMS-added internships for these countries */
+  if (window.CMS && window.CMS.ready) {
+    window.CMS.ready.then(data => {
+      const norm = value => String(value || '').trim().toLowerCase();
+      const keyOf = l => [l.title, l.city, l.department].map(norm).join('|');
+      const rows = (data.internships || []).filter(row => countries.some(c => norm(c) === norm(row.country)));
+      if (!rows.length) return;
+      const byKey = new Map(destinationListings.map(listing => [keyOf(listing), listing]));
+      rows.forEach(row => {
+        const closed = String(row.status || '').toLowerCase() === 'closed';
+        const closedMessage = row.closed_message || 'No live vacancies';
+        const existing = byKey.get(keyOf(row));
+        if (existing) {
+          existing.closed = closed;
+          existing.closedMessage = closedMessage;
+          return;
+        }
+        const listing = {};
+        Object.keys(row).forEach(key => { if (row[key] !== null) listing[key] = row[key]; });
+        listing.isDemo = row.demo === true;
+        listing.applyLink = row.apply_link || '';
+        listing.vacanciesUpdated = row.vacancies_updated || '';
+        listing.keywords = row.keywords || [];
+        listing.responsibilities = row.responsibilities || [];
+        listing.closed = closed;
+        listing.closedMessage = closedMessage;
+        destinationListings.unshift(listing);
+      });
+      notice.hidden = !destinationListings.some(listing => listing.isDemo === true);
+      render();
+    });
+  }
 })();
