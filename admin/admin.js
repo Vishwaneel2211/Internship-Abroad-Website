@@ -10,6 +10,7 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, 
 const toast = (m, bad) => { const t = $('#toast'); t.textContent = m; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 3800); };
 const DEPTS = ((window.InternAbroadConfig || {}).domains || []).map(d => d.name);
 const COUNTRIES = { IN: 'India', AE: 'United Arab Emirates', DE: 'Germany', GR: 'Greece', SG: 'Singapore', MY: 'Malaysia', TR: 'Turkey', CA: 'Canada', US: 'United States', GB: 'United Kingdom', QA: 'Qatar', OM: 'Oman', KW: 'Kuwait', SA: 'Saudi Arabia', BH: 'Bahrain', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands', CH: 'Switzerland', AT: 'Austria', IE: 'Ireland', SE: 'Sweden', NO: 'Norway', DK: 'Denmark', FI: 'Finland', PL: 'Poland', PT: 'Portugal', BE: 'Belgium', CZ: 'Czech Republic', HU: 'Hungary', RO: 'Romania', RU: 'Russia', UA: 'Ukraine', AU: 'Australia', NZ: 'New Zealand', JP: 'Japan', KR: 'South Korea', CN: 'China', HK: 'Hong Kong', TW: 'Taiwan', TH: 'Thailand', ID: 'Indonesia', VN: 'Vietnam', PH: 'Philippines', LK: 'Sri Lanka', BD: 'Bangladesh', NP: 'Nepal', PK: 'Pakistan', MV: 'Maldives', EG: 'Egypt', JO: 'Jordan', LB: 'Lebanon', IL: 'Israel', MA: 'Morocco', ZA: 'South Africa', KE: 'Kenya', NG: 'Nigeria', GH: 'Ghana', BR: 'Brazil', MX: 'Mexico', AR: 'Argentina', CL: 'Chile', CO: 'Colombia', PE: 'Peru' };
+const REGIONS = ['Asia', 'Europe', 'Middle East', 'North America', 'South America', 'Africa', 'Oceania'];
 const NO_VAC = 'No live vacancies';
 const STATUSES = ['new', 'contacted', 'in_review', 'enrolled', 'closed'];
 
@@ -19,6 +20,9 @@ const S = {
   internships: { label: 'Internships', table: 'internships', pk: 'id', order: 'created_at', cols: ['title', 'city', 'status', 'vacancies', 'published'], import: 'internships', f: [
     ['title', 'text', 1], ['status', 'select', 0, ['open', 'closed'], 'Status (choose "closed" to show the No live vacancies box on the website)'], ['closed_message', 'text', 0, null, 'No live vacancies box text (shown when status is closed; you can edit it)'], ['department', 'select', 0, DEPTS], ['city', 'text', 1], ['country', 'text', 1], ['duration', 'text'], ['description', 'area'],
     ['responsibilities', 'lines'], ['keywords', 'list'], ['vacancies', 'num'], ['vacancies_updated', 'date'], ['apply_link', 'text'], ['demo', 'bool'], ['published', 'bool']] },
+  region_countries: { label: 'Region countries', table: 'region_countries', pk: 'id', order: 'sort', asc: 1, cols: ['region', 'name', 'sort', 'published'], import: 'regions', f: [
+    ['region', 'select', 1, REGIONS, 'Region'], ['name', 'text', 1, null, 'Country name (as shown on the website)'], ['country_code', 'country', 1, null, 'Country flag (choose the country)'],
+    ['link', 'text', 0, null, 'Page link (optional; empty = destination-<country>.html)'], ['sort', 'num', 0, null, 'Sort (smaller numbers show first)'], ['published', 'bool']] },
   offices: { label: 'Offices', table: 'offices', pk: 'id', order: 'sort', asc: 1, cols: ['label', 'company_name', 'phone', 'sort', 'published'], f: [
     ['label', 'text', 1, null, 'Place (for example: Mumbai, India)'], ['country_code', 'country', 0, null, 'Country flag (choose the country)'], ['company_name', 'text'],
     ['address', 'area'], ['map_link', 'text', 0, null, 'Map link (optional; made from the address if empty)'], ['phone', 'text'], ['email', 'text'], ['sort', 'num'], ['published', 'bool']] },
@@ -88,7 +92,7 @@ const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-w
   'destination-kuwait.html', 'destination-saudi-arabia.html', 'destination-malaysia.html', 'destination-singapore.html', 'destination-turkey.html', 'destination-canada.html', 'destination-usa.html'];
 const NAV = [
   ['Pages', [['page:home', 'Homepage'], ['page:how-it-works', 'How It Works']]],
-  ['Content', [['internships', 'Internships'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['offices', 'Offices'], ['faqs', 'FAQs']]],
+  ['Content', [['internships', 'Internships'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['offices', 'Offices'], ['region_countries', 'Region countries'], ['faqs', 'FAQs']]],
   ['All pages (every text, link and image)', ALL_PAGES.map(f => ['auto:' + f, f.replace('.html', '')])],
   ['Site', [['sitecheck', 'Site check (is everything working?)'], ['announcement', 'Announcement bar'], ['fee', 'Registration fee'], ['destinations', 'Destinations'], ['cities', 'Cities']]]
 ];
@@ -163,6 +167,7 @@ const DB_CHECKS = [
   ['offices', 'id,label,country_code,company_name,address,map_link,phone,email,sort,published', 'Run the offices column fix SQL in Supabase'],
   ['testimonials', 'id,headline,quote,video_url,published', 'Run testimonials-contacts.sql in Supabase'],
   ['contacts', 'id,type,value,sort,published', 'Run testimonials-contacts.sql in Supabase'],
+  ['region_countries', 'id,region,name,country_code,link,sort,published', 'Run region-countries.sql in Supabase'],
   ['faqs', 'id,published', 'Run cms-setup.sql in Supabase'],
   ['site_settings', 'key,value', 'Run cms-setup.sql in Supabase'],
   ['site_drafts', 'key', 'Run page-editor.sql in Supabase', 1],
@@ -395,11 +400,11 @@ async function list(k) {
   const s = S[k], main = $('#main');
   const { data, error } = await sb.from(s.table).select('*').order(s.order, { ascending: !!s.asc });
   if (error) return toast(error.message, 1);
-  main.innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2><span class="sp"></span>${s.import ? `<button id="imp">${s.import === 'internships' ? 'Import existing internships' : 'Import from site-config.js'}</button>` : ''}<button class="p" id="new">+ New</button></div>
+  main.innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2><span class="sp"></span>${s.import ? `<button id="imp">${s.import === 'internships' ? 'Import existing internships' : s.import === 'regions' ? 'Import current countries' : 'Import from site-config.js'}</button>` : ''}<button class="p" id="new">+ New</button></div>
     <table><thead><tr>${s.cols.map(c => `<th>${lab(c)}</th>`).join('')}</tr></thead><tbody>${data.map((r, i) => `<tr data-i="${i}">${s.cols.map(c => `<td>${cell(r[c])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${s.cols.length}" class="muted">Nothing here yet.</td></tr>`}</tbody></table></div>`;
   $('#new').onclick = () => edit(k, null);
   main.querySelector('tbody').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) edit(k, data[tr.dataset.i]); };
-  if (s.import) $('#imp').onclick = s.import === 'internships' ? importInternships : importConfig;
+  if (s.import) $('#imp').onclick = s.import === 'internships' ? importInternships : s.import === 'regions' ? importRegions : importConfig;
 }
 function edit(k, row) {
   const s = S[k];
@@ -485,6 +490,19 @@ async function importInternships() {
   if (!error) await useCms();
   toast(error ? error.message : `Imported ${rows.length} internships. The website now shows only what is in the CMS.`, !!error);
   if (!error) list('internships');
+}
+async function importRegions() {
+  const BUILT_IN = [['Asia', [['Malaysia', 'MY'], ['Singapore', 'SG'], ['Turkey', 'TR']]], ['Europe', [['Germany', 'DE'], ['Greece', 'GR']]],
+    ['Middle East', [['Kuwait', 'KW'], ['Oman', 'OM'], ['Qatar', 'QA'], ['Saudi Arabia', 'SA'], ['UAE', 'AE']]], ['North America', [['Canada', 'CA'], ['USA', 'US']]]];
+  const { data: have, error: e1 } = await sb.from('region_countries').select('region,name');
+  if (e1) return toast(e1.message, 1);
+  const known = new Set(have.map(r => (r.region + '|' + r.name).toLowerCase()));
+  const rows = [];
+  BUILT_IN.forEach(([region, list], ri) => list.forEach(([name, code], i) => { if (!known.has((region + '|' + name).toLowerCase())) rows.push({ region, name, country_code: code, sort: ri * 100 + i, published: true }); }));
+  if (rows.length) { const { error } = await sb.from('region_countries').insert(rows); if (error) return toast(error.message, 1); }
+  const { error: e2 } = await sb.from('site_settings').upsert({ key: 'regions_mode', value: { cms: true } }, { onConflict: 'key' });
+  toast(e2 ? e2.message : `Imported ${rows.length} countries. The website now shows the regions from the CMS.`, !!e2);
+  if (!e2) list('region_countries');
 }
 async function importConfig() {
   const c = window.InternAbroadConfig;

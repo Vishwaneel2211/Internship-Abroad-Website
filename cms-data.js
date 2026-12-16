@@ -14,6 +14,7 @@
     destinations: 'destination_content?published=eq.true',
     cities: 'cities?published=eq.true&order=sort.asc',
     contacts: 'contacts?published=eq.true&order=sort.asc,id.asc',
+    regionCountries: 'region_countries?published=eq.true&order=sort.asc,id.asc',
     offices: 'offices?published=eq.true&order=sort.asc,id.asc',
     settings: 'site_settings'
   };
@@ -51,7 +52,8 @@
   };
   // When true, the website shows ONLY the internships in the CMS (edit, add and delete there)
   const cmsOnly = d => !!(d && d.settings && d.settings.internships_mode && d.settings.internships_mode.cms === true && Array.isArray(d.internships));
-  window.CMS = { ready, toListing, cmsOnly };
+  const regionsOnCms = d => !!(d && d.settings && d.settings.regions_mode && d.settings.regions_mode.cms === true && Array.isArray(d.regionCountries));
+  window.CMS = { ready, toListing, cmsOnly, regionsOnCms };
 
   // Announcement bar: apply only after the page's other scripts have run
   const pageReady = new Promise(resolve => {

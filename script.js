@@ -3,22 +3,6 @@
   'use strict';
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
-  const footer = $('footer.footer');
-  if (footer) {
-    footer.id = 'footer';
-
-    $$('a[href="index.html#contact"], a[href="index.html#footer"], a[href="#contact"]').forEach(link => {
-      const isHomepage = /(^|\/)index\.html$/.test(location.pathname)
-        || location.pathname.endsWith('/');
-      link.href = isHomepage ? '#footer' : 'index.html#footer';
-    });
-
-    if (location.hash === '#footer') {
-      requestAnimationFrame(() => {
-        footer.scrollIntoView({ block: 'start' });
-      });
-    }
-  }
   const config = window.InternAbroadConfig || {};
   const DOMAIN_DATA = Array.isArray(config.domains) ? config.domains : [];
   const registrationFee = config.registrationFee;
@@ -63,9 +47,46 @@
     renderFeeList('[data-fee-covers]', registrationFee.covers || []);
     renderFeeList('[data-fee-not-included]', registrationFee.notIncluded || []);
   }
+  // TODO: Replace these destination-page placeholders with verified content before publishing.
+  const createDestinationPlaceholderContent = name => ({
+    overview: `Placeholder: Add a verified overview of internship opportunities in ${name}.`,
+    popularFields: [
+      `Placeholder: Confirm popular field 1 for ${name}.`,
+      `Placeholder: Confirm popular field 2 for ${name}.`,
+      `Placeholder: Confirm popular field 3 for ${name}.`
+    ],
+    reasons: [
+      `Placeholder: Add a verified reason 1 to consider ${name}.`,
+      `Placeholder: Add a verified reason 2 to consider ${name}.`,
+      `Placeholder: Add a verified reason 3 to consider ${name}.`
+    ],
+    included: [
+      `Placeholder: Confirm included item 1 for ${name}.`,
+      `Placeholder: Confirm included item 2 for ${name}.`,
+      `Placeholder: Confirm included item 3 for ${name}.`
+    ],
+    faqs: [
+      {
+        question: 'Which internship fields are available?',
+        answer: `Placeholder: Confirm current fields and availability for ${name}.`
+      },
+      {
+        question: 'What is the typical duration?',
+        answer: `Placeholder: Confirm typical placement durations for ${name}.`
+      },
+      {
+        question: 'What does the program include?',
+        answer: `Placeholder: Confirm the services or resources available for ${name}.`
+      }
+    ],
+    cta: `Placeholder: Add verified next-step guidance for prospective interns in ${name}.`
+  });
+
+  // TODO: Confirm these placeholder quick facts with destination program owners.
   const DESTINATION_HERO_CONFIG = {
     germany: {
       name: 'Germany',
+      content: createDestinationPlaceholderContent('Germany'),
       image: 'assets/images/opportunities/germany-header.png',
       alt: 'Colleagues collaborating in a German office overlooking the city',
       accent: 'rgba(127, 29, 29, 0.20)',
@@ -74,6 +95,7 @@
     },
     uae: {
       name: 'UAE',
+      content: createDestinationPlaceholderContent('UAE'),
       image: 'assets/images/opportunities/uae-header.png',
       alt: 'Professionals collaborating in a Dubai office with the UAE flag and skyline',
       accent: 'rgba(245, 158, 11, 0.20)',
@@ -82,6 +104,7 @@
     },
     singapore: {
       name: 'Singapore',
+      content: createDestinationPlaceholderContent('Singapore'),
       image: 'assets/images/opportunities/singapore-header.png',
       alt: 'Professional working on a laptop overlooking Singapore’s skyline and flag',
       accent: 'rgba(190, 18, 60, 0.20)',
@@ -90,6 +113,7 @@
     },
     gcc: {
       name: 'GCC Countries',
+      content: createDestinationPlaceholderContent('GCC Countries'),
       image: 'assets/images/destinations/gcc-riyadh-kingdom-centre.webp',
       alt: "Riyadh's illuminated Kingdom Centre tower rises above the surrounding city at night",
       accent: 'rgba(15, 118, 110, 0.20)',
@@ -101,6 +125,103 @@
       ],
       facts: ['Popular fields: Business, Engineering', 'Typical duration: 3-6 months', 'Language: English / Arabic']
     }
+  };
+
+  const renderDestinationContent = (mount, destination, applyHref, advisorHref) => {
+    const makeSection = (id, title, isAlt = false) => {
+      const section = document.createElement('section');
+      section.className = `section destination-content-section${isAlt ? ' alt' : ''}`;
+      section.setAttribute('aria-labelledby', `destination-${id}-title`);
+
+      const container = document.createElement('div');
+      container.className = 'container';
+      const heading = document.createElement('h2');
+      heading.id = `destination-${id}-title`;
+      heading.textContent = title;
+      container.append(heading);
+      section.append(container);
+
+      return { section, container };
+    };
+
+    const makePlaceholderList = items => {
+      const list = document.createElement('ul');
+      list.className = 'destination-content-grid';
+      items.forEach(text => {
+        const item = document.createElement('li');
+        item.className = 'destination-content-item';
+        item.textContent = text;
+        list.append(item);
+      });
+      return list;
+    };
+
+    const overview = makeSection('overview', 'Overview');
+    const overviewText = document.createElement('p');
+    overviewText.className = 'destination-placeholder';
+    overviewText.textContent = destination.content.overview;
+    overview.container.append(overviewText);
+
+    const fields = makeSection('popular-fields', 'Popular fields', true);
+    fields.container.append(makePlaceholderList(destination.content.popularFields));
+
+    const reasons = makeSection('why-choose', `Why choose ${destination.name}`);
+    reasons.container.append(makePlaceholderList(destination.content.reasons));
+
+    const included = makeSection('whats-included', "What's included", true);
+    included.container.append(makePlaceholderList(destination.content.included));
+
+    const faq = makeSection('faq', 'FAQ');
+    const faqList = document.createElement('div');
+    faqList.className = 'destination-faq-list';
+    destination.content.faqs.forEach(item => {
+      const details = document.createElement('details');
+      const question = document.createElement('summary');
+      question.textContent = item.question;
+      const answer = document.createElement('p');
+      answer.textContent = item.answer;
+      details.append(question, answer);
+      faqList.append(details);
+    });
+    faq.container.append(faqList);
+
+    const cta = document.createElement('section');
+    cta.className = 'destination-country-cta';
+    cta.setAttribute('aria-labelledby', 'destination-country-cta-title');
+    const ctaImage = document.createElement('img');
+    ctaImage.className = 'destination-country-cta-image';
+    ctaImage.src = destination.image;
+    ctaImage.alt = '';
+    ctaImage.loading = 'lazy';
+    ctaImage.decoding = 'async';
+
+    const ctaInner = document.createElement('div');
+    ctaInner.className = 'destination-country-cta-inner';
+    const ctaCopy = document.createElement('div');
+    ctaCopy.className = 'destination-country-cta-copy';
+    const ctaHeading = document.createElement('h2');
+    ctaHeading.id = 'destination-country-cta-title';
+    ctaHeading.textContent = `Explore internships in ${destination.name}`;
+    const ctaText = document.createElement('p');
+    ctaText.className = 'destination-placeholder';
+    ctaText.textContent = destination.content.cta;
+    ctaCopy.append(ctaHeading, ctaText);
+
+    const ctaActions = document.createElement('div');
+    ctaActions.className = 'destination-country-cta-actions';
+    const applyButton = document.createElement('a');
+    applyButton.className = 'btn btn-gold';
+    applyButton.href = applyHref;
+    applyButton.textContent = `Apply for ${destination.name}`;
+    const advisorButton = document.createElement('a');
+    advisorButton.className = 'btn btn-ghost';
+    advisorButton.href = advisorHref;
+    advisorButton.textContent = 'Talk to an advisor';
+    ctaActions.append(applyButton, advisorButton);
+    ctaInner.append(ctaCopy, ctaActions);
+    cta.append(ctaImage, ctaInner);
+
+    mount.replaceChildren(overview.section, fields.section, reasons.section, included.section, faq.section, cta);
   };
 
   $$('[data-destination-hero]').forEach(hero => {
@@ -148,6 +269,11 @@
     advisorButton.textContent = 'Talk to an advisor';
     applyButton.before(actions);
     actions.append(applyButton, advisorButton);
+
+    const contentMount = $('[data-destination-content]', hero.parentElement);
+    if (contentMount) {
+      renderDestinationContent(contentMount, destination, applyButton.href, advisorButton.href);
+    }
   });
 
   const fallbackDestinationHeroImages = {
@@ -369,7 +495,7 @@
 
   const destinationRegionGrid = $('#destination-region-grid');
   if (destinationRegionGrid) {
-    destinationRegionGrid.replaceChildren(...HOMEPAGE_REGIONS.filter(region => region.countries.length).map(region => {
+    const renderRegionGrid = regions => destinationRegionGrid.replaceChildren(...regions.filter(region => region.countries.length).map(region => {
       const details = document.createElement('details');
       details.className = 'destination-region';
       details.dataset.region = region.id;
@@ -397,6 +523,7 @@
         if (flagData) {
           const flag = document.createElement('img');
           flag.src = flagData.image;
+          if (flagData.fallback) flag.onerror = () => { flag.onerror = null; flag.src = flagData.fallback; };
           flag.alt = '';
           flag.loading = 'lazy';
           flag.decoding = 'async';
@@ -412,6 +539,35 @@
       details.append(summary, countries);
       return details;
     }));
+    renderRegionGrid(HOMEPAGE_REGIONS);
+    // CMS: countries and regions chosen in the CMS replace the built-in list
+    if (window.CMS && window.CMS.ready) {
+      window.CMS.ready.then(data => {
+        if (!window.CMS.regionsOnCms(data)) return;
+        const slug = text => String(text || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const DESC = Object.fromEntries(HOME_REGION_CONFIG.map(region => [region.name, region.description]));
+        const groups = new Map();
+        data.regionCountries.forEach(row => {
+          if (!groups.has(row.region)) groups.set(row.region, []);
+          groups.get(row.region).push(row);
+        });
+        const regions = [...groups].map(([name, rows]) => ({
+          id: slug(name),
+          name,
+          description: DESC[name] || `Explore internship destinations across ${name}.`,
+          countries: rows.map(row => ({
+            name: row.name,
+            href: row.link && !/^\s*(javascript|data):/i.test(row.link) ? row.link : `destination-${slug(row.name)}.html`,
+            flags: [{
+              image: `assets/images/flags/${slug(row.name)}.svg`,
+              fallback: /^[A-Za-z]{2}$/.test(row.country_code || '') ? `https://flagcdn.com/w40/${row.country_code.toLowerCase()}.png` : ''
+            }]
+          }))
+        }));
+        renderRegionGrid(regions);
+        destinationRegionGrid.hidden = !regions.some(region => region.countries.length);
+      });
+    }
     const destinationFallback = $('#destination-fallback');
     const destinationFallbackLink = $('#destination-fallback-link');
     const fallbackHref = HOMEPAGE_COUNTRIES.length ? HOMEPAGE_COUNTRIES[0].href : 'destination-germany.html';
