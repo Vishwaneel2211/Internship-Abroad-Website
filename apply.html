@@ -156,7 +156,39 @@
             </div>
           </div>
         </div>
-        <label class="ia-cell">Preferred Duration <i class="req">*</i><input name="duration" required placeholder="e.g. 3 months"></label>
+        <div class="ia-cell">
+          <label for="preferred-duration">Preferred Duration <i class="req">*</i></label>
+          <div class="duration-combobox combo" id="preferred-duration-combobox">
+            <input id="preferred-duration" name="duration" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="preferred-duration-options" required placeholder="Choose or type a duration" autocomplete="off" aria-describedby="preferred-duration-help">
+            <ul class="duration-combobox-options combo-list" id="preferred-duration-options" role="listbox" aria-label="Suggested durations" hidden>
+              <li id="preferred-duration-option-1" role="option" aria-selected="false" data-value="1 week">1 week</li>
+              <li id="preferred-duration-option-2" role="option" aria-selected="false" data-value="2 weeks">2 weeks</li>
+              <li id="preferred-duration-option-3" role="option" aria-selected="false" data-value="3 weeks">3 weeks</li>
+              <li id="preferred-duration-option-4" role="option" aria-selected="false" data-value="4 weeks">4 weeks</li>
+              <li id="preferred-duration-option-5" role="option" aria-selected="false" data-value="5 weeks">5 weeks</li>
+              <li id="preferred-duration-option-6" role="option" aria-selected="false" data-value="6 weeks">6 weeks</li>
+              <li id="preferred-duration-option-7" role="option" aria-selected="false" data-value="7 weeks">7 weeks</li>
+              <li id="preferred-duration-option-8" role="option" aria-selected="false" data-value="8 weeks">8 weeks</li>
+              <li id="preferred-duration-option-9" role="option" aria-selected="false" data-value="9 weeks">9 weeks</li>
+              <li id="preferred-duration-option-10" role="option" aria-selected="false" data-value="10 weeks">10 weeks</li>
+              <li id="preferred-duration-option-11" role="option" aria-selected="false" data-value="11 weeks">11 weeks</li>
+              <li id="preferred-duration-option-12" role="option" aria-selected="false" data-value="12 weeks">12 weeks</li>
+              <li id="preferred-duration-option-13" role="option" aria-selected="false" data-value="13 weeks">13 weeks</li>
+              <li id="preferred-duration-option-14" role="option" aria-selected="false" data-value="14 weeks">14 weeks</li>
+              <li id="preferred-duration-option-15" role="option" aria-selected="false" data-value="15 weeks">15 weeks</li>
+              <li id="preferred-duration-option-16" role="option" aria-selected="false" data-value="16 weeks">16 weeks</li>
+              <li id="preferred-duration-option-17" role="option" aria-selected="false" data-value="17 weeks">17 weeks</li>
+              <li id="preferred-duration-option-18" role="option" aria-selected="false" data-value="18 weeks">18 weeks</li>
+              <li id="preferred-duration-option-19" role="option" aria-selected="false" data-value="19 weeks">19 weeks</li>
+              <li id="preferred-duration-option-20" role="option" aria-selected="false" data-value="20 weeks">20 weeks</li>
+              <li id="preferred-duration-option-21" role="option" aria-selected="false" data-value="21 weeks">21 weeks</li>
+              <li id="preferred-duration-option-22" role="option" aria-selected="false" data-value="22 weeks">22 weeks</li>
+              <li id="preferred-duration-option-23" role="option" aria-selected="false" data-value="23 weeks">23 weeks</li>
+              <li id="preferred-duration-option-24" role="option" aria-selected="false" data-value="24 weeks">24 weeks</li>
+            </ul>
+          </div>
+          <small id="preferred-duration-help" class="field-help">Choose a weekly option or type your preferred duration.</small>
+        </div>
       </div>
       <div class="ia-row">
         <label class="ia-cell">Preferred Country<select name="country" id="country"><option value="">Select country</option></select></label>

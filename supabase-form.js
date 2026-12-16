@@ -39,6 +39,99 @@
   updateSubmittedAt();
   form.addEventListener('reset', () => setTimeout(updateSubmittedAt, 0));
 
+  const durationInput = $('preferred-duration');
+  const durationCombobox = $('preferred-duration-combobox');
+  const durationMenu = $('preferred-duration-options');
+  const durationOptions = [...durationMenu.querySelectorAll('[role="option"]')];
+  let activeDurationOption = null;
+  const setDurationMenuOpen = open => {
+    durationMenu.hidden = !open;
+    durationInput.setAttribute('aria-expanded', String(open));
+    durationCombobox.classList.toggle('open', open);
+    if (!open) {
+      activeDurationOption = null;
+      durationInput.removeAttribute('aria-activedescendant');
+      durationOptions.forEach(option => option.setAttribute('aria-selected', 'false'));
+    }
+  };
+  const filterDurationOptions = query => {
+    const normalizedQuery = query.trim().toLowerCase();
+    durationOptions.forEach(option => {
+      option.hidden = normalizedQuery && !option.textContent.toLowerCase().includes(normalizedQuery);
+    });
+    activeDurationOption = null;
+    durationOptions.forEach(option => option.setAttribute('aria-selected', 'false'));
+    durationInput.removeAttribute('aria-activedescendant');
+  };
+  const visibleDurationOptions = () => durationOptions.filter(option => !option.hidden);
+  const setActiveDurationOption = option => {
+    activeDurationOption = option;
+    durationOptions.forEach(item => {
+      item.classList.toggle('on', item === option);
+      item.setAttribute('aria-selected', String(item === option));
+    });
+    if (option) {
+      durationInput.setAttribute('aria-activedescendant', option.id);
+      option.scrollIntoView({ block: 'nearest' });
+    } else {
+      durationInput.removeAttribute('aria-activedescendant');
+    }
+  };
+  const chooseDurationOption = option => {
+    durationInput.value = option.dataset.value;
+    setDurationMenuOpen(false);
+  };
+  durationInput.addEventListener('focus', () => {
+    filterDurationOptions('');
+    setDurationMenuOpen(true);
+  });
+  durationInput.addEventListener('input', () => {
+    filterDurationOptions(durationInput.value);
+    setDurationMenuOpen(visibleDurationOptions().length > 0);
+  });
+  durationInput.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (durationMenu.hidden) {
+        filterDurationOptions('');
+        setDurationMenuOpen(true);
+      }
+      const options = visibleDurationOptions();
+      const currentIndex = options.indexOf(activeDurationOption);
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      const nextIndex = currentIndex < 0
+        ? direction > 0 ? 0 : options.length - 1
+        : Math.max(0, Math.min(options.length - 1, currentIndex + direction));
+      setActiveDurationOption(options[nextIndex] || null);
+    } else if (event.key === 'Enter' && !durationMenu.hidden && activeDurationOption) {
+      event.preventDefault();
+      chooseDurationOption(activeDurationOption);
+    } else if (event.key === 'Escape' && !durationMenu.hidden) {
+      event.preventDefault();
+      setDurationMenuOpen(false);
+    } else if (event.key === 'Tab') {
+      setDurationMenuOpen(false);
+    }
+  });
+  durationInput.addEventListener('click', () => {
+    if (durationMenu.hidden) {
+      filterDurationOptions('');
+      setDurationMenuOpen(true);
+    }
+  });
+  durationOptions.forEach(option => {
+    option.addEventListener('mousedown', event => event.preventDefault());
+    option.addEventListener('mouseenter', () => setActiveDurationOption(option));
+    option.addEventListener('click', () => chooseDurationOption(option));
+  });
+  document.addEventListener('click', event => {
+    if (!durationCombobox.contains(event.target)) setDurationMenuOpen(false);
+  });
+  form.addEventListener('reset', () => setTimeout(() => {
+    filterDurationOptions('');
+    setDurationMenuOpen(false);
+  }, 0));
+
   const headers = (extra = {}) => {
     const h = { apikey: cfg.key, ...extra };
     if ((cfg.key || '').startsWith('eyJ')) h.Authorization = 'Bearer ' + cfg.key; // legacy anon keys are JWTs

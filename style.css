@@ -117,7 +117,14 @@ h1{font-size:clamp(2.2rem,5vw,3.8rem);color:#fff}h2{font-size:clamp(1.7rem,3.2vw
 .fresher-intro-copy{text-align:justify}
 .fresher-intro-copy p+p{margin-top:.6em}
 .remote-internship-copy p+p{margin-top:1em}
+.remote-definition-layout{gap:2rem}
+.remote-definition-copy{min-width:0}
+.remote-definition-image-frame{position:relative}
+.remote-definition-image-frame::before{position:absolute;inset:1rem -1rem -1rem 1rem;border-radius:var(--r);background:var(--gold);content:""}
+.remote-definition-image{position:relative;z-index:1;display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:var(--r);box-shadow:var(--shadow)}
+@media(max-width:960px){.remote-definition-layout{gap:1.5rem}}
 .remote-internship-list{display:grid;gap:.45rem;margin:1rem 0;padding-left:1.25rem}
+.remote-eligibility-grid{align-items:stretch}
 .remote-subheading{margin:0 0 1.5rem}
 .remote-benefits .card,.remote-process .card{height:100%}
 .remote-step-number{display:inline-block;margin-bottom:.5rem;color:var(--orange-dark);font-size:.82rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
@@ -3613,3 +3620,10 @@ body .germany-overview-hero>p{
 blockquote{font-weight:500;line-height:1.75}
 figcaption{color:#475569;font-size:1.1rem;font-weight:500;line-height:1.7}
 .destination-content-item{color:#475569;font-size:1.1rem;font-weight:500;line-height:1.75}
+.experienced-destination-pyramid{display:grid;gap:1.5rem}
+.experienced-destination-row{display:grid;gap:1.5rem}
+.experienced-destination-row-top{width:calc(75% - .375rem);grid-template-columns:repeat(3,minmax(0,1fr));margin:0 auto}
+.experienced-destination-row-bottom{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:960px){.experienced-destination-row-top,.experienced-destination-row-bottom{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.experienced-destination-row-top,.experienced-destination-row-bottom{grid-template-columns:1fr}}
+.experienced-fees-grid{align-items:stretch}
