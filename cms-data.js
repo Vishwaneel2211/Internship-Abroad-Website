@@ -98,6 +98,7 @@
 
     let currentPage = 0;
     const showPage = pageIndex => {
+      const direction = pageIndex >= currentPage ? 'forward' : 'backward';
       currentPage = pageIndex;
       track.style.transform = `translateX(-${currentPage * 100}%)`;
       pages.forEach((page, index) => {
@@ -105,6 +106,8 @@
         page.setAttribute('aria-hidden', String(!isCurrentPage));
         page.inert = !isCurrentPage;
         page.classList.toggle('is-current', isCurrentPage);
+        page.classList.toggle('is-forward', isCurrentPage && direction === 'forward');
+        page.classList.toggle('is-backward', isCurrentPage && direction === 'backward');
       });
       previous.hidden = currentPage === 0;
       next.hidden = currentPage === pages.length - 1;
