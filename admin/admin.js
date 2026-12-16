@@ -88,7 +88,7 @@ const NAV = [
   ['Pages', [['page:home', 'Homepage'], ['page:how-it-works', 'How It Works']]],
   ['Content', [['internships', 'Internships'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['offices', 'Offices'], ['faqs', 'FAQs']]],
   ['All pages (every text, link and image)', ALL_PAGES.map(f => ['auto:' + f, f.replace('.html', '')])],
-  ['Site', [['announcement', 'Announcement bar'], ['fee', 'Registration fee'], ['destinations', 'Destinations'], ['cities', 'Cities']]]
+  ['Site', [['sitecheck', 'Site check (is everything working?)'], ['announcement', 'Announcement bar'], ['fee', 'Registration fee'], ['destinations', 'Destinations'], ['cities', 'Cities']]]
 ];
 let unsaved = false;
 async function start() {
@@ -127,6 +127,7 @@ function showTab(t, item) {
 }
 function openItem(k) {
   document.querySelectorAll('#side button').forEach(b => b.classList.toggle('on', b.dataset.i === k));
+  if (k === 'sitecheck') return siteCheck();
   if (k.startsWith('page:')) return pageEditor(k.slice(5));
   if (k.startsWith('auto:')) return pageEditor(k);
   (S[k].kind === 'setting' ? setting : list)(k);
@@ -135,13 +136,54 @@ async function dashboard() {
   renderStats();
   const { data } = await sb.from('applications').select('*').order('created_at', { ascending: false }).limit(5);
   $('#main').innerHTML = `<div class="card"><div class="bar"><h2>Quick actions</h2></div><div class="bar">
-      <button class="p" id="q1">Edit homepage</button><button id="q2">Add internship</button><button id="q3">Manage internships</button><button id="q4">View all applications</button></div></div>
+      <button class="p" id="q1">Edit homepage</button><button id="q2">Add internship</button><button id="q3">Manage internships</button><button id="q4">View all applications</button><button id="q5">Site check</button></div></div>
     <div class="card"><div class="bar"><h2>Latest applications</h2></div><table><thead><tr><th>Date</th><th>Name</th><th class="hide-s">Country / city</th><th>Status</th></tr></thead><tbody>${(data || []).map(r => `<tr><td>${esc((r.created_at || '').slice(0, 10))}</td><td>${esc(r.full_name)}</td><td class="hide-s">${esc(r.preferred_country)} / ${esc(r.preferred_city)}</td><td><span class="tag">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="4" class="muted">No applications yet.</td></tr>'}</tbody></table></div>`;
   const go = (item, then) => () => { showTab('website', item); if (then) setTimeout(then, 400); };
   $('#q1').onclick = go('page:home');
   $('#q2').onclick = go('internships', () => $('#new') && $('#new').click());
   $('#q3').onclick = go('internships');
   $('#q4').onclick = () => showTab('applications');
+  $('#q5').onclick = go('sitecheck');
+}
+
+/* ---------- site check: tells you in plain words what is wrong and how to fix it ---------- */
+const FILE_MARKERS = [
+  ['script.js', 'closed_message', 'the Programs page will not show closed internships'],
+  ['city-page.js', 'closed_message', 'city pages will not show closed internships'],
+  ['destination-listings.js', 'closed_message', 'country pages will not show closed internships'],
+  ['internship-card.js', 'No live vacancies', 'the closed card design is missing'],
+  ['cms-data.js', 'ia-cms-live', 'the website may show old content for up to 30 seconds'],
+  ['home-cms.js', 'PAGE_CMS', 'homepage edits will not appear'],
+  ['page-cms.js', 'pagex_', 'edits made in "All pages" will not appear']
+];
+const DB_CHECKS = [
+  ['internships', 'id,status,closed_message,published', 'Run closed-to-internships.sql in Supabase'],
+  ['offices', 'id,label,country_code,company_name,address,map_link,phone,email,sort,published', 'Run the offices column fix SQL in Supabase'],
+  ['testimonials', 'id,headline,quote,video_url,published', 'Run testimonials-contacts.sql in Supabase'],
+  ['contacts', 'id,type,value,sort,published', 'Run testimonials-contacts.sql in Supabase'],
+  ['faqs', 'id,published', 'Run cms-setup.sql in Supabase'],
+  ['site_settings', 'key,value', 'Run cms-setup.sql in Supabase'],
+  ['site_drafts', 'key', 'Run page-editor.sql in Supabase', 1],
+  ['content_versions', 'id', 'Run page-editor.sql in Supabase', 1]
+];
+async function siteCheck() {
+  $('#main').innerHTML = '<div class="card"><div class="bar"><h2>Site check</h2><button id="rc">Run again</button><button id="lv">Open live site</button></div><div id="sc" class="muted" style="padding:16px">Checking...</div></div>';
+  $('#rc').onclick = siteCheck;
+  $('#lv').onclick = () => window.open('../index.html?nocache=' + Date.now(), '_blank');
+  const rows = [], add = (ok, title, fix) => rows.push({ ok, title, fix });
+  const hdr = { apikey: CFG.key }; if ((CFG.key || '').startsWith('eyJ')) hdr.Authorization = 'Bearer ' + CFG.key;
+  const get = async path => { try { const r = await fetch(path, { cache: 'no-store', headers: path.startsWith('http') ? hdr : undefined }); return { ok: r.ok, status: r.status, text: r.ok ? await r.text() : '' }; } catch (e) { return { ok: false, status: 0, text: '' }; } };
+  await Promise.all([
+    ...DB_CHECKS.map(async ([t, cols, fix, staff]) => { const r = staff ? await sb.from(t).select(cols).limit(1).then(x => ({ ok: !x.error, status: x.error ? x.error.code || 'error' : 200 })) : await get(`${CFG.url}/rest/v1/${t}?select=${cols}&limit=1`); add(r.ok, `Database: "${t}" is ready for the public website`, r.ok ? '' : `${fix} (error ${r.status}), then try again.`); }),
+    ...FILE_MARKERS.map(async ([f, m, why]) => { const r = await get('../' + f + '?nocache=' + Date.now()); add(r.ok && r.text.includes(m), `File ${f} is the latest version`, !r.ok ? `${f} was not found in your website folder.` : r.text.includes(m) ? '' : `This is an OLD copy, so ${why}. Copy the newest ${f} into your website folder, replacing the old one.`); }),
+    ...ALL_PAGES.map(async f => { const r = await get('../' + f + '?nocache=' + Date.now()); const ok = r.ok && r.text.includes('cms-data.js') && r.text.includes('page-cms.js'); add(ok, `Page ${f} is connected to the CMS`, !r.ok ? `${f} was not found.` : ok ? '' : `Run "py add_page_cms.py" in your website folder (it adds the missing lines to every page).`); })
+  ]);
+  rows.sort((x, y) => x.ok - y.ok || x.title.localeCompare(y.title));
+  const bad = rows.filter(r => !r.ok).length;
+  $('#sc').className = ''; $('#sc').style.padding = '0';
+  $('#sc').innerHTML = `<div class="bar"><b>${bad ? bad + ' thing(s) need fixing' : 'Everything is working. Edits you save here will appear on the website straight away.'}</b></div>
+    <table><tbody>${rows.map(r => `<tr><td style="width:28px">${r.ok ? '&#10004;' : '&#10008;'}</td><td>${esc(r.title)}${r.fix ? `<br><small style="color:#b91c1c">${esc(r.fix)}</small>` : ''}</td></tr>`).join('')}</tbody></table>
+    <p class="muted" style="padding:12px 16px">Remember: internships, testimonials, contacts, offices and FAQs go live as soon as you tick <b>Published</b> and Save. Page editors (Homepage, All pages) need <b>Publish Live</b>.</p>`;
 }
 
 /* ---------- page editors: sections, draft, preview, publish, version history ---------- */
