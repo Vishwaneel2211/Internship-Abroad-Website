@@ -9,16 +9,15 @@ const lab = k => k.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const toast = (m, bad) => { const t = $('#toast'); t.textContent = m; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 3800); };
 const DEPTS = ((window.InternAbroadConfig || {}).domains || []).map(d => d.name);
+const NO_VAC = 'No live vacancies';
 const STATUSES = ['new', 'contacted', 'in_review', 'enrolled', 'closed'];
 
 /* field = [key, type, required, options]; types: text num date area lines list bool select */
 const S = {
   applications: { label: 'Applications' },
   internships: { label: 'Internships', table: 'internships', pk: 'id', order: 'created_at', cols: ['title', 'city', 'status', 'vacancies', 'published'], import: 'internships', f: [
-    ['title', 'text', 1], ['status', 'select', 0, ['open', 'closed']], ['department', 'select', 0, DEPTS], ['city', 'text', 1], ['country', 'text', 1], ['duration', 'text'], ['description', 'area'],
+    ['title', 'text', 1], ['status', 'select', 0, ['open', 'closed'], 'Status (choose "closed" to show the No live vacancies box on the website)'], ['closed_message', 'text', 0, null, 'No live vacancies box text (shown when status is closed; you can edit it)'], ['department', 'select', 0, DEPTS], ['city', 'text', 1], ['country', 'text', 1], ['duration', 'text'], ['description', 'area'],
     ['responsibilities', 'lines'], ['keywords', 'list'], ['vacancies', 'num'], ['vacancies_updated', 'date'], ['apply_link', 'text'], ['demo', 'bool'], ['published', 'bool']] },
-  closed_fields: { label: 'Closed fields', table: 'closed_fields', pk: 'id', order: 'department', asc: 1, cols: ['department', 'message', 'closed'], f: [
-    ['department', 'select', 1, DEPTS], ['message', 'area'], ['closed', 'bool']] },
   offices: { label: 'Offices', table: 'offices', pk: 'id', order: 'sort', asc: 1, cols: ['label', 'company_name', 'phone', 'sort', 'published'], f: [
     ['label', 'text', 1, null, 'Place (for example: Mumbai, India)'], ['country_code', 'text', 0, null, 'Flag country code (2 letters, for example IN, DE, AE)'], ['company_name', 'text'],
     ['address', 'area'], ['map_link', 'text', 0, null, 'Map link (optional; made from the address if empty)'], ['phone', 'text'], ['email', 'text'], ['sort', 'num'], ['published', 'bool']] },
@@ -87,7 +86,7 @@ const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-w
   'destination-kuwait.html', 'destination-saudi-arabia.html', 'destination-malaysia.html', 'destination-singapore.html', 'destination-turkey.html', 'destination-canada.html', 'destination-usa.html'];
 const NAV = [
   ['Pages', [['page:home', 'Homepage'], ['page:how-it-works', 'How It Works']]],
-  ['Content', [['internships', 'Internships'], ['closed_fields', 'Closed fields'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['offices', 'Offices'], ['faqs', 'FAQs']]],
+  ['Content', [['internships', 'Internships'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['offices', 'Offices'], ['faqs', 'FAQs']]],
   ['All pages (every text, link and image)', ALL_PAGES.map(f => ['auto:' + f, f.replace('.html', '')])],
   ['Site', [['announcement', 'Announcement bar'], ['fee', 'Registration fee'], ['destinations', 'Destinations'], ['cities', 'Cities']]]
 ];
@@ -109,9 +108,9 @@ async function start() {
 const leave = () => !unsaved || confirm('You have unsaved changes in the editor. Leave without saving?') && !(unsaved = false);
 async function renderStats() {
   const n = async (t, q) => { let r = sb.from(t).select('*', { count: 'exact', head: true }); if (q) r = q(r); const { count } = await r; return count ?? '-'; };
-  const v = await Promise.all([n('applications'), n('applications', r => r.eq('status', 'new')), n('internships', r => r.eq('published', true)), n('closed_fields', r => r.eq('closed', true)), n('testimonials', r => r.eq('published', true))]);
+  const v = await Promise.all([n('applications'), n('applications', r => r.eq('status', 'new')), n('internships', r => r.eq('published', true)), n('internships', r => r.eq('status', 'closed')), n('testimonials', r => r.eq('published', true))]);
   const box = $('#stats'); if (!box) return;
-  box.innerHTML = [['Total applications', v[0]], ['New applications', v[1], 1], ['Live internships', v[2]], ['Closed fields', v[3]], ['Live testimonials', v[4]]]
+  box.innerHTML = [['Total applications', v[0]], ['New applications', v[1], 1], ['Live internships', v[2]], ['No live vacancies', v[3]], ['Live testimonials', v[4]]]
     .map(([l, x, hot]) => `<div class="stat"><small>${l}</small><b${hot ? ' class="hot"' : ''}>${x}</b></div>`).join('');
 }
 function showTab(t, item) {
@@ -136,12 +135,12 @@ async function dashboard() {
   renderStats();
   const { data } = await sb.from('applications').select('*').order('created_at', { ascending: false }).limit(5);
   $('#main').innerHTML = `<div class="card"><div class="bar"><h2>Quick actions</h2></div><div class="bar">
-      <button class="p" id="q1">Edit homepage</button><button id="q2">Add internship</button><button id="q3">Close a field</button><button id="q4">View all applications</button></div></div>
+      <button class="p" id="q1">Edit homepage</button><button id="q2">Add internship</button><button id="q3">Manage internships</button><button id="q4">View all applications</button></div></div>
     <div class="card"><div class="bar"><h2>Latest applications</h2></div><table><thead><tr><th>Date</th><th>Name</th><th class="hide-s">Country / city</th><th>Status</th></tr></thead><tbody>${(data || []).map(r => `<tr><td>${esc((r.created_at || '').slice(0, 10))}</td><td>${esc(r.full_name)}</td><td class="hide-s">${esc(r.preferred_country)} / ${esc(r.preferred_city)}</td><td><span class="tag">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="4" class="muted">No applications yet.</td></tr>'}</tbody></table></div>`;
   const go = (item, then) => () => { showTab('website', item); if (then) setTimeout(then, 400); };
   $('#q1').onclick = go('page:home');
   $('#q2').onclick = go('internships', () => $('#new') && $('#new').click());
-  $('#q3').onclick = go('closed_fields', () => $('#new') && $('#new').click());
+  $('#q3').onclick = go('internships');
   $('#q4').onclick = () => showTab('applications');
 }
 
@@ -359,10 +358,9 @@ async function list(k) {
 }
 function edit(k, row) {
   const s = S[k];
-  $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2></div>${s.f.map(f => field(f, row ? row[f[0]] : (f[0] === 'published' ? false : f[0] === 'demo' || f[0] === 'closed' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
+  $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2></div>${s.f.map(f => field(f, row ? (f[0] === 'closed_message' ? (row[f[0]] || NO_VAC) : row[f[0]]) : (f[0] === 'closed_message' ? NO_VAC : f[0] === 'published' ? false : f[0] === 'demo' || f[0] === 'closed' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
     <div class="bar"><button class="p">Save</button><button type="button" id="bk">Cancel</button><span class="sp"></span>${row ? '<button type="button" class="d" id="del">Delete</button>' : ''}</div>
-    ${k === 'closed_fields' ? '<p class="muted">While "closed" is ticked, every internship in this field shows the closed label and cannot be applied for. Leave the message empty to use the standard wording. Untick or delete the entry to reopen the field.</p>' : ''}
-    ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Set Status to closed to show this one as closed. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : ''}</form>`;
+    ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Set Status to closed to show the No live vacancies box on this internship (edit its text above if you want different wording); set it back to open to reopen it. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : ''}</form>`;
   $('#bk').onclick = () => list(k);
   wireUploads();
   $('#ef').onsubmit = async e => {
