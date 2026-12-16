@@ -63,6 +63,61 @@
   const mk = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const flag = code => /^[A-Za-z]{2}$/.test(code || '') ? [...code.toUpperCase()].map(ch => String.fromCodePoint(0x1F1E6 + ch.charCodeAt(0) - 65)).join('') : '';
   const ok = u => /^(https?:|mailto:|tel:)/i.test(u || '');
+  const setupOfficeCarousel = list => {
+    if (list.querySelector('.footer-office-track')) return;
+    const cards = [...list.children].filter(card => card.matches('.footer-office, .footer-office-cms-card'));
+    const officesColumn = list.closest('.footer-offices');
+    const existingPagination = officesColumn.querySelector('.footer-office-pagination');
+    if (existingPagination) existingPagination.remove();
+    if (cards.length <= 3) return;
+
+    const track = mk('div', 'footer-office-track');
+    track.setAttribute('aria-label', 'Our offices');
+    const pages = [];
+    for (let i = 0; i < cards.length; i += 3) {
+      const page = mk('div', 'footer-office-page');
+      page.setAttribute('role', 'group');
+      page.setAttribute('aria-label', `Offices ${i + 1} to ${Math.min(i + 3, cards.length)} of ${cards.length}`);
+      page.append(...cards.slice(i, i + 3));
+      pages.push(page);
+      track.append(page);
+    }
+
+    list.classList.add('is-carousel');
+    list.replaceChildren(track);
+    const pagination = mk('div', 'footer-office-pagination');
+    const previous = mk('button', 'footer-office-page-button', '←');
+    previous.type = 'button';
+    previous.setAttribute('aria-label', 'Show previous offices');
+    previous.hidden = true;
+    const next = mk('button', 'footer-office-page-button', '→');
+    next.type = 'button';
+    next.setAttribute('aria-label', 'Show next offices');
+    pagination.append(previous, next);
+    list.after(pagination);
+
+    let currentPage = 0;
+    const showPage = pageIndex => {
+      currentPage = pageIndex;
+      track.style.transform = `translateX(-${currentPage * 100}%)`;
+      pages.forEach((page, index) => {
+        const isCurrentPage = index === currentPage;
+        page.setAttribute('aria-hidden', String(!isCurrentPage));
+        page.inert = !isCurrentPage;
+        page.classList.toggle('is-current', isCurrentPage);
+      });
+      previous.hidden = currentPage === 0;
+      next.hidden = currentPage === pages.length - 1;
+    };
+    previous.addEventListener('click', () => showPage(currentPage - 1));
+    next.addEventListener('click', () => showPage(currentPage + 1));
+    showPage(0);
+  };
+
+  pageReady.then(() => {
+    document.querySelectorAll('footer .footer-offices .footer-office-list').forEach(setupOfficeCarousel);
+  });
+
   Promise.all([ready, pageReady]).then(([d]) => {
     const rows = d.offices, foot = document.querySelector('footer .container.grid, footer .container');
     if (!foot) return;
@@ -74,7 +129,8 @@
     }
     const officesColumn = wrap || mk('div', 'footer-offices');
     const h4 = mk('h4', '', 'Our Offices'); h4.style.margin = '0 0 14px';
-    const grid = mk('div', 'footer-office-cms-grid');
+    const list = mk('div', 'footer-office-list');
+    list.setAttribute('data-footer-offices', '');
     rows.forEach(r => {
       const card = mk('div', 'footer-office-cms-card');
       const place = mk('strong', 'footer-office-cms-country', (r.label || r.country || '').toUpperCase());
@@ -101,9 +157,10 @@
       }
       if (r.phone) line('Phone', r.phone, 'tel:' + r.phone.replace(/[^+\d]/g, ''));
       if (r.email) line('Email', r.email, 'mailto:' + r.email.trim());
-      grid.append(card);
+      list.append(card);
     });
-    officesColumn.replaceChildren(h4, grid);
+    officesColumn.replaceChildren(h4, list);
     if (!wrap) foot.append(officesColumn);
+    setupOfficeCarousel(list);
   });
 })();
