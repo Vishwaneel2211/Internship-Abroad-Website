@@ -2783,7 +2783,7 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
 .footer .footer-office-cms-card a{display:inline;margin:0;color:inherit;overflow-wrap:anywhere}
 @media(max-width:400px){.footer-office-detail{white-space:normal}}
 .home-page .footer .f4{grid-template-columns:minmax(0,1.35fr) minmax(0,.72fr) minmax(0,.72fr) minmax(0,1.1fr);align-items:start}
-.home-page .footer .footer-offices{grid-column:1/-1}
+.footer .footer-offices{grid-column:1/-1}
 @media(max-width:960px){.home-page .footer .f4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.home-page .footer .f4{grid-template-columns:1fr}}
 @media(min-width:1500px){.footer-office-pagination{right:-100px}.footer-office-list.is-carousel{width:100%}}
