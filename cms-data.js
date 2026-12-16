@@ -1,7 +1,7 @@
 /* Public CMS reader. Load after supabase-config.js and BEFORE the scripts that build listings, FAQs and cities.
    window.CMS.ready resolves to { internships, faqs, testimonials, destinations, cities, contacts, offices, settings }.
    Each value is an array of PUBLISHED rows, or null if it could not be loaded (use your built-in data as a fallback). */
-/* cms-data version: ia-cms-live-2026-12-16c (always loads fresh data; no browser caching) */
+/* cms-data version: ia-cms-live-2026-12-16d (always loads fresh data; no browser caching) */
 (() => {
   'use strict';
   const c = window.SupabaseConfig || {};
@@ -91,25 +91,4 @@
       grid.append(col);
     });
   });
-
-  // "Content updated" notice: checks every 20 seconds and offers a refresh when you publish something new
-  if (c.url && !c.url.includes('YOUR-PROJECT') && !/ia-preview/.test(location.search)) {
-    const sign = d => JSON.stringify(d);
-    ready.then(first => {
-      const base = sign(first);
-      const show = () => {
-        if (document.getElementById('ia-updated')) return;
-        const b = document.createElement('button');
-        b.id = 'ia-updated'; b.type = 'button';
-        b.textContent = 'Website content was updated. Click to refresh';
-        b.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:99999;background:#0F2A5C;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:600 14px sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer';
-        b.onclick = () => location.reload();
-        document.body.append(b);
-      };
-      setInterval(async () => {
-        if (document.hidden) return;
-        try { if (sign(await fetchAll()) !== base) show(); } catch (e) {}
-      }, 20000);
-    });
-  }
 })();
