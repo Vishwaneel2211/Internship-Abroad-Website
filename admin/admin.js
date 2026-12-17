@@ -268,9 +268,9 @@ async function dashboard() {
 
 /* ---------- site check: tells you in plain words what is wrong and how to fix it ---------- */
 const FILE_MARKERS = [
-  ['script.js', 'closed_message', 'the Programs page will not show closed internships'],
+  ['script.js', 'toListing', 'the Programs page will not show closed internships'],
   ['city-page.js', 'closed_message', 'city pages will not show closed internships'],
-  ['destination-listings.js', 'closed_message', 'country pages will not show closed internships'],
+  ['destination-listings.js', 'toListing', 'country pages will not show closed internships'],
   ['internship-card.js', 'No live vacancies', 'the closed card design is missing'],
   ['cms-data.js', 'ia-cms-live', 'the website may show old content for up to 30 seconds'],
   ['home-cms.js', 'PAGE_CMS', 'homepage edits will not appear'],
@@ -507,10 +507,23 @@ async function pageEditor(id) {
   };
   const same = (x, y) => norm(x) === norm(y);
 
+  const navPages = [...NAV[0][1], ...NAV[3][1].filter(([k]) => k.startsWith('auto:'))];
+  const curNavKey = id.startsWith('auto:') ? id : 'page:' + id;
+  const curNavIdx = navPages.findIndex(([k]) => k === curNavKey);
+  const prevPage = curNavIdx > 0 ? navPages[curNavIdx - 1] : null;
+  const nextPage = curNavIdx >= 0 && curNavIdx < navPages.length - 1 ? navPages[curNavIdx + 1] : null;
+
   main.innerHTML = `<div class="edhead"><div><h1>${esc(P.title)} Editor</h1><span class="badge" id="bd"></span><small id="sv"></small></div>
       <div class="acts"><button id="pv">Preview</button><button id="sd">Save Draft</button><button class="g" id="pb">Publish Live</button></div></div>
-    <div class="edtabs"><button data-v="s" class="on">Sections</button><button data-v="h" id="htab">Version History</button><span class="sp"></span><button id="ex">Expand all</button><button id="co">Collapse all</button></div>
+    <div class="edtabs" style="flex-wrap:wrap"><button data-v="s" class="on">Sections</button><button data-v="h" id="htab">Version History</button><span class="sp"></span>
+      <button type="button" id="pg-prev"${prevPage ? '' : ' disabled'} title="${prevPage ? esc(prevPage[1]) : ''}">&larr; Prev Page</button>
+      <select id="pg-jump" aria-label="Navigate CMS pages" style="width:auto;padding:5px 10px;font-size:13px">${navPages.map(([k, l]) => `<option value="${esc(k)}"${k === curNavKey ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
+      <button type="button" id="pg-next"${nextPage ? '' : ' disabled'} title="${nextPage ? esc(nextPage[1]) : ''}">Next Page &rarr;</button>
+      <button id="ex">Expand all</button><button id="co">Collapse all</button></div>
     <div id="vs"><input id="gs" placeholder="Search sections..." class="gsearch"><form id="gf"></form></div><div id="vh" hidden></div>`;
+  if ($('#pg-prev') && prevPage) $('#pg-prev').onclick = () => { if (leave()) openItem(prevPage[0]); };
+  if ($('#pg-next') && nextPage) $('#pg-next').onclick = () => { if (leave()) openItem(nextPage[0]); };
+  if ($('#pg-jump')) $('#pg-jump').onchange = e => { if (leave()) openItem(e.target.value); else e.target.value = curNavKey; };
   if (backTo) {
     const back = document.createElement('button');
     back.id = 'bko'; back.type = 'button';
