@@ -197,7 +197,7 @@ async function siteCheck() {
 /* ---------- page editors: sections, draft, preview, publish, version history ---------- */
 async function ensurePageCms() {
   if (window.PAGE_CMS) return;
-  await new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src: '../home-cms.js', onload: ok, onerror: fail })));
+  await new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src: '../home-cms.js?v=' + Date.now(), onload: ok, onerror: fail })));
 }
 /* Reads a page and lists every text, link and image in it, so the whole page can be edited */
 async function scanPage(file) {
