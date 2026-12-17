@@ -164,7 +164,7 @@ h1{font-size:clamp(2.2rem,5vw,3.8rem);color:#fff}h2{font-size:clamp(1.7rem,3.2vw
 .dest-t h3{min-height:1.2em;margin:.5rem 0;color:#fff;font-size:1.15rem}
 .dest-t p{min-height:8.5em;margin-bottom:1rem;font-size:.9rem}
 .destination-section-subtitle{margin:-.75rem 0 2rem;text-align:center;color:#52657a;font-size:1rem}
-.destination-region-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.destination-region-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
 .destination-region{overflow:hidden;border:1px solid var(--border);border-radius:var(--r);background:var(--white);box-shadow:var(--shadow)}
 .destination-region summary{position:relative;display:grid;grid-template-columns:1fr auto;gap:.35rem 1rem;padding:1.2rem 3.5rem 1.2rem 1.35rem;cursor:pointer;list-style:none}
 .destination-region summary::-webkit-details-marker{display:none}

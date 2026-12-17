@@ -208,6 +208,17 @@ async function siteCheck() {
     <p class="muted" style="padding:12px 16px">Remember: internships, testimonials, contacts, offices and FAQs go live as soon as you tick <b>Published</b> and Save. Page editors (Homepage, All pages) need <b>Publish Live</b>.</p>`;
 }
 
+const CODE_PAGES = { AE: 'destination-uae.html', US: 'destination-usa.html', SA: 'destination-saudi-arabia.html', DE: 'destination-germany.html', GR: 'destination-greece.html', OM: 'destination-oman.html', QA: 'destination-qatar.html', KW: 'destination-kuwait.html', MY: 'destination-malaysia.html', SG: 'destination-singapore.html', TR: 'destination-turkey.html', CA: 'destination-canada.html' };
+function countryPageFile(c) {
+  if (!c) return null;
+  const link = String(c.link || '').replace(/^.*\//, '').split(/[?#]/)[0];
+  if (ALL_PAGES.includes(link)) return link;
+  const byName = 'destination-' + slug(c.name || c.destination_id || '') + '.html';
+  if (ALL_PAGES.includes(byName)) return byName;
+  const byCode = CODE_PAGES[String(c.country_code || '').toUpperCase()];
+  return byCode && ALL_PAGES.includes(byCode) ? byCode : null;
+}
+
 /* ---------- Opportunities: regions, countries and cities (home page cards, Opportunities menu, city links) ---------- */
 async function opportunities() {
   const main = $('#main');
@@ -215,15 +226,20 @@ async function opportunities() {
   const [r1, r2, r3] = await Promise.all([sb.from('regions').select('*').order('sort', { ascending: true }), sb.from('region_countries').select('*').order('sort', { ascending: true }), sb.from('cities').select('*').order('sort', { ascending: true })]);
   if (r1.error || r2.error) { main.innerHTML = '<div class="card"><div class="bar"><h2>Opportunities</h2></div><p class="muted" style="padding:0 16px 16px">Run region-countries.sql and region-countries-v2.sql in Supabase to turn this on, then reload.</p></div>'; return; }
   const regs = r1.data || [], cs = r2.data || [], cities = r3.data || [];
-  const sl = t => String(t || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const sl = slug;
   const names = [...new Set([...regs.map(r => r.name), ...cs.map(c => c.region)])];
   const hid = ok => ok ? '' : ' <small class="muted">(hidden)</small>';
   const cityRows = c => cities.filter(x => sl(x.country) === sl(c.name) || sl(x.destination_id) === sl(c.name))
     .map(x => `<div style="display:flex;gap:10px;align-items:center;padding:3px 0 3px 40px"><span style="flex:1">&bull; ${esc(x.name)}${hid(x.published)}</span><button type="button" data-pg="city.html">Edit city page</button><button type="button" data-cie="${esc(x.slug)}">Edit</button></div>`).join('');
-  const countryRows = n => cs.filter(c => c.region === n).map(c => `<div style="padding:4px 0 4px 18px"><div style="display:flex;gap:10px;align-items:center"><b style="flex:1;font-weight:600">${esc(c.name)}${hid(c.published)}</b>${ALL_PAGES.includes('destination-' + sl(c.name) + '.html') ? `<button type="button" data-pg="destination-${sl(c.name)}.html">Edit country page</button>` : ''}<button type="button" data-ce="${c.id}">Edit country</button><button type="button" data-cia="${c.id}">+ Add city</button></div>${cityRows(c)}</div>`).join('') || '<p class="muted" style="padding-left:18px">No countries yet.</p>';
+  const countryRows = n => cs.filter(c => c.region === n).map(c => {
+    const pg = countryPageFile(c);
+    return `<div style="padding:4px 0 4px 18px"><div style="display:flex;gap:10px;align-items:center"><b style="flex:1;font-weight:600">${esc(c.name)}${hid(c.published)}</b>${pg ? `<button type="button" data-pg="${esc(pg)}">Edit country page</button>` : ''}<button type="button" data-ce="${c.id}">Edit country</button><button type="button" data-cia="${c.id}">+ Add city</button></div>${cityRows(c)}</div>`;
+  }).join('') || '<p class="muted" style="padding-left:18px">No countries yet.</p>';
+  const builtInFallback = () => [['Asia', ['Malaysia', 'Singapore', 'Turkey']], ['Europe', ['Germany', 'Greece']], ['Middle East', ['Kuwait', 'Oman', 'Qatar', 'Saudi Arabia', 'UAE']], ['North America', ['Canada', 'USA']]]
+    .map(([r, list]) => `<div style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><h3 style="margin:0 0 6px">${esc(r)}</h3>${list.map(name => { const pg = countryPageFile({ name }); return `<div style="display:flex;gap:10px;align-items:center;padding:4px 0 4px 18px"><b style="flex:1;font-weight:600">${esc(name)}</b>${pg ? `<button type="button" data-pg="${esc(pg)}">Edit country page</button>` : ''}</div>`; }).join('')}</div>`).join('');
   main.innerHTML = `<div class="card"><div class="bar"><h2>Opportunities</h2><span class="sp"></span><button type="button" data-pg="city.html">Edit city page (all cities)</button><button class="p" type="button" data-radd="1">+ Add region</button><button type="button" data-imp="1">Import current countries</button></div>
     <p class="muted" style="padding:0 16px 8px">Everything here builds the <b>Explore Internship Regions</b> cards and the <b>Opportunities</b> menu on the website. Each country links to its page, and each city to its city page. Changes show as soon as you save.</p>
-    <div style="padding:0 16px 16px">${names.length ? names.map(n => { const reg = regs.find(r => r.name === n); return `<div style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><div style="display:flex;gap:10px;align-items:center"><h3 style="flex:1;margin:0">${esc(n)}${reg ? hid(reg.published) : ''}</h3>${reg ? `<button type="button" data-re="${reg.id}">Edit region</button>` : ''}<button type="button" data-cadd="${esc(n)}">+ Add country</button></div>${countryRows(n)}</div>`; }).join('') : '<p class="muted">Nothing here yet. Click "Import current countries" to bring in the countries that are on the site now.</p>'}</div></div>`;
+    <div style="padding:0 16px 16px">${names.length ? names.map(n => { const reg = regs.find(r => r.name === n); return `<div style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><div style="display:flex;gap:10px;align-items:center"><h3 style="flex:1;margin:0">${esc(n)}${reg ? hid(reg.published) : ''}</h3>${reg ? `<button type="button" data-re="${reg.id}">Edit region</button>` : ''}<button type="button" data-cadd="${esc(n)}">+ Add country</button></div>${countryRows(n)}</div>`; }).join('') : `<p class="muted">Click "Import current countries" to manage regions, or edit any country page directly below:</p>${builtInFallback()}`}</div></div>`;
   main.onclick = async e => {
     const t = e.target; if (t.tagName !== 'BUTTON') return;
     await loadRegionNames();
@@ -358,10 +374,11 @@ async function pageEditor(id) {
       <div class="acts"><button id="pv">Preview</button><button id="sd">Save Draft</button><button class="g" id="pb">Publish Live</button></div></div>
     <div class="edtabs"><button data-v="s" class="on">Sections</button><button data-v="h" id="htab">Version History</button><span class="sp"></span><button id="ex">Expand all</button><button id="co">Collapse all</button></div>
     <div id="vs"><input id="gs" placeholder="Search sections..." class="gsearch"><form id="gf"></form></div><div id="vh" hidden></div>`;
-  if (backTo === 'opportunities') {
+  if (backTo) {
     const back = document.createElement('button');
-    back.id = 'bko'; back.type = 'button'; back.textContent = '\u2190 Back to Opportunities';
-    back.onclick = () => { if (leave()) { backTo = null; openItem('opportunities'); } };
+    back.id = 'bko'; back.type = 'button';
+    back.textContent = '\u2190 Back to ' + (backTo === 'opportunities' ? 'Opportunities' : (S[backTo] ? S[backTo].label : backTo));
+    back.onclick = () => { if (leave()) { const dest = backTo; backTo = null; openItem(dest); } };
     document.querySelector('.edhead .acts').prepend(back);
   }
 
@@ -451,18 +468,27 @@ async function list(k) {
   const s = S[k], main = $('#main');
   const { data, error } = await sb.from(s.table).select('*').order(s.order, { ascending: !!s.asc });
   if (error) return toast(error.message, 1);
-  main.innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2><span class="sp"></span>${s.import ? `<button id="imp">${s.import === 'internships' ? 'Import existing internships' : s.import === 'regions' ? 'Import current countries' : 'Import from site-config.js'}</button>` : ''}<button class="p" id="new">+ New</button></div>
-    <table><thead><tr>${s.cols.map(c => `<th>${lab(c)}</th>`).join('')}</tr></thead><tbody>${data.map((r, i) => `<tr data-i="${i}">${s.cols.map(c => `<td>${cell(r[c])}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${s.cols.length}" class="muted">Nothing here yet.</td></tr>`}</tbody></table></div>`;
+  const hasPg = k === 'region_countries' || k === 'destinations' || k === 'cities';
+  const rowPg = r => k === 'cities' ? 'city.html' : countryPageFile(r);
+  main.innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2><span class="sp"></span>${k === 'cities' ? '<button type="button" id="cpg">Edit city page (all cities)</button>' : ''}${s.import ? `<button id="imp">${s.import === 'internships' ? 'Import existing internships' : s.import === 'regions' ? 'Import current countries' : 'Import from site-config.js'}</button>` : ''}<button class="p" id="new">+ New</button></div>
+    <table><thead><tr>${s.cols.map(c => `<th>${lab(c)}</th>`).join('')}${hasPg ? '<th>Page</th>' : ''}</tr></thead><tbody>${data.map((r, i) => { const pg = hasPg ? rowPg(r) : null; return `<tr data-i="${i}">${s.cols.map(c => `<td>${cell(r[c])}</td>`).join('')}${hasPg ? `<td>${pg ? `<button type="button" data-pg="${esc(pg)}">Edit page</button>` : ''}</td>` : ''}</tr>`; }).join('') || `<tr><td colspan="${s.cols.length + (hasPg ? 1 : 0)}" class="muted">Nothing here yet.</td></tr>`}</tbody></table></div>`;
   $('#new').onclick = () => edit(k, null);
-  main.querySelector('tbody').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) edit(k, data[tr.dataset.i]); };
+  if ($('#cpg')) $('#cpg').onclick = () => { backTo = k; pageEditor('auto:city.html'); };
+  main.querySelector('tbody').onclick = e => {
+    const pgBtn = e.target.closest('button[data-pg]');
+    if (pgBtn) { e.stopPropagation(); backTo = k; return pageEditor('auto:' + pgBtn.dataset.pg); }
+    const tr = e.target.closest('tr[data-i]'); if (tr) edit(k, data[tr.dataset.i]);
+  };
   if (s.import) $('#imp').onclick = s.import === 'internships' ? importInternships : s.import === 'regions' ? importRegions : importConfig;
 }
 function edit(k, row, preset) {
   const s = S[k];
-  $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2></div>${s.f.map(f => field(f, row ? (f[0] === 'closed_message' ? (row[f[0]] || NO_VAC) : row[f[0]]) : (f[0] === 'closed_message' ? NO_VAC : f[0] === 'published' ? (k === 'regions' || k === 'region_countries' || k === 'cities') : f[0] === 'demo' || f[0] === 'closed' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
+  const pgFile = k === 'cities' ? 'city.html' : (k === 'region_countries' || k === 'destinations') ? countryPageFile(row || preset) : null;
+  $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2><span class="sp"></span>${pgFile ? `<button type="button" id="epg">${k === 'cities' ? 'Edit city page' : 'Edit country page'}</button>` : ''}</div>${s.f.map(f => field(f, row ? (f[0] === 'closed_message' ? (row[f[0]] || NO_VAC) : row[f[0]]) : (f[0] === 'closed_message' ? NO_VAC : f[0] === 'published' ? (k === 'regions' || k === 'region_countries' || k === 'cities') : f[0] === 'demo' || f[0] === 'closed' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
     <div class="bar"><button class="p">Save</button><button type="button" id="bk">Cancel</button><span class="sp"></span>${row ? '<button type="button" class="d" id="del">Delete</button>' : ''}</div>
     ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Set Status to closed to show the No live vacancies box on this internship (edit its text above if you want different wording); set it back to open to reopen it. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : ''}</form>`;
   $('#bk').onclick = () => done(k);
+  if ($('#epg')) $('#epg').onclick = () => { if (!backTo) backTo = k; pageEditor('auto:' + pgFile); };
   wireUploads();
   if (!row && preset) Object.entries(preset).forEach(([key, v]) => { const e = $('#f_' + key); if (e) e.value = v; });
   $('#ef').onsubmit = async e => {
