@@ -97,11 +97,35 @@ const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-w
   'privacy-policy.html', 'refund-policy.html', 'destination-germany.html', 'destination-greece.html', 'destination-uae.html', 'destination-oman.html', 'destination-qatar.html',
   'destination-kuwait.html', 'destination-saudi-arabia.html', 'destination-malaysia.html', 'destination-singapore.html', 'destination-turkey.html', 'destination-canada.html', 'destination-usa.html'];
 const NAV = [
-  ['Pages', [['page:home', 'Homepage'], ['page:how-it-works', 'How It Works']]],
-  ['Opportunities', [['opportunities', 'Regions, countries and cities']]],
-  ['Content', [['internships', 'Internships'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['offices', 'Offices'], ['regions', 'Regions'], ['region_countries', 'Region countries'], ['faqs', 'FAQs']]],
-  ['All pages (every text, link and image)', ALL_PAGES.filter(f => !f.startsWith('destination-')).map(f => ['auto:' + f, f.replace('.html', '')])],
-  ['Site', [['sitecheck', 'Site check (is everything working?)'], ['announcement', 'Announcement bar'], ['fee', 'Registration fee'], ['destinations', 'Destinations'], ['cities', 'Cities']]]
+  ['Website Pages', [
+    ['page:home', 'Home (Sections)'],
+    ['auto:index.html', 'Home (Full Page)'],
+    ['auto:programs.html', 'View All Programs'],
+    ['auto:budget-guide.html', 'Pricing / Budget Guide'],
+    ['page:how-it-works', 'How It Works (Sections)'],
+    ['auto:how-it-works.html', 'How It Works (Full Page)'],
+    ['faqs', 'FAQs'],
+    ['auto:apply.html', 'Apply Now'],
+    ['auto:fresher.html', 'For Freshers'],
+    ['auto:experienced.html', 'For Experienced'],
+    ['auto:program-details.html', 'Program Details']
+  ]],
+  ['Opportunities', [
+    ['opportunities', 'Regions, Countries & Cities'],
+    ['internships', 'Internships']
+  ]],
+  ['Company & Content', [
+    ['testimonials', 'Testimonials'],
+    ['contacts', 'Contact Details'],
+    ['offices', 'Offices'],
+    ['announcement', 'Announcement Bar'],
+    ['fee', 'Registration Fee']
+  ]],
+  ['Legal & Tools', [
+    ['auto:privacy-policy.html', 'Privacy Policy'],
+    ['auto:refund-policy.html', 'Refund Policy'],
+    ['sitecheck', 'Site Check (Health & Links)']
+  ]]
 ];
 let unsaved = false;
 async function start() {
