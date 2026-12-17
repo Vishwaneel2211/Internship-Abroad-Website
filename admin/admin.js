@@ -115,7 +115,7 @@ const NAV = [
   ['Website Pages', [
     ['page:home', 'Home'],
     ['auto:programs.html', 'View All Programs'],
-    ['auto:budget-guide.html', 'Pricing / Budget Guide'],
+    ['page:budget-guide', 'Pricing / Budget Guide'],
     ['page:how-it-works', 'How It Works (Sections)'],
     ['auto:how-it-works.html', 'How It Works (Full Page)'],
     ['faqs', 'FAQs'],
@@ -499,7 +499,7 @@ async function pageEditor(id) {
   const liveV = (live.data && live.data.value) || {};
   let hidden = {}, origHints = {}, versions = vers.data || [];
   const groups = [];
-  P.fields.forEach(f => { if (f[0] === '@group') groups.push({ title: f[1], box: f[2], items: [] }); else (groups[groups.length - 1] || groups[groups.push({ title: 'Content', items: [] }) - 1]).items.push([f[0], f[1] === 'spans' ? 'lines' : f[1], 0, null, P.auto ? f[4] : undefined]); });
+  P.fields.forEach(f => { if (f[0] === '@group') groups.push({ title: f[1], box: f[2], items: [] }); else (groups[groups.length - 1] || groups[groups.push({ title: 'Content', items: [] }) - 1]).items.push([f[0], (f[1] === 'spans' || f[1] === 'bullets') ? 'lines' : f[1], 0, null, P.auto ? f[4] : undefined]); });
   const flat = groups.flatMap(g => g.items);
   const current = () => { const v = { ...collect(flat), __hidden: hidden }; return P.finish ? P.finish(v) : v; };
   const norm = v => {
@@ -798,7 +798,7 @@ async function pageEditor(id) {
         if (!el || !box) return;
         const now = type === 'link' ? el.getAttribute('href') : type === 'poster' ? el.getAttribute('poster') : type === 'image' ? el.getAttribute('src')
           : type === 'video' ? (el.querySelector('source') || {}).getAttribute && el.querySelector('source').getAttribute('src')
-          : type === 'after' ? (el.nextSibling || {}).textContent : type === 'spans' ? [...el.children].map(c => c.textContent).join('\n') : el.textContent;
+          : type === 'after' ? (el.nextSibling || {}).textContent : (type === 'spans' || type === 'bullets') ? [...el.children].map(c => c.textContent).join('\n') : el.textContent;
         const text = (now || '').trim();
         box.placeholder = text;
         if (!box.value && text) {
