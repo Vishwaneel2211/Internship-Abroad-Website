@@ -409,7 +409,7 @@ async function pageEditor(id) {
   if (backTo) {
     const back = document.createElement('button');
     back.id = 'bko'; back.type = 'button';
-    back.textContent = '\u2190 Back to ' + (backTo === 'opportunities' ? 'Opportunities' : (S[backTo] ? S[backTo].label : backTo));
+    back.textContent = '\u2190 Back to ' + (backTo === 'opportunities' ? 'Opportunities' : backTo.startsWith('auto:') ? backTo.slice(5).replace('.html', '') : (S[backTo] ? S[backTo].label : backTo));
     back.onclick = () => { if (leave()) { const dest = backTo; backTo = null; openItem(dest); } };
     document.querySelector('.edhead .acts').prepend(back);
   }
@@ -422,6 +422,43 @@ async function pageEditor(id) {
     wireUploads();
     hints();
     status();
+    renderDestinationCities();
+  }
+  function renderDestinationCities() {
+    if (!P.auto || !/^destination-.*\.html$/.test(P.file)) return;
+    const countrySlug = P.file.replace(/^destination-|\.html$/g, '');
+    const cfgDest = ((window.InternAbroadConfig || {}).destinations || []).find(d => slug(d.id) === countrySlug || slug(d.name) === countrySlug);
+    const countryName = (cfgDest && cfgDest.name) || countrySlug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const idx = groups.findIndex(g => g.title.toLowerCase() === 'cities');
+    let host = idx >= 0 ? $('#gf .grp[data-g="' + idx + '"] .gb') : null;
+    if (!host) {
+      const sec = document.createElement('section');
+      sec.className = 'grp';
+      sec.innerHTML = '<div class="gh"><b>Cities</b><span class="sp"></span><button type="button" data-dctg="1">Open</button></div><div class="gb" hidden></div>';
+      $('#gf').appendChild(sec);
+      host = sec.querySelector('.gb');
+      sec.querySelector('[data-dctg]').onclick = e => { host.hidden = !host.hidden; e.target.textContent = host.hidden ? 'Open' : 'Close'; };
+    }
+    let box = host.querySelector('#dest-cities-box');
+    if (!box) { box = document.createElement('div'); box.id = 'dest-cities-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:12px;margin-top:4px'; host.appendChild(box); }
+    box.innerHTML = '<p class="muted">Loading cities...</p>';
+    sb.from('cities').select('*').order('sort', { ascending: true }).then(({ data: dbCities }) => {
+      const list = mergedCitiesFor(countryName, dbCities || []);
+      box.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px"><b style="flex:1">Cities in ${esc(countryName)}</b><button type="button" data-dcpg="1">Edit city page (all cities)</button><button type="button" class="p" data-dcadd="1">+ Add city</button></div>
+        ${list.length ? list.map(x => `<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #f1f5f9"><span style="flex:1"><b>${esc(x.name)}</b>${x.published === false ? ' <small class="muted">(hidden)</small>' : ''}${x.description ? `<br><small class="muted">${esc(String(x.description).slice(0, 90))}${String(x.description).length > 90 ? '...' : ''}</small>` : ''}</span><button type="button" data-dcpg="1">Edit city page</button><button type="button" data-dce="${esc(x.slug)}">Edit city content</button></div>`).join('') : '<p class="muted">No cities yet.</p>'}`;
+      box.onclick = e => {
+        const b = e.target; if (b.tagName !== 'BUTTON') return;
+        if (!leave()) return;
+        if (b.dataset.dcpg) { backTo = 'auto:' + P.file; return pageEditor('auto:city.html'); }
+        if (b.dataset.dcadd) { backTo = 'auto:' + P.file; return edit('cities', null, { name: '', country: countryName, destination_id: countrySlug, published: true }); }
+        if (b.dataset.dce) {
+          const item = list.find(x => x.slug === b.dataset.dce);
+          if (!item) return;
+          backTo = 'auto:' + P.file;
+          item._builtIn ? edit('cities', null, { slug: item.slug, name: item.name, destination_id: item.destination_id, country: item.country, description: item.description, image: item.image, sort: item.sort, published: true }) : edit('cities', item);
+        }
+      };
+    });
   }
   async function hints() {
     if (P.auto) return;
