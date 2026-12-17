@@ -546,22 +546,30 @@
         if (!window.CMS.regionsOnCms(data)) return;
         const slug = text => String(text || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
         const DESC = Object.fromEntries(HOME_REGION_CONFIG.map(region => [region.name, region.description]));
-        const groups = new Map();
+        const cmsRegions = Array.isArray(data.regions) ? data.regions : [];
+        const groups = new Map(cmsRegions.map(region => [region.name, { description: region.description, rows: [] }]));
         data.regionCountries.forEach(row => {
-          if (!groups.has(row.region)) groups.set(row.region, []);
-          groups.get(row.region).push(row);
+          if (!groups.has(row.region)) {
+            if (cmsRegions.length) return; // this region is hidden or removed under Regions
+            groups.set(row.region, { description: '', rows: [] });
+          }
+          groups.get(row.region).rows.push(row);
         });
-        const regions = [...groups].map(([name, rows]) => ({
+        const flagSources = row => {
+          const code = /^[A-Za-z]{2}$/.test(row.country_code || '') ? row.country_code.toLowerCase() : '';
+          const remote = code ? `https://flagcdn.com/w40/${code}.png` : '';
+          if (row.flag_image && safe(row.flag_image)) return { image: row.flag_image, fallback: remote };
+          return { image: `assets/images/flags/${slug(row.name)}.svg`, fallback: remote };
+        };
+        const safe = url => !/^\s*(javascript|data|vbscript):/i.test(url);
+        const regions = [...groups].map(([name, group]) => ({
           id: slug(name),
           name,
-          description: DESC[name] || `Explore internship destinations across ${name}.`,
-          countries: rows.map(row => ({
+          description: group.description || DESC[name] || `Explore internship destinations across ${name}.`,
+          countries: group.rows.map(row => ({
             name: row.name,
-            href: row.link && !/^\s*(javascript|data):/i.test(row.link) ? row.link : `destination-${slug(row.name)}.html`,
-            flags: [{
-              image: `assets/images/flags/${slug(row.name)}.svg`,
-              fallback: /^[A-Za-z]{2}$/.test(row.country_code || '') ? `https://flagcdn.com/w40/${row.country_code.toLowerCase()}.png` : ''
-            }]
+            href: row.link && safe(row.link) ? row.link : `destination-${slug(row.name)}.html`,
+            flags: [flagSources(row)]
           }))
         }));
         renderRegionGrid(regions);

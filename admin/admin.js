@@ -10,7 +10,7 @@ const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, 
 const toast = (m, bad) => { const t = $('#toast'); t.textContent = m; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 3800); };
 const DEPTS = ((window.InternAbroadConfig || {}).domains || []).map(d => d.name);
 const COUNTRIES = { IN: 'India', AE: 'United Arab Emirates', DE: 'Germany', GR: 'Greece', SG: 'Singapore', MY: 'Malaysia', TR: 'Turkey', CA: 'Canada', US: 'United States', GB: 'United Kingdom', QA: 'Qatar', OM: 'Oman', KW: 'Kuwait', SA: 'Saudi Arabia', BH: 'Bahrain', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands', CH: 'Switzerland', AT: 'Austria', IE: 'Ireland', SE: 'Sweden', NO: 'Norway', DK: 'Denmark', FI: 'Finland', PL: 'Poland', PT: 'Portugal', BE: 'Belgium', CZ: 'Czech Republic', HU: 'Hungary', RO: 'Romania', RU: 'Russia', UA: 'Ukraine', AU: 'Australia', NZ: 'New Zealand', JP: 'Japan', KR: 'South Korea', CN: 'China', HK: 'Hong Kong', TW: 'Taiwan', TH: 'Thailand', ID: 'Indonesia', VN: 'Vietnam', PH: 'Philippines', LK: 'Sri Lanka', BD: 'Bangladesh', NP: 'Nepal', PK: 'Pakistan', MV: 'Maldives', EG: 'Egypt', JO: 'Jordan', LB: 'Lebanon', IL: 'Israel', MA: 'Morocco', ZA: 'South Africa', KE: 'Kenya', NG: 'Nigeria', GH: 'Ghana', BR: 'Brazil', MX: 'Mexico', AR: 'Argentina', CL: 'Chile', CO: 'Colombia', PE: 'Peru' };
-const REGIONS = ['Asia', 'Europe', 'Middle East', 'North America', 'South America', 'Africa', 'Oceania'];
+const REGIONS = ['Asia', 'Europe', 'Middle East', 'North America'];
 const NO_VAC = 'No live vacancies';
 const STATUSES = ['new', 'contacted', 'in_review', 'enrolled', 'closed'];
 
@@ -20,9 +20,11 @@ const S = {
   internships: { label: 'Internships', table: 'internships', pk: 'id', order: 'created_at', cols: ['title', 'city', 'status', 'vacancies', 'published'], import: 'internships', f: [
     ['title', 'text', 1], ['status', 'select', 0, ['open', 'closed'], 'Status (choose "closed" to show the No live vacancies box on the website)'], ['closed_message', 'text', 0, null, 'No live vacancies box text (shown when status is closed; you can edit it)'], ['department', 'select', 0, DEPTS], ['city', 'text', 1], ['country', 'text', 1], ['company', 'text', 0, null, 'Company name in this country (shown on the card)'], ['duration', 'text'], ['stipend', 'text', 0, null, 'Paid amount (for example: AED 1,500 / month). Leave empty if unpaid'], ['description', 'area'],
     ['responsibilities', 'lines'], ['keywords', 'list'], ['vacancies', 'num'], ['vacancies_updated', 'date'], ['apply_link', 'text'], ['demo', 'bool'], ['published', 'bool']] },
+  regions: { label: 'Regions', table: 'regions', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'description', 'sort', 'published'], f: [
+    ['name', 'text', 1, null, 'Region name (for example: Asia)'], ['description', 'area', 0, null, 'Short description shown under the region name'], ['sort', 'num', 0, null, 'Sort (smaller numbers show first)'], ['published', 'bool']] },
   region_countries: { label: 'Region countries', table: 'region_countries', pk: 'id', order: 'sort', asc: 1, cols: ['region', 'name', 'sort', 'published'], import: 'regions', f: [
-    ['region', 'select', 1, REGIONS, 'Region'], ['name', 'text', 1, null, 'Country name (as shown on the website)'], ['country_code', 'country', 1, null, 'Country flag (choose the country)'],
-    ['link', 'text', 0, null, 'Page link (optional; empty = destination-<country>.html)'], ['sort', 'num', 0, null, 'Sort (smaller numbers show first)'], ['published', 'bool']] },
+    ['region', 'select', 1, REGIONS, 'Region (add or edit regions under Regions)'], ['name', 'text', 1, null, 'Country name (as shown on the website)'], ['country_code', 'country', 1, null, 'Country flag (choose the country)'],
+    ['flag_image', 'image', 0, null, 'Your own flag image (optional; upload one, or leave empty to use the country chosen above)'], ['link', 'text', 0, null, 'Page link (optional; empty = destination-<country>.html)'], ['sort', 'num', 0, null, 'Sort (smaller numbers show first)'], ['published', 'bool']] },
   offices: { label: 'Offices', table: 'offices', pk: 'id', order: 'sort', asc: 1, cols: ['label', 'company_name', 'phone', 'sort', 'published'], f: [
     ['label', 'text', 1, null, 'Place (for example: Mumbai, India)'], ['country_code', 'country', 0, null, 'Country flag (choose the country)'], ['company_name', 'text'],
     ['address', 'area'], ['map_link', 'text', 0, null, 'Map link (optional; made from the address if empty)'], ['phone', 'text'], ['email', 'text'], ['sort', 'num'], ['published', 'bool']] },
@@ -92,7 +94,7 @@ const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-w
   'destination-kuwait.html', 'destination-saudi-arabia.html', 'destination-malaysia.html', 'destination-singapore.html', 'destination-turkey.html', 'destination-canada.html', 'destination-usa.html'];
 const NAV = [
   ['Pages', [['page:home', 'Homepage'], ['page:how-it-works', 'How It Works']]],
-  ['Content', [['internships', 'Internships'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['offices', 'Offices'], ['region_countries', 'Region countries'], ['faqs', 'FAQs']]],
+  ['Content', [['internships', 'Internships'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['offices', 'Offices'], ['regions', 'Regions'], ['region_countries', 'Region countries'], ['faqs', 'FAQs']]],
   ['All pages (every text, link and image)', ALL_PAGES.map(f => ['auto:' + f, f.replace('.html', '')])],
   ['Site', [['sitecheck', 'Site check (is everything working?)'], ['announcement', 'Announcement bar'], ['fee', 'Registration fee'], ['destinations', 'Destinations'], ['cities', 'Cities']]]
 ];
@@ -131,8 +133,14 @@ function showTab(t, item) {
     t === 'applications' ? apps() : dashboard();
   }
 }
-function openItem(k) {
+async function loadRegionNames() {
+  const { data } = await sb.from('regions').select('name').order('sort', { ascending: true });
+  const names = (data || []).map(r => r.name);
+  REGIONS.splice(0, REGIONS.length, ...(names.length ? names : ['Asia', 'Europe', 'Middle East', 'North America']));
+}
+async function openItem(k) {
   document.querySelectorAll('#side button').forEach(b => b.classList.toggle('on', b.dataset.i === k));
+  if (k === 'region_countries' || k === 'regions') await loadRegionNames();
   if (k === 'sitecheck') return siteCheck();
   if (k.startsWith('page:')) return pageEditor(k.slice(5));
   if (k.startsWith('auto:')) return pageEditor(k);
@@ -167,7 +175,8 @@ const DB_CHECKS = [
   ['offices', 'id,label,country_code,company_name,address,map_link,phone,email,sort,published', 'Run the offices column fix SQL in Supabase'],
   ['testimonials', 'id,headline,quote,video_url,published', 'Run testimonials-contacts.sql in Supabase'],
   ['contacts', 'id,type,value,sort,published', 'Run testimonials-contacts.sql in Supabase'],
-  ['region_countries', 'id,region,name,country_code,link,sort,published', 'Run region-countries.sql in Supabase'],
+  ['regions', 'id,name,description,sort,published', 'Run region-countries.sql in Supabase'],
+  ['region_countries', 'id,region,name,country_code,flag_image,link,sort,published', 'Run region-countries.sql in Supabase'],
   ['faqs', 'id,published', 'Run cms-setup.sql in Supabase'],
   ['site_settings', 'key,value', 'Run cms-setup.sql in Supabase'],
   ['site_drafts', 'key', 'Run page-editor.sql in Supabase', 1],
@@ -423,6 +432,7 @@ function edit(k, row) {
       ? await sb.from(s.table).update(o).eq(s.pk, row[s.pk])   // existing entry: the database owns the id
       : await sb.from(s.table).upsert(o);
     if (error) return toast(error.message, 1);
+    if (k === 'regions' && row && row.name !== o.name) await sb.from('region_countries').update({ region: o.name }).eq('region', row.name);
     toast('Saved'); list(k);
   };
   if (row) $('#del').onclick = async () => {
@@ -494,6 +504,11 @@ async function importInternships() {
 async function importRegions() {
   const BUILT_IN = [['Asia', [['Malaysia', 'MY'], ['Singapore', 'SG'], ['Turkey', 'TR']]], ['Europe', [['Germany', 'DE'], ['Greece', 'GR']]],
     ['Middle East', [['Kuwait', 'KW'], ['Oman', 'OM'], ['Qatar', 'QA'], ['Saudi Arabia', 'SA'], ['UAE', 'AE']]], ['North America', [['Canada', 'CA'], ['USA', 'US']]]];
+  const DESC = { 'Asia': 'Explore internship destinations across Asia.', 'Europe': 'Explore opportunities in European industries and workplaces.', 'Middle East': 'Explore internship destinations across the Gulf and wider Middle East.', 'North America': 'Explore internship destinations in Canada and the United States.' };
+  const { data: haveRegions } = await sb.from('regions').select('name');
+  const haveNames = new Set((haveRegions || []).map(r => r.name));
+  const newRegions = BUILT_IN.map(([name], i) => ({ name, description: DESC[name], sort: i, published: true })).filter(r => !haveNames.has(r.name));
+  if (newRegions.length) { const { error: er } = await sb.from('regions').insert(newRegions); if (er) return toast(er.message + ' (run region-countries.sql in Supabase first)', 1); }
   const { data: have, error: e1 } = await sb.from('region_countries').select('region,name');
   if (e1) return toast(e1.message, 1);
   const known = new Set(have.map(r => (r.region + '|' + r.name).toLowerCase()));

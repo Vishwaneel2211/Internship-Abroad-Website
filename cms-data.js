@@ -14,6 +14,7 @@
     destinations: 'destination_content?published=eq.true',
     cities: 'cities?published=eq.true&order=sort.asc',
     contacts: 'contacts?published=eq.true&order=sort.asc,id.asc',
+    regions: 'regions?published=eq.true&order=sort.asc,id.asc',
     regionCountries: 'region_countries?published=eq.true&order=sort.asc,id.asc',
     offices: 'offices?published=eq.true&order=sort.asc,id.asc',
     settings: 'site_settings'
