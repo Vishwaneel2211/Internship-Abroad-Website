@@ -29,7 +29,7 @@ const S = {
     ['label', 'text', 1, null, 'Place (for example: Mumbai, India)'], ['country_code', 'country', 0, null, 'Country flag (choose the country)'], ['company_name', 'text'],
     ['address', 'area'], ['map_link', 'text', 0, null, 'Map link (optional; made from the address if empty)'], ['phone', 'text'], ['email', 'text'], ['sort', 'num'], ['published', 'bool']] },
   faqs: { label: 'FAQs', table: 'faqs', pk: 'id', order: 'sort', asc: 1, cols: ['category', 'question', 'sort', 'published'], import: 'faqs', f: [
-    ['category', 'text', 1], ['question', 'text', 1], ['answer', 'area', 1], ['sort', 'num'], ['published', 'bool']] },
+    ['category', 'text', 1, ['Getting Started', 'Internships', 'Fields & Departments', 'Fees', 'Visa and Stay', 'For Parents'], 'Category (choose existing or type a new one)'], ['question', 'text', 1], ['answer', 'area', 1], ['sort', 'num'], ['published', 'bool']] },
   testimonials: { label: 'Testimonials', table: 'testimonials', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'destination', 'published'], f: [
     ['headline', 'text', 1], ['quote', 'area', 1], ['video_url', 'video'], ['name', 'text', 1], ['role', 'text'], ['destination', 'text'], ['rating', 'num'], ['sort', 'num'], ['published', 'bool']] },
   contacts: { label: 'Contacts', table: 'contacts', pk: 'id', order: 'sort', asc: 1, cols: ['type', 'value', 'sort', 'published'], f: [
@@ -56,6 +56,10 @@ function field([k, t, req, opts, label], v, dis) {
   let ctl;
   if (t === 'area' || t === 'lines') ctl = `<textarea id="${id}" rows="${t === 'lines' ? 5 : 4}"${r}>${esc(val)}</textarea>`;
   else if (t === 'select') ctl = `<select id="${id}"${r}><option value="">-</option>${[...new Set([...(opts || []), ...(v ? [v] : [])])].map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  else if (t === 'text' && Array.isArray(opts) && opts.length) {
+    const dl = id + '_dl';
+    ctl = `<input id="${id}" type="text" list="${dl}" value="${esc(val)}"${r}${d}><datalist id="${dl}">${[...new Set([...opts, ...(v ? [v] : [])])].map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
+  }
   else ctl = `<input id="${id}" type="${t === 'num' ? 'number' : t === 'date' ? 'date' : 'text'}" value="${esc(val)}"${r}${d}>`;
   return `<label>${esc(L)}${req ? ' *' : ''}${hint}${ctl}</label>`;
 }
@@ -581,10 +585,33 @@ async function list(k) {
   const hasPg = k === 'region_countries' || k === 'destinations' || k === 'cities';
   const rowPg = r => k === 'cities' ? 'city.html' : countryPageFile(r);
   const impLabel = s.import === 'internships' ? 'Import existing internships' : s.import === 'regions' ? 'Import current countries' : s.import === 'faqs' ? 'Import existing FAQs' : 'Import from site-config.js';
-  main.innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2><span class="sp"></span>${k === 'cities' ? '<button type="button" id="cpg">Edit city page (all cities)</button>' : ''}${s.import ? `<button id="imp">${impLabel}</button>` : ''}<button class="p" id="new">+ New</button></div>
+  main.innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2><span class="sp"></span>${k === 'cities' ? '<button type="button" id="cpg">Edit city page (all cities)</button>' : ''}${k === 'faqs' ? '<button type="button" id="fpg">Edit FAQs page</button><button type="button" id="fcatadd">+ Add category</button><button type="button" id="fcatren">Edit category</button>' : ''}${s.import ? `<button id="imp">${impLabel}</button>` : ''}<button class="p" id="new">+ New</button></div>
     <table><thead><tr>${s.cols.map(c => `<th>${lab(c)}</th>`).join('')}${hasPg ? '<th>Page</th>' : ''}</tr></thead><tbody>${rows.map((r, i) => { const pg = hasPg ? rowPg(r) : null; return `<tr data-i="${i}">${s.cols.map(c => `<td>${cell(r[c])}${c === 'category' && r._builtIn ? ' <small class="muted">(built-in)</small>' : ''}</td>`).join('')}${hasPg ? `<td>${pg ? `<button type="button" data-pg="${esc(pg)}">Edit page</button>` : ''}</td>` : ''}</tr>`; }).join('') || `<tr><td colspan="${s.cols.length + (hasPg ? 1 : 0)}" class="muted">Nothing here yet.</td></tr>`}</tbody></table></div>`;
   $('#new').onclick = () => edit(k, null);
+  if ($('#fcatadd')) $('#fcatadd').onclick = () => {
+    const name = (prompt('New FAQ category name:') || '').trim();
+    if (!name) return;
+    edit('faqs', null, { category: name, published: true });
+  };
+  if ($('#fcatren')) $('#fcatren').onclick = async () => {
+    const cats = [...new Set(rows.map(r => r.category).filter(Boolean))];
+    if (!cats.length) return toast('No categories yet.', 1);
+    const oldName = (prompt('Which category do you want to rename?\n\nAvailable: ' + cats.join(', '), cats[0]) || '').trim();
+    if (!oldName || !cats.includes(oldName)) return oldName ? toast('Category not found.', 1) : null;
+    const newName = (prompt('New name for "' + oldName + '":', oldName) || '').trim();
+    if (!newName || newName === oldName) return;
+    const builtInToMove = rows.filter(r => r._builtIn && r.category === oldName).map(({ _builtIn, ...r }) => ({ ...r, category: newName }));
+    if (builtInToMove.length) {
+      const { error: ei } = await sb.from('faqs').insert(builtInToMove);
+      if (ei) return toast(ei.message, 1);
+    }
+    const { error } = await sb.from('faqs').update({ category: newName }).eq('category', oldName);
+    if (error) return toast(error.message, 1);
+    toast(`Renamed "${oldName}" to "${newName}".`);
+    list('faqs');
+  };
   if ($('#cpg')) $('#cpg').onclick = () => { backTo = k; pageEditor('auto:city.html'); };
+  if ($('#fpg')) $('#fpg').onclick = () => { backTo = k; pageEditor('auto:faqs.html'); };
   main.querySelector('tbody').onclick = e => {
     const pgBtn = e.target.closest('button[data-pg]');
     if (pgBtn) { e.stopPropagation(); backTo = k; return pageEditor('auto:' + pgBtn.dataset.pg); }

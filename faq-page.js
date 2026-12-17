@@ -1,28 +1,27 @@
 (() => {
   'use strict';
 
-  const categoryButtons = [...document.querySelectorAll('[data-faq-category]')];
-  const sections = [...document.querySelectorAll('[data-faq-section]')];
-  const questions = [...document.querySelectorAll('.faq-question')];
-  if (!categoryButtons.length || !sections.length) return;
+  const faqNav = document.querySelector('.faq-nav');
+  if (!faqNav || !document.querySelector('[data-faq-section]')) return;
 
   const setCategory = category => {
-    categoryButtons.forEach(button => {
+    document.querySelectorAll('[data-faq-category]').forEach(button => {
       const active = button.dataset.faqCategory === category;
       button.classList.toggle('active', active);
       button.setAttribute('aria-pressed', String(active));
     });
-    sections.forEach(section => {
+    document.querySelectorAll('[data-faq-section]').forEach(section => {
       section.hidden = section.dataset.faqSection !== category;
     });
   };
 
-  categoryButtons.forEach(button => {
-    button.addEventListener('click', () => setCategory(button.dataset.faqCategory));
+  faqNav.addEventListener('click', e => {
+    const button = e.target.closest('[data-faq-category]');
+    if (button) setCategory(button.dataset.faqCategory);
   });
 
   const hashCategory = window.location.hash.slice(1);
-  if (sections.some(section => section.dataset.faqSection === hashCategory)) {
+  if ([...document.querySelectorAll('[data-faq-section]')].some(section => section.dataset.faqSection === hashCategory)) {
     setCategory(hashCategory);
   }
 
@@ -83,12 +82,45 @@
         item.append(btn, ans);
         return item;
       };
+      const ensureBox = catName => {
+        const key = String(catName || '').trim().toLowerCase();
+        if (map[key]) return document.querySelector(map[key] + ' .faq');
+        const slugId = 'cat-' + (key.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'other');
+        let sec = document.querySelector(`.faq-section[data-faq-section="${slugId}"]`);
+        if (!sec) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.faqCategory = slugId;
+          btn.setAttribute('aria-pressed', 'false');
+          btn.textContent = catName;
+          const contactLink = faqNav.querySelector('.faq-nav-contact');
+          faqNav.insertBefore(btn, contactLink || null);
+          sec = document.createElement('section');
+          sec.className = 'faq-section';
+          sec.id = slugId;
+          sec.dataset.faqSection = slugId;
+          sec.hidden = true;
+          const label = document.createElement('p');
+          label.className = 'step-label';
+          label.textContent = 'Frequently asked';
+          const h2 = document.createElement('h2');
+          h2.textContent = String(catName).toUpperCase();
+          const list = document.createElement('div');
+          list.className = 'faq';
+          sec.append(label, h2, list);
+          if (faqSectionsWrap) faqSectionsWrap.appendChild(sec);
+        }
+        return sec.querySelector('.faq');
+      };
       if (cmsMode) {
         document.querySelectorAll('.faq-section .faq').forEach(el => { el.innerHTML = ''; });
         d.faqs.forEach((r, i) => {
-          const sel = map[String(r.category || '').trim().toLowerCase()] || '#about-internships';
-          const box = document.querySelector(sel + ' .faq');
-          if (box) box.appendChild(mkItem(r.question, r.answer, i, box.children.length === 0 && sel === '#about-internships'));
+          const box = ensureBox(r.category || 'Getting Started');
+          if (box) box.appendChild(mkItem(r.question, r.answer, i, box.children.length === 0 && box.closest('.faq-section').id === 'about-internships'));
+        });
+        document.querySelectorAll('.faq-section').forEach(sec => {
+          const hasItems = sec.querySelectorAll('.faq-item').length > 0;
+          if (!hasItems) sec.hidden = true;
         });
       } else {
         const existing = [...document.querySelectorAll('.faq-item')];
@@ -99,8 +131,7 @@
             const p = match.querySelector('.faq-answer p');
             if (p) p.textContent = r.answer;
           } else {
-            const sel = map[String(r.category || '').trim().toLowerCase()] || '#about-internships';
-            const box = document.querySelector(sel + ' .faq');
+            const box = ensureBox(r.category || 'Getting Started');
             if (box) box.appendChild(mkItem(r.question, r.answer, i, false));
           }
         });
