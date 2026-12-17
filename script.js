@@ -1326,7 +1326,9 @@
         rating: 5,
         text: 'The InternAbroad team helped me explore international internship opportunities and understand the steps toward gaining practical experience abroad.',
         avatar: 'C1',
-        video: 'assets/videos/intro.mp4'
+        video: 'assets/videos/intro.mp4',
+        poster: 'assets/images/video-poster.jpg',
+        caption: 'Temporary intro video'
       },
       {
         name: 'Sample Candidate 2',
@@ -1335,7 +1337,9 @@
         rating: 5,
         text: 'The guidance made it easier to learn about internship programs and destinations and prepare for the next step in my career.',
         avatar: 'C2',
-        video: 'assets/videos/intro.mp4'
+        video: 'assets/videos/intro.mp4',
+        poster: 'assets/images/video-poster.jpg',
+        caption: 'Temporary intro video'
       },
       {
         name: 'Sample Candidate 3',
@@ -1344,7 +1348,9 @@
         rating: 5,
         text: 'An internship abroad can help build practical skills, experience a new culture, and grow a global professional network.',
         avatar: 'C3',
-        video: 'assets/videos/intro.mp4'
+        video: 'assets/videos/intro.mp4',
+        poster: 'assets/images/video-poster.jpg',
+        caption: 'Temporary intro video'
       }
     ];
     // Published CMS testimonials replace the samples; the card design stays the same
@@ -1356,6 +1362,7 @@
       text: row.quote || '',
       avatar: (row.name || '').split(/\s+/).map(word => (word.match(/[\p{L}\p{N}]/u) || [''])[0]).join('').slice(0, 2).toUpperCase(),
       video: row.video_url || 'assets/videos/intro.mp4',
+      poster: row.poster_url || 'assets/images/video-poster.jpg',
       caption: row.headline || ''
     }));
     const reviews = fromCms.length ? fromCms : samples;
@@ -1392,7 +1399,7 @@
       video.controls = true;
       video.preload = 'none';
       video.playsInline = true;
-      video.poster = 'assets/images/video-poster.jpg';
+      video.poster = review.poster || 'assets/images/video-poster.jpg';
       video.setAttribute('aria-label', `Video for the testimonial from ${review.name}`);
       const videoSource = document.createElement('source');
       videoSource.src = review.video;

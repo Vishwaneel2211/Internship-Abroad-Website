@@ -13,6 +13,11 @@ const COUNTRIES = { IN: 'India', AE: 'United Arab Emirates', DE: 'Germany', GR: 
 const REGIONS = ['Asia', 'Europe', 'Middle East', 'North America'];
 const NO_VAC = 'No live vacancies';
 const STATUSES = ['new', 'contacted', 'in_review', 'enrolled', 'closed'];
+const BUILTIN_TESTIMONIALS = [
+  { headline: 'Temporary intro video', quote: 'The InternAbroad team helped me explore international internship opportunities and understand the steps toward gaining practical experience abroad.', video_url: 'assets/videos/intro.mp4', poster_url: 'assets/images/video-poster.jpg', name: 'Sample Candidate 1', role: 'Internship Participant', destination: 'Destination to be added', rating: 5, sort: 1, published: true },
+  { headline: 'Temporary intro video', quote: 'The guidance made it easier to learn about internship programs and destinations and prepare for the next step in my career.', video_url: 'assets/videos/intro.mp4', poster_url: 'assets/images/video-poster.jpg', name: 'Sample Candidate 2', role: 'Internship Participant', destination: 'Destination to be added', rating: 5, sort: 2, published: true },
+  { headline: 'Temporary intro video', quote: 'An internship abroad can help build practical skills, experience a new culture, and grow a global professional network.', video_url: 'assets/videos/intro.mp4', poster_url: 'assets/images/video-poster.jpg', name: 'Sample Candidate 3', role: 'Young Professional', destination: 'Destination to be added', rating: 5, sort: 3, published: true }
+];
 
 /* field = [key, type, required, options]; types: text num date area lines list bool select */
 const S = {
@@ -30,8 +35,18 @@ const S = {
     ['address', 'area'], ['map_link', 'text', 0, null, 'Map link (optional; made from the address if empty)'], ['phone', 'text'], ['email', 'text'], ['sort', 'num'], ['published', 'bool']] },
   faqs: { label: 'FAQs', table: 'faqs', pk: 'id', order: 'sort', asc: 1, cols: ['category', 'question', 'sort', 'published'], import: 'faqs', f: [
     ['category', 'text', 1, ['Getting Started', 'Internships', 'Fields & Departments', 'Fees', 'Visa and Stay', 'For Parents'], 'Category (choose existing or type a new one)'], ['question', 'text', 1], ['answer', 'area', 1], ['sort', 'num'], ['published', 'bool']] },
-  testimonials: { label: 'Testimonials', table: 'testimonials', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'destination', 'published'], f: [
-    ['headline', 'text', 1], ['quote', 'area', 1], ['video_url', 'video'], ['name', 'text', 1], ['role', 'text'], ['destination', 'text'], ['rating', 'num'], ['sort', 'num'], ['published', 'bool']] },
+  testimonials: { label: 'Testimonials', table: 'testimonials', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'destination', 'rating', 'published'], import: 'testimonials', f: [
+    ['name', 'text', 1, null, 'Candidate name'],
+    ['role', 'text', 0, null, 'Role / title (e.g. Internship Participant)'],
+    ['destination', 'text', 0, null, 'Destination (e.g. Germany, UAE)'],
+    ['rating', 'num', 0, null, 'Star rating (1 to 5)'],
+    ['quote', 'area', 1, null, 'Testimonial quote'],
+    ['headline', 'text', 1, null, 'Video caption (shown below video)'],
+    ['video_url', 'video', 0, null, 'Testimonial video'],
+    ['poster_url', 'poster', 0, null, 'Video thumbnail / cover image'],
+    ['sort', 'num', 0, null, 'Sort order (smaller numbers show first)'],
+    ['published', 'bool']
+  ] },
   contacts: { label: 'Contacts', table: 'contacts', pk: 'id', order: 'sort', asc: 1, cols: ['type', 'value', 'sort', 'published'], f: [
     ['type', 'select', 1, ['email', 'phone', 'whatsapp', 'address', 'instagram', 'linkedin', 'facebook', 'website']], ['value', 'text', 1], ['sort', 'num'], ['published', 'bool']] },
   announcement: { label: 'Announcement bar', kind: 'setting', key: 'announcement', f: [['enabled', 'bool'], ['text', 'text', 1], ['link', 'text']] },
@@ -263,7 +278,7 @@ const FILE_MARKERS = [
 const DB_CHECKS = [
   ['internships', 'id,status,closed_message,stipend,company,published', 'Run paid-company.sql in Supabase'],
   ['offices', 'id,label,country_code,company_name,address,map_link,phone,email,sort,published', 'Run the offices column fix SQL in Supabase'],
-  ['testimonials', 'id,headline,quote,video_url,published', 'Run testimonials-contacts.sql in Supabase'],
+  ['testimonials', 'id,headline,quote,video_url,poster_url,published', 'Run 20261217000000_testimonial_poster.sql in Supabase'],
   ['contacts', 'id,type,value,sort,published', 'Run testimonials-contacts.sql in Supabase'],
   ['regions', 'id,name,description,sort,published', 'Run region-countries.sql in Supabase'],
   ['region_countries', 'id,region,name,country_code,flag_image,link,sort,published', 'Run region-countries.sql in Supabase'],
@@ -515,6 +530,7 @@ async function pageEditor(id) {
     hints();
     status();
     renderDestinationCities();
+    renderHomeTestimonials();
   }
   function renderDestinationCities() {
     if (!P.auto || !/^destination-.*\.html$/.test(P.file)) return;
@@ -548,6 +564,63 @@ async function pageEditor(id) {
           if (!item) return;
           backTo = 'auto:' + P.file;
           item._builtIn ? edit('cities', null, { slug: item.slug, name: item.name, destination_id: item.destination_id, country: item.country, description: item.description, image: item.image, sort: item.sort, published: true }) : edit('cities', item);
+        }
+      };
+    });
+  }
+  function renderHomeTestimonials() {
+    if (P.key !== 'home') return;
+    const idx = groups.findIndex(g => /testimonials/i.test(g.title));
+    if (idx < 0) return;
+    const host = $('#gf .grp[data-g="' + idx + '"] .gb');
+    if (!host) return;
+    let box = host.querySelector('#home-testimonials-box');
+    if (!box) { box = document.createElement('div'); box.id = 'home-testimonials-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px'; host.appendChild(box); }
+    box.innerHTML = '<p class="muted">Loading testimonial cards...</p>';
+    const resolveAsset = u => !u ? '../assets/images/video-poster.jpg' : /^(https?:|data:|\/|\.\.\/)/i.test(u) ? u : '../' + u;
+    sb.from('testimonials').select('*').order('sort', { ascending: true }).order('id', { ascending: true }).then(({ data, error }) => {
+      if (error) { box.innerHTML = `<p class="muted">Could not load testimonials: ${esc(error.message)}</p>`; return; }
+      const dbRows = data || [];
+      const list = dbRows.length ? dbRows : BUILTIN_TESTIMONIALS.map(x => ({ ...x, _builtIn: true }));
+      box.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px">
+          <b style="flex:1">Candidate Testimonial Cards (${list.length})</b>
+          ${!dbRows.length ? '<button type="button" data-htimp="1">Import 3 sample cards</button>' : ''}
+          <button type="button" class="p" data-htadd="1">+ Add testimonial</button>
+        </div>
+        ${!dbRows.length ? '<p class="muted" style="margin:0 0 10px">Currently showing the 3 built-in sample cards on the website. Click <b>Import 3 sample cards</b> or <b>Edit</b> any card to customize its thumbnail, video, caption, rating, quote, name, role and destination.</p>' : ''}
+        ${list.map((x, i) => {
+          const stars = '★'.repeat(Math.min(5, Math.max(0, Math.round(x.rating ?? 5))));
+          const thumb = resolveAsset(x.poster_url);
+          const meta = [x.role, x.destination].filter(Boolean).join(' · ');
+          return `<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9">
+            <img src="${esc(thumb)}" alt="" style="width:72px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex-shrink:0;background:#f8fafc">
+            <div style="flex:1;min-width:0">
+              <div><b>${esc(x.name || 'Unnamed candidate')}</b>${meta ? ` <small class="muted">(${esc(meta)})</small>` : ''}${x.published === false ? ' <small class="muted">(hidden)</small>' : ''}${x._builtIn ? ' <small class="muted">(built-in sample)</small>' : ''}</div>
+              <div style="font-size:12px;color:#ea580c">${stars} <span style="color:#64748b">${esc(x.headline || '')}</span></div>
+              ${x.quote ? `<small class="muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.quote)}</small>` : ''}
+            </div>
+            <button type="button" data-htedit="${i}">Edit</button>
+          </div>`;
+        }).join('')}`;
+      box.onclick = async e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.htimp) {
+          const { error: ie } = await sb.from('testimonials').insert(BUILTIN_TESTIMONIALS);
+          if (ie) return toast(ie.message.includes('poster_url') ? 'Run 20261217000000_testimonial_poster.sql in Supabase first to add the poster_url column.' : ie.message, 1);
+          toast('Imported 3 sample testimonial cards.');
+          return renderHomeTestimonials();
+        }
+        if (!leave()) return;
+        if (b.dataset.htadd) {
+          backTo = 'page:home';
+          return edit('testimonials', null, { headline: 'Temporary intro video', video_url: 'assets/videos/intro.mp4', poster_url: 'assets/images/video-poster.jpg', rating: 5, sort: list.length + 1, published: true });
+        }
+        if (b.dataset.htedit !== undefined) {
+          const item = list[Number(b.dataset.htedit)];
+          if (!item) return;
+          backTo = 'page:home';
+          if (item._builtIn) { const { _builtIn, ...preset } = item; return edit('testimonials', null, preset); }
+          return edit('testimonials', item);
         }
       };
     });
@@ -652,6 +725,15 @@ async function loadBuiltInFaqs() {
     return out;
   } catch (e) { return []; }
 }
+async function importTestimonials() {
+  const { data: have, error: e1 } = await sb.from('testimonials').select('name');
+  if (e1) return toast(e1.message, 1);
+  if (have && have.length) return toast('Testimonials already exist in the CMS.');
+  const { error } = await sb.from('testimonials').insert(BUILTIN_TESTIMONIALS);
+  if (error) return toast(error.message.includes('poster_url') ? 'Run 20261217000000_testimonial_poster.sql in Supabase first to add the poster_url column.' : error.message, 1);
+  toast('Imported 3 sample testimonials.');
+  list('testimonials');
+}
 async function importFaqs() {
   const builtIn = await loadBuiltInFaqs();
   if (!builtIn.length) return toast('Could not read existing FAQs from faqs.html.', 1);
@@ -672,6 +754,7 @@ async function list(k) {
   const { data, error } = await sb.from(s.table).select('*').order(s.order, { ascending: !!s.asc });
   if (error) return toast(error.message, 1);
   let rows = data || [];
+  if (k === 'testimonials' && !rows.length) rows = BUILTIN_TESTIMONIALS.map(x => ({ ...x, _builtIn: true }));
   if (k === 'faqs') {
     const builtIn = await loadBuiltInFaqs();
     const known = new Set(rows.map(r => String(r.question || '').trim().toLowerCase()));
@@ -679,7 +762,7 @@ async function list(k) {
   }
   const hasPg = k === 'region_countries' || k === 'destinations' || k === 'cities';
   const rowPg = r => k === 'cities' ? 'city.html' : countryPageFile(r);
-  const impLabel = s.import === 'internships' ? 'Import existing internships' : s.import === 'regions' ? 'Import current countries' : s.import === 'faqs' ? 'Import existing FAQs' : 'Import from site-config.js';
+  const impLabel = s.import === 'internships' ? 'Import existing internships' : s.import === 'regions' ? 'Import current countries' : s.import === 'faqs' ? 'Import existing FAQs' : s.import === 'testimonials' ? 'Import sample cards' : 'Import from site-config.js';
   main.innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2><span class="sp"></span>${k === 'cities' ? '<button type="button" id="cpg">Edit city page (all cities)</button>' : ''}${k === 'faqs' ? '<button type="button" id="fpg">Edit FAQs page</button><button type="button" id="fcatadd">+ Add category</button><button type="button" id="fcatren">Edit category</button>' : ''}${s.import ? `<button id="imp">${impLabel}</button>` : ''}<button class="p" id="new">+ New</button></div>
     ${rows.length ? `<input id="list-search" type="search" placeholder="Search ${esc(s.label.toLowerCase())}..." style="margin-bottom:12px">` : ''}
     <table><thead><tr>${s.cols.map(c => `<th>${lab(c)}</th>`).join('')}${hasPg ? '<th>Page</th>' : ''}</tr></thead><tbody>${rows.map((r, i) => { const pg = hasPg ? rowPg(r) : null; return `<tr data-i="${i}">${s.cols.map(c => `<td>${cell(r[c])}${c === 'category' && r._builtIn ? ' <small class="muted">(built-in)</small>' : ''}</td>`).join('')}${hasPg ? `<td>${pg ? `<button type="button" data-pg="${esc(pg)}">Edit page</button>` : ''}</td>` : ''}</tr>`; }).join('') || `<tr><td colspan="${s.cols.length + (hasPg ? 1 : 0)}" class="muted">Nothing here yet.</td></tr>`}</tbody></table></div>`;
@@ -721,14 +804,14 @@ async function list(k) {
     if (item && item._builtIn) { const { _builtIn, ...preset } = item; return edit(k, null, preset); }
     edit(k, item);
   };
-  if (s.import) $('#imp').onclick = s.import === 'internships' ? importInternships : s.import === 'regions' ? importRegions : s.import === 'faqs' ? importFaqs : importConfig;
+  if (s.import) $('#imp').onclick = s.import === 'internships' ? importInternships : s.import === 'regions' ? importRegions : s.import === 'faqs' ? importFaqs : s.import === 'testimonials' ? importTestimonials : importConfig;
 }
 function edit(k, row, preset) {
   const s = S[k];
   const pgFile = k === 'cities' ? 'city.html' : (k === 'region_countries' || k === 'destinations') ? countryPageFile(row || preset) : null;
   $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2><span class="sp"></span>${pgFile ? `<button type="button" id="epg">${k === 'cities' ? 'Edit city page' : 'Edit country page'}</button>` : ''}</div>${s.f.map(f => field(f, row ? (f[0] === 'closed_message' ? (row[f[0]] || NO_VAC) : row[f[0]]) : (f[0] === 'closed_message' ? NO_VAC : f[0] === 'published' ? (k === 'regions' || k === 'region_countries' || k === 'cities') : f[0] === 'demo' || f[0] === 'closed' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
     <div class="bar"><button class="p">Save</button><button type="button" id="bk">Cancel</button><span class="sp"></span>${row ? '<button type="button" class="d" id="del">Delete</button>' : ''}</div>
-    ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Set Status to closed to show the No live vacancies box on this internship (edit its text above if you want different wording); set it back to open to reopen it. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : ''}</form><div id="subcities"></div>`;
+    ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Set Status to closed to show the No live vacancies box on this internship (edit its text above if you want different wording); set it back to open to reopen it. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : k === 'testimonials' ? '<p class="muted">Tick "published" and click Save to show this testimonial card on the website immediately. Upload or paste a Video thumbnail / cover image and Video file, or leave defaults.</p>' : ''}</form><div id="subcities"></div>`;
   $('#bk').onclick = () => done(k);
   if ($('#epg')) $('#epg').onclick = () => { if (!backTo) backTo = k; pageEditor('auto:' + pgFile); };
   wireUploads();
@@ -753,17 +836,75 @@ function edit(k, row, preset) {
       };
     });
   }
+  function renderHomeTestimonials() {
+    if (P.key !== 'home') return;
+    const idx = groups.findIndex(g => /testimonials/i.test(g.title));
+    if (idx < 0) return;
+    const host = $('#gf .grp[data-g="' + idx + '"] .gb');
+    if (!host) return;
+    let box = host.querySelector('#home-testimonials-box');
+    if (!box) { box = document.createElement('div'); box.id = 'home-testimonials-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px'; host.appendChild(box); }
+    box.innerHTML = '<p class="muted">Loading testimonial cards...</p>';
+    const resolveAsset = u => !u ? '../assets/images/video-poster.jpg' : /^(https?:|data:|\/|\.\.\/)/i.test(u) ? u : '../' + u;
+    sb.from('testimonials').select('*').order('sort', { ascending: true }).order('id', { ascending: true }).then(({ data, error }) => {
+      if (error) { box.innerHTML = `<p class="muted">Could not load testimonials: ${esc(error.message)}</p>`; return; }
+      const dbRows = data || [];
+      const list = dbRows.length ? dbRows : BUILTIN_TESTIMONIALS.map(x => ({ ...x, _builtIn: true }));
+      box.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px">
+          <b style="flex:1">Candidate Testimonial Cards (${list.length})</b>
+          ${!dbRows.length ? '<button type="button" data-htimp="1">Import 3 sample cards</button>' : ''}
+          <button type="button" class="p" data-htadd="1">+ Add testimonial</button>
+        </div>
+        ${!dbRows.length ? '<p class="muted" style="margin:0 0 10px">Currently showing the 3 built-in sample cards on the website. Click <b>Import 3 sample cards</b> or <b>Edit</b> any card to customize its thumbnail, video, caption, rating, quote, name, role and destination.</p>' : ''}
+        ${list.map((x, i) => {
+          const stars = '★'.repeat(Math.min(5, Math.max(0, Math.round(x.rating ?? 5))));
+          const thumb = resolveAsset(x.poster_url);
+          const meta = [x.role, x.destination].filter(Boolean).join(' · ');
+          return `<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9">
+            <img src="${esc(thumb)}" alt="" style="width:72px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex-shrink:0;background:#f8fafc">
+            <div style="flex:1;min-width:0">
+              <div><b>${esc(x.name || 'Unnamed candidate')}</b>${meta ? ` <small class="muted">(${esc(meta)})</small>` : ''}${x.published === false ? ' <small class="muted">(hidden)</small>' : ''}${x._builtIn ? ' <small class="muted">(built-in sample)</small>' : ''}</div>
+              <div style="font-size:12px;color:#ea580c">${stars} <span style="color:#64748b">${esc(x.headline || '')}</span></div>
+              ${x.quote ? `<small class="muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.quote)}</small>` : ''}
+            </div>
+            <button type="button" data-htedit="${i}">Edit</button>
+          </div>`;
+        }).join('')}`;
+      box.onclick = async e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.htimp) {
+          const { error: ie } = await sb.from('testimonials').insert(BUILTIN_TESTIMONIALS);
+          if (ie) return toast(ie.message.includes('poster_url') ? 'Run 20261217000000_testimonial_poster.sql in Supabase first to add the poster_url column.' : ie.message, 1);
+          toast('Imported 3 sample testimonial cards.');
+          return renderHomeTestimonials();
+        }
+        if (!leave()) return;
+        if (b.dataset.htadd) {
+          backTo = 'page:home';
+          return edit('testimonials', null, { headline: 'Temporary intro video', video_url: 'assets/videos/intro.mp4', poster_url: 'assets/images/video-poster.jpg', rating: 5, sort: list.length + 1, published: true });
+        }
+        if (b.dataset.htedit !== undefined) {
+          const item = list[Number(b.dataset.htedit)];
+          if (!item) return;
+          backTo = 'page:home';
+          if (item._builtIn) { const { _builtIn, ...preset } = item; return edit('testimonials', null, preset); }
+          return edit('testimonials', item);
+        }
+      };
+    });
+  }
   $('#ef').onsubmit = async e => {
     e.preventDefault();
     const o = collect(s.f);
     if ('sort' in o && o.sort == null) o.sort = 0;
+    if (k === 'testimonials') o.rating = o.rating == null ? 5 : Math.min(5, Math.max(1, Math.round(o.rating)));
     if (k === 'internships' && o.vacancies != null && !o.vacancies_updated) o.vacancies_updated = new Date().toISOString().slice(0, 10);
     if (k === 'cities' && !o.slug) o.slug = o.name;
     if (s.pkText) o[s.pk] = slug(o[s.pk]);
     const { error } = row && !s.pkText
       ? await sb.from(s.table).update(o).eq(s.pk, row[s.pk])   // existing entry: the database owns the id
       : await sb.from(s.table).upsert(o);
-    if (error) return toast(error.message, 1);
+    if (error) return toast(k === 'testimonials' && error.message.includes('poster_url') ? 'Run 20261217000000_testimonial_poster.sql in Supabase first to add the poster_url column.' : error.message, 1);
     if (k === 'regions' && row && row.name !== o.name) await sb.from('region_countries').update({ region: o.name }).eq('region', row.name);
     toast('Saved'); done(k);
   };
