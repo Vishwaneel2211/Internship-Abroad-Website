@@ -67,13 +67,17 @@
     ['contact_eyebrow', 'text', '#contact-strip .eyebrow'],
     ['contact_heading', 'text', '#contact-strip-title'],
     ['contact_email_label', 'text', '.home-contact-strip-card:nth-child(1) .home-contact-strip-label'],
-    ['contact_email', 'text', '.home-contact-strip-card:nth-child(1) [data-email]'],
+    ['contact_email', 'email', '.home-contact-strip-card:nth-child(1) [data-email]'],
     ['contact_email_meta', 'text', '.home-contact-strip-card:nth-child(1) .home-contact-strip-meta'],
     ['contact_phone_label', 'text', '.home-contact-strip-card:nth-child(2) .home-contact-strip-label'],
-    ['contact_phone', 'text', '.home-contact-strip-card:nth-child(2) [data-phone]'],
+    ['contact_phone', 'phone', '.home-contact-strip-card:nth-child(2) [data-phone]'],
+    ['contact_call_button_text', 'icontext', '.home-contact-strip-actions a[data-phone-link]'],
+    ['contact_call_button_link', 'link', '.home-contact-strip-actions a[data-phone-link]'],
+    ['contact_whatsapp_button_text', 'icontext', '.home-contact-strip-actions a[data-wa]'],
     ['contact_whatsapp_link', 'link', '.home-contact-strip-card:nth-child(2) [data-wa]'],
     ['contact_address_label', 'text', '.home-contact-strip-card:nth-child(3) .home-contact-strip-label'],
     ['contact_address_text', 'area', '.home-contact-strip-address'],
+    ['contact_address_link', 'link', '.home-contact-strip-card:nth-child(3)'],
     ['contact_address_link', 'link', '.home-contact-strip-card:nth-child(3)'],
     ['footer_text', 'area', '.footer .grid > div:first-child p']
   ];
@@ -130,6 +134,10 @@
 
   function apply(type, el, v) {
     if (type === 'text' || type === 'area') el.textContent = v;
+    else if (type === 'icontext') {
+      const icon = el.querySelector('i, svg');
+      el.replaceChildren(...(icon ? [icon, ' ' + v] : [v]));
+    }
     else if (type === 'after') { if (el.nextSibling) el.nextSibling.textContent = ' ' + v; else el.after(' ' + v); }
     else if (type === 'first') el.firstChild.textContent = v + ' ';
     else if (type === 'spans') el.replaceChildren(...[].concat(v).join('\n').split('\n').filter(Boolean).flatMap(line => [make('span', '', line.trim()), ' ']));
@@ -148,9 +156,15 @@
     }
     else if (type === 'poster') { if (safe(v)) el.setAttribute('poster', v); }
     else if (type === 'email' || type === 'phone') {
-      el.href = (type === 'email' ? 'mailto:' : 'tel:') + v.replace(/\s/g, '');
-      const span = el.querySelector('span');
-      if (span) span.textContent = v;
+      const href = type === 'email' ? 'mailto:' + v.replace(/\s/g, '') : 'tel:' + v.replace(/[^+\d]/g, '');
+      const a = el.closest('a') || el;
+      if (a.tagName === 'A') a.href = href;
+      if (el.tagName === 'A') {
+        const span = el.querySelector('span, strong');
+        if (span) span.textContent = v;
+      } else {
+        el.textContent = v;
+      }
     }
   }
 
