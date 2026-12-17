@@ -96,7 +96,7 @@ const NAV = [
   ['Pages', [['page:home', 'Homepage'], ['page:how-it-works', 'How It Works']]],
   ['Opportunities', [['opportunities', 'Regions, countries and cities']]],
   ['Content', [['internships', 'Internships'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['offices', 'Offices'], ['regions', 'Regions'], ['region_countries', 'Region countries'], ['faqs', 'FAQs']]],
-  ['All pages (every text, link and image)', ALL_PAGES.map(f => ['auto:' + f, f.replace('.html', '')])],
+  ['All pages (every text, link and image)', ALL_PAGES.filter(f => !f.startsWith('destination-')).map(f => ['auto:' + f, f.replace('.html', '')])],
   ['Site', [['sitecheck', 'Site check (is everything working?)'], ['announcement', 'Announcement bar'], ['fee', 'Registration fee'], ['destinations', 'Destinations'], ['cities', 'Cities']]]
 ];
 let unsaved = false;
@@ -219,6 +219,35 @@ function countryPageFile(c) {
   return byCode && ALL_PAGES.includes(byCode) ? byCode : null;
 }
 
+function builtInCitiesFor(countryName) {
+  const cfg = window.InternAbroadConfig;
+  if (!cfg || !Array.isArray(cfg.destinations) || !countryName) return [];
+  const target = slug(countryName);
+  const alias = { 'united-arab-emirates': 'uae', 'united-states': 'usa' }[target] || target;
+  const out = [];
+  cfg.destinations.forEach(d => {
+    [...(d.cities || []).map(x => ({ ...x, country: d.name })), ...(d.countries || []).flatMap(co => (co.cities || []).map(x => ({ ...x, country: co.name })))]
+      .forEach((x, j) => {
+        const cn = slug(x.country);
+        if (cn === target || cn === alias || slug(d.id) === target || slug(d.id) === alias) {
+          out.push({ slug: slug(x.name), name: x.name, destination_id: d.id, country: x.country, description: x.description || '', image: x.image || '', sort: j, published: true, _builtIn: true });
+        }
+      });
+  });
+  return out;
+}
+function mergedCitiesFor(countryName, dbCities) {
+  const target = slug(countryName);
+  const alias = { 'united-arab-emirates': 'uae', 'united-states': 'usa' }[target] || target;
+  const fromDb = (dbCities || []).filter(x => {
+    const c1 = slug(x.country), c2 = slug(x.destination_id);
+    return c1 === target || c1 === alias || c2 === target || c2 === alias;
+  });
+  const seen = new Set(fromDb.map(x => slug(x.slug || x.name)));
+  const extra = builtInCitiesFor(countryName).filter(x => !seen.has(slug(x.slug || x.name)));
+  return [...fromDb, ...extra];
+}
+
 /* ---------- Opportunities: regions, countries and cities (home page cards, Opportunities menu, city links) ---------- */
 async function opportunities() {
   const main = $('#main');
@@ -229,17 +258,19 @@ async function opportunities() {
   const sl = slug;
   const names = [...new Set([...regs.map(r => r.name), ...cs.map(c => c.region)])];
   const hid = ok => ok ? '' : ' <small class="muted">(hidden)</small>';
-  const cityRows = c => cities.filter(x => sl(x.country) === sl(c.name) || sl(x.destination_id) === sl(c.name))
-    .map(x => `<div style="display:flex;gap:10px;align-items:center;padding:3px 0 3px 40px"><span style="flex:1">&bull; ${esc(x.name)}${hid(x.published)}</span><button type="button" data-pg="city.html">Edit city page</button><button type="button" data-cie="${esc(x.slug)}">Edit</button></div>`).join('');
+  const cityListHtml = countryName => {
+    const list = mergedCitiesFor(countryName, cities);
+    return list.map(x => `<div style="display:flex;gap:10px;align-items:center;padding:3px 0 3px 40px"><span style="flex:1">&bull; ${esc(x.name)}${hid(x.published)}</span><button type="button" data-pg="city.html">Edit city page</button><button type="button" ${x._builtIn ? `data-cib="${esc(x.slug)}" data-cibc="${esc(countryName)}"` : `data-cie="${esc(x.slug)}"`}>Edit city content</button></div>`).join('');
+  };
   const countryRows = n => cs.filter(c => c.region === n).map(c => {
     const pg = countryPageFile(c);
-    return `<div style="padding:4px 0 4px 18px"><div style="display:flex;gap:10px;align-items:center"><b style="flex:1;font-weight:600">${esc(c.name)}${hid(c.published)}</b>${pg ? `<button type="button" data-pg="${esc(pg)}">Edit country page</button>` : ''}<button type="button" data-ce="${c.id}">Edit country</button><button type="button" data-cia="${c.id}">+ Add city</button></div>${cityRows(c)}</div>`;
+    return `<div style="padding:4px 0 4px 18px"><div style="display:flex;gap:10px;align-items:center"><b style="flex:1;font-weight:600">${esc(c.name)}${hid(c.published)}</b>${pg ? `<button type="button" data-pg="${esc(pg)}">Edit country page</button>` : ''}<button type="button" data-ce="${c.id}">Edit country</button><button type="button" data-cia="${c.id}">+ Add city</button></div>${cityListHtml(c.name)}</div>`;
   }).join('') || '<p class="muted" style="padding-left:18px">No countries yet.</p>';
   const builtInFallback = () => [['Asia', ['Malaysia', 'Singapore', 'Turkey']], ['Europe', ['Germany', 'Greece']], ['Middle East', ['Kuwait', 'Oman', 'Qatar', 'Saudi Arabia', 'UAE']], ['North America', ['Canada', 'USA']]]
-    .map(([r, list]) => `<div style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><h3 style="margin:0 0 6px">${esc(r)}</h3>${list.map(name => { const pg = countryPageFile({ name }); return `<div style="display:flex;gap:10px;align-items:center;padding:4px 0 4px 18px"><b style="flex:1;font-weight:600">${esc(name)}</b>${pg ? `<button type="button" data-pg="${esc(pg)}">Edit country page</button>` : ''}</div>`; }).join('')}</div>`).join('');
+    .map(([r, list]) => `<div style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><h3 style="margin:0 0 6px">${esc(r)}</h3>${list.map(name => { const pg = countryPageFile({ name }); return `<div style="padding:4px 0 4px 18px"><div style="display:flex;gap:10px;align-items:center"><b style="flex:1;font-weight:600">${esc(name)}</b>${pg ? `<button type="button" data-pg="${esc(pg)}">Edit country page</button>` : ''}</div>${cityListHtml(name)}</div>`; }).join('')}</div>`).join('');
   main.innerHTML = `<div class="card"><div class="bar"><h2>Opportunities</h2><span class="sp"></span><button type="button" data-pg="city.html">Edit city page (all cities)</button><button class="p" type="button" data-radd="1">+ Add region</button><button type="button" data-imp="1">Import current countries</button></div>
     <p class="muted" style="padding:0 16px 8px">Everything here builds the <b>Explore Internship Regions</b> cards and the <b>Opportunities</b> menu on the website. Each country links to its page, and each city to its city page. Changes show as soon as you save.</p>
-    <div style="padding:0 16px 16px">${names.length ? names.map(n => { const reg = regs.find(r => r.name === n); return `<div style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><div style="display:flex;gap:10px;align-items:center"><h3 style="flex:1;margin:0">${esc(n)}${reg ? hid(reg.published) : ''}</h3>${reg ? `<button type="button" data-re="${reg.id}">Edit region</button>` : ''}<button type="button" data-cadd="${esc(n)}">+ Add country</button></div>${countryRows(n)}</div>`; }).join('') : `<p class="muted">Click "Import current countries" to manage regions, or edit any country page directly below:</p>${builtInFallback()}`}</div></div>`;
+    <div style="padding:0 16px 16px">${names.length ? names.map(n => { const reg = regs.find(r => r.name === n); return `<div style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><div style="display:flex;gap:10px;align-items:center"><h3 style="flex:1;margin:0">${esc(n)}${reg ? hid(reg.published) : ''}</h3>${reg ? `<button type="button" data-re="${reg.id}">Edit region</button>` : ''}<button type="button" data-cadd="${esc(n)}">+ Add country</button></div>${countryRows(n)}</div>`; }).join('') : `<p class="muted">Click "Import current countries" to manage regions, or edit any country or city directly below:</p>${builtInFallback()}`}</div></div>`;
   main.onclick = async e => {
     const t = e.target; if (t.tagName !== 'BUTTON') return;
     await loadRegionNames();
@@ -251,6 +282,7 @@ async function opportunities() {
     else if (t.dataset.cadd) go('region_countries', null, { region: t.dataset.cadd });
     else if (t.dataset.cia) { const c = cs.find(x => String(x.id) === t.dataset.cia); go('cities', null, { name: '', country: c.name, destination_id: sl(c.name) }); }
     else if (t.dataset.cie) go('cities', cities.find(x => x.slug === t.dataset.cie));
+    else if (t.dataset.cib) { const b = builtInCitiesFor(t.dataset.cibc).find(x => x.slug === t.dataset.cib); if (b) go('cities', null, { slug: b.slug, name: b.name, destination_id: b.destination_id, country: b.country, description: b.description, image: b.image, sort: b.sort, published: true }); }
     else if (t.dataset.imp) { backTo = 'opportunities'; importRegions(); }
   };
 }
@@ -486,11 +518,31 @@ function edit(k, row, preset) {
   const pgFile = k === 'cities' ? 'city.html' : (k === 'region_countries' || k === 'destinations') ? countryPageFile(row || preset) : null;
   $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2><span class="sp"></span>${pgFile ? `<button type="button" id="epg">${k === 'cities' ? 'Edit city page' : 'Edit country page'}</button>` : ''}</div>${s.f.map(f => field(f, row ? (f[0] === 'closed_message' ? (row[f[0]] || NO_VAC) : row[f[0]]) : (f[0] === 'closed_message' ? NO_VAC : f[0] === 'published' ? (k === 'regions' || k === 'region_countries' || k === 'cities') : f[0] === 'demo' || f[0] === 'closed' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
     <div class="bar"><button class="p">Save</button><button type="button" id="bk">Cancel</button><span class="sp"></span>${row ? '<button type="button" class="d" id="del">Delete</button>' : ''}</div>
-    ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Set Status to closed to show the No live vacancies box on this internship (edit its text above if you want different wording); set it back to open to reopen it. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : ''}</form>`;
+    ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Set Status to closed to show the No live vacancies box on this internship (edit its text above if you want different wording); set it back to open to reopen it. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : ''}</form><div id="subcities"></div>`;
   $('#bk').onclick = () => done(k);
   if ($('#epg')) $('#epg').onclick = () => { if (!backTo) backTo = k; pageEditor('auto:' + pgFile); };
   wireUploads();
-  if (!row && preset) Object.entries(preset).forEach(([key, v]) => { const e = $('#f_' + key); if (e) e.value = v; });
+  if (!row && preset) Object.entries(preset).forEach(([key, v]) => { const e = $('#f_' + key); if (e) { if (e.type === 'checkbox') e.checked = !!v; else e.value = v; } });
+  if ((k === 'region_countries' || k === 'destinations') && row && row.name) {
+    sb.from('cities').select('*').order('sort', { ascending: true }).then(({ data: dbCities }) => {
+      const box = $('#subcities'); if (!box) return;
+      const list = mergedCitiesFor(row.name, dbCities || []);
+      box.innerHTML = `<div class="card" style="margin-top:16px"><div class="bar"><h2>Cities in ${esc(row.name)}</h2><span class="sp"></span><button type="button" id="scpg">Edit city page (all cities)</button><button type="button" class="p" id="scadd">+ Add city</button></div>
+        ${list.length ? list.map(x => `<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #e2e8f0"><span style="flex:1"><b>${esc(x.name)}</b>${x.published === false ? ' <small class="muted">(hidden)</small>' : ''}</span><button type="button" data-scpg="1">Edit city page</button><button type="button" data-sce="${esc(x.slug)}">Edit city content</button></div>`).join('') : '<p class="muted">No cities yet.</p>'}</div>`;
+      $('#scpg').onclick = () => { if (!backTo) backTo = k; pageEditor('auto:city.html'); };
+      $('#scadd').onclick = () => { if (!backTo) backTo = k; edit('cities', null, { name: '', country: row.name, destination_id: slug(row.destination_id || row.name), published: true }); };
+      box.onclick = e => {
+        const b = e.target; if (b.tagName !== 'BUTTON') return;
+        if (b.dataset.scpg) { if (!backTo) backTo = k; return pageEditor('auto:city.html'); }
+        if (b.dataset.sce) {
+          const item = list.find(x => x.slug === b.dataset.sce);
+          if (!item) return;
+          if (!backTo) backTo = k;
+          item._builtIn ? edit('cities', null, { slug: item.slug, name: item.name, destination_id: item.destination_id, country: item.country, description: item.description, image: item.image, sort: item.sort, published: true }) : edit('cities', item);
+        }
+      };
+    });
+  }
   $('#ef').onsubmit = async e => {
     e.preventDefault();
     const o = collect(s.f);
