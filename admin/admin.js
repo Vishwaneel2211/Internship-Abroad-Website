@@ -115,11 +115,11 @@ const NAV = [
     ['internships', 'Internships']
   ]],
   ['Company & Content', [
-    ['testimonials', 'Testimonials'],
+    ['announcement', 'Announcement Bar'],
     ['contacts', 'Contact Details'],
     ['offices', 'Offices'],
-    ['announcement', 'Announcement Bar'],
-    ['fee', 'Registration Fee']
+    ['fee', 'Registration Fee'],
+    ['testimonials', 'Testimonials']
   ]],
   ['Legal & Tools', [
     ['auto:privacy-policy.html', 'Privacy Policy'],
@@ -150,12 +150,70 @@ async function renderStats() {
   box.innerHTML = [['Total applications', v[0]], ['New applications', v[1], 1], ['Live internships', v[2]], ['No live vacancies', v[3]], ['Live testimonials', v[4]]]
     .map(([l, x, hot]) => `<div class="stat"><small>${l}</small><b${hot ? ' class="hot"' : ''}>${x}</b></div>`).join('');
 }
+function sidebarQuickIndex() {
+  const countries = [
+    ['Canada', 'destination-canada.html'], ['Germany', 'destination-germany.html'], ['Greece', 'destination-greece.html'],
+    ['Kuwait', 'destination-kuwait.html'], ['Malaysia', 'destination-malaysia.html'], ['Oman', 'destination-oman.html'],
+    ['Qatar', 'destination-qatar.html'], ['Saudi Arabia', 'destination-saudi-arabia.html'], ['Singapore', 'destination-singapore.html'],
+    ['Turkey', 'destination-turkey.html'], ['UAE', 'destination-uae.html'], ['USA', 'destination-usa.html']
+  ].sort((a, b) => a[0].localeCompare(b[0]));
+  const cities = [];
+  const seen = new Set();
+  ((window.InternAbroadConfig || {}).destinations || []).forEach(d => {
+    [...(d.cities || []).map(x => ({ ...x, country: d.name })), ...(d.countries || []).flatMap(co => (co.cities || []).map(x => ({ ...x, country: co.name })))]
+      .forEach((x, j) => {
+        const s = slug(x.name);
+        if (!seen.has(s)) {
+          seen.add(s);
+          cities.push({ slug: s, name: x.name, destination_id: d.id, country: x.country, description: x.description || '', image: x.image || '', sort: j, published: true });
+        }
+      });
+  });
+  cities.sort((a, b) => a.name.localeCompare(b.name));
+  return { countries, cities };
+}
 function showTab(t, item) {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   const body = $('#body');
   if (t === 'website') {
-    body.innerHTML = `<div class="split"><aside id="side">${NAV.map(([g, items]) => `<h4>${g}</h4>${items.map(([k, l]) => `<button data-i="${k}">${l}</button>`).join('')}`).join('')}</aside><main id="main"></main></div>`;
-    $('#side').onclick = e => { if (e.target.dataset.i && leave()) openItem(e.target.dataset.i); };
+    body.innerHTML = `<div class="split"><aside id="side"><input id="side-search" type="search" placeholder="Search anything in CMS..." style="margin-bottom:10px;font-size:13px"><div id="side-nav">${NAV.map(([g, items]) => `<div class="sgrp"><h4>${g}</h4>${items.map(([k, l]) => `<button data-i="${k}">${l}</button>`).join('')}</div>`).join('')}</div><div id="side-jump" hidden></div></aside><main id="main"></main></div>`;
+    const idx = sidebarQuickIndex();
+    $('#side').onclick = e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.i && leave()) return openItem(btn.dataset.i);
+      if (btn.dataset.jpg && leave()) { backTo = 'opportunities'; return pageEditor('auto:' + btn.dataset.jpg); }
+      if (btn.dataset.jcity && leave()) {
+        const c = idx.cities.find(x => x.slug === btn.dataset.jcity);
+        if (!c) return;
+        backTo = 'opportunities';
+        return sb.from('cities').select('*').eq('slug', c.slug).maybeSingle().then(({ data }) => data ? edit('cities', data) : edit('cities', null, c));
+      }
+    };
+    $('#side-search').oninput = e => {
+      const q = e.target.value.trim().toLowerCase();
+      document.querySelectorAll('#side-nav .sgrp').forEach(grp => {
+        const h = grp.querySelector('h4').textContent.toLowerCase();
+        let vis = 0;
+        grp.querySelectorAll('button[data-i]').forEach(b => {
+          const ok = !q || b.textContent.toLowerCase().includes(q) || h.includes(q);
+          b.hidden = !ok;
+          if (ok) vis++;
+        });
+        grp.hidden = vis === 0;
+      });
+      const jump = $('#side-jump');
+      if (!q) { jump.hidden = true; jump.innerHTML = ''; return; }
+      const mc = idx.countries.filter(([n]) => n.toLowerCase().includes(q));
+      const mci = idx.cities.filter(c => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q));
+      let html = '';
+      if (mc.length) html += `<h4>Countries</h4>${mc.map(([n, pg]) => `<button type="button" data-jpg="${esc(pg)}">${esc(n)} <small class="muted">(Page)</small></button>`).join('')}`;
+      if (mci.length) html += `<h4>Cities</h4>${mci.map(c => `<button type="button" data-jcity="${esc(c.slug)}">${esc(c.name)} <small class="muted">(${esc(c.country)})</small></button>`).join('')}`;
+      const anyNav = [...document.querySelectorAll('#side-nav button[data-i]')].some(b => !b.hidden);
+      if (!html && !anyNav) html = '<p class="muted" style="padding:8px 4px">No matches found.</p>';
+      jump.innerHTML = html;
+      jump.hidden = !html;
+    };
     openItem(item || 'page:home');
   } else {
     body.innerHTML = '<main id="main"></main>';
@@ -298,7 +356,14 @@ async function opportunities() {
     .map(([r, list]) => `<div style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><h3 style="margin:0 0 6px">${esc(r)}</h3>${list.map(name => { const pg = countryPageFile({ name }); return `<div style="padding:4px 0 4px 18px"><div style="display:flex;gap:10px;align-items:center"><b style="flex:1;font-weight:600">${esc(name)}</b>${pg ? `<button type="button" data-pg="${esc(pg)}">Edit country page</button>` : ''}</div>${cityListHtml(name)}</div>`; }).join('')}</div>`).join('');
   main.innerHTML = `<div class="card"><div class="bar"><h2>Opportunities</h2><span class="sp"></span><button type="button" data-pg="city.html">Edit city page (all cities)</button><button class="p" type="button" data-radd="1">+ Add region</button><button type="button" data-imp="1">Import current countries</button></div>
     <p class="muted" style="padding:0 16px 8px">Everything here builds the <b>Explore Internship Regions</b> cards and the <b>Opportunities</b> menu on the website. Each country links to its page, and each city to its city page. Changes show as soon as you save.</p>
-    <div style="padding:0 16px 16px">${names.length ? names.map(n => { const reg = regs.find(r => r.name === n); return `<div style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><div style="display:flex;gap:10px;align-items:center"><h3 style="flex:1;margin:0">${esc(n)}${reg ? hid(reg.published) : ''}</h3>${reg ? `<button type="button" data-re="${reg.id}">Edit region</button>` : ''}<button type="button" data-cadd="${esc(n)}">+ Add country</button></div>${countryRows(n)}</div>`; }).join('') : `<p class="muted">Click "Import current countries" to manage regions, or edit any country or city directly below:</p>${builtInFallback()}`}</div></div>`;
+    <div style="padding:0 16px 10px"><input id="opp-search" type="search" placeholder="Search region, country or city..."></div>
+    <div id="opp-list" style="padding:0 16px 16px">${names.length ? names.map(n => { const reg = regs.find(r => r.name === n); return `<div class="opp-reg" style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><div style="display:flex;gap:10px;align-items:center"><h3 style="flex:1;margin:0">${esc(n)}${reg ? hid(reg.published) : ''}</h3>${reg ? `<button type="button" data-re="${reg.id}">Edit region</button>` : ''}<button type="button" data-cadd="${esc(n)}">+ Add country</button></div>${countryRows(n)}</div>`; }).join('') : `<p class="muted">Click "Import current countries" to manage regions, or edit any country or city directly below:</p>${builtInFallback()}`}</div></div>`;
+  $('#opp-search').oninput = e => {
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('#opp-list > div').forEach(regEl => {
+      regEl.hidden = !!q && !regEl.textContent.toLowerCase().includes(q);
+    });
+  };
   main.onclick = async e => {
     const t = e.target; if (t.tagName !== 'BUTTON') return;
     await loadRegionNames();
@@ -610,7 +675,12 @@ async function list(k) {
   const rowPg = r => k === 'cities' ? 'city.html' : countryPageFile(r);
   const impLabel = s.import === 'internships' ? 'Import existing internships' : s.import === 'regions' ? 'Import current countries' : s.import === 'faqs' ? 'Import existing FAQs' : 'Import from site-config.js';
   main.innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2><span class="sp"></span>${k === 'cities' ? '<button type="button" id="cpg">Edit city page (all cities)</button>' : ''}${k === 'faqs' ? '<button type="button" id="fpg">Edit FAQs page</button><button type="button" id="fcatadd">+ Add category</button><button type="button" id="fcatren">Edit category</button>' : ''}${s.import ? `<button id="imp">${impLabel}</button>` : ''}<button class="p" id="new">+ New</button></div>
+    ${rows.length ? `<input id="list-search" type="search" placeholder="Search ${esc(s.label.toLowerCase())}..." style="margin-bottom:12px">` : ''}
     <table><thead><tr>${s.cols.map(c => `<th>${lab(c)}</th>`).join('')}${hasPg ? '<th>Page</th>' : ''}</tr></thead><tbody>${rows.map((r, i) => { const pg = hasPg ? rowPg(r) : null; return `<tr data-i="${i}">${s.cols.map(c => `<td>${cell(r[c])}${c === 'category' && r._builtIn ? ' <small class="muted">(built-in)</small>' : ''}</td>`).join('')}${hasPg ? `<td>${pg ? `<button type="button" data-pg="${esc(pg)}">Edit page</button>` : ''}</td>` : ''}</tr>`; }).join('') || `<tr><td colspan="${s.cols.length + (hasPg ? 1 : 0)}" class="muted">Nothing here yet.</td></tr>`}</tbody></table></div>`;
+  if ($('#list-search')) $('#list-search').oninput = e => {
+    const q = e.target.value.trim().toLowerCase();
+    main.querySelectorAll('tbody tr[data-i]').forEach(tr => { tr.hidden = !!q && !tr.textContent.toLowerCase().includes(q); });
+  };
   $('#new').onclick = () => edit(k, null);
   if ($('#fcatadd')) $('#fcatadd').onclick = () => {
     const name = (prompt('New FAQ category name:') || '').trim();
