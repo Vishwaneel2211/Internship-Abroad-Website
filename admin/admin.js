@@ -529,6 +529,7 @@ async function pageEditor(id) {
     status();
     renderDestinationCities();
     renderHomeTestimonials();
+    renderHomeRegions();
     renderBudgetTables();
   }
   function renderDestinationCities() {
@@ -624,6 +625,78 @@ async function pageEditor(id) {
           if (item._builtIn) { const { _builtIn, ...preset } = item; return edit('testimonials', null, preset); }
           return edit('testimonials', item);
         }
+      };
+    });
+  }
+  function renderHomeRegions() {
+    if (P.key !== 'home') return;
+    const idx = groups.findIndex(g => g.title === 'Regions');
+    if (idx < 0) return;
+    const host = $('#gf .grp[data-g="' + idx + '"] .gb');
+    if (!host) return;
+    let box = host.querySelector('#home-regions-box');
+    if (!box) { box = document.createElement('div'); box.id = 'home-regions-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px;min-width:0;max-width:100%'; host.appendChild(box); }
+    box.innerHTML = '<p class="muted">Loading regions and countries...</p>';
+    Promise.all([
+      sb.from('regions').select('*').order('sort', { ascending: true }),
+      sb.from('region_countries').select('*').order('sort', { ascending: true })
+    ]).then(([r1, r2]) => {
+      if (r1.error || r2.error) { box.innerHTML = `<p class="muted">${esc((r1.error || r2.error).message)}</p>`; return; }
+      const regs = r1.data || [], cs = r2.data || [];
+      const names = [...new Set([...regs.map(r => r.name), ...cs.map(c => c.region)])];
+      const hid = ok => ok ? '' : ' <small class="muted">(hidden)</small>';
+      const BUILT_IN = [
+        ['Asia', 'Explore internship destinations across Asia.', ['Malaysia', 'Singapore', 'Turkey']],
+        ['Europe', 'Explore opportunities in European industries and workplaces.', ['Germany', 'Greece']],
+        ['Middle East', 'Explore internship destinations across the Gulf and wider Middle East.', ['Kuwait', 'Oman', 'Qatar', 'Saudi Arabia', 'UAE']],
+        ['North America', 'Explore internship destinations in Canada and the United States.', ['Canada', 'USA']]
+      ];
+      box.innerHTML = `<div class="bar" style="margin-bottom:8px">
+          <b style="flex:1">Regions &amp; Countries</b>
+          ${!names.length ? '<button type="button" data-hrimp="1">Import current countries</button>' : ''}
+          <button type="button" data-hradd="1">+ Add region</button>
+          <button type="button" class="p" data-hcadd="">+ Add country</button>
+        </div>
+        ${!names.length ? `<p class="muted" style="margin:0 0 10px">Currently showing the built-in regions and countries on the website. Click <b>Import current countries</b> to add, edit or delete any country.</p>
+          ${BUILT_IN.map(([r, desc, list]) => `<div style="padding:10px 0;border-top:1px solid #f1f5f9">
+            <div><b>${esc(r)}</b> <small class="muted">(${list.length} countries)</small><br><small class="muted">${esc(desc)}</small></div>
+            <div style="padding-left:14px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${list.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div>
+          </div>`).join('')}`
+        : names.map(n => {
+            const reg = regs.find(r => r.name === n);
+            const list = cs.filter(c => c.region === n);
+            return `<div style="padding:10px 0;border-top:1px solid #f1f5f9">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <b style="flex:1">${esc(n)} <small class="muted">(${list.length} ${list.length === 1 ? 'country' : 'countries'})</small>${reg ? hid(reg.published) : ''}</b>
+                ${reg ? `<button type="button" data-hre="${reg.id}">Edit region</button>` : ''}
+                <button type="button" data-hcadd="${esc(n)}">+ Add country</button>
+              </div>
+              ${reg && reg.description ? `<small class="muted" style="display:block;margin:2px 0 6px">${esc(reg.description)}</small>` : ''}
+              ${list.length ? list.map(c => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0 6px 16px;border-top:1px solid #f8fafc">
+                <span style="flex:1">${esc(c.name)}${hid(c.published)}</span>
+                <button type="button" data-hce="${c.id}">Edit</button>
+                <button type="button" class="d" data-hcd="${c.id}">Delete</button>
+              </div>`).join('') : '<p class="muted" style="margin:6px 0 0 16px">No countries in this region yet.</p>'}
+            </div>`;
+          }).join('')}`;
+      box.onclick = async e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.hrimp) { backTo = 'page:home'; return importRegions(); }
+        if (b.dataset.hcd) {
+          const item = cs.find(c => String(c.id) === b.dataset.hcd);
+          if (!item || !confirm(`Delete "${item.name}" from ${item.region}?`)) return;
+          const { error } = await sb.from('region_countries').delete().eq('id', item.id);
+          if (error) return toast(error.message, 1);
+          toast(`Deleted "${item.name}".`);
+          return renderHomeRegions();
+        }
+        if (!leave()) return;
+        await loadRegionNames();
+        backTo = 'page:home';
+        if (b.dataset.hradd) return edit('regions', null, { published: true });
+        if (b.dataset.hre) return edit('regions', regs.find(r => String(r.id) === b.dataset.hre));
+        if (b.dataset.hce) return edit('region_countries', cs.find(c => String(c.id) === b.dataset.hce));
+        if (b.dataset.hcadd !== undefined) return edit('region_countries', null, { region: b.dataset.hcadd || (names[0] || 'Asia'), published: true });
       };
     });
   }
@@ -1080,6 +1153,78 @@ function edit(k, row, preset) {
           if (item._builtIn) { const { _builtIn, ...preset } = item; return edit('testimonials', null, preset); }
           return edit('testimonials', item);
         }
+      };
+    });
+  }
+  function renderHomeRegions() {
+    if (P.key !== 'home') return;
+    const idx = groups.findIndex(g => g.title === 'Regions');
+    if (idx < 0) return;
+    const host = $('#gf .grp[data-g="' + idx + '"] .gb');
+    if (!host) return;
+    let box = host.querySelector('#home-regions-box');
+    if (!box) { box = document.createElement('div'); box.id = 'home-regions-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px;min-width:0;max-width:100%'; host.appendChild(box); }
+    box.innerHTML = '<p class="muted">Loading regions and countries...</p>';
+    Promise.all([
+      sb.from('regions').select('*').order('sort', { ascending: true }),
+      sb.from('region_countries').select('*').order('sort', { ascending: true })
+    ]).then(([r1, r2]) => {
+      if (r1.error || r2.error) { box.innerHTML = `<p class="muted">${esc((r1.error || r2.error).message)}</p>`; return; }
+      const regs = r1.data || [], cs = r2.data || [];
+      const names = [...new Set([...regs.map(r => r.name), ...cs.map(c => c.region)])];
+      const hid = ok => ok ? '' : ' <small class="muted">(hidden)</small>';
+      const BUILT_IN = [
+        ['Asia', 'Explore internship destinations across Asia.', ['Malaysia', 'Singapore', 'Turkey']],
+        ['Europe', 'Explore opportunities in European industries and workplaces.', ['Germany', 'Greece']],
+        ['Middle East', 'Explore internship destinations across the Gulf and wider Middle East.', ['Kuwait', 'Oman', 'Qatar', 'Saudi Arabia', 'UAE']],
+        ['North America', 'Explore internship destinations in Canada and the United States.', ['Canada', 'USA']]
+      ];
+      box.innerHTML = `<div class="bar" style="margin-bottom:8px">
+          <b style="flex:1">Regions &amp; Countries</b>
+          ${!names.length ? '<button type="button" data-hrimp="1">Import current countries</button>' : ''}
+          <button type="button" data-hradd="1">+ Add region</button>
+          <button type="button" class="p" data-hcadd="">+ Add country</button>
+        </div>
+        ${!names.length ? `<p class="muted" style="margin:0 0 10px">Currently showing the built-in regions and countries on the website. Click <b>Import current countries</b> to add, edit or delete any country.</p>
+          ${BUILT_IN.map(([r, desc, list]) => `<div style="padding:10px 0;border-top:1px solid #f1f5f9">
+            <div><b>${esc(r)}</b> <small class="muted">(${list.length} countries)</small><br><small class="muted">${esc(desc)}</small></div>
+            <div style="padding-left:14px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${list.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div>
+          </div>`).join('')}`
+        : names.map(n => {
+            const reg = regs.find(r => r.name === n);
+            const list = cs.filter(c => c.region === n);
+            return `<div style="padding:10px 0;border-top:1px solid #f1f5f9">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <b style="flex:1">${esc(n)} <small class="muted">(${list.length} ${list.length === 1 ? 'country' : 'countries'})</small>${reg ? hid(reg.published) : ''}</b>
+                ${reg ? `<button type="button" data-hre="${reg.id}">Edit region</button>` : ''}
+                <button type="button" data-hcadd="${esc(n)}">+ Add country</button>
+              </div>
+              ${reg && reg.description ? `<small class="muted" style="display:block;margin:2px 0 6px">${esc(reg.description)}</small>` : ''}
+              ${list.length ? list.map(c => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0 6px 16px;border-top:1px solid #f8fafc">
+                <span style="flex:1">${esc(c.name)}${hid(c.published)}</span>
+                <button type="button" data-hce="${c.id}">Edit</button>
+                <button type="button" class="d" data-hcd="${c.id}">Delete</button>
+              </div>`).join('') : '<p class="muted" style="margin:6px 0 0 16px">No countries in this region yet.</p>'}
+            </div>`;
+          }).join('')}`;
+      box.onclick = async e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.hrimp) { backTo = 'page:home'; return importRegions(); }
+        if (b.dataset.hcd) {
+          const item = cs.find(c => String(c.id) === b.dataset.hcd);
+          if (!item || !confirm(`Delete "${item.name}" from ${item.region}?`)) return;
+          const { error } = await sb.from('region_countries').delete().eq('id', item.id);
+          if (error) return toast(error.message, 1);
+          toast(`Deleted "${item.name}".`);
+          return renderHomeRegions();
+        }
+        if (!leave()) return;
+        await loadRegionNames();
+        backTo = 'page:home';
+        if (b.dataset.hradd) return edit('regions', null, { published: true });
+        if (b.dataset.hre) return edit('regions', regs.find(r => String(r.id) === b.dataset.hre));
+        if (b.dataset.hce) return edit('region_countries', cs.find(c => String(c.id) === b.dataset.hce));
+        if (b.dataset.hcadd !== undefined) return edit('region_countries', null, { region: b.dataset.hcadd || (names[0] || 'Asia'), published: true });
       };
     });
   }
