@@ -98,8 +98,7 @@ const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-w
   'destination-kuwait.html', 'destination-saudi-arabia.html', 'destination-malaysia.html', 'destination-singapore.html', 'destination-turkey.html', 'destination-canada.html', 'destination-usa.html'];
 const NAV = [
   ['Website Pages', [
-    ['page:home', 'Home (Sections)'],
-    ['auto:index.html', 'Home (Full Page)'],
+    ['page:home', 'Home'],
     ['auto:programs.html', 'View All Programs'],
     ['auto:budget-guide.html', 'Pricing / Budget Guide'],
     ['page:how-it-works', 'How It Works (Sections)'],

@@ -59,13 +59,18 @@
     ['card_2_text', 'area', '#why .card:nth-child(2) p'],
     ['card_3_title', 'text', '#why .card:nth-child(3) h3'],
     ['card_3_text', 'area', '#why .card:nth-child(3) p'],
-    G('Testimonials heading (testimonials themselves are under Testimonials)', '#testimonials'),
+    G('INTERNABROADS CANDIDATE STORIES (Testimonials)', '#testimonials'),
     ['testimonials_eyebrow', 'text', '.testimonial-label'],
     ['testimonials_heading', 'text', '#testimonials-title span'],
-    G('Contact and footer (emails and numbers are under Contacts)', '#contact'),
-    ['contact_eyebrow', 'text', '#contact .eyebrow'],
-    ['contact_heading', 'text', '#contact h2'],
-    ['contact_intro', 'area', '#contact .lead'],
+    ['testimonials_note', 'area', '.testimonial-sample-note'],
+    G('Have Questions? Reach Out to Our Team (Contact & Footer)', '#contact-strip'),
+    ['contact_eyebrow', 'text', '#contact-strip .eyebrow'],
+    ['contact_heading', 'text', '#contact-strip-title'],
+    ['contact_email_label', 'text', '.home-contact-strip-card:nth-child(1) .home-contact-strip-label'],
+    ['contact_email_meta', 'text', '.home-contact-strip-card:nth-child(1) .home-contact-strip-meta'],
+    ['contact_phone_label', 'text', '.home-contact-strip-card:nth-child(2) .home-contact-strip-label'],
+    ['contact_address_label', 'text', '.home-contact-strip-card:nth-child(3) .home-contact-strip-label'],
+    ['contact_address_text', 'area', '.home-contact-strip-address'],
     ['footer_text', 'area', '.footer .grid > div:first-child p']
   ];
   const HOW = [
