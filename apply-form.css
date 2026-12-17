@@ -1,27 +1,24 @@
 /* ===== Application form: structured layout (header band, section bands, bordered rows, document table) =====
    Link AFTER style.css. Only affects form.ia-form on apply.html. Field names and ids are untouched. */
-.application-page .ia-apply-wrap{width:min(calc(1080px - 1.5cm),94%)}
+.application-page .ia-apply-wrap{width:min(980px,94%)}
 .application-page .form.ia-form{position:relative;display:block;max-width:none;margin:0 auto;padding:0;overflow:visible;
-  isolation:isolate;border:1px solid rgba(15,42,92,.1);border-radius:22px;background:rgba(255,255,255,.72);box-shadow:0 22px 60px rgba(15,42,92,.14)}
-.ia-form::before{content:"";position:absolute;inset:0;z-index:-1;display:block;pointer-events:none;border-radius:22px;
-  background:url("images/logo.png") center center/min(760px,88%) auto no-repeat fixed;opacity:.16}
-.application-page .nav .logo img{width:232px;height:78px}
+  border:1px solid rgba(15,42,92,.1);border-radius:22px;background:#fff;box-shadow:0 22px 60px rgba(15,42,92,.14)}
+.ia-form::before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:22px;
+  background:url("images/logo.png") center 42%/min(520px,70%) auto no-repeat;opacity:.045}   /* faint logo watermark */
 .ia-form>*{position:relative}
 
 /* header */
-.ia-head{display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:22px 28px;background:rgba(246,248,252,.76);border-bottom:1px solid rgba(15,42,92,.1);border-radius:22px 22px 0 0}
-.application-page .ia-form .ia-badge{order:0;width:100%;padding:.55rem 1rem;text-align:center;font-size:clamp(1.45rem,3vw,2rem);letter-spacing:.07em}
-.ia-brand{order:1;display:grid;grid-template-columns:max-content max-content;grid-template-rows:auto auto;align-items:center;column-gap:18px}
+.ia-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding:22px 28px;background:#F6F8FC;border-bottom:1px solid rgba(15,42,92,.1);border-radius:22px 22px 0 0}
 .ia-brand b{display:block;color:var(--navy,#0F2A5C);font:800 1.3rem/1.2 var(--head,'Poppins',sans-serif)}
 .ia-brand small{display:block;color:#64748B;font-size:.8rem;font-weight:600}
-.ia-share{grid-column:2;grid-row:1 / span 2;display:inline-flex;align-items:center;gap:.45rem;margin:0;padding:.42rem .85rem;border:1px solid #CBD5E1;border-radius:9px;background:rgba(255,255,255,.88);color:var(--navy,#0F2A5C);font:700 .8rem var(--font,'Manrope',sans-serif);cursor:pointer}
+.ia-share{display:inline-flex;align-items:center;gap:.45rem;margin-top:.6rem;padding:.42rem .85rem;border:1px solid #CBD5E1;border-radius:9px;background:#fff;color:var(--navy,#0F2A5C);font:700 .8rem var(--font,'Manrope',sans-serif);cursor:pointer}
 .ia-share:hover{border-color:#C2410C;color:#C2410C}
-.application-page .ia-form .ia-badge{margin:0;border-radius:10px;background:#E8EEF8;color:var(--navy,#0F2A5C);font:800 .85rem var(--font,'Manrope',sans-serif);letter-spacing:.09em;text-transform:uppercase}
+.application-page .ia-form .ia-badge{margin:0;padding:.65rem 1.3rem;border-radius:10px;background:#E8EEF8;color:var(--navy,#0F2A5C);font:800 .85rem var(--font,'Manrope',sans-serif);letter-spacing:.09em;text-transform:uppercase}
 .ia-form .ia-badge::after{display:none}
-.ia-applyfor{background:rgba(246,248,252,.76)}
+.ia-applyfor{background:#F6F8FC}
 
 /* section bands */
-.ia-sec{padding:15px 28px;border-top:1px solid rgba(15,42,92,.1);border-bottom:1px solid rgba(15,42,92,.1);border-left:5px solid #C2410C;background:rgba(246,248,252,.72)}
+.ia-sec{padding:15px 28px;border-top:1px solid rgba(15,42,92,.1);border-bottom:1px solid rgba(15,42,92,.1);border-left:5px solid #C2410C;background:#F6F8FC}
 .ia-sec h3{margin:0;color:var(--navy,#0F2A5C);font:700 1rem var(--head,'Poppins',sans-serif);letter-spacing:.05em;text-transform:uppercase}
 
 /* rows and cells */
@@ -31,10 +28,7 @@
 .application-page .ia-form .ia-cell{display:block;min-width:0;margin:0;padding:20px 28px;color:#1E293B;font:700 .95rem/1.4 var(--font,'Manrope',sans-serif)}
 .ia-form .ia-cell>input,.ia-form .ia-cell>select,.ia-form .ia-cell>textarea,.ia-form .ia-cell>small{display:block;margin-top:8px}
 .application-page .ia-form .ia-cell input:not([type=checkbox]):not([type=radio]):not([type=file]),
-.application-page .ia-form .ia-cell select,.application-page .ia-form .ia-cell textarea{width:100%;margin:8px 0 0;padding:.8rem 1rem;border:1.5px solid #CBD5E1;border-radius:12px;background:rgba(255,255,255,.52);color:#1E293B;font:500 .95rem var(--font,'Manrope',sans-serif)}
-.duration-combobox{z-index:1}
-.duration-combobox:focus-within{z-index:2}
-.duration-combobox-options{z-index:60}
+.application-page .ia-form .ia-cell select,.application-page .ia-form .ia-cell textarea{width:100%;margin:8px 0 0;padding:.8rem 1rem;border:1.5px solid #CBD5E1;border-radius:12px;background:#fff;color:#1E293B;font:500 .95rem var(--font,'Manrope',sans-serif)}
 .application-page .ia-form .ia-cell textarea{min-height:92px;resize:vertical}
 .application-page .ia-form .ia-cell .combo input{padding-right:2.6rem}
 .ia-form ::placeholder{color:#94A3B8}
@@ -49,16 +43,16 @@
 .ia-form fieldset.ia-cell legend{padding:0;margin-bottom:8px;font-weight:700;font-size:.95rem}
 .ia-form .passport-options{display:flex;flex-wrap:wrap;gap:10px}
 .ia-form .support-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.application-page .ia-form .passport-options label,.application-page .ia-form .support-options label{display:flex;align-items:center;gap:.55rem;margin:0;padding:.6rem .95rem;border:1.5px solid #CBD5E1;border-radius:12px;background:rgba(255,255,255,.68);font:600 .9rem var(--font,'Manrope',sans-serif);cursor:pointer;transition:border-color .2s,background .2s}
+.application-page .ia-form .passport-options label,.application-page .ia-form .support-options label{display:flex;align-items:center;gap:.55rem;margin:0;padding:.6rem .95rem;border:1.5px solid #CBD5E1;border-radius:12px;background:#fff;font:600 .9rem var(--font,'Manrope',sans-serif);cursor:pointer;transition:border-color .2s,background .2s}
 .ia-form .passport-options label:has(input:checked),.ia-form .support-options label:has(input:checked){border-color:#C2410C;background:#FFF4EC}
 .ia-form .passport-options input,.ia-form .support-options input{width:18px;height:18px;margin:0;accent-color:#C2410C}
 
 /* documents table */
 .ia-doc-head,.ia-doc{display:grid;grid-template-columns:minmax(170px,1fr) minmax(0,2fr) 110px;align-items:center}
-.ia-doc-head{padding:12px 28px;background:rgba(246,248,252,.72);border-bottom:1px solid rgba(15,42,92,.1);color:#52657A;font:800 .72rem var(--font,'Manrope',sans-serif);letter-spacing:.09em;text-transform:uppercase}
+.ia-doc-head{padding:12px 28px;background:#F6F8FC;border-bottom:1px solid rgba(15,42,92,.1);color:#52657A;font:800 .72rem var(--font,'Manrope',sans-serif);letter-spacing:.09em;text-transform:uppercase}
 .ia-doc{gap:14px;padding:16px 28px;border-bottom:1px solid rgba(15,42,92,.1)}
 .ia-doc-name{font-weight:800;color:var(--navy,#0F2A5C)}
-.ia-doc input[type=file]{width:100%;padding:.45rem;border:1.5px dashed #CBD5E1;border-radius:12px;background:rgba(255,255,255,.52);font:500 .88rem var(--font,'Manrope',sans-serif)}
+.ia-doc input[type=file]{width:100%;padding:.45rem;border:1.5px dashed #CBD5E1;border-radius:12px;background:#fff;font:500 .88rem var(--font,'Manrope',sans-serif)}
 .ia-doc input[type=file]::file-selector-button{margin-right:.8rem;padding:.45rem .9rem;border:0;border-radius:8px;background:#EEF3FB;color:var(--navy,#0F2A5C);font-weight:700;cursor:pointer}
 .ia-doc small{display:block;margin-top:4px}
 .ia-pill{justify-self:start;padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:800}
@@ -81,12 +75,7 @@
   .ia-form .support-options{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ia-doc-head{display:none}.ia-doc{grid-template-columns:minmax(0,1fr);gap:8px}
 }
-@media(max-width:1100px){.application-page .nav .logo img{width:198px;height:64px}}
-@media(max-width:960px){.application-page .nav .logo img{width:180px;height:60px}}
-.application-page .nav .menu .btn{flex-shrink:0;white-space:nowrap}
-@media(max-width:480px){
-  .ia-form .support-options{grid-template-columns:minmax(0,1fr)}
-  .ia-badge{width:100%;text-align:center}
-  .ia-brand{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:2px}
-  .ia-share{grid-column:1;grid-row:3;justify-self:start;margin-top:8px}
-}
+@media(max-width:480px){.ia-form .support-options{grid-template-columns:minmax(0,1fr)}.ia-badge{width:100%;text-align:center}}
+
+/* Fix: keeps the old department dropdown hidden once domain-combo.js swaps it for the type-or-choose box */
+.ia-form [hidden],.ia-form[hidden]{display:none!important}
