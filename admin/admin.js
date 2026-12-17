@@ -575,7 +575,7 @@ async function pageEditor(id) {
     const host = $('#gf .grp[data-g="' + idx + '"] .gb');
     if (!host) return;
     let box = host.querySelector('#home-testimonials-box');
-    if (!box) { box = document.createElement('div'); box.id = 'home-testimonials-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px'; host.appendChild(box); }
+    if (!box) { box = document.createElement('div'); box.id = 'home-testimonials-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px;min-width:0;max-width:100%'; host.appendChild(box); }
     box.innerHTML = '<p class="muted">Loading testimonial cards...</p>';
     const resolveAsset = u => !u ? '../assets/images/video-poster.jpg' : /^(https?:|data:|\/|\.\.\/)/i.test(u) ? u : '../' + u;
     Promise.all([
@@ -595,14 +595,14 @@ async function pageEditor(id) {
           const stars = '★'.repeat(Math.min(5, Math.max(0, Math.round(x.rating ?? 5))));
           const thumb = resolveAsset(x.poster_url);
           const meta = [x.role, x.destination].filter(Boolean).join(' · ');
-          return `<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9">
+          return `<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9;min-width:0;max-width:100%">
             <img src="${esc(thumb)}" alt="" style="width:72px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex-shrink:0;background:#f8fafc">
             <div style="flex:1;min-width:0">
               <div><b>${esc(x.name || 'Unnamed candidate')}</b>${meta ? ` <small class="muted">(${esc(meta)})</small>` : ''}${x.published === false ? ' <small class="muted">(hidden)</small>' : ''}${x._builtIn ? ' <small class="muted">(built-in sample)</small>' : ''}</div>
               <div style="font-size:12px;color:#ea580c">${stars} <span style="color:#64748b">${esc(x.headline || '')}</span></div>
               ${x.quote ? `<small class="muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.quote)}</small>` : ''}
             </div>
-            <button type="button" data-htedit="${i}">Edit</button>
+            <button type="button" data-htedit="${i}" style="flex-shrink:0">Edit</button>
           </div>`;
         }).join('')}`;
       box.onclick = async e => {
@@ -876,7 +876,7 @@ function edit(k, row, preset) {
     const host = $('#gf .grp[data-g="' + idx + '"] .gb');
     if (!host) return;
     let box = host.querySelector('#home-testimonials-box');
-    if (!box) { box = document.createElement('div'); box.id = 'home-testimonials-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px'; host.appendChild(box); }
+    if (!box) { box = document.createElement('div'); box.id = 'home-testimonials-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px;min-width:0;max-width:100%'; host.appendChild(box); }
     box.innerHTML = '<p class="muted">Loading testimonial cards...</p>';
     const resolveAsset = u => !u ? '../assets/images/video-poster.jpg' : /^(https?:|data:|\/|\.\.\/)/i.test(u) ? u : '../' + u;
     Promise.all([
@@ -896,14 +896,14 @@ function edit(k, row, preset) {
           const stars = '★'.repeat(Math.min(5, Math.max(0, Math.round(x.rating ?? 5))));
           const thumb = resolveAsset(x.poster_url);
           const meta = [x.role, x.destination].filter(Boolean).join(' · ');
-          return `<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9">
+          return `<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9;min-width:0;max-width:100%">
             <img src="${esc(thumb)}" alt="" style="width:72px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex-shrink:0;background:#f8fafc">
             <div style="flex:1;min-width:0">
               <div><b>${esc(x.name || 'Unnamed candidate')}</b>${meta ? ` <small class="muted">(${esc(meta)})</small>` : ''}${x.published === false ? ' <small class="muted">(hidden)</small>' : ''}${x._builtIn ? ' <small class="muted">(built-in sample)</small>' : ''}</div>
               <div style="font-size:12px;color:#ea580c">${stars} <span style="color:#64748b">${esc(x.headline || '')}</span></div>
               ${x.quote ? `<small class="muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.quote)}</small>` : ''}
             </div>
-            <button type="button" data-htedit="${i}">Edit</button>
+            <button type="button" data-htedit="${i}" style="flex-shrink:0">Edit</button>
           </div>`;
         }).join('')}`;
       box.onclick = async e => {
