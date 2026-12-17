@@ -478,7 +478,7 @@ async function pageEditor(id) {
     sb.from('content_versions').select('*').eq('key', P.key).order('created_at', { ascending: false }).limit(30)]);
   if (draft.error || vers.error) return main.innerHTML = '<div class="card"><h2>One-time setup needed</h2><p>Run <b>page-editor.sql</b> in Supabase, then reload this page.</p></div>';
   const liveV = (live.data && live.data.value) || {};
-  let hidden = {}, versions = vers.data || [];
+  let hidden = {}, origHints = {}, versions = vers.data || [];
   const groups = [];
   P.fields.forEach(f => { if (f[0] === '@group') groups.push({ title: f[1], box: f[2], items: [] }); else (groups[groups.length - 1] || groups[groups.push({ title: 'Content', items: [] }) - 1]).items.push([f[0], f[1] === 'spans' ? 'lines' : f[1], 0, null, P.auto ? f[4] : undefined]); });
   const flat = groups.flatMap(g => g.items);
@@ -488,7 +488,7 @@ async function pageEditor(id) {
     Object.entries(v || {}).forEach(([k, x]) => {
       if (k === '__map' || k === '__boxes') return;
       if (k === '__hidden' || k === '__removed') { const h = Object.keys(x || {}).filter(t => x[t]).sort(); if (h.length) o[k] = h; }
-      else if (!(x == null || x === '' || x === false || (Array.isArray(x) && !x.length))) o[k] = x;
+      else if (!(x == null || x === '' || x === false || (Array.isArray(x) && !x.length) || (!(k in liveV) && origHints[k] === x))) o[k] = x;
     });
     return JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
   };
@@ -554,16 +554,23 @@ async function pageEditor(id) {
   }
   async function hints() {
     if (P.auto) return;
+    origHints = {};
     try {
-      const doc = new DOMParser().parseFromString(await (await fetch('../' + P.file)).text(), 'text/html');
+      const doc = new DOMParser().parseFromString(await (await fetch('../' + P.file, { cache: 'no-store' })).text(), 'text/html');
       P.fields.forEach(([key, type, selector]) => {
         const el = key !== '@group' && selector && doc.querySelector(selector), box = $('#f_' + key);
         if (!el || !box) return;
         const now = type === 'link' ? el.getAttribute('href') : type === 'poster' ? el.getAttribute('poster') : type === 'image' ? el.getAttribute('src')
           : type === 'video' ? (el.querySelector('source') || {}).getAttribute && el.querySelector('source').getAttribute('src')
           : type === 'after' ? (el.nextSibling || {}).textContent : type === 'spans' ? [...el.children].map(c => c.textContent).join('\n') : el.textContent;
-        box.placeholder = (now || '').trim();
+        const text = (now || '').trim();
+        box.placeholder = text;
+        if (!box.value && text) {
+          box.value = text;
+          origHints[key] = text;
+        }
       });
+      status();
     } catch (e) { /* hints are optional */ }
   }
   function status() {
