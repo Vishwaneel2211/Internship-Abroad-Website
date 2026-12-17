@@ -1317,7 +1317,7 @@
   const testimonialViewport = document.getElementById('testimonial-viewport');
   const testimonialPrevious = document.getElementById('testimonial-previous');
   const testimonialNext = document.getElementById('testimonial-next');
-  const startTestimonials = published => {
+  const startTestimonials = (published, posters) => {
     const samples = [
       {
         name: 'Sample Candidate 1',
@@ -1354,6 +1354,7 @@
       }
     ];
     // Published CMS testimonials replace the samples; the card design stays the same
+    const posterMap = posters || {};
     const fromCms = (published || []).map(row => ({
       name: row.name || '',
       title: row.role,
@@ -1362,7 +1363,7 @@
       text: row.quote || '',
       avatar: (row.name || '').split(/\s+/).map(word => (word.match(/[\p{L}\p{N}]/u) || [''])[0]).join('').slice(0, 2).toUpperCase(),
       video: row.video_url || 'assets/videos/intro.mp4',
-      poster: row.poster_url || 'assets/images/video-poster.jpg',
+      poster: row.poster_url || posterMap[String(row.id)] || posterMap[row.name] || 'assets/images/video-poster.jpg',
       caption: row.headline || ''
     }));
     const reviews = fromCms.length ? fromCms : samples;
@@ -1625,7 +1626,7 @@
     updateTimer();
   };
   if (testimonialTrack && testimonialCarousel && testimonialViewport && testimonialPrevious && testimonialNext) {
-    (window.CMS ? window.CMS.ready : Promise.resolve({})).then(data => startTestimonials(data.testimonials));
+    (window.CMS ? window.CMS.ready : Promise.resolve({})).then(data => startTestimonials(data.testimonials, data.settings && data.settings.testimonial_posters));
   }
 
   /* ---- Destination buttons pre-select the country in the form ---- */

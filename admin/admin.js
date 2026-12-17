@@ -278,7 +278,7 @@ const FILE_MARKERS = [
 const DB_CHECKS = [
   ['internships', 'id,status,closed_message,stipend,company,published', 'Run paid-company.sql in Supabase'],
   ['offices', 'id,label,country_code,company_name,address,map_link,phone,email,sort,published', 'Run the offices column fix SQL in Supabase'],
-  ['testimonials', 'id,headline,quote,video_url,poster_url,published', 'Run 20261217000000_testimonial_poster.sql in Supabase'],
+  ['testimonials', 'id,headline,quote,video_url,published', 'Run testimonials-contacts.sql in Supabase'],
   ['contacts', 'id,type,value,sort,published', 'Run testimonials-contacts.sql in Supabase'],
   ['regions', 'id,name,description,sort,published', 'Run region-countries.sql in Supabase'],
   ['region_countries', 'id,region,name,country_code,flag_image,link,sort,published', 'Run region-countries.sql in Supabase'],
@@ -578,9 +578,12 @@ async function pageEditor(id) {
     if (!box) { box = document.createElement('div'); box.id = 'home-testimonials-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px'; host.appendChild(box); }
     box.innerHTML = '<p class="muted">Loading testimonial cards...</p>';
     const resolveAsset = u => !u ? '../assets/images/video-poster.jpg' : /^(https?:|data:|\/|\.\.\/)/i.test(u) ? u : '../' + u;
-    sb.from('testimonials').select('*').order('sort', { ascending: true }).order('id', { ascending: true }).then(({ data, error }) => {
+    Promise.all([
+      sb.from('testimonials').select('*').order('sort', { ascending: true }).order('id', { ascending: true }),
+      loadTestimonialPosters()
+    ]).then(([{ data, error }, posters]) => {
       if (error) { box.innerHTML = `<p class="muted">Could not load testimonials: ${esc(error.message)}</p>`; return; }
-      const dbRows = data || [];
+      const dbRows = (data || []).map(r => ({ ...r, poster_url: r.poster_url || posters[String(r.id)] || posters[r.name] || '' }));
       const list = dbRows.length ? dbRows : BUILTIN_TESTIMONIALS.map(x => ({ ...x, _builtIn: true }));
       box.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px">
           <b style="flex:1">Candidate Testimonial Cards (${list.length})</b>
@@ -605,8 +608,8 @@ async function pageEditor(id) {
       box.onclick = async e => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.htimp) {
-          const { error: ie } = await sb.from('testimonials').insert(BUILTIN_TESTIMONIALS);
-          if (ie) return toast(ie.message.includes('poster_url') ? 'Run 20261217000000_testimonial_poster.sql in Supabase first to add the poster_url column.' : ie.message, 1);
+          const ie = await insertTestimonialsWithPosterFallback(BUILTIN_TESTIMONIALS);
+          if (ie) return toast(ie.message, 1);
           toast('Imported 3 sample testimonial cards.');
           return renderHomeTestimonials();
         }
@@ -725,12 +728,37 @@ async function loadBuiltInFaqs() {
     return out;
   } catch (e) { return []; }
 }
+async function loadTestimonialPosters() {
+  const { data } = await sb.from('site_settings').select('value').eq('key', 'testimonial_posters').maybeSingle();
+  return (data && data.value) || {};
+}
+async function saveTestimonialPosters(rows, posters) {
+  const map = await loadTestimonialPosters();
+  rows.forEach((r, i) => {
+    if (!r) return;
+    const p = posters[i];
+    const key = r.id != null ? String(r.id) : r.name;
+    if (p) map[key] = p;
+    else delete map[key];
+  });
+  await sb.from('site_settings').upsert({ key: 'testimonial_posters', value: map, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+}
+async function insertTestimonialsWithPosterFallback(rows) {
+  const { error } = await sb.from('testimonials').insert(rows).select();
+  if (!error) return null;
+  if (!error.message.includes('poster_url')) return error;
+  const stripped = rows.map(({ poster_url, ...r }) => r);
+  const res = await sb.from('testimonials').insert(stripped).select();
+  if (res.error) return res.error;
+  await saveTestimonialPosters(res.data || stripped, rows.map(r => r.poster_url));
+  return null;
+}
 async function importTestimonials() {
   const { data: have, error: e1 } = await sb.from('testimonials').select('name');
   if (e1) return toast(e1.message, 1);
   if (have && have.length) return toast('Testimonials already exist in the CMS.');
-  const { error } = await sb.from('testimonials').insert(BUILTIN_TESTIMONIALS);
-  if (error) return toast(error.message.includes('poster_url') ? 'Run 20261217000000_testimonial_poster.sql in Supabase first to add the poster_url column.' : error.message, 1);
+  const error = await insertTestimonialsWithPosterFallback(BUILTIN_TESTIMONIALS);
+  if (error) return toast(error.message, 1);
   toast('Imported 3 sample testimonials.');
   list('testimonials');
 }
@@ -754,7 +782,12 @@ async function list(k) {
   const { data, error } = await sb.from(s.table).select('*').order(s.order, { ascending: !!s.asc });
   if (error) return toast(error.message, 1);
   let rows = data || [];
-  if (k === 'testimonials' && !rows.length) rows = BUILTIN_TESTIMONIALS.map(x => ({ ...x, _builtIn: true }));
+  if (k === 'testimonials') {
+    const posters = await loadTestimonialPosters();
+    rows = rows.length
+      ? rows.map(r => ({ ...r, poster_url: r.poster_url || posters[String(r.id)] || posters[r.name] || '' }))
+      : BUILTIN_TESTIMONIALS.map(x => ({ ...x, _builtIn: true }));
+  }
   if (k === 'faqs') {
     const builtIn = await loadBuiltInFaqs();
     const known = new Set(rows.map(r => String(r.question || '').trim().toLowerCase()));
@@ -846,9 +879,12 @@ function edit(k, row, preset) {
     if (!box) { box = document.createElement('div'); box.id = 'home-testimonials-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px'; host.appendChild(box); }
     box.innerHTML = '<p class="muted">Loading testimonial cards...</p>';
     const resolveAsset = u => !u ? '../assets/images/video-poster.jpg' : /^(https?:|data:|\/|\.\.\/)/i.test(u) ? u : '../' + u;
-    sb.from('testimonials').select('*').order('sort', { ascending: true }).order('id', { ascending: true }).then(({ data, error }) => {
+    Promise.all([
+      sb.from('testimonials').select('*').order('sort', { ascending: true }).order('id', { ascending: true }),
+      loadTestimonialPosters()
+    ]).then(([{ data, error }, posters]) => {
       if (error) { box.innerHTML = `<p class="muted">Could not load testimonials: ${esc(error.message)}</p>`; return; }
-      const dbRows = data || [];
+      const dbRows = (data || []).map(r => ({ ...r, poster_url: r.poster_url || posters[String(r.id)] || posters[r.name] || '' }));
       const list = dbRows.length ? dbRows : BUILTIN_TESTIMONIALS.map(x => ({ ...x, _builtIn: true }));
       box.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px">
           <b style="flex:1">Candidate Testimonial Cards (${list.length})</b>
@@ -873,8 +909,8 @@ function edit(k, row, preset) {
       box.onclick = async e => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.htimp) {
-          const { error: ie } = await sb.from('testimonials').insert(BUILTIN_TESTIMONIALS);
-          if (ie) return toast(ie.message.includes('poster_url') ? 'Run 20261217000000_testimonial_poster.sql in Supabase first to add the poster_url column.' : ie.message, 1);
+          const ie = await insertTestimonialsWithPosterFallback(BUILTIN_TESTIMONIALS);
+          if (ie) return toast(ie.message, 1);
           toast('Imported 3 sample testimonial cards.');
           return renderHomeTestimonials();
         }
@@ -901,10 +937,22 @@ function edit(k, row, preset) {
     if (k === 'internships' && o.vacancies != null && !o.vacancies_updated) o.vacancies_updated = new Date().toISOString().slice(0, 10);
     if (k === 'cities' && !o.slug) o.slug = o.name;
     if (s.pkText) o[s.pk] = slug(o[s.pk]);
-    const { error } = row && !s.pkText
-      ? await sb.from(s.table).update(o).eq(s.pk, row[s.pk])   // existing entry: the database owns the id
-      : await sb.from(s.table).upsert(o);
-    if (error) return toast(k === 'testimonials' && error.message.includes('poster_url') ? 'Run 20261217000000_testimonial_poster.sql in Supabase first to add the poster_url column.' : error.message, 1);
+    const q = row && !s.pkText
+      ? sb.from(s.table).update(o).eq(s.pk, row[s.pk])   // existing entry: the database owns the id
+      : sb.from(s.table).upsert(o);
+    let { data: savedRows, error } = k === 'testimonials' ? await q.select() : await q;
+    if (k === 'testimonials' && error && error.message.includes('poster_url')) {
+      const poster = o.poster_url;
+      const { poster_url, ...withoutPoster } = o;
+      const retry = row && !s.pkText
+        ? sb.from(s.table).update(withoutPoster).eq(s.pk, row[s.pk]).select()
+        : sb.from(s.table).upsert(withoutPoster).select();
+      const res = await retry;
+      savedRows = res.data;
+      error = res.error;
+      if (!error) await saveTestimonialPosters(savedRows || [row || withoutPoster], [poster]);
+    }
+    if (error) return toast(error.message, 1);
     if (k === 'regions' && row && row.name !== o.name) await sb.from('region_countries').update({ region: o.name }).eq('region', row.name);
     toast('Saved'); done(k);
   };
