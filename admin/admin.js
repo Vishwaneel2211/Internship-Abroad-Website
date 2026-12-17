@@ -28,7 +28,7 @@ const S = {
   offices: { label: 'Offices', table: 'offices', pk: 'id', order: 'sort', asc: 1, cols: ['label', 'company_name', 'phone', 'sort', 'published'], f: [
     ['label', 'text', 1, null, 'Place (for example: Mumbai, India)'], ['country_code', 'country', 0, null, 'Country flag (choose the country)'], ['company_name', 'text'],
     ['address', 'area'], ['map_link', 'text', 0, null, 'Map link (optional; made from the address if empty)'], ['phone', 'text'], ['email', 'text'], ['sort', 'num'], ['published', 'bool']] },
-  faqs: { label: 'FAQs', table: 'faqs', pk: 'id', order: 'sort', asc: 1, cols: ['category', 'question', 'sort', 'published'], f: [
+  faqs: { label: 'FAQs', table: 'faqs', pk: 'id', order: 'sort', asc: 1, cols: ['category', 'question', 'sort', 'published'], import: 'faqs', f: [
     ['category', 'text', 1], ['question', 'text', 1], ['answer', 'area', 1], ['sort', 'num'], ['published', 'bool']] },
   testimonials: { label: 'Testimonials', table: 'testimonials', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'destination', 'published'], f: [
     ['headline', 'text', 1], ['quote', 'area', 1], ['video_url', 'video'], ['name', 'text', 1], ['role', 'text'], ['destination', 'text'], ['rating', 'num'], ['sort', 'num'], ['published', 'bool']] },
@@ -533,22 +533,68 @@ async function pageEditor(id) {
 }
 
 /* ---------- content tables ---------- */
+async function loadBuiltInFaqs() {
+  try {
+    const res = await fetch('../faqs.html');
+    if (!res.ok) return [];
+    const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+    const titleMap = { 'GETTING STARTED': 'Getting Started', 'INTERNSHIPS': 'Internships', 'FIELDS & DEPARTMENTS': 'Fields & Departments', 'FEES': 'Fees', 'VISA AND STAY': 'Visa and Stay', 'FOR PARENTS': 'For Parents' };
+    const out = [];
+    let sort = 1;
+    doc.querySelectorAll('.faq-section').forEach(sec => {
+      const rawCat = (sec.querySelector('h2') || {}).textContent || 'General';
+      const cat = titleMap[rawCat.trim().toUpperCase()] || rawCat.trim();
+      sec.querySelectorAll('.faq-item').forEach(item => {
+        const q = (item.querySelector('.faq-question') || {}).textContent || '';
+        const a = (item.querySelector('.faq-answer') || {}).textContent || '';
+        if (q.trim()) out.push({ category: cat, question: q.trim(), answer: a.trim(), sort: sort++, published: true, _builtIn: true });
+      });
+    });
+    return out;
+  } catch (e) { return []; }
+}
+async function importFaqs() {
+  const builtIn = await loadBuiltInFaqs();
+  if (!builtIn.length) return toast('Could not read existing FAQs from faqs.html.', 1);
+  const { data: have, error: e1 } = await sb.from('faqs').select('question');
+  if (e1) return toast(e1.message, 1);
+  const known = new Set((have || []).map(r => String(r.question || '').trim().toLowerCase()));
+  const rows = builtIn.filter(x => !known.has(x.question.toLowerCase())).map(({ _builtIn, ...r }) => r);
+  if (rows.length) {
+    const { error } = await sb.from('faqs').insert(rows);
+    if (error) return toast(error.message, 1);
+  }
+  await sb.from('site_settings').upsert({ key: 'faqs_mode', value: { cms: true } }, { onConflict: 'key' });
+  toast(`Imported ${rows.length} FAQs. You can now edit, reorder or delete any FAQ.`);
+  list('faqs');
+}
 async function list(k) {
   const s = S[k], main = $('#main');
   const { data, error } = await sb.from(s.table).select('*').order(s.order, { ascending: !!s.asc });
   if (error) return toast(error.message, 1);
+  let rows = data || [];
+  if (k === 'faqs') {
+    const builtIn = await loadBuiltInFaqs();
+    const known = new Set(rows.map(r => String(r.question || '').trim().toLowerCase()));
+    rows = [...rows, ...builtIn.filter(x => !known.has(x.question.toLowerCase()))];
+  }
   const hasPg = k === 'region_countries' || k === 'destinations' || k === 'cities';
   const rowPg = r => k === 'cities' ? 'city.html' : countryPageFile(r);
-  main.innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2><span class="sp"></span>${k === 'cities' ? '<button type="button" id="cpg">Edit city page (all cities)</button>' : ''}${s.import ? `<button id="imp">${s.import === 'internships' ? 'Import existing internships' : s.import === 'regions' ? 'Import current countries' : 'Import from site-config.js'}</button>` : ''}<button class="p" id="new">+ New</button></div>
-    <table><thead><tr>${s.cols.map(c => `<th>${lab(c)}</th>`).join('')}${hasPg ? '<th>Page</th>' : ''}</tr></thead><tbody>${data.map((r, i) => { const pg = hasPg ? rowPg(r) : null; return `<tr data-i="${i}">${s.cols.map(c => `<td>${cell(r[c])}</td>`).join('')}${hasPg ? `<td>${pg ? `<button type="button" data-pg="${esc(pg)}">Edit page</button>` : ''}</td>` : ''}</tr>`; }).join('') || `<tr><td colspan="${s.cols.length + (hasPg ? 1 : 0)}" class="muted">Nothing here yet.</td></tr>`}</tbody></table></div>`;
+  const impLabel = s.import === 'internships' ? 'Import existing internships' : s.import === 'regions' ? 'Import current countries' : s.import === 'faqs' ? 'Import existing FAQs' : 'Import from site-config.js';
+  main.innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2><span class="sp"></span>${k === 'cities' ? '<button type="button" id="cpg">Edit city page (all cities)</button>' : ''}${s.import ? `<button id="imp">${impLabel}</button>` : ''}<button class="p" id="new">+ New</button></div>
+    <table><thead><tr>${s.cols.map(c => `<th>${lab(c)}</th>`).join('')}${hasPg ? '<th>Page</th>' : ''}</tr></thead><tbody>${rows.map((r, i) => { const pg = hasPg ? rowPg(r) : null; return `<tr data-i="${i}">${s.cols.map(c => `<td>${cell(r[c])}${c === 'category' && r._builtIn ? ' <small class="muted">(built-in)</small>' : ''}</td>`).join('')}${hasPg ? `<td>${pg ? `<button type="button" data-pg="${esc(pg)}">Edit page</button>` : ''}</td>` : ''}</tr>`; }).join('') || `<tr><td colspan="${s.cols.length + (hasPg ? 1 : 0)}" class="muted">Nothing here yet.</td></tr>`}</tbody></table></div>`;
   $('#new').onclick = () => edit(k, null);
   if ($('#cpg')) $('#cpg').onclick = () => { backTo = k; pageEditor('auto:city.html'); };
   main.querySelector('tbody').onclick = e => {
     const pgBtn = e.target.closest('button[data-pg]');
     if (pgBtn) { e.stopPropagation(); backTo = k; return pageEditor('auto:' + pgBtn.dataset.pg); }
-    const tr = e.target.closest('tr[data-i]'); if (tr) edit(k, data[tr.dataset.i]);
+    const tr = e.target.closest('tr[data-i]');
+    if (!tr) return;
+    const item = rows[tr.dataset.i];
+    if (item && item._builtIn) { const { _builtIn, ...preset } = item; return edit(k, null, preset); }
+    edit(k, item);
   };
-  if (s.import) $('#imp').onclick = s.import === 'internships' ? importInternships : s.import === 'regions' ? importRegions : importConfig;
+  if (s.import) $('#imp').onclick = s.import === 'internships' ? importInternships : s.import === 'regions' ? importRegions : s.import === 'faqs' ? importFaqs : importConfig;
 }
 function edit(k, row, preset) {
   const s = S[k];
