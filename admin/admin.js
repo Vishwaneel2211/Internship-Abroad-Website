@@ -108,7 +108,7 @@ function loginView(msg) {
     start();
   };
 }
-const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-works.html', 'faqs.html', 'apply.html', 'fresher.html', 'experienced.html', 'program-details.html', 'city.html',
+const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-works.html', 'faqs.html', 'apply.html', 'fresher.html', 'experienced.html', 'remote-internship.html', 'program-details.html', 'city.html',
   'privacy-policy.html', 'refund-policy.html', 'destination-germany.html', 'destination-greece.html', 'destination-uae.html', 'destination-oman.html', 'destination-qatar.html',
   'destination-kuwait.html', 'destination-saudi-arabia.html', 'destination-malaysia.html', 'destination-singapore.html', 'destination-turkey.html', 'destination-canada.html', 'destination-usa.html'];
 const NAV = [
@@ -122,6 +122,7 @@ const NAV = [
     ['auto:apply.html', 'Apply Now'],
     ['auto:fresher.html', 'For Freshers'],
     ['auto:experienced.html', 'For Experienced'],
+    ['auto:remote-internship.html', 'Remote Internship'],
     ['auto:program-details.html', 'Program Details']
   ]],
   ['Opportunities', [
