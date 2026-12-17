@@ -42,7 +42,7 @@ const S = {
     ['destination_id', 'text', 1], ['name', 'text', 1], ['description', 'area'], ['why', 'area'], ['languages', 'area'], ['visa', 'area'], ['duration', 'area'],
     ['fields', 'lines'], ['image', 'text'], ['published', 'bool']] },
   cities: { label: 'Cities', table: 'cities', pk: 'slug', pkText: 1, order: 'name', asc: 1, cols: ['name', 'destination_id', 'published'], f: [
-    ['slug', 'text', 1], ['name', 'text', 1], ['destination_id', 'text', 1], ['country', 'text'], ['description', 'area'], ['image', 'text'], ['sort', 'num'], ['published', 'bool']] }
+    ['slug', 'text', 0, null, 'Page name (optional; made from the city name)'], ['name', 'text', 1], ['destination_id', 'text', 1], ['country', 'text', 0, null, 'Country (must match the country name above)'], ['description', 'area'], ['image', 'text'], ['sort', 'num'], ['published', 'bool']] }
 };
 
 function field([k, t, req, opts, label], v, dis) {
@@ -94,6 +94,7 @@ const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-w
   'destination-kuwait.html', 'destination-saudi-arabia.html', 'destination-malaysia.html', 'destination-singapore.html', 'destination-turkey.html', 'destination-canada.html', 'destination-usa.html'];
 const NAV = [
   ['Pages', [['page:home', 'Homepage'], ['page:how-it-works', 'How It Works']]],
+  ['Opportunities', [['opportunities', 'Regions, countries and cities']]],
   ['Content', [['internships', 'Internships'], ['testimonials', 'Testimonials'], ['contacts', 'Contacts'], ['offices', 'Offices'], ['regions', 'Regions'], ['region_countries', 'Region countries'], ['faqs', 'FAQs']]],
   ['All pages (every text, link and image)', ALL_PAGES.map(f => ['auto:' + f, f.replace('.html', '')])],
   ['Site', [['sitecheck', 'Site check (is everything working?)'], ['announcement', 'Announcement bar'], ['fee', 'Registration fee'], ['destinations', 'Destinations'], ['cities', 'Cities']]]
@@ -144,6 +145,7 @@ async function openItem(k) {
   backTo = null;
   document.querySelectorAll('#side button').forEach(b => b.classList.toggle('on', b.dataset.i === k));
   if (k === 'region_countries' || k === 'regions') await loadRegionNames();
+  if (k === 'opportunities') { await loadRegionNames(); return opportunities(); }
   if (k === 'sitecheck') return siteCheck();
   if (k.startsWith('page:')) return pageEditor(k.slice(5));
   if (k.startsWith('auto:')) return pageEditor(k);
@@ -206,29 +208,33 @@ async function siteCheck() {
     <p class="muted" style="padding:12px 16px">Remember: internships, testimonials, contacts, offices and FAQs go live as soon as you tick <b>Published</b> and Save. Page editors (Homepage, All pages) need <b>Publish Live</b>.</p>`;
 }
 
-/* ---------- add / edit regions and countries from inside the Homepage "Regions" section ---------- */
-async function regionsPanel(box) {
-  const wrap = document.createElement('div');
-  wrap.style.cssText = 'margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0';
-  wrap.innerHTML = '<b>Regions and countries on the website</b><p class="muted">Loading...</p>';
-  box.append(wrap);
-  const [r1, r2] = await Promise.all([sb.from('regions').select('*').order('sort', { ascending: true }), sb.from('region_countries').select('*').order('sort', { ascending: true })]);
-  if (r1.error || r2.error) { wrap.innerHTML = '<b>Regions and countries on the website</b><p class="muted">Run region-countries.sql and region-countries-v2.sql in Supabase to turn this on.</p>'; return; }
-  const regs = r1.data || [], cs = r2.data || [];
+/* ---------- Opportunities: regions, countries and cities (home page cards, Opportunities menu, city links) ---------- */
+async function opportunities() {
+  const main = $('#main');
+  main.innerHTML = '<div class="card"><div class="bar"><h2>Opportunities</h2></div><p class="muted" style="padding:0 16px 12px">Loading...</p></div>';
+  const [r1, r2, r3] = await Promise.all([sb.from('regions').select('*').order('sort', { ascending: true }), sb.from('region_countries').select('*').order('sort', { ascending: true }), sb.from('cities').select('*').order('sort', { ascending: true })]);
+  if (r1.error || r2.error) { main.innerHTML = '<div class="card"><div class="bar"><h2>Opportunities</h2></div><p class="muted" style="padding:0 16px 16px">Run region-countries.sql and region-countries-v2.sql in Supabase to turn this on, then reload.</p></div>'; return; }
+  const regs = r1.data || [], cs = r2.data || [], cities = r3.data || [];
+  const sl = t => String(t || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const names = [...new Set([...regs.map(r => r.name), ...cs.map(c => c.region)])];
-  const row = (c) => `<div style="display:flex;gap:10px;align-items:center;padding:4px 0 4px 18px"><span style="flex:1">${esc(c.name)}${c.published ? '' : ' <small class="muted">(hidden)</small>'}</span><button type="button" data-ce="${c.id}">Edit</button></div>`;
-  wrap.innerHTML = `<b>Regions and countries on the website</b>
-    ${names.length ? '' : '<p class="muted">Nothing here yet. Click "Import current countries" to bring in the countries that are on the site now.</p>'}
-    ${names.map(n => { const reg = regs.find(r => r.name === n); return `<div style="margin:12px 0"><div style="display:flex;gap:10px;align-items:center"><b style="flex:1">${esc(n)}${reg && !reg.published ? ' <small class="muted">(hidden)</small>' : ''}</b>${reg ? `<button type="button" data-re="${reg.id}">Edit region</button>` : ''}<button type="button" data-cadd="${esc(n)}">+ Add country</button></div>${cs.filter(c => c.region === n).map(row).join('') || '<p class="muted" style="padding-left:18px">No countries yet.</p>'}</div>`; }).join('')}
-    <div style="display:flex;gap:10px;margin-top:10px"><button type="button" class="p" data-radd="1">+ Add region</button><button type="button" data-imp="1">Import current countries</button></div>`;
-  wrap.onclick = async e => {
-    const t = e.target; if (t.tagName !== 'BUTTON' || !leave()) return;
+  const hid = ok => ok ? '' : ' <small class="muted">(hidden)</small>';
+  const cityRows = c => cities.filter(x => sl(x.country) === sl(c.name) || sl(x.destination_id) === sl(c.name))
+    .map(x => `<div style="display:flex;gap:10px;align-items:center;padding:3px 0 3px 40px"><span style="flex:1">&bull; ${esc(x.name)}${hid(x.published)}</span><button type="button" data-cie="${esc(x.slug)}">Edit</button></div>`).join('');
+  const countryRows = n => cs.filter(c => c.region === n).map(c => `<div style="padding:4px 0 4px 18px"><div style="display:flex;gap:10px;align-items:center"><b style="flex:1;font-weight:600">${esc(c.name)}${hid(c.published)}</b><button type="button" data-ce="${c.id}">Edit country</button><button type="button" data-cia="${c.id}">+ Add city</button></div>${cityRows(c)}</div>`).join('') || '<p class="muted" style="padding-left:18px">No countries yet.</p>';
+  main.innerHTML = `<div class="card"><div class="bar"><h2>Opportunities</h2><span class="sp"></span><button class="p" type="button" data-radd="1">+ Add region</button><button type="button" data-imp="1">Import current countries</button></div>
+    <p class="muted" style="padding:0 16px 8px">Everything here builds the <b>Explore Internship Regions</b> cards and the <b>Opportunities</b> menu on the website. Each country links to its page, and each city to its city page. Changes show as soon as you save.</p>
+    <div style="padding:0 16px 16px">${names.length ? names.map(n => { const reg = regs.find(r => r.name === n); return `<div style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><div style="display:flex;gap:10px;align-items:center"><h3 style="flex:1;margin:0">${esc(n)}${reg ? hid(reg.published) : ''}</h3>${reg ? `<button type="button" data-re="${reg.id}">Edit region</button>` : ''}<button type="button" data-cadd="${esc(n)}">+ Add country</button></div>${countryRows(n)}</div>`; }).join('') : '<p class="muted">Nothing here yet. Click "Import current countries" to bring in the countries that are on the site now.</p>'}</div></div>`;
+  main.onclick = async e => {
+    const t = e.target; if (t.tagName !== 'BUTTON') return;
     await loadRegionNames();
-    if (t.dataset.radd) { backTo = 'page:home'; edit('regions', null); }
-    else if (t.dataset.re) { backTo = 'page:home'; edit('regions', regs.find(r => String(r.id) === t.dataset.re)); }
-    else if (t.dataset.ce) { backTo = 'page:home'; edit('region_countries', cs.find(c => String(c.id) === t.dataset.ce)); }
-    else if (t.dataset.cadd) { backTo = 'page:home'; edit('region_countries', null, { region: t.dataset.cadd }); }
-    else if (t.dataset.imp) { backTo = 'page:home'; importRegions(); }
+    const go = (k, row, preset) => { backTo = 'opportunities'; edit(k, row, preset); };
+    if (t.dataset.radd) go('regions', null);
+    else if (t.dataset.re) go('regions', regs.find(r => String(r.id) === t.dataset.re));
+    else if (t.dataset.ce) go('region_countries', cs.find(c => String(c.id) === t.dataset.ce));
+    else if (t.dataset.cadd) go('region_countries', null, { region: t.dataset.cadd });
+    else if (t.dataset.cia) { const c = cs.find(x => String(x.id) === t.dataset.cia); go('cities', null, { name: '', country: c.name, destination_id: sl(c.name) }); }
+    else if (t.dataset.cie) go('cities', cities.find(x => x.slug === t.dataset.cie));
+    else if (t.dataset.imp) { backTo = 'opportunities'; importRegions(); }
   };
 }
 
@@ -358,7 +364,6 @@ async function pageEditor(id) {
     $('#gf').innerHTML = groups.map((g, i) => `<section class="grp" data-g="${i}"><div class="gh"><b>${esc(g.title)}</b><span class="sp"></span>${g.box ? `<button type="button" class="eye${hidden[g.title] ? ' off' : ''}" data-eye="${i}">${hidden[g.title] ? 'Hidden on website' : 'Visible on website'}</button>` : ''}<button type="button" data-tg="${i}">Open</button></div>
       <div class="gb" hidden>${g.items.map(f => P.auto ? `<div class="fi${P.removed[f[0]] ? ' rm' : ''}">${field(f, val[f[0]] ?? P.orig[f[0]])}<button type="button" class="rmv" data-del="${f[0]}">${P.removed[f[0]] ? 'Restore' : 'Remove'}</button></div>` : field(f, val[f[0]])).join('')}</div></section>`).join('');
     wireUploads();
-    if (P.key === 'home') { const sec = [...document.querySelectorAll('#gf .grp')].find(x => x.querySelector('.gh b').textContent === 'Regions'); if (sec) regionsPanel(sec.querySelector('.gb')); }
     hints();
     status();
   }
@@ -447,7 +452,7 @@ async function list(k) {
 }
 function edit(k, row, preset) {
   const s = S[k];
-  $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2></div>${s.f.map(f => field(f, row ? (f[0] === 'closed_message' ? (row[f[0]] || NO_VAC) : row[f[0]]) : (f[0] === 'closed_message' ? NO_VAC : f[0] === 'published' ? (k === 'regions' || k === 'region_countries') : f[0] === 'demo' || f[0] === 'closed' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
+  $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2></div>${s.f.map(f => field(f, row ? (f[0] === 'closed_message' ? (row[f[0]] || NO_VAC) : row[f[0]]) : (f[0] === 'closed_message' ? NO_VAC : f[0] === 'published' ? (k === 'regions' || k === 'region_countries' || k === 'cities') : f[0] === 'demo' || f[0] === 'closed' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
     <div class="bar"><button class="p">Save</button><button type="button" id="bk">Cancel</button><span class="sp"></span>${row ? '<button type="button" class="d" id="del">Delete</button>' : ''}</div>
     ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Set Status to closed to show the No live vacancies box on this internship (edit its text above if you want different wording); set it back to open to reopen it. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : ''}</form>`;
   $('#bk').onclick = () => done(k);
@@ -458,6 +463,7 @@ function edit(k, row, preset) {
     const o = collect(s.f);
     if ('sort' in o && o.sort == null) o.sort = 0;
     if (k === 'internships' && o.vacancies != null && !o.vacancies_updated) o.vacancies_updated = new Date().toISOString().slice(0, 10);
+    if (k === 'cities' && !o.slug) o.slug = o.name;
     if (s.pkText) o[s.pk] = slug(o[s.pk]);
     const { error } = row && !s.pkText
       ? await sb.from(s.table).update(o).eq(s.pk, row[s.pk])   // existing entry: the database owns the id
