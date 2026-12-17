@@ -1127,7 +1127,7 @@
       panel.id = 'opportunities-panel';
       panel.setAttribute('aria-label', 'Internship destinations');
 
-      regions.forEach((region, regionIndex) => {
+      const renderMenuRegions = menuRegions => menuRegions.forEach((region, regionIndex) => {
         const section = document.createElement('section');
         section.className = 'nav-dropdown-region';
         const heading = document.createElement('h2');
@@ -1148,6 +1148,7 @@
             const flag = document.createElement('img');
             flag.className = 'nav-dropdown-flag';
             flag.src = country.flag.image;
+            if (country.flag.fallback) flag.onerror = () => { flag.onerror = null; flag.src = country.flag.fallback; };
             flag.alt = '';
             flag.setAttribute('aria-hidden', 'true');
             countryLink.append(flag);
@@ -1176,7 +1177,45 @@
         section.append(countryList);
         panel.append(section);
       });
+      renderMenuRegions(regions);
       setupNavDropdown(opportunityLink, dropdown, panel);
+      // CMS: the regions and countries chosen in the CMS also build this menu (cities come from the site data and the CMS Cities list)
+      if (window.CMS && window.CMS.ready) {
+        window.CMS.ready.then(data => {
+          if (!window.CMS.regionsOnCms(data)) return;
+          const slugOf = text => String(text || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+          const okUrl = url => !/^\s*(javascript|data|vbscript):/i.test(url);
+          const builtIn = new Map(regions.flatMap(region => region.countries).map(country => [country.name.toLowerCase(), country]));
+          const cmsRegions = Array.isArray(data.regions) ? data.regions : [];
+          const groups = new Map(cmsRegions.map(region => [region.name, []]));
+          data.regionCountries.forEach(row => {
+            if (!groups.has(row.region)) { if (cmsRegions.length) return; groups.set(row.region, []); }
+            groups.get(row.region).push(row);
+          });
+          const menuRegions = [...groups].map(([name, rows]) => ({
+            name,
+            countries: rows.map(row => {
+              const own = builtIn.get(String(row.name).toLowerCase());
+              const cities = own ? [...own.cities] : [];
+              (data.cities || []).forEach(city => {
+                const match = slugOf(city.country) === slugOf(row.name) || slugOf(city.destination_id) === slugOf(row.name);
+                if (match && !cities.some(existing => slugOf(existing.name) === slugOf(city.name))) cities.push({ name: city.name });
+              });
+              const code = /^[A-Za-z]{2}$/.test(row.country_code || '') ? row.country_code.toLowerCase() : '';
+              const remote = code ? `https://flagcdn.com/w40/${code}.png` : '';
+              const image = row.flag_image && okUrl(row.flag_image) ? row.flag_image : `assets/images/flags/${slugOf(row.name)}.svg`;
+              return {
+                name: row.name,
+                href: row.link && okUrl(row.link) ? row.link : `destination-${slugOf(row.name)}.html`,
+                flag: { image, fallback: remote },
+                cities
+              };
+            })
+          }));
+          panel.replaceChildren();
+          renderMenuRegions(menuRegions.filter(region => region.countries.length));
+        });
+      }
     }
 
     const programsLink = $('a[href="programs.html"]', menu);
