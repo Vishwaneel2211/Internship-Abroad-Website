@@ -15,7 +15,9 @@
     ['button_1_link', 'link', '.hero .btns a:nth-child(1)'],
     ['button_2_text', 'text', '.hero .btns a:nth-child(2)'],
     ['button_2_link', 'link', '.hero .btns a:nth-child(2)'],
-    ['banner_image', 'image', '.hero picture.bg img'],
+    ['button_3_text', 'text', '.hero .btns a:nth-child(3)'],
+    ['button_3_link', 'link', '.hero .btns a:nth-child(3)'],
+    ['Thumbnail', 'image', '.hero picture.bg img'],
     G('Video', '.hero-media-wrap'),
     ['video', 'video', '#introVideo'],
     ['video_cover_image', 'poster', '#introVideo'],
@@ -173,6 +175,11 @@
 
   function applyAll(values) {
     const hidden = values.__hidden || {};
+    // Button 3 is created automatically when it is filled in the CMS and the page does not have it yet
+    if (page.key === 'home' && values.button_3_text) {
+      const box = document.querySelector('.hero .btns');
+      while (box && box.querySelectorAll(':scope > a').length < 3) { const a = make('a', box.querySelectorAll(':scope > a').length % 2 ? 'btn btn-ghost' : 'btn btn-gold', ''); a.href = '#'; box.append(a); }
+    }
     page.fields.forEach(f => {
       if (f[0] === '@group') {
         const box = f[2] && document.querySelector(f[2]);
