@@ -67,10 +67,14 @@
     ['contact_eyebrow', 'text', '#contact-strip .eyebrow'],
     ['contact_heading', 'text', '#contact-strip-title'],
     ['contact_email_label', 'text', '.home-contact-strip-card:nth-child(1) .home-contact-strip-label'],
+    ['contact_email', 'text', '.home-contact-strip-card:nth-child(1) [data-email]'],
     ['contact_email_meta', 'text', '.home-contact-strip-card:nth-child(1) .home-contact-strip-meta'],
     ['contact_phone_label', 'text', '.home-contact-strip-card:nth-child(2) .home-contact-strip-label'],
+    ['contact_phone', 'text', '.home-contact-strip-card:nth-child(2) [data-phone]'],
+    ['contact_whatsapp_link', 'link', '.home-contact-strip-card:nth-child(2) [data-wa]'],
     ['contact_address_label', 'text', '.home-contact-strip-card:nth-child(3) .home-contact-strip-label'],
     ['contact_address_text', 'area', '.home-contact-strip-address'],
+    ['contact_address_link', 'link', '.home-contact-strip-card:nth-child(3)'],
     ['footer_text', 'area', '.footer .grid > div:first-child p']
   ];
   const HOW = [
@@ -199,6 +203,26 @@
       const [key, type, selector] = f, el = selector && document.querySelector(selector), v = values[key];
       if (!el || !v || !v.length) return;
       if (key === 'contact_intro') { el.replaceChildren(make('strong', '', String(v).trim())); return; }
+      if (key === 'contact_email') {
+        const email = String(v).trim();
+        el.textContent = email;
+        const card = el.closest('a[data-email-link]');
+        if (card) card.href = 'mailto:' + email;
+        return;
+      }
+      if (key === 'contact_phone') {
+        const phone = String(v).trim();
+        el.textContent = phone;
+        const tel = 'tel:' + phone.replace(/[^+\d]/g, '');
+        document.querySelectorAll('#contact-strip [data-phone-link]').forEach(a => { a.href = tel; });
+        return;
+      }
+      if (key === 'contact_whatsapp_link') {
+        const raw = String(v).trim();
+        const href = /^https?:/i.test(raw) ? raw : 'https://wa.me/' + raw.replace(/\D/g, '');
+        if (safe(href)) el.setAttribute('href', href);
+        return;
+      }
       apply(type, el, v);
     });
   }
