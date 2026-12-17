@@ -166,8 +166,14 @@ async function renderStats() {
   const n = async (t, q) => { let r = sb.from(t).select('*', { count: 'exact', head: true }); if (q) r = q(r); const { count } = await r; return count ?? '-'; };
   const v = await Promise.all([n('applications'), n('applications', r => r.eq('status', 'new')), n('internships', r => r.eq('published', true)), n('internships', r => r.eq('status', 'closed')), n('testimonials', r => r.eq('published', true))]);
   const box = $('#stats'); if (!box) return;
-  box.innerHTML = [['Total applications', v[0]], ['New applications', v[1], 1], ['Live internships', v[2]], ['No live vacancies', v[3]], ['Live testimonials', v[4]]]
-    .map(([l, x, hot]) => `<div class="stat"><small>${l}</small><b${hot ? ' class="hot"' : ''}>${x}</b></div>`).join('');
+  const statTargets = [['Total applications', v[0], 0, 'applications'], ['New applications', v[1], 1, 'applications'], ['Live internships', v[2], 0, 'website:internships'], ['No live vacancies', v[3], 0, 'website:internships'], ['Live testimonials', v[4], 0, 'website:testimonials']];
+  box.innerHTML = statTargets.map(([l, x, hot, dest]) => `<div class="stat" data-dest="${dest}" title="Click to open ${l}"><small>${l}</small><b${hot ? ' class="hot"' : ''}>${x}</b></div>`).join('');
+  box.onclick = e => {
+    const card = e.target.closest('.stat[data-dest]');
+    if (!card || !leave()) return;
+    const d = card.dataset.dest;
+    d.startsWith('website:') ? showTab('website', d.slice(8)) : showTab(d);
+  };
 }
 function sidebarQuickIndex() {
   const countries = [
@@ -518,13 +524,13 @@ async function pageEditor(id) {
   const nextPage = curNavIdx >= 0 && curNavIdx < navPages.length - 1 ? navPages[curNavIdx + 1] : null;
 
   main.innerHTML = `<div class="edhead"><div><h1>${esc(P.title)} Editor</h1><span class="badge" id="bd"></span><small id="sv"></small></div>
-      <div class="acts"><button id="pv">Preview</button><button id="sd">Save Draft</button><button class="g" id="pb">Publish Live</button></div></div>
+      <div class="acts"><button type="button" id="spv">Split Preview</button><button id="pv">Preview</button><button id="sd">Save Draft</button><button class="g" id="pb">Publish Live</button></div></div>
     <div class="edtabs" style="flex-wrap:wrap"><button data-v="s" class="on">Sections</button><button data-v="h" id="htab">Version History</button><span class="sp"></span>
       <button type="button" id="pg-prev"${prevPage ? '' : ' disabled'} title="${prevPage ? esc(prevPage[1]) : ''}">&larr; Prev Page</button>
       <select id="pg-jump" aria-label="Navigate CMS pages" style="width:auto;padding:5px 10px;font-size:13px">${navPages.map(([k, l]) => `<option value="${esc(k)}"${k === curNavKey ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
       <button type="button" id="pg-next"${nextPage ? '' : ' disabled'} title="${nextPage ? esc(nextPage[1]) : ''}">Next Page &rarr;</button>
       <button id="ex">Expand all</button><button id="co">Collapse all</button></div>
-    <div id="vs"><input id="gs" placeholder="Search sections..." class="gsearch"><form id="gf"></form></div><div id="vh" hidden></div>`;
+    <div id="edwrap"><div id="vs"><input id="gs" placeholder="Search sections..." class="gsearch"><div id="sec-pills" class="sec-pills"></div><form id="gf"></form></div><div id="vh" hidden></div><div id="spv-pane" class="split-pv-pane" hidden><div class="mb"><b>Live Split Preview</b><button type="button" id="spv-x" style="padding:3px 10px;font-size:12px">Close</button></div><iframe id="spv-if"></iframe></div></div>`;
   if ($('#pg-prev') && prevPage) $('#pg-prev').onclick = () => { if (leave()) openItem(prevPage[0]); };
   if ($('#pg-next') && nextPage) $('#pg-next').onclick = () => { if (leave()) openItem(nextPage[0]); };
   if ($('#pg-jump')) $('#pg-jump').onchange = e => { if (leave()) openItem(e.target.value); else e.target.value = curNavKey; };
@@ -539,8 +545,19 @@ async function pageEditor(id) {
   function renderSections(val) {
     hidden = { ...(val.__hidden || {}) };
     if (P.auto) P.removed = { ...(val.__removed || {}) };
-    $('#gf').innerHTML = groups.map((g, i) => `<section class="grp" data-g="${i}"><div class="gh"><b>${esc(g.title)}</b><span class="sp"></span>${g.box ? `<button type="button" class="eye${hidden[g.title] ? ' off' : ''}" data-eye="${i}">${hidden[g.title] ? 'Hidden on website' : 'Visible on website'}</button>` : ''}<button type="button" data-tg="${i}">Open</button></div>
+    $('#gf').innerHTML = groups.map((g, i) => `<section class="grp" data-g="${i}"><div class="gh"><b>${esc(g.title)}</b><span class="pill-cnt">${g.items.length} ${g.items.length === 1 ? 'field' : 'fields'}</span><span class="sp"></span>${g.box ? `<button type="button" class="eye${hidden[g.title] ? ' off' : ''}" data-eye="${i}">${hidden[g.title] ? 'Hidden on website' : 'Visible on website'}</button>` : ''}<button type="button" data-tg="${i}">Open</button></div>
       <div class="gb" hidden>${g.items.map(f => P.auto ? `<div class="fi${P.removed[f[0]] ? ' rm' : ''}">${field(f, val[f[0]] ?? P.orig[f[0]])}<button type="button" class="rmv" data-del="${f[0]}">${P.removed[f[0]] ? 'Restore' : 'Remove'}</button></div>` : field(f, val[f[0]])).join('')}</div></section>`).join('');
+    $('#sec-pills').innerHTML = groups.map((g, i) => `<button type="button" data-jump="${i}">${esc(g.title)}</button>`).join('');
+    $('#sec-pills').onclick = e => {
+      const btn = e.target.closest('button[data-jump]'); if (!btn) return;
+      const sec = $('#gf .grp[data-g="' + btn.dataset.jump + '"]'); if (!sec) return;
+      const b = sec.querySelector('.gb'), tg = sec.querySelector('[data-tg]');
+      if (b) b.hidden = false;
+      if (tg) tg.textContent = 'Close';
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      sec.style.boxShadow = '0 0 0 2px var(--orange)';
+      setTimeout(() => { sec.style.boxShadow = ''; }, 900);
+    };
     wireUploads();
     hints();
     status();
@@ -911,7 +928,28 @@ async function pageEditor(id) {
   history();
 
   const gf = $('#gf');
-  gf.oninput = gf.onchange = () => { unsaved = true; $('#sv').textContent = 'Unsaved changes'; status(); };
+  const pushSplitPreview = () => {
+    const pane = $('#spv-pane'), ifr = $('#spv-if');
+    if (pane && !pane.hidden && ifr && ifr.contentWindow) {
+      ifr.contentWindow.postMessage({ type: 'ia-preview', key: P.key, value: current() }, location.origin);
+    }
+  };
+  gf.oninput = gf.onchange = e => {
+    if (e.target && e.target.matches('input,textarea,select')) e.target.classList.add('dirty');
+    unsaved = true; $('#sv').textContent = 'Unsaved changes'; status(); pushSplitPreview();
+  };
+  $('#spv').onclick = () => {
+    const pane = $('#spv-pane'), ifr = $('#spv-if'), wrap = $('#edwrap');
+    const open = pane.hidden;
+    pane.hidden = !open;
+    wrap.classList.toggle('split-ed', open);
+    $('#spv').classList.toggle('p', open);
+    if (open) {
+      if (!ifr.src) { ifr.src = `../${P.file}?ia-preview=1`; ifr.onload = pushSplitPreview; }
+      else pushSplitPreview();
+    }
+  };
+  $('#spv-x').onclick = () => $('#spv').click();
   gf.onsubmit = e => e.preventDefault();
   gf.onclick = e => {
     const t = e.target, sec = t.closest('.grp');
