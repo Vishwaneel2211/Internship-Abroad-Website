@@ -219,15 +219,16 @@ async function opportunities() {
   const names = [...new Set([...regs.map(r => r.name), ...cs.map(c => c.region)])];
   const hid = ok => ok ? '' : ' <small class="muted">(hidden)</small>';
   const cityRows = c => cities.filter(x => sl(x.country) === sl(c.name) || sl(x.destination_id) === sl(c.name))
-    .map(x => `<div style="display:flex;gap:10px;align-items:center;padding:3px 0 3px 40px"><span style="flex:1">&bull; ${esc(x.name)}${hid(x.published)}</span><button type="button" data-cie="${esc(x.slug)}">Edit</button></div>`).join('');
-  const countryRows = n => cs.filter(c => c.region === n).map(c => `<div style="padding:4px 0 4px 18px"><div style="display:flex;gap:10px;align-items:center"><b style="flex:1;font-weight:600">${esc(c.name)}${hid(c.published)}</b><button type="button" data-ce="${c.id}">Edit country</button><button type="button" data-cia="${c.id}">+ Add city</button></div>${cityRows(c)}</div>`).join('') || '<p class="muted" style="padding-left:18px">No countries yet.</p>';
-  main.innerHTML = `<div class="card"><div class="bar"><h2>Opportunities</h2><span class="sp"></span><button class="p" type="button" data-radd="1">+ Add region</button><button type="button" data-imp="1">Import current countries</button></div>
+    .map(x => `<div style="display:flex;gap:10px;align-items:center;padding:3px 0 3px 40px"><span style="flex:1">&bull; ${esc(x.name)}${hid(x.published)}</span><button type="button" data-pg="city.html">Edit city page</button><button type="button" data-cie="${esc(x.slug)}">Edit</button></div>`).join('');
+  const countryRows = n => cs.filter(c => c.region === n).map(c => `<div style="padding:4px 0 4px 18px"><div style="display:flex;gap:10px;align-items:center"><b style="flex:1;font-weight:600">${esc(c.name)}${hid(c.published)}</b>${ALL_PAGES.includes('destination-' + sl(c.name) + '.html') ? `<button type="button" data-pg="destination-${sl(c.name)}.html">Edit country page</button>` : ''}<button type="button" data-ce="${c.id}">Edit country</button><button type="button" data-cia="${c.id}">+ Add city</button></div>${cityRows(c)}</div>`).join('') || '<p class="muted" style="padding-left:18px">No countries yet.</p>';
+  main.innerHTML = `<div class="card"><div class="bar"><h2>Opportunities</h2><span class="sp"></span><button type="button" data-pg="city.html">Edit city page (all cities)</button><button class="p" type="button" data-radd="1">+ Add region</button><button type="button" data-imp="1">Import current countries</button></div>
     <p class="muted" style="padding:0 16px 8px">Everything here builds the <b>Explore Internship Regions</b> cards and the <b>Opportunities</b> menu on the website. Each country links to its page, and each city to its city page. Changes show as soon as you save.</p>
     <div style="padding:0 16px 16px">${names.length ? names.map(n => { const reg = regs.find(r => r.name === n); return `<div style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><div style="display:flex;gap:10px;align-items:center"><h3 style="flex:1;margin:0">${esc(n)}${reg ? hid(reg.published) : ''}</h3>${reg ? `<button type="button" data-re="${reg.id}">Edit region</button>` : ''}<button type="button" data-cadd="${esc(n)}">+ Add country</button></div>${countryRows(n)}</div>`; }).join('') : '<p class="muted">Nothing here yet. Click "Import current countries" to bring in the countries that are on the site now.</p>'}</div></div>`;
   main.onclick = async e => {
     const t = e.target; if (t.tagName !== 'BUTTON') return;
     await loadRegionNames();
     const go = (k, row, preset) => { backTo = 'opportunities'; edit(k, row, preset); };
+    if (t.dataset.pg) { if (!leave()) return; backTo = 'opportunities'; return pageEditor('auto:' + t.dataset.pg); }
     if (t.dataset.radd) go('regions', null);
     else if (t.dataset.re) go('regions', regs.find(r => String(r.id) === t.dataset.re));
     else if (t.dataset.ce) go('region_countries', cs.find(c => String(c.id) === t.dataset.ce));
@@ -357,6 +358,12 @@ async function pageEditor(id) {
       <div class="acts"><button id="pv">Preview</button><button id="sd">Save Draft</button><button class="g" id="pb">Publish Live</button></div></div>
     <div class="edtabs"><button data-v="s" class="on">Sections</button><button data-v="h" id="htab">Version History</button><span class="sp"></span><button id="ex">Expand all</button><button id="co">Collapse all</button></div>
     <div id="vs"><input id="gs" placeholder="Search sections..." class="gsearch"><form id="gf"></form></div><div id="vh" hidden></div>`;
+  if (backTo === 'opportunities') {
+    const back = document.createElement('button');
+    back.id = 'bko'; back.type = 'button'; back.textContent = '\u2190 Back to Opportunities';
+    back.onclick = () => { if (leave()) { backTo = null; openItem('opportunities'); } };
+    document.querySelector('.edhead .acts').prepend(back);
+  }
 
   function renderSections(val) {
     hidden = { ...(val.__hidden || {}) };
