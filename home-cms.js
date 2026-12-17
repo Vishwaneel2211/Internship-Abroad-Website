@@ -45,6 +45,7 @@
     ['fields_eyebrow', 'text', '#domains .eyebrow'],
     ['fields_heading', 'text', '#domains h2'],
     ['fields_intro', 'area', '#domains .lead'],
+     ['fields_link', 'link', '#domains .home-domain-all a'],
     G('Regions', '#destination-explorer'),
     ['regions_eyebrow', 'text', '#destination-explorer .eyebrow'],
     ['regions_heading', 'text', '#destination-explorer h2'],
