@@ -138,7 +138,10 @@ async function loadRegionNames() {
   const names = (data || []).map(r => r.name);
   REGIONS.splice(0, REGIONS.length, ...(names.length ? names : ['Asia', 'Europe', 'Middle East', 'North America']));
 }
+let backTo = null; // set when an item is opened from inside another screen (for example the Homepage editor)
+const done = k => { const b = backTo; backTo = null; return b ? openItem(b) : list(k); };
 async function openItem(k) {
+  backTo = null;
   document.querySelectorAll('#side button').forEach(b => b.classList.toggle('on', b.dataset.i === k));
   if (k === 'region_countries' || k === 'regions') await loadRegionNames();
   if (k === 'sitecheck') return siteCheck();
@@ -201,6 +204,32 @@ async function siteCheck() {
   $('#sc').innerHTML = `<div class="bar"><b>${bad ? bad + ' thing(s) need fixing' : 'Everything is working. Edits you save here will appear on the website straight away.'}</b></div>
     <table><tbody>${rows.map(r => `<tr><td style="width:28px">${r.ok ? '&#10004;' : '&#10008;'}</td><td>${esc(r.title)}${r.fix ? `<br><small style="color:#b91c1c">${esc(r.fix)}</small>` : ''}</td></tr>`).join('')}</tbody></table>
     <p class="muted" style="padding:12px 16px">Remember: internships, testimonials, contacts, offices and FAQs go live as soon as you tick <b>Published</b> and Save. Page editors (Homepage, All pages) need <b>Publish Live</b>.</p>`;
+}
+
+/* ---------- add / edit regions and countries from inside the Homepage "Regions" section ---------- */
+async function regionsPanel(box) {
+  const wrap = document.createElement('div');
+  wrap.style.cssText = 'margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0';
+  wrap.innerHTML = '<b>Regions and countries on the website</b><p class="muted">Loading...</p>';
+  box.append(wrap);
+  const [r1, r2] = await Promise.all([sb.from('regions').select('*').order('sort', { ascending: true }), sb.from('region_countries').select('*').order('sort', { ascending: true })]);
+  if (r1.error || r2.error) { wrap.innerHTML = '<b>Regions and countries on the website</b><p class="muted">Run region-countries.sql and region-countries-v2.sql in Supabase to turn this on.</p>'; return; }
+  const regs = r1.data || [], cs = r2.data || [];
+  const names = [...new Set([...regs.map(r => r.name), ...cs.map(c => c.region)])];
+  const row = (c) => `<div style="display:flex;gap:10px;align-items:center;padding:4px 0 4px 18px"><span style="flex:1">${esc(c.name)}${c.published ? '' : ' <small class="muted">(hidden)</small>'}</span><button type="button" data-ce="${c.id}">Edit</button></div>`;
+  wrap.innerHTML = `<b>Regions and countries on the website</b>
+    ${names.length ? '' : '<p class="muted">Nothing here yet. Click "Import current countries" to bring in the countries that are on the site now.</p>'}
+    ${names.map(n => { const reg = regs.find(r => r.name === n); return `<div style="margin:12px 0"><div style="display:flex;gap:10px;align-items:center"><b style="flex:1">${esc(n)}${reg && !reg.published ? ' <small class="muted">(hidden)</small>' : ''}</b>${reg ? `<button type="button" data-re="${reg.id}">Edit region</button>` : ''}<button type="button" data-cadd="${esc(n)}">+ Add country</button></div>${cs.filter(c => c.region === n).map(row).join('') || '<p class="muted" style="padding-left:18px">No countries yet.</p>'}</div>`; }).join('')}
+    <div style="display:flex;gap:10px;margin-top:10px"><button type="button" class="p" data-radd="1">+ Add region</button><button type="button" data-imp="1">Import current countries</button></div>`;
+  wrap.onclick = async e => {
+    const t = e.target; if (t.tagName !== 'BUTTON' || !leave()) return;
+    await loadRegionNames();
+    if (t.dataset.radd) { backTo = 'page:home'; edit('regions', null); }
+    else if (t.dataset.re) { backTo = 'page:home'; edit('regions', regs.find(r => String(r.id) === t.dataset.re)); }
+    else if (t.dataset.ce) { backTo = 'page:home'; edit('region_countries', cs.find(c => String(c.id) === t.dataset.ce)); }
+    else if (t.dataset.cadd) { backTo = 'page:home'; edit('region_countries', null, { region: t.dataset.cadd }); }
+    else if (t.dataset.imp) { backTo = 'page:home'; importRegions(); }
+  };
 }
 
 /* ---------- page editors: sections, draft, preview, publish, version history ---------- */
@@ -329,6 +358,7 @@ async function pageEditor(id) {
     $('#gf').innerHTML = groups.map((g, i) => `<section class="grp" data-g="${i}"><div class="gh"><b>${esc(g.title)}</b><span class="sp"></span>${g.box ? `<button type="button" class="eye${hidden[g.title] ? ' off' : ''}" data-eye="${i}">${hidden[g.title] ? 'Hidden on website' : 'Visible on website'}</button>` : ''}<button type="button" data-tg="${i}">Open</button></div>
       <div class="gb" hidden>${g.items.map(f => P.auto ? `<div class="fi${P.removed[f[0]] ? ' rm' : ''}">${field(f, val[f[0]] ?? P.orig[f[0]])}<button type="button" class="rmv" data-del="${f[0]}">${P.removed[f[0]] ? 'Restore' : 'Remove'}</button></div>` : field(f, val[f[0]])).join('')}</div></section>`).join('');
     wireUploads();
+    if (P.key === 'home') { const sec = [...document.querySelectorAll('#gf .grp')].find(x => x.querySelector('.gh b').textContent === 'Regions'); if (sec) regionsPanel(sec.querySelector('.gb')); }
     hints();
     status();
   }
@@ -415,13 +445,14 @@ async function list(k) {
   main.querySelector('tbody').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) edit(k, data[tr.dataset.i]); };
   if (s.import) $('#imp').onclick = s.import === 'internships' ? importInternships : s.import === 'regions' ? importRegions : importConfig;
 }
-function edit(k, row) {
+function edit(k, row, preset) {
   const s = S[k];
-  $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2></div>${s.f.map(f => field(f, row ? (f[0] === 'closed_message' ? (row[f[0]] || NO_VAC) : row[f[0]]) : (f[0] === 'closed_message' ? NO_VAC : f[0] === 'published' ? false : f[0] === 'demo' || f[0] === 'closed' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
+  $('#main').innerHTML = `<form class="card" id="ef"><div class="bar"><h2>${row ? 'Edit' : 'New'} - ${s.label}</h2></div>${s.f.map(f => field(f, row ? (f[0] === 'closed_message' ? (row[f[0]] || NO_VAC) : row[f[0]]) : (f[0] === 'closed_message' ? NO_VAC : f[0] === 'published' ? (k === 'regions' || k === 'region_countries') : f[0] === 'demo' || f[0] === 'closed' ? true : ''), row && s.pkText && f[0] === s.pk)).join('')}
     <div class="bar"><button class="p">Save</button><button type="button" id="bk">Cancel</button><span class="sp"></span>${row ? '<button type="button" class="d" id="del">Delete</button>' : ''}</div>
     ${k === 'internships' ? '<p class="muted">Tick "published" to show it on the website. Set Status to closed to show the No live vacancies box on this internship (edit its text above if you want different wording); set it back to open to reopen it. Vacancy numbers must be confirmed with the employer; leave blank if unknown.</p>' : ''}</form>`;
-  $('#bk').onclick = () => list(k);
+  $('#bk').onclick = () => done(k);
   wireUploads();
+  if (!row && preset) Object.entries(preset).forEach(([key, v]) => { const e = $('#f_' + key); if (e) e.value = v; });
   $('#ef').onsubmit = async e => {
     e.preventDefault();
     const o = collect(s.f);
@@ -433,13 +464,13 @@ function edit(k, row) {
       : await sb.from(s.table).upsert(o);
     if (error) return toast(error.message, 1);
     if (k === 'regions' && row && row.name !== o.name) await sb.from('region_countries').update({ region: o.name }).eq('region', row.name);
-    toast('Saved'); list(k);
+    toast('Saved'); done(k);
   };
   if (row) $('#del').onclick = async () => {
     if (!confirm('Delete this entry permanently?')) return;
     const { error } = await sb.from(s.table).delete().eq(s.pk, row[s.pk]);
     if (error) return toast(error.message, 1);
-    toast('Deleted'); list(k);
+    toast('Deleted'); done(k);
   };
 }
 function wireUploads() {
@@ -517,7 +548,7 @@ async function importRegions() {
   if (rows.length) { const { error } = await sb.from('region_countries').insert(rows); if (error) return toast(error.message, 1); }
   const { error: e2 } = await sb.from('site_settings').upsert({ key: 'regions_mode', value: { cms: true } }, { onConflict: 'key' });
   toast(e2 ? e2.message : `Imported ${rows.length} countries. The website now shows the regions from the CMS.`, !!e2);
-  if (!e2) list('region_countries');
+  if (!e2) done('region_countries');
 }
 async function importConfig() {
   const c = window.InternAbroadConfig;
