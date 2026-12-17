@@ -441,13 +441,6 @@ async function scanPage(file) {
     return t;
   };
   const flush = () => cur && cur.items.forEach(it => P.fields.push(it));
-  // page title and search description
-  group('Page title and search description');
-  const ttl = doc.querySelector('title');
-  if (ttl && ttl.firstChild) add(ttl, null, 0, ttl.firstChild.textContent.trim(), 'Browser tab title');
-  const meta = doc.querySelector('meta[name="description"]');
-  if (meta && meta.getAttribute('content')) add(meta, 'content', 0, meta.getAttribute('content'), 'Search description', 'area');
-  flush();
   const body = doc.body, mainEl = doc.querySelector('main') || body;
   const roots = [...mainEl.children].filter(c => !SKIP.has(c.tagName.toUpperCase()) && !c.matches('header.nav, nav, .announcement, .progress, .skip'));
   const foot = doc.querySelector('footer');
