@@ -77,8 +77,6 @@
     ['contact_whatsapp_link', 'link', '.home-contact-strip-card:nth-child(2) [data-wa]'],
     ['contact_address_label', 'text', '.home-contact-strip-card:nth-child(3) .home-contact-strip-label'],
     ['contact_address_text', 'area', '.home-contact-strip-address'],
-    ['contact_address_link', 'link', '.home-contact-strip-card:nth-child(3)'],
-    ['contact_address_link', 'link', '.home-contact-strip-card:nth-child(3)'],
     ['footer_text', 'area', '.footer .grid > div:first-child p']
   ];
   const HOW = [

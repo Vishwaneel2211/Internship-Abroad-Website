@@ -951,8 +951,16 @@
     return 'apply.html?' + params.toString();
   }
 
+  var budgetCurrency = '₹';
+  var budgetLabels = [
+    'Registration Fee',
+    'Shared Accommodation & Food',
+    'Visa, Flights & Insurance',
+    'Total Estimated Budget'
+  ];
+
   function formatRupees(amount) {
-    return '₹' + new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(amount);
+    return budgetCurrency + new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(Number(amount) || 0);
   }
 
   function formatRange(range) {
@@ -978,10 +986,10 @@
     var rows = document.createElement('div');
     rows.className = 'city-budget-rows';
     rows.append(
-      createBudgetRow('Registration Fee', formatRupees(budget.registrationFee)),
-      createBudgetRow('Shared Accommodation & Food', formatRange(budget.accommodationAndFood)),
-      createBudgetRow('Visa, Flights & Insurance', formatRange(budget.visaFlightsInsurance)),
-      createBudgetRow('Total Estimated Budget', formatRange(budget.total), true)
+      createBudgetRow(budgetLabels[0], formatRupees(budget.registrationFee)),
+      createBudgetRow(budgetLabels[1], formatRange(budget.accommodationAndFood)),
+      createBudgetRow(budgetLabels[2], formatRange(budget.visaFlightsInsurance)),
+      createBudgetRow(budgetLabels[3], formatRange(budget.total), true)
     );
     card.append(title, rows);
     return card;
@@ -991,6 +999,28 @@
     elements.budgetCards.replaceChildren();
     budgets.forEach(function (budget) {
       elements.budgetCards.append(createBudgetCard(budget));
+    });
+  }
+
+  if (window.CMS && window.CMS.ready) {
+    window.CMS.ready.then(function (data) {
+      var cmsBudgets = data && data.settings && data.settings.city_budgets;
+      if (!cmsBudgets) return;
+      if (cmsBudgets.currencySymbol) budgetCurrency = cmsBudgets.currencySymbol;
+      if (Array.isArray(cmsBudgets.columns)) {
+        if (cmsBudgets.columns[1]) budgetLabels[0] = cmsBudgets.columns[1];
+        if (cmsBudgets.columns[2]) budgetLabels[1] = cmsBudgets.columns[2];
+        if (cmsBudgets.columns[3]) budgetLabels[2] = cmsBudgets.columns[3].replace(/\*+$/, '');
+        if (cmsBudgets.columns[4]) budgetLabels[3] = cmsBudgets.columns[4];
+      }
+      var entry = cmsBudgets.cities && cmsBudgets.cities[city.slug];
+      var list = entry && Array.isArray(entry.budgets) ? entry.budgets : cityBudget;
+      if (list && list.length) {
+        elements.budget.hidden = false;
+        elements.budgetCity.textContent = city.name;
+        elements.budgetCountry.textContent = city.country;
+        renderBudget(list);
+      }
     });
   }
 

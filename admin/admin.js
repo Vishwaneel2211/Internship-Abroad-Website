@@ -399,6 +399,10 @@ async function ensurePageCms() {
   if (window.PAGE_CMS) return;
   await new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src: '../home-cms.js?v=' + Date.now(), onload: ok, onerror: fail })));
 }
+async function ensureCityBudgets() {
+  if (window.InternAbroadCityBudgets) return;
+  await new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src: '../city-budget-data.js?v=' + Date.now(), onload: ok, onerror: fail })));
+}
 /* Reads a page and lists every text, link and image in it, so the whole page can be edited */
 async function scanPage(file) {
   const res = await fetch('../' + file);
@@ -531,6 +535,7 @@ async function pageEditor(id) {
     status();
     renderDestinationCities();
     renderHomeTestimonials();
+    renderBudgetTables();
   }
   function renderDestinationCities() {
     if (!P.auto || !/^destination-.*\.html$/.test(P.file)) return;
@@ -626,6 +631,161 @@ async function pageEditor(id) {
           return edit('testimonials', item);
         }
       };
+    });
+  }
+  function renderBudgetTables() {
+    if (P.file !== 'budget-guide.html') return;
+    let sec = $('#budget-tables-grp');
+    if (!sec) {
+      sec = document.createElement('section');
+      sec.id = 'budget-tables-grp';
+      sec.className = 'grp';
+      sec.innerHTML = '<div class="gh"><b>Estimated Costs by City &amp; Duration (All 3 Tables — Synced to City Pages)</b><span class="sp"></span><button type="button" data-btg="1">Close</button></div><div class="gb" id="budget-tables-body"></div>';
+      const firstGrp = $('#gf .grp');
+      if (firstGrp && firstGrp.nextSibling) $('#gf').insertBefore(sec, firstGrp.nextSibling);
+      else $('#gf').appendChild(sec);
+      sec.querySelector('[data-btg]').onclick = e => { const b = $('#budget-tables-body'); b.hidden = !b.hidden; e.target.textContent = b.hidden ? 'Open' : 'Close'; };
+    }
+    const host = $('#budget-tables-body');
+    host.innerHTML = '<p class="muted">Loading budget tables...</p>';
+    const DEFAULT_CITIES = [
+      ['kuala-lumpur', 'Malaysia', 'Kuala Lumpur'], ['istanbul', 'Turkey', 'Istanbul'], ['dammam', 'Saudi Arabia', 'Dammam'],
+      ['dubai', 'UAE', 'Dubai'], ['abu-dhabi', 'UAE', 'Abu Dhabi'], ['sharjah', 'UAE', 'Sharjah'], ['ajman', 'UAE', 'Ajman'],
+      ['muscat', 'Oman', 'Muscat'], ['doha', 'Qatar', 'Doha'], ['kuwait-city', 'Kuwait', 'Kuwait City'],
+      ['athens', 'Greece', 'Athens'], ['singapore', 'Singapore', 'Singapore'], ['berlin', 'Germany', 'Berlin'],
+      ['hamburg', 'Germany', 'Hamburg'], ['toronto', 'Canada', 'Toronto'], ['miami', 'USA', 'Miami']
+    ];
+    const DURS = ['1 Month', '3 Months', '6 Months'];
+    Promise.all([ensureCityBudgets().catch(() => {}), sb.from('site_settings').select('value').eq('key', 'city_budgets').maybeSingle()]).then(([, { data }]) => {
+      const saved = (data && data.value) || {};
+      const builtIn = window.InternAbroadCityBudgets || {};
+      const state = {
+        currencySymbol: saved.currencySymbol || '₹',
+        columns: ['Country & city', 'Registration fee', 'Shared accommodation & food', 'Visa, flights & insurance*', 'Estimated total'].map((c, i) => (saved.columns && saved.columns[i]) || c),
+        durations: {
+          '1 Month': (saved.durations && saved.durations['1 Month']) || '1-Month Internship Budget',
+          '3 Months': (saved.durations && saved.durations['3 Months']) || '3-Month Internship Budget',
+          '6 Months': (saved.durations && saved.durations['6 Months']) || '6-Month Internship Budget'
+        },
+        cities: {}
+      };
+      const addCity = (sl, country, name, budgets) => {
+        state.cities[sl] = {
+          country: country || '',
+          name: name || sl,
+          budgets: DURS.map(d => {
+            const found = (budgets || []).find(b => b.duration === d) || {};
+            const ac = Array.isArray(found.accommodationAndFood) ? found.accommodationAndFood : [0, 0];
+            const vf = Array.isArray(found.visaFlightsInsurance) ? found.visaFlightsInsurance : [0, 0];
+            const tot = Array.isArray(found.total) ? found.total : [0, 0];
+            return { duration: d, registrationFee: Number(found.registrationFee) || 0, accommodationAndFood: [Number(ac[0]) || 0, Number(ac[1]) || 0], visaFlightsInsurance: [Number(vf[0]) || 0, Number(vf[1]) || 0], total: [Number(tot[0]) || 0, Number(tot[1]) || 0] };
+          })
+        };
+      };
+      if (saved.cities && typeof saved.cities === 'object') {
+        Object.entries(saved.cities).forEach(([sl, entry]) => { if (entry && Array.isArray(entry.budgets)) addCity(sl, entry.country, entry.name, entry.budgets); });
+      }
+      DEFAULT_CITIES.forEach(([sl, country, name]) => {
+        if (!state.cities[sl] && !(saved.removed && saved.removed[sl])) addCity(sl, country, name, builtIn[sl]);
+      });
+      let activeDur = '1 Month';
+      const draw = () => {
+        const slugs = Object.keys(state.cities);
+        host.innerHTML = `<div class="bar" style="margin-bottom:4px">
+            <span class="muted" style="flex:1">Edits here update <b>all 3 tables on the Pricing page</b> and automatically sync to each <b>City page</b>.</span>
+            <button type="button" class="p" id="bt-save">Save Budget Tables</button>
+          </div>
+          <details style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;background:#f8fafc">
+            <summary style="cursor:pointer;font-weight:700;font-size:13px">Table titles, currency &amp; column headers</summary>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px">
+              <label>Currency symbol<input type="text" data-bt-cur value="${esc(state.currencySymbol)}"></label>
+              ${DURS.map(d => `<label>${esc(d)} table title<input type="text" data-bt-dt="${esc(d)}" value="${esc(state.durations[d])}"></label>`).join('')}
+              ${state.columns.map((c, i) => `<label>Column ${i + 1} header<input type="text" data-bt-col="${i}" value="${esc(c)}"></label>`).join('')}
+            </div>
+          </details>
+          <div class="bar" style="margin-bottom:0">
+            ${DURS.map(d => `<button type="button" class="${d === activeDur ? 'p' : ''}" data-bt-tab="${esc(d)}">${esc(state.durations[d])}</button>`).join('')}
+            <span class="sp"></span>
+            <button type="button" id="bt-add">+ Add city row</button>
+          </div>
+          <div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px">
+            <table style="min-width:920px;font-size:13px">
+              <thead><tr>
+                <th>Country</th><th>City</th><th>Reg. fee</th>
+                <th>Accomm &amp; food (Min)</th><th>Accomm &amp; food (Max)</th>
+                <th>Visa/flights (Min)</th><th>Visa/flights (Max)</th>
+                <th>Total (Min)</th><th>Total (Max)</th><th></th>
+              </tr></thead>
+              <tbody>${slugs.map(sl => {
+                const c = state.cities[sl];
+                const b = c.budgets.find(x => x.duration === activeDur);
+                return `<tr data-bt-row="${esc(sl)}">
+                  <td><input type="text" data-bt-f="country" value="${esc(c.country)}" style="min-width:100px"></td>
+                  <td><input type="text" data-bt-f="name" value="${esc(c.name)}" style="min-width:110px"></td>
+                  <td><input type="number" data-bt-f="fee" value="${b.registrationFee}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="ac0" value="${b.accommodationAndFood[0]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="ac1" value="${b.accommodationAndFood[1]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="vf0" value="${b.visaFlightsInsurance[0]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="vf1" value="${b.visaFlightsInsurance[1]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="tot0" value="${b.total[0]}" style="width:95px"></td>
+                  <td><input type="number" data-bt-f="tot1" value="${b.total[1]}" style="width:95px"></td>
+                  <td><button type="button" class="d" data-bt-del="${esc(sl)}" style="padding:6px 10px;font-size:12px">Remove</button></td>
+                </tr>`;
+              }).join('')}</tbody>
+            </table>
+          </div>`;
+        host.querySelectorAll('[data-bt-tab]').forEach(btn => btn.onclick = () => { activeDur = btn.dataset.btTab; draw(); });
+        host.querySelector('[data-bt-cur]').oninput = e => { state.currencySymbol = e.target.value || '₹'; };
+        host.querySelectorAll('[data-bt-dt]').forEach(inp => inp.oninput = e => { state.durations[inp.dataset.btDt] = e.target.value; });
+        host.querySelectorAll('[data-bt-col]').forEach(inp => inp.oninput = e => { state.columns[Number(inp.dataset.btCol)] = e.target.value; });
+        host.querySelectorAll('tr[data-bt-row]').forEach(tr => {
+          const sl = tr.dataset.btRow, c = state.cities[sl], b = c.budgets.find(x => x.duration === activeDur);
+          tr.oninput = e => {
+            const f = e.target.dataset.btF; if (!f) return;
+            const v = e.target.value;
+            if (f === 'country') c.country = v;
+            else if (f === 'name') c.name = v;
+            else {
+              const n = Number(v) || 0;
+              if (f === 'fee') b.registrationFee = n;
+              else if (f === 'ac0') b.accommodationAndFood[0] = n;
+              else if (f === 'ac1') b.accommodationAndFood[1] = n;
+              else if (f === 'vf0') b.visaFlightsInsurance[0] = n;
+              else if (f === 'vf1') b.visaFlightsInsurance[1] = n;
+              else if (f === 'tot0') { b.total[0] = n; return; }
+              else if (f === 'tot1') { b.total[1] = n; return; }
+              b.total[0] = b.registrationFee + b.accommodationAndFood[0] + b.visaFlightsInsurance[0];
+              b.total[1] = b.registrationFee + b.accommodationAndFood[1] + b.visaFlightsInsurance[1];
+              tr.querySelector('[data-bt-f="tot0"]').value = b.total[0];
+              tr.querySelector('[data-bt-f="tot1"]').value = b.total[1];
+            }
+          };
+        });
+        host.querySelectorAll('[data-bt-del]').forEach(btn => btn.onclick = () => {
+          if (!confirm('Remove this city from all 3 budget tables?')) return;
+          delete state.cities[btn.dataset.btDel];
+          draw();
+        });
+        $('#bt-add').onclick = () => {
+          const country = (prompt('Country name (e.g. Germany):') || '').trim();
+          if (!country) return;
+          const name = (prompt('City name (e.g. Munich):') || '').trim();
+          if (!name) return;
+          const sl = slug(name);
+          if (state.cities[sl]) return toast('That city is already in the table.', 1);
+          addCity(sl, country, name, []);
+          draw();
+        };
+        $('#bt-save').onclick = async () => {
+          const removed = {};
+          DEFAULT_CITIES.forEach(([sl]) => { if (!state.cities[sl]) removed[sl] = true; });
+          const payload = { ...state, removed };
+          const { error } = await sb.from('site_settings').upsert({ key: 'city_budgets', value: payload, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+          if (error) return toast(error.message, 1);
+          toast('Budget tables saved. Updated Pricing page and all City pages.');
+        };
+      };
+      draw();
     });
   }
   async function hints() {
@@ -927,6 +1087,161 @@ function edit(k, row, preset) {
           return edit('testimonials', item);
         }
       };
+    });
+  }
+  function renderBudgetTables() {
+    if (P.file !== 'budget-guide.html') return;
+    let sec = $('#budget-tables-grp');
+    if (!sec) {
+      sec = document.createElement('section');
+      sec.id = 'budget-tables-grp';
+      sec.className = 'grp';
+      sec.innerHTML = '<div class="gh"><b>Estimated Costs by City &amp; Duration (All 3 Tables — Synced to City Pages)</b><span class="sp"></span><button type="button" data-btg="1">Close</button></div><div class="gb" id="budget-tables-body"></div>';
+      const firstGrp = $('#gf .grp');
+      if (firstGrp && firstGrp.nextSibling) $('#gf').insertBefore(sec, firstGrp.nextSibling);
+      else $('#gf').appendChild(sec);
+      sec.querySelector('[data-btg]').onclick = e => { const b = $('#budget-tables-body'); b.hidden = !b.hidden; e.target.textContent = b.hidden ? 'Open' : 'Close'; };
+    }
+    const host = $('#budget-tables-body');
+    host.innerHTML = '<p class="muted">Loading budget tables...</p>';
+    const DEFAULT_CITIES = [
+      ['kuala-lumpur', 'Malaysia', 'Kuala Lumpur'], ['istanbul', 'Turkey', 'Istanbul'], ['dammam', 'Saudi Arabia', 'Dammam'],
+      ['dubai', 'UAE', 'Dubai'], ['abu-dhabi', 'UAE', 'Abu Dhabi'], ['sharjah', 'UAE', 'Sharjah'], ['ajman', 'UAE', 'Ajman'],
+      ['muscat', 'Oman', 'Muscat'], ['doha', 'Qatar', 'Doha'], ['kuwait-city', 'Kuwait', 'Kuwait City'],
+      ['athens', 'Greece', 'Athens'], ['singapore', 'Singapore', 'Singapore'], ['berlin', 'Germany', 'Berlin'],
+      ['hamburg', 'Germany', 'Hamburg'], ['toronto', 'Canada', 'Toronto'], ['miami', 'USA', 'Miami']
+    ];
+    const DURS = ['1 Month', '3 Months', '6 Months'];
+    Promise.all([ensureCityBudgets().catch(() => {}), sb.from('site_settings').select('value').eq('key', 'city_budgets').maybeSingle()]).then(([, { data }]) => {
+      const saved = (data && data.value) || {};
+      const builtIn = window.InternAbroadCityBudgets || {};
+      const state = {
+        currencySymbol: saved.currencySymbol || '₹',
+        columns: ['Country & city', 'Registration fee', 'Shared accommodation & food', 'Visa, flights & insurance*', 'Estimated total'].map((c, i) => (saved.columns && saved.columns[i]) || c),
+        durations: {
+          '1 Month': (saved.durations && saved.durations['1 Month']) || '1-Month Internship Budget',
+          '3 Months': (saved.durations && saved.durations['3 Months']) || '3-Month Internship Budget',
+          '6 Months': (saved.durations && saved.durations['6 Months']) || '6-Month Internship Budget'
+        },
+        cities: {}
+      };
+      const addCity = (sl, country, name, budgets) => {
+        state.cities[sl] = {
+          country: country || '',
+          name: name || sl,
+          budgets: DURS.map(d => {
+            const found = (budgets || []).find(b => b.duration === d) || {};
+            const ac = Array.isArray(found.accommodationAndFood) ? found.accommodationAndFood : [0, 0];
+            const vf = Array.isArray(found.visaFlightsInsurance) ? found.visaFlightsInsurance : [0, 0];
+            const tot = Array.isArray(found.total) ? found.total : [0, 0];
+            return { duration: d, registrationFee: Number(found.registrationFee) || 0, accommodationAndFood: [Number(ac[0]) || 0, Number(ac[1]) || 0], visaFlightsInsurance: [Number(vf[0]) || 0, Number(vf[1]) || 0], total: [Number(tot[0]) || 0, Number(tot[1]) || 0] };
+          })
+        };
+      };
+      if (saved.cities && typeof saved.cities === 'object') {
+        Object.entries(saved.cities).forEach(([sl, entry]) => { if (entry && Array.isArray(entry.budgets)) addCity(sl, entry.country, entry.name, entry.budgets); });
+      }
+      DEFAULT_CITIES.forEach(([sl, country, name]) => {
+        if (!state.cities[sl] && !(saved.removed && saved.removed[sl])) addCity(sl, country, name, builtIn[sl]);
+      });
+      let activeDur = '1 Month';
+      const draw = () => {
+        const slugs = Object.keys(state.cities);
+        host.innerHTML = `<div class="bar" style="margin-bottom:4px">
+            <span class="muted" style="flex:1">Edits here update <b>all 3 tables on the Pricing page</b> and automatically sync to each <b>City page</b>.</span>
+            <button type="button" class="p" id="bt-save">Save Budget Tables</button>
+          </div>
+          <details style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;background:#f8fafc">
+            <summary style="cursor:pointer;font-weight:700;font-size:13px">Table titles, currency &amp; column headers</summary>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px">
+              <label>Currency symbol<input type="text" data-bt-cur value="${esc(state.currencySymbol)}"></label>
+              ${DURS.map(d => `<label>${esc(d)} table title<input type="text" data-bt-dt="${esc(d)}" value="${esc(state.durations[d])}"></label>`).join('')}
+              ${state.columns.map((c, i) => `<label>Column ${i + 1} header<input type="text" data-bt-col="${i}" value="${esc(c)}"></label>`).join('')}
+            </div>
+          </details>
+          <div class="bar" style="margin-bottom:0">
+            ${DURS.map(d => `<button type="button" class="${d === activeDur ? 'p' : ''}" data-bt-tab="${esc(d)}">${esc(state.durations[d])}</button>`).join('')}
+            <span class="sp"></span>
+            <button type="button" id="bt-add">+ Add city row</button>
+          </div>
+          <div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px">
+            <table style="min-width:920px;font-size:13px">
+              <thead><tr>
+                <th>Country</th><th>City</th><th>Reg. fee</th>
+                <th>Accomm &amp; food (Min)</th><th>Accomm &amp; food (Max)</th>
+                <th>Visa/flights (Min)</th><th>Visa/flights (Max)</th>
+                <th>Total (Min)</th><th>Total (Max)</th><th></th>
+              </tr></thead>
+              <tbody>${slugs.map(sl => {
+                const c = state.cities[sl];
+                const b = c.budgets.find(x => x.duration === activeDur);
+                return `<tr data-bt-row="${esc(sl)}">
+                  <td><input type="text" data-bt-f="country" value="${esc(c.country)}" style="min-width:100px"></td>
+                  <td><input type="text" data-bt-f="name" value="${esc(c.name)}" style="min-width:110px"></td>
+                  <td><input type="number" data-bt-f="fee" value="${b.registrationFee}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="ac0" value="${b.accommodationAndFood[0]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="ac1" value="${b.accommodationAndFood[1]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="vf0" value="${b.visaFlightsInsurance[0]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="vf1" value="${b.visaFlightsInsurance[1]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="tot0" value="${b.total[0]}" style="width:95px"></td>
+                  <td><input type="number" data-bt-f="tot1" value="${b.total[1]}" style="width:95px"></td>
+                  <td><button type="button" class="d" data-bt-del="${esc(sl)}" style="padding:6px 10px;font-size:12px">Remove</button></td>
+                </tr>`;
+              }).join('')}</tbody>
+            </table>
+          </div>`;
+        host.querySelectorAll('[data-bt-tab]').forEach(btn => btn.onclick = () => { activeDur = btn.dataset.btTab; draw(); });
+        host.querySelector('[data-bt-cur]').oninput = e => { state.currencySymbol = e.target.value || '₹'; };
+        host.querySelectorAll('[data-bt-dt]').forEach(inp => inp.oninput = e => { state.durations[inp.dataset.btDt] = e.target.value; });
+        host.querySelectorAll('[data-bt-col]').forEach(inp => inp.oninput = e => { state.columns[Number(inp.dataset.btCol)] = e.target.value; });
+        host.querySelectorAll('tr[data-bt-row]').forEach(tr => {
+          const sl = tr.dataset.btRow, c = state.cities[sl], b = c.budgets.find(x => x.duration === activeDur);
+          tr.oninput = e => {
+            const f = e.target.dataset.btF; if (!f) return;
+            const v = e.target.value;
+            if (f === 'country') c.country = v;
+            else if (f === 'name') c.name = v;
+            else {
+              const n = Number(v) || 0;
+              if (f === 'fee') b.registrationFee = n;
+              else if (f === 'ac0') b.accommodationAndFood[0] = n;
+              else if (f === 'ac1') b.accommodationAndFood[1] = n;
+              else if (f === 'vf0') b.visaFlightsInsurance[0] = n;
+              else if (f === 'vf1') b.visaFlightsInsurance[1] = n;
+              else if (f === 'tot0') { b.total[0] = n; return; }
+              else if (f === 'tot1') { b.total[1] = n; return; }
+              b.total[0] = b.registrationFee + b.accommodationAndFood[0] + b.visaFlightsInsurance[0];
+              b.total[1] = b.registrationFee + b.accommodationAndFood[1] + b.visaFlightsInsurance[1];
+              tr.querySelector('[data-bt-f="tot0"]').value = b.total[0];
+              tr.querySelector('[data-bt-f="tot1"]').value = b.total[1];
+            }
+          };
+        });
+        host.querySelectorAll('[data-bt-del]').forEach(btn => btn.onclick = () => {
+          if (!confirm('Remove this city from all 3 budget tables?')) return;
+          delete state.cities[btn.dataset.btDel];
+          draw();
+        });
+        $('#bt-add').onclick = () => {
+          const country = (prompt('Country name (e.g. Germany):') || '').trim();
+          if (!country) return;
+          const name = (prompt('City name (e.g. Munich):') || '').trim();
+          if (!name) return;
+          const sl = slug(name);
+          if (state.cities[sl]) return toast('That city is already in the table.', 1);
+          addCity(sl, country, name, []);
+          draw();
+        };
+        $('#bt-save').onclick = async () => {
+          const removed = {};
+          DEFAULT_CITIES.forEach(([sl]) => { if (!state.cities[sl]) removed[sl] = true; });
+          const payload = { ...state, removed };
+          const { error } = await sb.from('site_settings').upsert({ key: 'city_budgets', value: payload, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+          if (error) return toast(error.message, 1);
+          toast('Budget tables saved. Updated Pricing page and all City pages.');
+        };
+      };
+      draw();
     });
   }
   $('#ef').onsubmit = async e => {
