@@ -63,7 +63,11 @@ const S = {
 function field([k, t, req, opts, label], v, dis) {
   const L = label || lab(k);
   if (t === 'head') return `<h2 style="margin-top:14px">${esc(k)}</h2>`;
-  if (t === 'image' || t === 'poster' || t === 'video') return `<div><label>${esc(L)} <small>(upload a file, or paste its address)</small><input type="text" id="f_${k}" value="${esc(v ?? '')}"></label><input type="file" data-for="f_${k}" accept="${t === 'video' ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp'}"></div>`;
+  if (t === 'image' || t === 'poster' || t === 'video') {
+    const src = v ? (/^(https?:|data:|\/|\.\.\/)/i.test(v) ? v : '../' + v) : '';
+    const prev = src ? (t === 'video' ? `<video src="${esc(src)}" controls preload="metadata"></video>` : `<img src="${esc(src)}" alt="">`) : '';
+    return `<div><label>${esc(L)} <small>(upload a file, or paste its address)</small><input type="text" id="f_${k}" value="${esc(v ?? '')}" data-media="${t}"></label><input type="file" data-for="f_${k}" accept="${t === 'video' ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp'}"><div class="media-prev" id="prev_f_${k}">${prev}</div></div>`;
+  }
   const id = 'f_' + k, r = req ? ' required' : '', d = dis ? ' disabled' : '', val = Array.isArray(v) ? v.join(t === 'lines' ? '\n' : ', ') : (v ?? '');
   if (t === 'country') return `<label>${esc(L)}<select id="${id}"><option value="">- no flag -</option>${Object.entries(COUNTRIES).sort((x, y) => x[1].localeCompare(y[1])).map(([code, name]) => `<option value="${code}"${String(v || '').toUpperCase() === code ? ' selected' : ''}>${esc(name)} (${code})</option>`).join('')}${v && !COUNTRIES[String(v).toUpperCase()] ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : ''}</select></label>`;
   if (t === 'bool') return `<label class="chk"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${lab(k)}</label>`;
@@ -911,9 +915,11 @@ async function pageEditor(id) {
   gf.onsubmit = e => e.preventDefault();
   gf.onclick = e => {
     const t = e.target, sec = t.closest('.grp');
-    if (t.dataset.tg !== undefined) { const b = sec.querySelector('.gb'); b.hidden = !b.hidden; t.textContent = b.hidden ? 'Open' : 'Close'; }
-    if (t.dataset.del !== undefined) { P.removed[t.dataset.del] = !P.removed[t.dataset.del]; t.closest('.fi').classList.toggle('rm', !!P.removed[t.dataset.del]); t.textContent = P.removed[t.dataset.del] ? 'Restore' : 'Remove'; unsaved = true; status(); }
-    if (t.dataset.eye !== undefined) { const g = groups[t.dataset.eye]; hidden[g.title] = !hidden[g.title]; t.classList.toggle('off', !!hidden[g.title]); t.textContent = hidden[g.title] ? 'Hidden on website' : 'Visible on website'; unsaved = true; status(); }
+    if (t.dataset.tg !== undefined) { const b = sec.querySelector('.gb'); b.hidden = !b.hidden; t.textContent = b.hidden ? 'Open' : 'Close'; return; }
+    if (t.dataset.del !== undefined) { P.removed[t.dataset.del] = !P.removed[t.dataset.del]; t.closest('.fi').classList.toggle('rm', !!P.removed[t.dataset.del]); t.textContent = P.removed[t.dataset.del] ? 'Restore' : 'Remove'; unsaved = true; status(); return; }
+    if (t.dataset.eye !== undefined) { const g = groups[t.dataset.eye]; hidden[g.title] = !hidden[g.title]; t.classList.toggle('off', !!hidden[g.title]); t.textContent = hidden[g.title] ? 'Hidden on website' : 'Visible on website'; unsaved = true; status(); return; }
+    const gh = t.closest('.gh');
+    if (gh && !t.closest('button') && sec) { const btn = gh.querySelector('[data-tg], [data-dctg], [data-btg]'); if (btn) btn.click(); }
   };
   $('#gs').oninput = e => { const q = e.target.value.trim().toLowerCase(); gf.querySelectorAll('.grp').forEach(sec => { sec.hidden = !!q && !sec.textContent.toLowerCase().includes(q); }); };
   $('#ex').onclick = () => gf.querySelectorAll('.gb').forEach(b => { b.hidden = false; });
@@ -1430,7 +1436,16 @@ function edit(k, row, preset) {
     toast('Deleted'); done(k);
   };
 }
+function updateMediaPreview(input) {
+  const box = $('#prev_' + input.id);
+  if (!box) return;
+  const v = input.value.trim(), t = input.dataset.media;
+  if (!v) { box.innerHTML = ''; return; }
+  const src = /^(https?:|data:|\/|\.\.\/)/i.test(v) ? v : '../' + v;
+  box.innerHTML = t === 'video' ? `<video src="${esc(src)}" controls preload="metadata"></video>` : `<img src="${esc(src)}" alt="">`;
+}
 function wireUploads() {
+  document.querySelectorAll('input[data-media]').forEach(inp => { inp.addEventListener('input', () => updateMediaPreview(inp)); });
   document.querySelectorAll('input[type=file][data-for]').forEach(input => input.onchange = async () => {
     const file = input.files[0];
     if (!file) return;
@@ -1438,10 +1453,25 @@ function wireUploads() {
     const name = Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9.]+/g, '-');
     const { error } = await sb.storage.from('site-media').upload(name, file);
     if (error) return toast(error.message, 1);
-    $('#' + input.dataset.for).value = sb.storage.from('site-media').getPublicUrl(name).data.publicUrl;
+    const target = $('#' + input.dataset.for);
+    target.value = sb.storage.from('site-media').getPublicUrl(name).data.publicUrl;
+    updateMediaPreview(target);
     toast('Uploaded. Now click Save.');
   });
 }
+(() => {
+  const topBtn = document.createElement('button');
+  topBtn.type = 'button'; topBtn.className = 'top-btn'; topBtn.textContent = '\u2191 Top';
+  topBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.body.appendChild(topBtn);
+  window.addEventListener('scroll', () => topBtn.classList.toggle('show', window.scrollY > 300), { passive: true });
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      const btn = $('#sd') || $('#ef button.p') || $('#sf button.p');
+      if (btn) { e.preventDefault(); btn.click(); }
+    }
+  });
+})();
 async function setting(k) {
   const s = S[k];
   const { data } = await sb.from('site_settings').select('value').eq('key', s.key).maybeSingle();
