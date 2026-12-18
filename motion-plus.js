@@ -10,12 +10,43 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || doc).querySelectorAll(s)); };
 
   function init() {
+    if (doc.body.classList.contains('how-works-page')) { steps(); return; }
     root.classList.add('mx');
     var hero = $('#home.hero') || $('.hero');
     reveals();
     visibility(hero);
     if (hero) heroFx(hero);
     if (desk) interactions(hero);
+  }
+
+
+  /* ---------- How It Works: milestone seals on the timeline ---------- */
+  function steps() {
+    var list = $$('.timeline-step');
+    if (!list.length || !('IntersectionObserver' in window)) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    var io = new IntersectionObserver(function (en) {
+      en.forEach(function (x) {
+        if (x.isIntersecting || x.boundingClientRect.top < 0) { x.target.classList.add('mx-in'); io.unobserve(x.target); }
+      });
+    }, { threshold: .35, rootMargin: '0px 0px -8% 0px' });
+
+    list.forEach(function (s) {
+      var ic = $('.timeline-icon', s);
+      if (ic) {
+        var svg = doc.createElementNS(NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('class', 'mx-ring'); svg.setAttribute('aria-hidden', 'true');
+        var c = doc.createElementNS(NS, 'circle');
+        c.setAttribute('cx', '50'); c.setAttribute('cy', '50'); c.setAttribute('r', '47'); c.setAttribute('pathLength', '1');
+        svg.appendChild(c); ic.appendChild(svg);
+        var seal = doc.createElement('span');
+        seal.className = 'mx-seal'; seal.setAttribute('aria-hidden', 'true');
+        seal.innerHTML = '<i class="fa-solid fa-check"></i>';
+        ic.appendChild(seal);
+      }
+      s.classList.add('mx-step');
+      io.observe(s);
+    });
   }
 
   /* ---------- Scroll-triggered staggered reveals ---------- */

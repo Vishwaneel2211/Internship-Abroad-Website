@@ -74,3 +74,25 @@
 }
 
 @media (max-width: 899px) { .mx-aurora, .mx-spot, .mx-particles { display: none; } }
+
+/* ---------- How It Works: milestone seals ----------
+   Animates children only: style.css forces .timeline-step opacity/transform with !important. */
+@media (prefers-reduced-motion: no-preference) {
+  .how-works-page .mx-step .timeline-icon { scale: .7; opacity: 0; transition: scale .7s cubic-bezier(.2,.9,.3,1.3), opacity .5s; }
+  .how-works-page .mx-step.mx-in .timeline-icon { scale: 1; opacity: 1; }
+
+  .how-works-page .mx-step > div:last-child { opacity: 0; translate: 0 18px; transition: opacity .8s .2s, translate .8s .2s cubic-bezier(.2,.7,.2,1); }
+  .how-works-page .mx-step.mx-in > div:last-child { opacity: 1; translate: 0 0; }
+
+  .how-works-page .mx-step:not(:last-child)::after { transform-origin: top; transform: scaleY(0); transition: transform 1s .5s cubic-bezier(.4,0,.2,1); }
+  .how-works-page .mx-step.mx-in:not(:last-child)::after { transform: scaleY(1); }
+
+  .mx-ring { position: absolute; inset: -9px; width: calc(100% + 18px); height: calc(100% + 18px); rotate: -90deg; pointer-events: none; overflow: visible; }
+  .mx-ring circle { fill: none; stroke: var(--orange, #F97316); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s cubic-bezier(.2,.7,.2,1) .2s; }
+  .mx-step.mx-in .mx-ring circle { stroke-dashoffset: 0; }
+
+  .mx-seal { position: absolute; right: -6px; bottom: -4px; z-index: 2; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%;
+    background: var(--orange, #F97316); color: #fff; border: 2px solid #fff; font-size: .62rem; box-shadow: 0 4px 10px rgba(15,42,92,.25); opacity: 0; }
+  .mx-step.mx-in .mx-seal { animation: mx-stamp .6s .6s cubic-bezier(.2,.9,.3,1.3) both; }
+  @keyframes mx-stamp { from { scale: 1.9; rotate: -25deg; opacity: 0; } 55% { opacity: 1; } to { scale: 1; rotate: 0deg; opacity: 1; } }
+}
