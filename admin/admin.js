@@ -284,7 +284,7 @@ function showTab(t, item) {
   const body = $('#body');
   if (t === 'website') {
     const renderChild = c => `
-      <div class="sdd-item${c.sub ? ' has-sub open' : ''}">
+      <div class="sdd-item${c.sub ? ' has-sub' : ''}">
         <button type="button" data-i="${c.i}"><span>${esc(c.label)}</span>${c.sub ? '<span class="sdd-sub-arr" aria-hidden="true">&#9662;</span>' : ''}</button>
         ${c.sub ? `<div class="sdd-sub">${c.sub.map(([sk, sl]) => `<button type="button" data-i="${sk}">${esc(sl)}</button>`).join('')}</div>` : ''}
       </div>`;
@@ -293,26 +293,6 @@ function showTab(t, item) {
     $('#side').onclick = e => {
       const btn = e.target.closest('button');
       if (!btn) return;
-      if (btn.classList.contains('smain')) {
-        const grp = btn.closest('.sgrp');
-        const hasDd = grp && grp.classList.contains('has-dd');
-        if (hasDd) {
-          const isOpen = grp.classList.contains('open');
-          if (e.target.closest('.sarrow') || grp.classList.contains('active-grp')) {
-            grp.classList.toggle('open', !isOpen);
-            if (e.target.closest('.sarrow')) return;
-          } else {
-            grp.classList.add('open');
-          }
-        }
-      }
-      const subItem = btn.closest('.sdd-item.has-sub');
-      if (subItem && btn.parentElement === subItem && subItem.classList.contains('open') && btn.classList.contains('on')) {
-        subItem.classList.toggle('open');
-        return;
-      } else if (subItem && btn.parentElement === subItem) {
-        subItem.classList.add('open');
-      }
       if (btn.dataset.i && leave()) return openItem(btn.dataset.i);
       if (btn.dataset.jpg && leave()) { backTo = 'opportunities'; return pageEditor('auto:' + btn.dataset.jpg); }
       if (btn.dataset.jcity && leave()) {
@@ -370,7 +350,6 @@ async function openItem(k) {
   document.querySelectorAll('#side .sgrp').forEach(grp => {
     const hasActiveChild = !!(grp.querySelector('.sdd button.on') || grp.querySelector('.smain.on'));
     grp.classList.toggle('active-grp', hasActiveChild);
-    if (hasActiveChild && grp.classList.contains('has-dd')) grp.classList.add('open');
   });
   const secSplit = k.split('#sec=');
   const baseKey = secSplit[0];

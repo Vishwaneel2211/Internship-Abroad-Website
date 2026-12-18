@@ -321,12 +321,7 @@
     if (top && !top.dataset.studioDone) {
       top.dataset.studioDone = '1';
 
-      const title = top.querySelector('b');
-      if (title && !title.querySelector('.cms-env-pill')) {
-        title.insertAdjacentHTML('beforeend', ' <span class="cms-env-pill">LIVE · SUPABASE</span>');
-      }
-
-      const emailSpan = top.querySelector('span:not(.cms-env-pill)');
+      const emailSpan = top.querySelector('span');
       if (emailSpan) emailSpan.classList.add('cms-user-chip');
 
       const tools = document.createElement('div');

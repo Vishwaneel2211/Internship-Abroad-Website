@@ -101,30 +101,6 @@ header.top small {
   font-size: 10.5px;
 }
 
-.cms-env-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(249, 115, 22, 0.2);
-  border: 1px solid rgba(251, 146, 60, 0.45);
-  color: #fed7aa;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  vertical-align: middle;
-}
-
-.cms-env-pill::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #fb923c;
-}
-
 .cms-header-tools {
   display: flex;
   align-items: center;
@@ -419,14 +395,10 @@ header.top .btn:hover {
   color: var(--text-muted);
 }
 
-#side .sgrp:hover > .smain .schev,
-#side .sgrp.open > .smain .schev {
-  color: var(--orange-hover);
-}
-
-#side .sgrp.open > .smain .schev {
+#side .sgrp:hover > .smain .schev {
   display: inline-block;
   transform: rotate(180deg);
+  color: var(--orange-hover);
 }
 
 #side .sgrp.active-grp > .smain .schev {
@@ -441,7 +413,7 @@ header.top .btn:hover {
   gap: 4px;
 }
 
-#side .sgrp.open > .sdd,
+#side .sgrp:hover > .sdd,
 #side .sgrp.search-open > .sdd {
   display: grid;
 }
@@ -486,7 +458,7 @@ header.top .btn:hover {
   gap: 3px;
 }
 
-#side .sdd-item.open > .sdd-sub,
+#side .sdd-item:hover > .sdd-sub,
 #side .sgrp.search-open .sdd-sub {
   display: grid;
 }
@@ -497,7 +469,7 @@ header.top .btn:hover {
   transition: transform 0.15s ease;
 }
 
-#side .sdd-item.open > button .sdd-sub-arr {
+#side .sdd-item:hover > button .sdd-sub-arr {
   transform: rotate(180deg);
 }
 
