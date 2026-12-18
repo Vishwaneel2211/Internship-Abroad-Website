@@ -31,6 +31,7 @@
   /* 1. Headings: split into masked words, reveal when scrolled into view */
   const targets = $$('.hero-text h2, .section .container > h2, [data-split]')
     .filter(h => !h.closest('.nav-dropdown-panel, .nav-dropdown-region') &&
+                 !h.matches('.hero-text h2') &&
                  !h.matches('[class$="-overview-hero"] h2') &&
                  !h.dataset.tmDone);
 
