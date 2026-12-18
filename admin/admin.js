@@ -628,23 +628,35 @@ async function pageEditor(id) {
   async function hints() {
     if (P.auto) return;
     origHints = {};
+    let doc = null;
     try {
-      const doc = new DOMParser().parseFromString(await (await fetch('../' + P.file, { cache: 'no-store' })).text(), 'text/html');
-      P.fields.forEach(([key, type, selector]) => {
-        const el = key !== '@group' && selector && doc.querySelector(selector), box = $('#f_' + key);
-        if (!el || !box) return;
-        const now = type === 'link' ? el.getAttribute('href') : type === 'poster' ? el.getAttribute('poster') : type === 'image' ? el.getAttribute('src')
-          : type === 'video' ? (el.querySelector('source') || {}).getAttribute && el.querySelector('source').getAttribute('src')
-          : type === 'after' ? (el.nextSibling || {}).textContent : type === 'spans' ? [...el.children].map(c => c.textContent).join('\n') : el.textContent;
-        const text = (now || '').trim();
-        box.placeholder = text;
-        if (!box.value && text) {
-          box.value = text;
-          origHints[key] = text;
-        }
-      });
-      status();
+      const res = await fetch('../' + P.file, { cache: 'no-store' });
+      if (res.ok) doc = new DOMParser().parseFromString(await res.text(), 'text/html');
     } catch (e) { /* hints are optional */ }
+    const defs = P.defaults || {};
+    P.fields.forEach(([key, type, selector]) => {
+      if (key === '@group') return;
+      const box = $('#f_' + key);
+      if (!box) return;
+      let text = '';
+      try {
+        const el = doc && selector && doc.querySelector(selector);
+        if (el) {
+          const now = type === 'link' ? el.getAttribute('href') : type === 'poster' ? el.getAttribute('poster') : type === 'image' ? el.getAttribute('src')
+            : type === 'video' ? (el.querySelector('source') || {}).getAttribute && el.querySelector('source').getAttribute('src')
+            : type === 'after' ? (el.nextSibling || {}).textContent : type === 'spans' ? [...el.children].map(c => c.textContent).join('\n') : el.textContent;
+          text = (now || '').trim();
+        }
+      } catch (e) { /* ignore selector errors */ }
+      if (!text && defs[key]) text = String(defs[key]).trim();
+      if (!text) return;
+      box.placeholder = text;
+      if (!box.value) {
+        box.value = text;
+        origHints[key] = text;
+      }
+    });
+    status();
   }
   function status() {
     const dirty = !same(current(), liveV);

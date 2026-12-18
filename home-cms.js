@@ -114,8 +114,22 @@
     ['cta_button_text', 'text', '.how-cta .btn'],
     ['cta_button_link', 'link', '.how-cta .btn']
   ];
+  const HOME_DEFAULTS = {
+    contact_eyebrow: 'Get in touch',
+    contact_heading: 'Have Questions? Reach Out to Our Team',
+    contact_email_label: 'Email Us',
+    contact_email: 'info@internabroads.com',
+    contact_email_meta: 'Send us your enquiries anytime',
+    contact_phone_label: 'Call & WhatsApp',
+    contact_phone: '+91 85919 13634',
+    contact_whatsapp_link: 'https://wa.me/918591913634',
+    contact_address_label: 'Office Address',
+    contact_address_text: 'Plot No. 47, Haware Fantasia Business Park, Sector 30A, Vashi, Navi Mumbai 400703',
+    contact_address_link: 'https://www.google.com/maps/search/?api=1&query=Plot+No.+47%2C+Haware+Fantasia+Business+Park%2C+Sector+30A%2C+Vashi%2C+Navi+Mumbai+400703',
+    footer_text: 'Guiding graduates and students towards international internship opportunities.'
+  };
   const PAGES = {
-    home: { title: 'Homepage', file: 'index.html', key: 'home', body: 'home-page', fields: HOME },
+    home: { title: 'Homepage', file: 'index.html', key: 'home', body: 'home-page', fields: HOME, defaults: HOME_DEFAULTS },
     'how-it-works': { title: 'How It Works', file: 'how-it-works.html', key: 'page_how_it_works', body: 'how-works-page', fields: HOW }
   };
   window.PAGE_CMS = PAGES;
