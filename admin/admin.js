@@ -197,96 +197,98 @@ function sidebarQuickIndex() {
   cities.sort((a, b) => a.name.localeCompare(b.name));
   return { countries, cities };
 }
-const SIDEBAR_9 = [
+const SIDEBAR_TREE = [
   {
     label: 'Home',
-    hint: 'Hero, pathways, banner & reviews',
     i: 'page:home',
     children: [
-      ['page:home', 'Home Page Sections', 'Hero, video, stats & home blocks'],
-      ['announcement', 'Announcement Bar', 'Top site-wide notice & CTA link'],
-      ['testimonials', 'Testimonials', 'Candidate quotes, ratings & videos'],
-      ['auto:fresher.html', 'For Freshers', 'First-internship landing page'],
-      ['auto:experienced.html', 'For Experienced', 'Experienced candidates page'],
-      ['auto:remote-internship.html', 'Remote Internship', 'Remote program landing page']
+      { label: 'Announcement bar', i: 'announcement' },
+      { label: 'Top banner', i: 'page:home#sec=Top banner' },
+      { label: 'Video', i: 'page:home#sec=Video' },
+      { label: 'Highlight strip', i: 'page:home#sec=Highlights strip' },
+      { label: 'Internship field', i: 'page:home#sec=Internship fields' },
+      { label: 'Regions', i: 'page:home#sec=Regions' },
+      { label: 'Why choose us', i: 'page:home#sec=Why choose us' },
+      { label: 'Testimonial (Internabroads candidate stories)', i: 'testimonials' }
     ]
   },
-  {
-    label: 'About Us',
-    hint: 'Company overview & global offices',
-    i: 'page:home#about',
-    children: [
-      ['page:home#about', 'About Section (Home)', 'Edit About story on homepage'],
-      ['offices', 'Our Offices', 'Mumbai, Berlin & regional offices']
-    ]
-  },
-  {
-    label: 'Opportunities',
-    hint: 'Destinations, cities & live roles',
-    i: 'opportunities',
-    children: [
-      ['opportunities', 'Regions, Countries & Cities', 'Manage 14+ countries & city guides'],
-      ['internships', 'Internships', 'Add roles, vacancies & closed state']
-    ]
-  },
+  { label: 'About us', i: 'page:home#sec=About us', children: [] },
+  { label: 'Opportunities', i: 'opportunities', children: [] },
   {
     label: 'View all programs',
-    hint: '12 career fields & program template',
     i: 'auto:programs.html',
     children: [
-      ['auto:programs.html', 'All Programs Page', 'Main directory & department cards'],
-      ['auto:program-details.html', 'Program Details', 'Department detail page layout']
+      {
+        label: 'All program page',
+        i: 'auto:programs.html',
+        sub: [
+          ['auto:programs.html#sec=Find Your', 'Top banner'],
+          ['auto:programs.html#sec=Find an internship', 'Find an internship that fits'],
+          ['auto:programs.html#sec=How It Works', 'How it works'],
+          ['auto:programs.html#sec=Eligibility', 'Eligibility & duration'],
+          ['auto:programs.html#sec=Ready to take', 'Ready to take the next step']
+        ]
+      },
+      { label: 'Internships', i: 'internships' }
     ]
   },
   {
     label: 'Pricing',
-    hint: 'City budgets & registration fee',
     i: 'page:budget-guide',
     children: [
-      ['page:budget-guide', 'Pricing / Budget Guide', '1, 3 & 6-month city cost tables'],
-      ['fee', 'Registration Fee', 'Fee terms, inclusions & exclusions']
+      { label: 'Top banner', i: 'page:budget-guide#sec=Top banner' },
+      { label: 'Estimated costs by city & duration', i: 'page:budget-guide#sec=Estimated costs' },
+      { label: 'What to know before planning', i: 'page:budget-guide#sec=What to know' }
     ]
   },
   {
-    label: 'How It Works',
-    hint: 'Process steps & student guide',
+    label: 'How it works',
     i: 'page:how-it-works',
     children: [
-      ['page:how-it-works', 'How It Works (Sections)', 'Edit structured process steps'],
-      ['auto:how-it-works.html', 'How It Works (Full Page)', 'Edit full-page text & images']
+      { label: 'Top banner', i: 'page:how-it-works#sec=Top banner' },
+      { label: 'Journey heading', i: 'page:how-it-works#sec=Journey heading' },
+      { label: 'Seven steps to your international internship', i: 'page:how-it-works#sec=Step ' },
+      { label: 'Ready to start your global internship journey', i: 'page:how-it-works#sec=Ready to start' }
     ]
   },
-  {
-    label: 'FAQs',
-    hint: 'Student, fee & visa questions',
-    i: 'faqs',
-    children: []
-  },
-  {
-    label: 'Contact Us',
-    hint: 'Channels, legal pages & site check',
-    i: 'contacts',
-    flip: true,
-    children: [
-      ['contacts', 'Contact Details', 'Email, phone, WhatsApp & socials'],
-      ['auto:privacy-policy.html', 'Privacy Policy', 'Website privacy notice'],
-      ['auto:refund-policy.html', 'Refund Policy', 'Refund & cancellation terms'],
-      ['sitecheck', 'Site Check (Health & Links)', 'Verify links & CMS readiness']
-    ]
-  },
+  { label: "FAQ's", i: 'faqs', children: [] },
+  { label: 'Contact us (Get in touch)', i: 'contacts', children: [] },
   {
     label: 'Apply Now',
-    hint: 'Application form page & labels',
     i: 'auto:apply.html',
-    children: []
-  }
+    flip: true,
+    children: [
+      { label: 'Top banner', i: 'auto:apply.html#sec=Take the First Step' },
+      { label: 'Application form', i: 'auto:apply.html#sec=Application Form' },
+      { label: 'Privacy policy', i: 'auto:privacy-policy.html' },
+      { label: 'Refund policy', i: 'auto:refund-policy.html' }
+    ]
+  },
+  {
+    label: 'Footer',
+    i: 'page:home#sec=Footer',
+    flip: true,
+    children: [
+      { label: 'Footer details', i: 'page:home#sec=Footer' },
+      { label: 'Quick links', i: 'auto:index.html#sec=Footer' },
+      { label: 'Destinations', i: 'auto:index.html#sec=Footer' },
+      { label: 'Internships programs', i: 'auto:index.html#sec=Footer' },
+      { label: 'Our offices', i: 'offices' }
+    ]
+  },
+  { label: 'Site check (Health & links)', i: 'sitecheck', children: [] }
 ];
 
 function showTab(t, item) {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   const body = $('#body');
   if (t === 'website') {
-    body.innerHTML = `<div class="split"><aside id="side"><input id="side-search" type="search" placeholder="Search anything in CMS..." style="margin-bottom:12px;font-size:13.5px"><div id="side-nav">${SIDEBAR_9.map((g, gi) => `<div class="sgrp${g.children.length ? ' has-dd' : ''}${g.flip ? ' flip-up' : ''}" data-gi="${gi}"><button type="button" class="smain" data-i="${g.i}"><span class="smain-text"><strong>${g.label}</strong><small>${g.hint}</small></span>${g.children.length ? `<span class="sarrow" aria-hidden="true"><small class="scount">${g.children.length}</small>&#8250;</span>` : ''}</button>${g.children.length ? `<div class="sdd" role="menu" aria-label="${g.label} pages"><div class="sdd-head">${g.label} · Content &amp; Pages</div>${g.children.map(([k, l, desc]) => `<button type="button" data-i="${k}"><strong>${l}</strong><small>${desc}</small></button>`).join('')}</div>` : ''}</div>`).join('')}</div><div id="side-jump" hidden></div></aside><main id="main"></main></div>`;
+    const renderChild = c => `
+      <div class="sdd-item${c.sub ? ' has-sub' : ''}">
+        <button type="button" data-i="${c.i}"><span>${esc(c.label)}</span>${c.sub ? '<span class="sdd-sub-arr" aria-hidden="true">&#8250;</span>' : ''}</button>
+        ${c.sub ? `<div class="sdd-sub">${c.sub.map(([sk, sl]) => `<button type="button" data-i="${sk}">${esc(sl)}</button>`).join('')}</div>` : ''}
+      </div>`;
+    body.innerHTML = `<div class="split"><aside id="side"><input id="side-search" type="search" placeholder="Search anything in CMS..." style="margin-bottom:12px;font-size:14px"><div id="side-nav">${SIDEBAR_TREE.map((g, gi) => `<div class="sgrp${g.children.length ? ' has-dd' : ''}${g.flip ? ' flip-up' : ''}" data-gi="${gi}"><button type="button" class="smain" data-i="${g.i}"><span class="smain-label">${esc(g.label)}</span>${g.children.length ? `<span class="sarrow" aria-hidden="true"><small class="scount">${g.children.length}</small>&#8250;</span>` : ''}</button>${g.children.length ? `<div class="sdd" role="menu" aria-label="${esc(g.label)} menu"><div class="sdd-head">${esc(g.label)}</div>${g.children.map(renderChild).join('')}</div>` : ''}</div>`).join('')}</div><div id="side-jump" hidden></div></aside><main id="main"></main></div>`;
     const idx = sidebarQuickIndex();
     $('#side').onclick = e => {
       const btn = e.target.closest('button');
@@ -349,14 +351,22 @@ async function openItem(k) {
     const hasActiveChild = !!(grp.querySelector('.sdd button.on') || grp.querySelector('.smain.on'));
     grp.classList.toggle('active-grp', hasActiveChild);
   });
-  if (k === 'page:home#about') {
-    await pageEditor('home');
-    const aboutSec = [...document.querySelectorAll('#gf .grp')].find(g => /about/i.test((g.querySelector('.gh b') || {}).textContent || ''));
-    if (aboutSec) {
-      const b = aboutSec.querySelector('.gb'), tg = aboutSec.querySelector('[data-tg]');
-      if (b) b.hidden = false;
-      if (tg) tg.textContent = 'Close';
-      aboutSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const secSplit = k.split('#sec=');
+  const baseKey = secSplit[0];
+  const secQuery = secSplit[1] ? decodeURIComponent(secSplit[1]).toLowerCase() : '';
+  if (secQuery) {
+    if (baseKey.startsWith('page:')) await pageEditor(baseKey.slice(5));
+    else if (baseKey.startsWith('auto:')) await pageEditor(baseKey);
+    const matches = [...document.querySelectorAll('#gf .grp')].filter(g => ((g.querySelector('.gh b') || {}).textContent || '').toLowerCase().includes(secQuery));
+    if (matches.length) {
+      matches.forEach(sec => {
+        const b = sec.querySelector('.gb'), tg = sec.querySelector('[data-tg]');
+        if (b) b.hidden = false;
+        if (tg) tg.textContent = 'Close';
+      });
+      matches[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      matches[0].style.boxShadow = '0 0 0 2px var(--orange)';
+      setTimeout(() => { matches[0].style.boxShadow = ''; }, 1200);
     }
     return;
   }

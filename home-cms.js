@@ -63,7 +63,7 @@
     ['testimonials_eyebrow', 'text', '.testimonial-label'],
     ['testimonials_heading', 'text', '#testimonials-title span'],
     ['testimonials_note', 'area', '.testimonial-sample-note'],
-    G('Have Questions? Reach Out to Our Team (Contact & Footer)', '#contact-strip'),
+    G('Contact us (Get in touch)', '#contact-strip'),
     ['contact_eyebrow', 'text', '#contact-strip .eyebrow'],
     ['contact_heading', 'text', '#contact-strip-title'],
     ['contact_email_label', 'text', '.home-contact-strip-card:nth-child(1) .home-contact-strip-label'],
@@ -77,10 +77,15 @@
     ['contact_whatsapp_link', 'link', '.home-contact-strip-card:nth-child(2) [data-wa]'],
     ['contact_address_label', 'text', '.home-contact-strip-card:nth-child(3) .home-contact-strip-label'],
     ['contact_address_text', 'area', '.home-contact-strip-address'],
-    ['footer_text', 'area', '.footer .grid > div:first-child p']
+    G('Footer', 'footer.footer'),
+    ['footer_logo', 'image', 'footer.footer .logo img'],
+    ['footer_text', 'area', '.footer .grid > div:first-child p'],
+    ['footer_quick_links_heading', 'text', 'footer.footer .grid > div:nth-child(2) h4'],
+    ['footer_destinations_heading', 'text', 'footer.footer .grid > div:nth-child(3) h4'],
+    ['footer_programs_heading', 'text', 'footer.footer .grid > div:nth-child(4) h4']
   ];
   const HOW = [
-    G('Page header'),
+    G('Top banner'),
     ['hero_eyebrow', 'text', '.how-page-hero .eyebrow'],
     ['hero_heading', 'text', '.how-page-hero h1'],
     ['hero_intro', 'area', '.how-page-hero h1 + p'],
@@ -111,7 +116,7 @@
     ['step_7_text', 'area', '.process-list .timeline-step:nth-of-type(7) .step-description'],
     G('Closing message', '.how-closing-message'),
     ['closing_message', 'text', '.how-closing-message strong'],
-    G('Call to action', '.how-cta'),
+    G('Ready to start your global internship journey', '.how-cta'),
     ['cta_heading', 'text', '.how-cta h2'],
     ['cta_button_text', 'text', '.how-cta .btn'],
     ['cta_button_link', 'link', '.how-cta .btn']
@@ -134,10 +139,10 @@
     home: { title: 'Homepage', file: 'index.html', key: 'home', body: 'home-page', fields: HOME, defaults: HOME_DEFAULTS },
     'how-it-works': { title: 'How It Works', file: 'how-it-works.html', key: 'page_how_it_works', body: 'how-works-page', fields: HOW },
     'budget-guide': { title: 'Pricing / Budget Guide', file: 'budget-guide.html', key: 'page_budget_guide', body: 'budget-guide-page', fields: [
-      G('Page header', '.budget-guide-hero'),
+      G('Top banner', '.budget-guide-hero'),
       ['hero_eyebrow', 'text', '.budget-guide-hero .eyebrow'],
       ['hero_heading', 'text', '.budget-guide-hero h1'],
-      G('Estimated costs section', '.budget-guide-content'),
+      G('Estimated costs by city & duration', '.budget-guide-content'),
       ['costs_heading', 'text', '#budget-guide-title'],
       ['costs_scroll_hint', 'text', '.budget-guide-scroll-hint'],
       G('What to know before planning', '.budget-guide-notes'),
