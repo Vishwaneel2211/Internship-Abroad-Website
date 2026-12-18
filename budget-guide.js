@@ -8,7 +8,7 @@
     throw new Error('The budget guide is missing required content or data.');
   }
 
-  var cities = [
+  var defaultCities = [
     { slug: 'kuala-lumpur', country: 'Malaysia', name: 'Kuala Lumpur' },
     { slug: 'istanbul', country: 'Turkey', name: 'Istanbul' },
     { slug: 'dammam', country: 'Saudi Arabia', name: 'Dammam' },
@@ -26,15 +26,22 @@
     { slug: 'toronto', country: 'Canada', name: 'Toronto' },
     { slug: 'miami', country: 'USA', name: 'Miami' }
   ];
-  var durations = [
-    { months: 1, label: '1-Month Internship Budget' },
-    { months: 3, label: '3-Month Internship Budget' },
-    { months: 6, label: '6-Month Internship Budget' }
+  var defaultDurations = [
+    { key: '1 Month', label: '1-Month Internship Budget' },
+    { key: '3 Months', label: '3-Month Internship Budget' },
+    { key: '6 Months', label: '6-Month Internship Budget' }
+  ];
+  var defaultColumns = [
+    'Country & city',
+    'Registration fee',
+    'Shared accommodation & food',
+    'Visa, flights & insurance*',
+    'Estimated total'
   ];
   var numberFormat = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
-  function formatRupees(amount) {
-    return '₹' + numberFormat.format(amount);
+  function formatMoney(amount, symbol) {
+    return (symbol || '₹') + numberFormat.format(Number(amount) || 0);
   }
 
   function createCell(tagName, text, scope) {
@@ -46,7 +53,7 @@
     return cell;
   }
 
-  function createAmountCell(amountOrRange, label) {
+  function createAmountCell(amountOrRange, label, symbol) {
     var cell = document.createElement('td');
     cell.setAttribute('data-label', label);
     var amounts = Array.isArray(amountOrRange) ? amountOrRange : [amountOrRange];
@@ -56,13 +63,13 @@
       }
       var value = document.createElement('span');
       value.className = 'budget-guide-amount';
-      value.textContent = formatRupees(amount);
+      value.textContent = formatMoney(amount, symbol);
       cell.append(value);
     });
     return cell;
   }
 
-  function createTable(duration) {
+  function createTable(duration, activeCities, columns, symbol) {
     var section = document.createElement('section');
     section.className = 'budget-guide-table-section';
     var heading = document.createElement('h3');
@@ -77,22 +84,17 @@
 
     var header = document.createElement('thead');
     var headerRow = document.createElement('tr');
-    [
-      'Country & city',
-      'Registration fee',
-      'Shared accommodation & food',
-      'Visa, flights & insurance*',
-      'Estimated total'
-    ].forEach(function (label) {
+    columns.forEach(function (label) {
       headerRow.append(createCell('th', label, 'col'));
     });
     header.append(headerRow);
     table.append(header);
 
     var body = document.createElement('tbody');
-    cities.forEach(function (city) {
-      var cityBudget = cityBudgets[city.slug].find(function (budget) {
-        return budget.duration === duration.months + ' Month' + (duration.months === 1 ? '' : 's');
+    activeCities.forEach(function (city) {
+      var list = city.budgets || [];
+      var cityBudget = list.find(function (budget) {
+        return budget.duration === duration.key;
       });
       if (!cityBudget) {
         return;
@@ -101,10 +103,10 @@
       var row = document.createElement('tr');
       row.append(
         createCell('th', city.country + ', ' + city.name, 'row'),
-        createAmountCell(cityBudget.registrationFee, 'Registration fee'),
-        createAmountCell(cityBudget.accommodationAndFood, 'Shared accommodation & food'),
-        createAmountCell(cityBudget.visaFlightsInsurance, 'Visa, flights & insurance*'),
-        createAmountCell(cityBudget.total, 'Estimated total')
+        createAmountCell(cityBudget.registrationFee, columns[1], symbol),
+        createAmountCell(cityBudget.accommodationAndFood, columns[2], symbol),
+        createAmountCell(cityBudget.visaFlightsInsurance, columns[3], symbol),
+        createAmountCell(cityBudget.total, columns[4], symbol)
       );
       body.append(row);
     });
@@ -114,17 +116,48 @@
     return section;
   }
 
-  if (!cities.length) {
-    throw new Error('No city budget data is available for the budget guide.');
+  function renderGuide(cms) {
+    var symbol = (cms && cms.currencySymbol) || '₹';
+    var columns = defaultColumns.map(function (col, i) {
+      return (cms && Array.isArray(cms.columns) && cms.columns[i]) || col;
+    });
+    var durations = defaultDurations.map(function (d) {
+      return {
+        key: d.key,
+        label: (cms && cms.durations && cms.durations[d.key]) || d.label
+      };
+    });
+    var activeCities = [];
+    if (cms && cms.cities && typeof cms.cities === 'object') {
+      var seen = {};
+      Object.keys(cms.cities).forEach(function (slug) {
+        var entry = cms.cities[slug];
+        if (!entry || !Array.isArray(entry.budgets)) return;
+        seen[slug] = true;
+        activeCities.push({ slug: slug, country: entry.country || '', name: entry.name || slug, budgets: entry.budgets });
+      });
+      defaultCities.forEach(function (c) {
+        if (!seen[c.slug] && Array.isArray(cityBudgets[c.slug]) && !(cms.removed && cms.removed[c.slug])) {
+          activeCities.push({ slug: c.slug, country: c.country, name: c.name, budgets: cityBudgets[c.slug] });
+        }
+      });
+    } else {
+      activeCities = defaultCities.map(function (c) {
+        return { slug: c.slug, country: c.country, name: c.name, budgets: cityBudgets[c.slug] || [] };
+      });
+    }
+    tables.replaceChildren();
+    durations.forEach(function (duration) {
+      tables.append(createTable(duration, activeCities, columns, symbol));
+    });
   }
 
-  cities.forEach(function (city) {
-    if (!Array.isArray(cityBudgets[city.slug])) {
-      throw new Error('Missing budget data for ' + city.country + ', ' + city.name + '.');
-    }
-  });
-
-  durations.forEach(function (duration) {
-    tables.append(createTable(duration));
-  });
+  renderGuide(null);
+  if (window.CMS && window.CMS.ready) {
+    window.CMS.ready.then(function (data) {
+      if (data && data.settings && data.settings.city_budgets) {
+        renderGuide(data.settings.city_budgets);
+      }
+    });
+  }
 })();

@@ -63,7 +63,11 @@ const S = {
 function field([k, t, req, opts, label], v, dis) {
   const L = label || lab(k);
   if (t === 'head') return `<h2 style="margin-top:14px">${esc(k)}</h2>`;
-  if (t === 'image' || t === 'poster' || t === 'video') return `<div><label>${esc(L)} <small>(upload a file, or paste its address)</small><input type="text" id="f_${k}" value="${esc(v ?? '')}"></label><input type="file" data-for="f_${k}" accept="${t === 'video' ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp'}"></div>`;
+  if (t === 'image' || t === 'poster' || t === 'video') {
+    const src = v ? (/^(https?:|data:|\/|\.\.\/)/i.test(v) ? v : '../' + v) : '';
+    const prev = src ? (t === 'video' ? `<video src="${esc(src)}" controls preload="metadata"></video>` : `<img src="${esc(src)}" alt="">`) : '';
+    return `<div><label>${esc(L)} <small>(upload a file, or paste its address)</small><input type="text" id="f_${k}" value="${esc(v ?? '')}" data-media="${t}"></label><input type="file" data-for="f_${k}" accept="${t === 'video' ? 'video/mp4,video/webm' : 'image/png,image/jpeg,image/webp'}"><div class="media-prev" id="prev_f_${k}">${prev}</div></div>`;
+  }
   const id = 'f_' + k, r = req ? ' required' : '', d = dis ? ' disabled' : '', val = Array.isArray(v) ? v.join(t === 'lines' ? '\n' : ', ') : (v ?? '');
   if (t === 'country') return `<label>${esc(L)}<select id="${id}"><option value="">- no flag -</option>${Object.entries(COUNTRIES).sort((x, y) => x[1].localeCompare(y[1])).map(([code, name]) => `<option value="${code}"${String(v || '').toUpperCase() === code ? ' selected' : ''}>${esc(name)} (${code})</option>`).join('')}${v && !COUNTRIES[String(v).toUpperCase()] ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : ''}</select></label>`;
   if (t === 'bool') return `<label class="chk"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${lab(k)}</label>`;
@@ -108,20 +112,21 @@ function loginView(msg) {
     start();
   };
 }
-const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-works.html', 'faqs.html', 'apply.html', 'fresher.html', 'experienced.html', 'program-details.html', 'city.html',
+const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-works.html', 'faqs.html', 'apply.html', 'fresher.html', 'experienced.html', 'remote-internship.html', 'program-details.html', 'city.html',
   'privacy-policy.html', 'refund-policy.html', 'destination-germany.html', 'destination-greece.html', 'destination-uae.html', 'destination-oman.html', 'destination-qatar.html',
   'destination-kuwait.html', 'destination-saudi-arabia.html', 'destination-malaysia.html', 'destination-singapore.html', 'destination-turkey.html', 'destination-canada.html', 'destination-usa.html'];
 const NAV = [
   ['Website Pages', [
     ['page:home', 'Home'],
     ['auto:programs.html', 'View All Programs'],
-    ['auto:budget-guide.html', 'Pricing / Budget Guide'],
+    ['page:budget-guide', 'Pricing / Budget Guide'],
     ['page:how-it-works', 'How It Works (Sections)'],
     ['auto:how-it-works.html', 'How It Works (Full Page)'],
     ['faqs', 'FAQs'],
     ['auto:apply.html', 'Apply Now'],
     ['auto:fresher.html', 'For Freshers'],
     ['auto:experienced.html', 'For Experienced'],
+    ['auto:remote-internship.html', 'Remote Internship'],
     ['auto:program-details.html', 'Program Details']
   ]],
   ['Opportunities', [
@@ -161,8 +166,14 @@ async function renderStats() {
   const n = async (t, q) => { let r = sb.from(t).select('*', { count: 'exact', head: true }); if (q) r = q(r); const { count } = await r; return count ?? '-'; };
   const v = await Promise.all([n('applications'), n('applications', r => r.eq('status', 'new')), n('internships', r => r.eq('published', true)), n('internships', r => r.eq('status', 'closed')), n('testimonials', r => r.eq('published', true))]);
   const box = $('#stats'); if (!box) return;
-  box.innerHTML = [['Total applications', v[0]], ['New applications', v[1], 1], ['Live internships', v[2]], ['No live vacancies', v[3]], ['Live testimonials', v[4]]]
-    .map(([l, x, hot]) => `<div class="stat"><small>${l}</small><b${hot ? ' class="hot"' : ''}>${x}</b></div>`).join('');
+  const statTargets = [['Total applications', v[0], 0, 'applications'], ['New applications', v[1], 1, 'applications'], ['Live internships', v[2], 0, 'website:internships'], ['No live vacancies', v[3], 0, 'website:internships'], ['Live testimonials', v[4], 0, 'website:testimonials']];
+  box.innerHTML = statTargets.map(([l, x, hot, dest]) => `<div class="stat" data-dest="${dest}" title="Click to open ${l}"><small>${l}</small><b${hot ? ' class="hot"' : ''}>${x}</b></div>`).join('');
+  box.onclick = e => {
+    const card = e.target.closest('.stat[data-dest]');
+    if (!card || !leave()) return;
+    const d = card.dataset.dest;
+    d.startsWith('website:') ? showTab('website', d.slice(8)) : showTab(d);
+  };
 }
 function sidebarQuickIndex() {
   const countries = [
@@ -267,9 +278,9 @@ async function dashboard() {
 
 /* ---------- site check: tells you in plain words what is wrong and how to fix it ---------- */
 const FILE_MARKERS = [
-  ['script.js', 'closed_message', 'the Programs page will not show closed internships'],
+  ['script.js', 'toListing', 'the Programs page will not show closed internships'],
   ['city-page.js', 'closed_message', 'city pages will not show closed internships'],
-  ['destination-listings.js', 'closed_message', 'country pages will not show closed internships'],
+  ['destination-listings.js', 'toListing', 'country pages will not show closed internships'],
   ['internship-card.js', 'No live vacancies', 'the closed card design is missing'],
   ['cms-data.js', 'ia-cms-live', 'the website may show old content for up to 30 seconds'],
   ['home-cms.js', 'PAGE_CMS', 'homepage edits will not appear'],
@@ -278,7 +289,7 @@ const FILE_MARKERS = [
 const DB_CHECKS = [
   ['internships', 'id,status,closed_message,stipend,company,published', 'Run paid-company.sql in Supabase'],
   ['offices', 'id,label,country_code,company_name,address,map_link,phone,email,sort,published', 'Run the offices column fix SQL in Supabase'],
-  ['testimonials', 'id,headline,quote,video_url,poster_url,published', 'Run 20261217000000_testimonial_poster.sql in Supabase'],
+  ['testimonials', 'id,headline,quote,video_url,published', 'Run testimonials-contacts.sql in Supabase'],
   ['contacts', 'id,type,value,sort,published', 'Run testimonials-contacts.sql in Supabase'],
   ['regions', 'id,name,description,sort,published', 'Run region-countries.sql in Supabase'],
   ['region_countries', 'id,region,name,country_code,flag_image,link,sort,published', 'Run region-countries.sql in Supabase'],
@@ -399,6 +410,10 @@ async function ensurePageCms() {
   if (window.PAGE_CMS) return;
   await new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src: '../home-cms.js?v=' + Date.now(), onload: ok, onerror: fail })));
 }
+async function ensureCityBudgets() {
+  if (window.InternAbroadCityBudgets) return;
+  await new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'), { src: '../city-budget-data.js?v=' + Date.now(), onload: ok, onerror: fail })));
+}
 /* Reads a page and lists every text, link and image in it, so the whole page can be edited */
 async function scanPage(file) {
   const res = await fetch('../' + file);
@@ -436,13 +451,6 @@ async function scanPage(file) {
     return t;
   };
   const flush = () => cur && cur.items.forEach(it => P.fields.push(it));
-  // page title and search description
-  group('Page title and search description');
-  const ttl = doc.querySelector('title');
-  if (ttl && ttl.firstChild) add(ttl, null, 0, ttl.firstChild.textContent.trim(), 'Browser tab title');
-  const meta = doc.querySelector('meta[name="description"]');
-  if (meta && meta.getAttribute('content')) add(meta, 'content', 0, meta.getAttribute('content'), 'Search description', 'area');
-  flush();
   const body = doc.body, mainEl = doc.querySelector('main') || body;
   const roots = [...mainEl.children].filter(c => !SKIP.has(c.tagName.toUpperCase()) && !c.matches('header.nav, nav, .announcement, .progress, .skip'));
   const foot = doc.querySelector('footer');
@@ -495,7 +503,7 @@ async function pageEditor(id) {
   const liveV = (live.data && live.data.value) || {};
   let hidden = {}, origHints = {}, versions = vers.data || [];
   const groups = [];
-  P.fields.forEach(f => { if (f[0] === '@group') groups.push({ title: f[1], box: f[2], items: [] }); else (groups[groups.length - 1] || groups[groups.push({ title: 'Content', items: [] }) - 1]).items.push([f[0], f[1] === 'spans' ? 'lines' : f[1], 0, null, P.auto ? f[4] : undefined]); });
+  P.fields.forEach(f => { if (f[0] === '@group') groups.push({ title: f[1], box: f[2], items: [] }); else (groups[groups.length - 1] || groups[groups.push({ title: 'Content', items: [] }) - 1]).items.push([f[0], (f[1] === 'spans' || f[1] === 'bullets') ? 'lines' : f[1], 0, null, P.auto ? f[4] : undefined]); });
   const flat = groups.flatMap(g => g.items);
   const current = () => { const v = { ...collect(flat), __hidden: hidden }; return P.finish ? P.finish(v) : v; };
   const norm = v => {
@@ -509,10 +517,23 @@ async function pageEditor(id) {
   };
   const same = (x, y) => norm(x) === norm(y);
 
+  const navPages = [...NAV[0][1], ...NAV[3][1].filter(([k]) => k.startsWith('auto:'))];
+  const curNavKey = id.startsWith('auto:') ? id : 'page:' + id;
+  const curNavIdx = navPages.findIndex(([k]) => k === curNavKey);
+  const prevPage = curNavIdx > 0 ? navPages[curNavIdx - 1] : null;
+  const nextPage = curNavIdx >= 0 && curNavIdx < navPages.length - 1 ? navPages[curNavIdx + 1] : null;
+
   main.innerHTML = `<div class="edhead"><div><h1>${esc(P.title)} Editor</h1><span class="badge" id="bd"></span><small id="sv"></small></div>
-      <div class="acts"><button id="pv">Preview</button><button id="sd">Save Draft</button><button class="g" id="pb">Publish Live</button></div></div>
-    <div class="edtabs"><button data-v="s" class="on">Sections</button><button data-v="h" id="htab">Version History</button><span class="sp"></span><button id="ex">Expand all</button><button id="co">Collapse all</button></div>
-    <div id="vs"><input id="gs" placeholder="Search sections..." class="gsearch"><form id="gf"></form></div><div id="vh" hidden></div>`;
+      <div class="acts"><button type="button" id="spv">Split Preview</button><button id="pv">Preview</button><button id="sd">Save Draft</button><button class="g" id="pb">Publish Live</button></div></div>
+    <div class="edtabs" style="flex-wrap:wrap"><button data-v="s" class="on">Sections</button><button data-v="h" id="htab">Version History</button><span class="sp"></span>
+      <button type="button" id="pg-prev"${prevPage ? '' : ' disabled'} title="${prevPage ? esc(prevPage[1]) : ''}">&larr; Prev Page</button>
+      <select id="pg-jump" aria-label="Navigate CMS pages" style="width:auto;padding:5px 10px;font-size:13px">${navPages.map(([k, l]) => `<option value="${esc(k)}"${k === curNavKey ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
+      <button type="button" id="pg-next"${nextPage ? '' : ' disabled'} title="${nextPage ? esc(nextPage[1]) : ''}">Next Page &rarr;</button>
+      <button id="ex">Expand all</button><button id="co">Collapse all</button></div>
+    <div id="edwrap"><div id="vs"><input id="gs" placeholder="Search sections..." class="gsearch"><div id="sec-pills" class="sec-pills"></div><form id="gf"></form></div><div id="vh" hidden></div><div id="spv-pane" class="split-pv-pane" hidden><div class="mb"><b>Live Split Preview</b><button type="button" id="spv-x" style="padding:3px 10px;font-size:12px">Close</button></div><iframe id="spv-if"></iframe></div></div>`;
+  if ($('#pg-prev') && prevPage) $('#pg-prev').onclick = () => { if (leave()) openItem(prevPage[0]); };
+  if ($('#pg-next') && nextPage) $('#pg-next').onclick = () => { if (leave()) openItem(nextPage[0]); };
+  if ($('#pg-jump')) $('#pg-jump').onchange = e => { if (leave()) openItem(e.target.value); else e.target.value = curNavKey; };
   if (backTo) {
     const back = document.createElement('button');
     back.id = 'bko'; back.type = 'button';
@@ -524,13 +545,26 @@ async function pageEditor(id) {
   function renderSections(val) {
     hidden = { ...(val.__hidden || {}) };
     if (P.auto) P.removed = { ...(val.__removed || {}) };
-    $('#gf').innerHTML = groups.map((g, i) => `<section class="grp" data-g="${i}"><div class="gh"><b>${esc(g.title)}</b><span class="sp"></span>${g.box ? `<button type="button" class="eye${hidden[g.title] ? ' off' : ''}" data-eye="${i}">${hidden[g.title] ? 'Hidden on website' : 'Visible on website'}</button>` : ''}<button type="button" data-tg="${i}">Open</button></div>
+    $('#gf').innerHTML = groups.map((g, i) => `<section class="grp" data-g="${i}"><div class="gh"><b>${esc(g.title)}</b><span class="pill-cnt">${g.items.length} ${g.items.length === 1 ? 'field' : 'fields'}</span><span class="sp"></span>${g.box ? `<button type="button" class="eye${hidden[g.title] ? ' off' : ''}" data-eye="${i}">${hidden[g.title] ? 'Hidden on website' : 'Visible on website'}</button>` : ''}<button type="button" data-tg="${i}">Open</button></div>
       <div class="gb" hidden>${g.items.map(f => P.auto ? `<div class="fi${P.removed[f[0]] ? ' rm' : ''}">${field(f, val[f[0]] ?? P.orig[f[0]])}<button type="button" class="rmv" data-del="${f[0]}">${P.removed[f[0]] ? 'Restore' : 'Remove'}</button></div>` : field(f, val[f[0]])).join('')}</div></section>`).join('');
+    $('#sec-pills').innerHTML = groups.map((g, i) => `<button type="button" data-jump="${i}">${esc(g.title)}</button>`).join('');
+    $('#sec-pills').onclick = e => {
+      const btn = e.target.closest('button[data-jump]'); if (!btn) return;
+      const sec = $('#gf .grp[data-g="' + btn.dataset.jump + '"]'); if (!sec) return;
+      const b = sec.querySelector('.gb'), tg = sec.querySelector('[data-tg]');
+      if (b) b.hidden = false;
+      if (tg) tg.textContent = 'Close';
+      sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      sec.style.boxShadow = '0 0 0 2px var(--orange)';
+      setTimeout(() => { sec.style.boxShadow = ''; }, 900);
+    };
     wireUploads();
     hints();
     status();
     renderDestinationCities();
     renderHomeTestimonials();
+    renderHomeRegions();
+    renderBudgetTables();
   }
   function renderDestinationCities() {
     if (!P.auto || !/^destination-.*\.html$/.test(P.file)) return;
@@ -575,12 +609,15 @@ async function pageEditor(id) {
     const host = $('#gf .grp[data-g="' + idx + '"] .gb');
     if (!host) return;
     let box = host.querySelector('#home-testimonials-box');
-    if (!box) { box = document.createElement('div'); box.id = 'home-testimonials-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px'; host.appendChild(box); }
+    if (!box) { box = document.createElement('div'); box.id = 'home-testimonials-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px;min-width:0;max-width:100%'; host.appendChild(box); }
     box.innerHTML = '<p class="muted">Loading testimonial cards...</p>';
     const resolveAsset = u => !u ? '../assets/images/video-poster.jpg' : /^(https?:|data:|\/|\.\.\/)/i.test(u) ? u : '../' + u;
-    sb.from('testimonials').select('*').order('sort', { ascending: true }).order('id', { ascending: true }).then(({ data, error }) => {
+    Promise.all([
+      sb.from('testimonials').select('*').order('sort', { ascending: true }).order('id', { ascending: true }),
+      loadTestimonialPosters()
+    ]).then(([{ data, error }, posters]) => {
       if (error) { box.innerHTML = `<p class="muted">Could not load testimonials: ${esc(error.message)}</p>`; return; }
-      const dbRows = data || [];
+      const dbRows = (data || []).map(r => ({ ...r, poster_url: r.poster_url || posters[String(r.id)] || posters[r.name] || '' }));
       const list = dbRows.length ? dbRows : BUILTIN_TESTIMONIALS.map(x => ({ ...x, _builtIn: true }));
       box.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px">
           <b style="flex:1">Candidate Testimonial Cards (${list.length})</b>
@@ -592,21 +629,21 @@ async function pageEditor(id) {
           const stars = '★'.repeat(Math.min(5, Math.max(0, Math.round(x.rating ?? 5))));
           const thumb = resolveAsset(x.poster_url);
           const meta = [x.role, x.destination].filter(Boolean).join(' · ');
-          return `<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9">
+          return `<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9;min-width:0;max-width:100%">
             <img src="${esc(thumb)}" alt="" style="width:72px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex-shrink:0;background:#f8fafc">
             <div style="flex:1;min-width:0">
               <div><b>${esc(x.name || 'Unnamed candidate')}</b>${meta ? ` <small class="muted">(${esc(meta)})</small>` : ''}${x.published === false ? ' <small class="muted">(hidden)</small>' : ''}${x._builtIn ? ' <small class="muted">(built-in sample)</small>' : ''}</div>
               <div style="font-size:12px;color:#ea580c">${stars} <span style="color:#64748b">${esc(x.headline || '')}</span></div>
               ${x.quote ? `<small class="muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.quote)}</small>` : ''}
             </div>
-            <button type="button" data-htedit="${i}">Edit</button>
+            <button type="button" data-htedit="${i}" style="flex-shrink:0">Edit</button>
           </div>`;
         }).join('')}`;
       box.onclick = async e => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.htimp) {
-          const { error: ie } = await sb.from('testimonials').insert(BUILTIN_TESTIMONIALS);
-          if (ie) return toast(ie.message.includes('poster_url') ? 'Run 20261217000000_testimonial_poster.sql in Supabase first to add the poster_url column.' : ie.message, 1);
+          const ie = await insertTestimonialsWithPosterFallback(BUILTIN_TESTIMONIALS);
+          if (ie) return toast(ie.message, 1);
           toast('Imported 3 sample testimonial cards.');
           return renderHomeTestimonials();
         }
@@ -625,13 +662,258 @@ async function pageEditor(id) {
       };
     });
   }
+  function renderHomeRegions() {
+    if (P.key !== 'home') return;
+    const idx = groups.findIndex(g => g.title === 'Regions');
+    if (idx < 0) return;
+    const host = $('#gf .grp[data-g="' + idx + '"] .gb');
+    if (!host) return;
+    let box = host.querySelector('#home-regions-box');
+    if (!box) { box = document.createElement('div'); box.id = 'home-regions-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px;min-width:0;max-width:100%'; host.appendChild(box); }
+    box.innerHTML = '<p class="muted">Loading regions and countries...</p>';
+    Promise.all([
+      sb.from('regions').select('*').order('sort', { ascending: true }),
+      sb.from('region_countries').select('*').order('sort', { ascending: true })
+    ]).then(([r1, r2]) => {
+      if (r1.error || r2.error) { box.innerHTML = `<p class="muted">${esc((r1.error || r2.error).message)}</p>`; return; }
+      const regs = r1.data || [], cs = r2.data || [];
+      const names = [...new Set([...regs.map(r => r.name), ...cs.map(c => c.region)])];
+      const hid = ok => ok ? '' : ' <small class="muted">(hidden)</small>';
+      const BUILT_IN = [
+        ['Asia', 'Explore internship destinations across Asia.', ['Malaysia', 'Singapore', 'Turkey']],
+        ['Europe', 'Explore opportunities in European industries and workplaces.', ['Germany', 'Greece']],
+        ['Middle East', 'Explore internship destinations across the Gulf and wider Middle East.', ['Kuwait', 'Oman', 'Qatar', 'Saudi Arabia', 'UAE']],
+        ['North America', 'Explore internship destinations in Canada and the United States.', ['Canada', 'USA']]
+      ];
+      box.innerHTML = `<div class="bar" style="margin-bottom:8px">
+          <b style="flex:1">Regions &amp; Countries</b>
+          ${!names.length ? '<button type="button" data-hrimp="1">Import current countries</button>' : ''}
+          <button type="button" data-hradd="1">+ Add region</button>
+          <button type="button" class="p" data-hcadd="">+ Add country</button>
+        </div>
+        ${!names.length ? `<p class="muted" style="margin:0 0 10px">Currently showing the built-in regions and countries on the website. Click <b>Import current countries</b> to add, edit or delete any country.</p>
+          ${BUILT_IN.map(([r, desc, list]) => `<div style="padding:10px 0;border-top:1px solid #f1f5f9">
+            <div><b>${esc(r)}</b> <small class="muted">(${list.length} countries)</small><br><small class="muted">${esc(desc)}</small></div>
+            <div style="padding-left:14px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${list.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div>
+          </div>`).join('')}`
+        : names.map(n => {
+            const reg = regs.find(r => r.name === n);
+            const list = cs.filter(c => c.region === n);
+            return `<div style="padding:10px 0;border-top:1px solid #f1f5f9">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <b style="flex:1">${esc(n)} <small class="muted">(${list.length} ${list.length === 1 ? 'country' : 'countries'})</small>${reg ? hid(reg.published) : ''}</b>
+                ${reg ? `<button type="button" data-hre="${reg.id}">Edit region</button>` : ''}
+                <button type="button" data-hcadd="${esc(n)}">+ Add country</button>
+              </div>
+              ${reg && reg.description ? `<small class="muted" style="display:block;margin:2px 0 6px">${esc(reg.description)}</small>` : ''}
+              ${list.length ? list.map(c => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0 6px 16px;border-top:1px solid #f8fafc">
+                <span style="flex:1">${esc(c.name)}${hid(c.published)}</span>
+                <button type="button" data-hce="${c.id}">Edit</button>
+                <button type="button" class="d" data-hcd="${c.id}">Delete</button>
+              </div>`).join('') : '<p class="muted" style="margin:6px 0 0 16px">No countries in this region yet.</p>'}
+            </div>`;
+          }).join('')}`;
+      box.onclick = async e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.hrimp) { backTo = 'page:home'; return importRegions(); }
+        if (b.dataset.hcd) {
+          const item = cs.find(c => String(c.id) === b.dataset.hcd);
+          if (!item || !confirm(`Delete "${item.name}" from ${item.region}?`)) return;
+          const { error } = await sb.from('region_countries').delete().eq('id', item.id);
+          if (error) return toast(error.message, 1);
+          toast(`Deleted "${item.name}".`);
+          return renderHomeRegions();
+        }
+        if (!leave()) return;
+        await loadRegionNames();
+        backTo = 'page:home';
+        if (b.dataset.hradd) return edit('regions', null, { published: true });
+        if (b.dataset.hre) return edit('regions', regs.find(r => String(r.id) === b.dataset.hre));
+        if (b.dataset.hce) return edit('region_countries', cs.find(c => String(c.id) === b.dataset.hce));
+        if (b.dataset.hcadd !== undefined) return edit('region_countries', null, { region: b.dataset.hcadd || (names[0] || 'Asia'), published: true });
+      };
+    });
+  }
+  function renderBudgetTables() {
+    if (P.file !== 'budget-guide.html') return;
+    let sec = $('#budget-tables-grp');
+    if (!sec) {
+      sec = document.createElement('section');
+      sec.id = 'budget-tables-grp';
+      sec.className = 'grp';
+      sec.innerHTML = '<div class="gh"><b>Estimated Costs by City &amp; Duration (All 3 Tables — Synced to City Pages)</b><span class="sp"></span><button type="button" data-btg="1">Close</button></div><div class="gb" id="budget-tables-body"></div>';
+      const firstGrp = $('#gf .grp');
+      if (firstGrp && firstGrp.nextSibling) $('#gf').insertBefore(sec, firstGrp.nextSibling);
+      else $('#gf').appendChild(sec);
+      sec.querySelector('[data-btg]').onclick = e => { const b = $('#budget-tables-body'); b.hidden = !b.hidden; e.target.textContent = b.hidden ? 'Open' : 'Close'; };
+    }
+    const host = $('#budget-tables-body');
+    host.innerHTML = '<p class="muted">Loading budget tables...</p>';
+    const DEFAULT_CITIES = [
+      ['kuala-lumpur', 'Malaysia', 'Kuala Lumpur'], ['istanbul', 'Turkey', 'Istanbul'], ['dammam', 'Saudi Arabia', 'Dammam'],
+      ['dubai', 'UAE', 'Dubai'], ['abu-dhabi', 'UAE', 'Abu Dhabi'], ['sharjah', 'UAE', 'Sharjah'], ['ajman', 'UAE', 'Ajman'],
+      ['muscat', 'Oman', 'Muscat'], ['doha', 'Qatar', 'Doha'], ['kuwait-city', 'Kuwait', 'Kuwait City'],
+      ['athens', 'Greece', 'Athens'], ['singapore', 'Singapore', 'Singapore'], ['berlin', 'Germany', 'Berlin'],
+      ['hamburg', 'Germany', 'Hamburg'], ['toronto', 'Canada', 'Toronto'], ['miami', 'USA', 'Miami']
+    ];
+    const DURS = ['1 Month', '3 Months', '6 Months'];
+    Promise.all([ensureCityBudgets().catch(() => {}), sb.from('site_settings').select('value').eq('key', 'city_budgets').maybeSingle()]).then(([, { data }]) => {
+      const saved = (data && data.value) || {};
+      const builtIn = window.InternAbroadCityBudgets || {};
+      const state = {
+        currencySymbol: saved.currencySymbol || '₹',
+        columns: ['Country & city', 'Registration fee', 'Shared accommodation & food', 'Visa, flights & insurance*', 'Estimated total'].map((c, i) => (saved.columns && saved.columns[i]) || c),
+        durations: {
+          '1 Month': (saved.durations && saved.durations['1 Month']) || '1-Month Internship Budget',
+          '3 Months': (saved.durations && saved.durations['3 Months']) || '3-Month Internship Budget',
+          '6 Months': (saved.durations && saved.durations['6 Months']) || '6-Month Internship Budget'
+        },
+        cities: {}
+      };
+      const addCity = (sl, country, name, budgets) => {
+        state.cities[sl] = {
+          country: country || '',
+          name: name || sl,
+          budgets: DURS.map(d => {
+            const found = (budgets || []).find(b => b.duration === d) || {};
+            const ac = Array.isArray(found.accommodationAndFood) ? found.accommodationAndFood : [0, 0];
+            const vf = Array.isArray(found.visaFlightsInsurance) ? found.visaFlightsInsurance : [0, 0];
+            const tot = Array.isArray(found.total) ? found.total : [0, 0];
+            return { duration: d, registrationFee: Number(found.registrationFee) || 0, accommodationAndFood: [Number(ac[0]) || 0, Number(ac[1]) || 0], visaFlightsInsurance: [Number(vf[0]) || 0, Number(vf[1]) || 0], total: [Number(tot[0]) || 0, Number(tot[1]) || 0] };
+          })
+        };
+      };
+      if (saved.cities && typeof saved.cities === 'object') {
+        Object.entries(saved.cities).forEach(([sl, entry]) => { if (entry && Array.isArray(entry.budgets)) addCity(sl, entry.country, entry.name, entry.budgets); });
+      }
+      DEFAULT_CITIES.forEach(([sl, country, name]) => {
+        if (!state.cities[sl] && !(saved.removed && saved.removed[sl])) addCity(sl, country, name, builtIn[sl]);
+      });
+      let activeDur = '1 Month';
+      const draw = () => {
+        const slugs = Object.keys(state.cities);
+        host.innerHTML = `<div class="bar" style="margin-bottom:4px">
+            <span class="muted" style="flex:1">Edits here update <b>all 3 tables on the Pricing page</b> and automatically sync to each <b>City page</b>.</span>
+            <button type="button" class="p" id="bt-save">Save Budget Tables</button>
+          </div>
+          <details style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;background:#f8fafc">
+            <summary style="cursor:pointer;font-weight:700;font-size:13px">Table titles, currency &amp; column headers</summary>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px">
+              <label>Currency symbol<input type="text" data-bt-cur value="${esc(state.currencySymbol)}"></label>
+              ${DURS.map(d => `<label>${esc(d)} table title<input type="text" data-bt-dt="${esc(d)}" value="${esc(state.durations[d])}"></label>`).join('')}
+              ${state.columns.map((c, i) => `<label>Column ${i + 1} header<input type="text" data-bt-col="${i}" value="${esc(c)}"></label>`).join('')}
+            </div>
+          </details>
+          <div class="bar" style="margin-bottom:0">
+            ${DURS.map(d => `<button type="button" class="${d === activeDur ? 'p' : ''}" data-bt-tab="${esc(d)}">${esc(state.durations[d])}</button>`).join('')}
+            <span class="sp"></span>
+            <button type="button" id="bt-add">+ Add city row</button>
+          </div>
+          <div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px">
+            <table style="min-width:920px;font-size:13px">
+              <thead><tr>
+                <th>Country</th><th>City</th><th>Reg. fee</th>
+                <th>Accomm &amp; food (Min)</th><th>Accomm &amp; food (Max)</th>
+                <th>Visa/flights (Min)</th><th>Visa/flights (Max)</th>
+                <th>Total (Min)</th><th>Total (Max)</th><th></th>
+              </tr></thead>
+              <tbody>${slugs.map(sl => {
+                const c = state.cities[sl];
+                const b = c.budgets.find(x => x.duration === activeDur);
+                return `<tr data-bt-row="${esc(sl)}">
+                  <td><input type="text" data-bt-f="country" value="${esc(c.country)}" style="min-width:100px"></td>
+                  <td><input type="text" data-bt-f="name" value="${esc(c.name)}" style="min-width:110px"></td>
+                  <td><input type="number" data-bt-f="fee" value="${b.registrationFee}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="ac0" value="${b.accommodationAndFood[0]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="ac1" value="${b.accommodationAndFood[1]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="vf0" value="${b.visaFlightsInsurance[0]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="vf1" value="${b.visaFlightsInsurance[1]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="tot0" value="${b.total[0]}" style="width:95px"></td>
+                  <td><input type="number" data-bt-f="tot1" value="${b.total[1]}" style="width:95px"></td>
+                  <td><button type="button" class="d" data-bt-del="${esc(sl)}" style="padding:6px 10px;font-size:12px">Remove</button></td>
+                </tr>`;
+              }).join('')}</tbody>
+            </table>
+          </div>`;
+        host.querySelectorAll('[data-bt-tab]').forEach(btn => btn.onclick = () => { activeDur = btn.dataset.btTab; draw(); });
+        host.querySelector('[data-bt-cur]').oninput = e => { state.currencySymbol = e.target.value || '₹'; };
+        host.querySelectorAll('[data-bt-dt]').forEach(inp => inp.oninput = e => { state.durations[inp.dataset.btDt] = e.target.value; });
+        host.querySelectorAll('[data-bt-col]').forEach(inp => inp.oninput = e => { state.columns[Number(inp.dataset.btCol)] = e.target.value; });
+        host.querySelectorAll('tr[data-bt-row]').forEach(tr => {
+          const sl = tr.dataset.btRow, c = state.cities[sl], b = c.budgets.find(x => x.duration === activeDur);
+          tr.oninput = e => {
+            const f = e.target.dataset.btF; if (!f) return;
+            const v = e.target.value;
+            if (f === 'country') c.country = v;
+            else if (f === 'name') c.name = v;
+            else {
+              const n = Number(v) || 0;
+              if (f === 'fee') b.registrationFee = n;
+              else if (f === 'ac0') b.accommodationAndFood[0] = n;
+              else if (f === 'ac1') b.accommodationAndFood[1] = n;
+              else if (f === 'vf0') b.visaFlightsInsurance[0] = n;
+              else if (f === 'vf1') b.visaFlightsInsurance[1] = n;
+              else if (f === 'tot0') { b.total[0] = n; return; }
+              else if (f === 'tot1') { b.total[1] = n; return; }
+              b.total[0] = b.registrationFee + b.accommodationAndFood[0] + b.visaFlightsInsurance[0];
+              b.total[1] = b.registrationFee + b.accommodationAndFood[1] + b.visaFlightsInsurance[1];
+              tr.querySelector('[data-bt-f="tot0"]').value = b.total[0];
+              tr.querySelector('[data-bt-f="tot1"]').value = b.total[1];
+            }
+          };
+        });
+        host.querySelectorAll('[data-bt-del]').forEach(btn => btn.onclick = () => {
+          if (!confirm('Remove this city from all 3 budget tables?')) return;
+          delete state.cities[btn.dataset.btDel];
+          draw();
+        });
+        $('#bt-add').onclick = () => {
+          const country = (prompt('Country name (e.g. Germany):') || '').trim();
+          if (!country) return;
+          const name = (prompt('City name (e.g. Munich):') || '').trim();
+          if (!name) return;
+          const sl = slug(name);
+          if (state.cities[sl]) return toast('That city is already in the table.', 1);
+          addCity(sl, country, name, []);
+          draw();
+        };
+        $('#bt-save').onclick = async () => {
+          const removed = {};
+          DEFAULT_CITIES.forEach(([sl]) => { if (!state.cities[sl]) removed[sl] = true; });
+          const payload = { ...state, removed };
+          const { error } = await sb.from('site_settings').upsert({ key: 'city_budgets', value: payload, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+          if (error) return toast(error.message, 1);
+          toast('Budget tables saved. Updated Pricing page and all City pages.');
+        };
+      };
+      draw();
+    });
+  }
   async function hints() {
     if (P.auto) return;
     origHints = {};
     let doc = null;
     try {
+<<<<<<< HEAD
       const res = await fetch('../' + P.file, { cache: 'no-store' });
       if (res.ok) doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+=======
+      const doc = new DOMParser().parseFromString(await (await fetch('../' + P.file, { cache: 'no-store' })).text(), 'text/html');
+      P.fields.forEach(([key, type, selector]) => {
+        const el = key !== '@group' && selector && doc.querySelector(selector), box = $('#f_' + key);
+        if (!el || !box) return;
+        const now = type === 'link' ? el.getAttribute('href') : type === 'poster' ? el.getAttribute('poster') : type === 'image' ? el.getAttribute('src')
+          : type === 'video' ? (el.querySelector('source') || {}).getAttribute && el.querySelector('source').getAttribute('src')
+          : type === 'after' ? (el.nextSibling || {}).textContent : (type === 'spans' || type === 'bullets') ? [...el.children].map(c => c.textContent).join('\n') : el.textContent;
+        const text = (now || '').trim();
+        box.placeholder = text;
+        if (!box.value && text) {
+          box.value = text;
+          origHints[key] = text;
+        }
+      });
+      status();
+>>>>>>> 78efa107b5812c97dc147b324f3d2931abaea205
     } catch (e) { /* hints are optional */ }
     const defs = P.defaults || {};
     P.fields.forEach(([key, type, selector]) => {
@@ -676,13 +958,36 @@ async function pageEditor(id) {
   history();
 
   const gf = $('#gf');
-  gf.oninput = gf.onchange = () => { unsaved = true; $('#sv').textContent = 'Unsaved changes'; status(); };
+  const pushSplitPreview = () => {
+    const pane = $('#spv-pane'), ifr = $('#spv-if');
+    if (pane && !pane.hidden && ifr && ifr.contentWindow) {
+      ifr.contentWindow.postMessage({ type: 'ia-preview', key: P.key, value: current() }, location.origin);
+    }
+  };
+  gf.oninput = gf.onchange = e => {
+    if (e.target && e.target.matches('input,textarea,select')) e.target.classList.add('dirty');
+    unsaved = true; $('#sv').textContent = 'Unsaved changes'; status(); pushSplitPreview();
+  };
+  $('#spv').onclick = () => {
+    const pane = $('#spv-pane'), ifr = $('#spv-if'), wrap = $('#edwrap');
+    const open = pane.hidden;
+    pane.hidden = !open;
+    wrap.classList.toggle('split-ed', open);
+    $('#spv').classList.toggle('p', open);
+    if (open) {
+      if (!ifr.src) { ifr.src = `../${P.file}?ia-preview=1`; ifr.onload = pushSplitPreview; }
+      else pushSplitPreview();
+    }
+  };
+  $('#spv-x').onclick = () => $('#spv').click();
   gf.onsubmit = e => e.preventDefault();
   gf.onclick = e => {
     const t = e.target, sec = t.closest('.grp');
-    if (t.dataset.tg !== undefined) { const b = sec.querySelector('.gb'); b.hidden = !b.hidden; t.textContent = b.hidden ? 'Open' : 'Close'; }
-    if (t.dataset.del !== undefined) { P.removed[t.dataset.del] = !P.removed[t.dataset.del]; t.closest('.fi').classList.toggle('rm', !!P.removed[t.dataset.del]); t.textContent = P.removed[t.dataset.del] ? 'Restore' : 'Remove'; unsaved = true; status(); }
-    if (t.dataset.eye !== undefined) { const g = groups[t.dataset.eye]; hidden[g.title] = !hidden[g.title]; t.classList.toggle('off', !!hidden[g.title]); t.textContent = hidden[g.title] ? 'Hidden on website' : 'Visible on website'; unsaved = true; status(); }
+    if (t.dataset.tg !== undefined) { const b = sec.querySelector('.gb'); b.hidden = !b.hidden; t.textContent = b.hidden ? 'Open' : 'Close'; return; }
+    if (t.dataset.del !== undefined) { P.removed[t.dataset.del] = !P.removed[t.dataset.del]; t.closest('.fi').classList.toggle('rm', !!P.removed[t.dataset.del]); t.textContent = P.removed[t.dataset.del] ? 'Restore' : 'Remove'; unsaved = true; status(); return; }
+    if (t.dataset.eye !== undefined) { const g = groups[t.dataset.eye]; hidden[g.title] = !hidden[g.title]; t.classList.toggle('off', !!hidden[g.title]); t.textContent = hidden[g.title] ? 'Hidden on website' : 'Visible on website'; unsaved = true; status(); return; }
+    const gh = t.closest('.gh');
+    if (gh && !t.closest('button') && sec) { const btn = gh.querySelector('[data-tg], [data-dctg], [data-btg]'); if (btn) btn.click(); }
   };
   $('#gs').oninput = e => { const q = e.target.value.trim().toLowerCase(); gf.querySelectorAll('.grp').forEach(sec => { sec.hidden = !!q && !sec.textContent.toLowerCase().includes(q); }); };
   $('#ex').onclick = () => gf.querySelectorAll('.gb').forEach(b => { b.hidden = false; });
@@ -737,12 +1042,37 @@ async function loadBuiltInFaqs() {
     return out;
   } catch (e) { return []; }
 }
+async function loadTestimonialPosters() {
+  const { data } = await sb.from('site_settings').select('value').eq('key', 'testimonial_posters').maybeSingle();
+  return (data && data.value) || {};
+}
+async function saveTestimonialPosters(rows, posters) {
+  const map = await loadTestimonialPosters();
+  rows.forEach((r, i) => {
+    if (!r) return;
+    const p = posters[i];
+    const key = r.id != null ? String(r.id) : r.name;
+    if (p) map[key] = p;
+    else delete map[key];
+  });
+  await sb.from('site_settings').upsert({ key: 'testimonial_posters', value: map, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+}
+async function insertTestimonialsWithPosterFallback(rows) {
+  const { error } = await sb.from('testimonials').insert(rows).select();
+  if (!error) return null;
+  if (!error.message.includes('poster_url')) return error;
+  const stripped = rows.map(({ poster_url, ...r }) => r);
+  const res = await sb.from('testimonials').insert(stripped).select();
+  if (res.error) return res.error;
+  await saveTestimonialPosters(res.data || stripped, rows.map(r => r.poster_url));
+  return null;
+}
 async function importTestimonials() {
   const { data: have, error: e1 } = await sb.from('testimonials').select('name');
   if (e1) return toast(e1.message, 1);
   if (have && have.length) return toast('Testimonials already exist in the CMS.');
-  const { error } = await sb.from('testimonials').insert(BUILTIN_TESTIMONIALS);
-  if (error) return toast(error.message.includes('poster_url') ? 'Run 20261217000000_testimonial_poster.sql in Supabase first to add the poster_url column.' : error.message, 1);
+  const error = await insertTestimonialsWithPosterFallback(BUILTIN_TESTIMONIALS);
+  if (error) return toast(error.message, 1);
   toast('Imported 3 sample testimonials.');
   list('testimonials');
 }
@@ -766,7 +1096,12 @@ async function list(k) {
   const { data, error } = await sb.from(s.table).select('*').order(s.order, { ascending: !!s.asc });
   if (error) return toast(error.message, 1);
   let rows = data || [];
-  if (k === 'testimonials' && !rows.length) rows = BUILTIN_TESTIMONIALS.map(x => ({ ...x, _builtIn: true }));
+  if (k === 'testimonials') {
+    const posters = await loadTestimonialPosters();
+    rows = rows.length
+      ? rows.map(r => ({ ...r, poster_url: r.poster_url || posters[String(r.id)] || posters[r.name] || '' }))
+      : BUILTIN_TESTIMONIALS.map(x => ({ ...x, _builtIn: true }));
+  }
   if (k === 'faqs') {
     const builtIn = await loadBuiltInFaqs();
     const known = new Set(rows.map(r => String(r.question || '').trim().toLowerCase()));
@@ -855,12 +1190,15 @@ function edit(k, row, preset) {
     const host = $('#gf .grp[data-g="' + idx + '"] .gb');
     if (!host) return;
     let box = host.querySelector('#home-testimonials-box');
-    if (!box) { box = document.createElement('div'); box.id = 'home-testimonials-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px'; host.appendChild(box); }
+    if (!box) { box = document.createElement('div'); box.id = 'home-testimonials-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px;min-width:0;max-width:100%'; host.appendChild(box); }
     box.innerHTML = '<p class="muted">Loading testimonial cards...</p>';
     const resolveAsset = u => !u ? '../assets/images/video-poster.jpg' : /^(https?:|data:|\/|\.\.\/)/i.test(u) ? u : '../' + u;
-    sb.from('testimonials').select('*').order('sort', { ascending: true }).order('id', { ascending: true }).then(({ data, error }) => {
+    Promise.all([
+      sb.from('testimonials').select('*').order('sort', { ascending: true }).order('id', { ascending: true }),
+      loadTestimonialPosters()
+    ]).then(([{ data, error }, posters]) => {
       if (error) { box.innerHTML = `<p class="muted">Could not load testimonials: ${esc(error.message)}</p>`; return; }
-      const dbRows = data || [];
+      const dbRows = (data || []).map(r => ({ ...r, poster_url: r.poster_url || posters[String(r.id)] || posters[r.name] || '' }));
       const list = dbRows.length ? dbRows : BUILTIN_TESTIMONIALS.map(x => ({ ...x, _builtIn: true }));
       box.innerHTML = `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px">
           <b style="flex:1">Candidate Testimonial Cards (${list.length})</b>
@@ -872,21 +1210,21 @@ function edit(k, row, preset) {
           const stars = '★'.repeat(Math.min(5, Math.max(0, Math.round(x.rating ?? 5))));
           const thumb = resolveAsset(x.poster_url);
           const meta = [x.role, x.destination].filter(Boolean).join(' · ');
-          return `<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9">
+          return `<div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #f1f5f9;min-width:0;max-width:100%">
             <img src="${esc(thumb)}" alt="" style="width:72px;height:46px;object-fit:cover;border-radius:8px;border:1px solid #cbd5e1;flex-shrink:0;background:#f8fafc">
             <div style="flex:1;min-width:0">
               <div><b>${esc(x.name || 'Unnamed candidate')}</b>${meta ? ` <small class="muted">(${esc(meta)})</small>` : ''}${x.published === false ? ' <small class="muted">(hidden)</small>' : ''}${x._builtIn ? ' <small class="muted">(built-in sample)</small>' : ''}</div>
               <div style="font-size:12px;color:#ea580c">${stars} <span style="color:#64748b">${esc(x.headline || '')}</span></div>
               ${x.quote ? `<small class="muted" style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.quote)}</small>` : ''}
             </div>
-            <button type="button" data-htedit="${i}">Edit</button>
+            <button type="button" data-htedit="${i}" style="flex-shrink:0">Edit</button>
           </div>`;
         }).join('')}`;
       box.onclick = async e => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.htimp) {
-          const { error: ie } = await sb.from('testimonials').insert(BUILTIN_TESTIMONIALS);
-          if (ie) return toast(ie.message.includes('poster_url') ? 'Run 20261217000000_testimonial_poster.sql in Supabase first to add the poster_url column.' : ie.message, 1);
+          const ie = await insertTestimonialsWithPosterFallback(BUILTIN_TESTIMONIALS);
+          if (ie) return toast(ie.message, 1);
           toast('Imported 3 sample testimonial cards.');
           return renderHomeTestimonials();
         }
@@ -905,6 +1243,233 @@ function edit(k, row, preset) {
       };
     });
   }
+  function renderHomeRegions() {
+    if (P.key !== 'home') return;
+    const idx = groups.findIndex(g => g.title === 'Regions');
+    if (idx < 0) return;
+    const host = $('#gf .grp[data-g="' + idx + '"] .gb');
+    if (!host) return;
+    let box = host.querySelector('#home-regions-box');
+    if (!box) { box = document.createElement('div'); box.id = 'home-regions-box'; box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:4px;min-width:0;max-width:100%'; host.appendChild(box); }
+    box.innerHTML = '<p class="muted">Loading regions and countries...</p>';
+    Promise.all([
+      sb.from('regions').select('*').order('sort', { ascending: true }),
+      sb.from('region_countries').select('*').order('sort', { ascending: true })
+    ]).then(([r1, r2]) => {
+      if (r1.error || r2.error) { box.innerHTML = `<p class="muted">${esc((r1.error || r2.error).message)}</p>`; return; }
+      const regs = r1.data || [], cs = r2.data || [];
+      const names = [...new Set([...regs.map(r => r.name), ...cs.map(c => c.region)])];
+      const hid = ok => ok ? '' : ' <small class="muted">(hidden)</small>';
+      const BUILT_IN = [
+        ['Asia', 'Explore internship destinations across Asia.', ['Malaysia', 'Singapore', 'Turkey']],
+        ['Europe', 'Explore opportunities in European industries and workplaces.', ['Germany', 'Greece']],
+        ['Middle East', 'Explore internship destinations across the Gulf and wider Middle East.', ['Kuwait', 'Oman', 'Qatar', 'Saudi Arabia', 'UAE']],
+        ['North America', 'Explore internship destinations in Canada and the United States.', ['Canada', 'USA']]
+      ];
+      box.innerHTML = `<div class="bar" style="margin-bottom:8px">
+          <b style="flex:1">Regions &amp; Countries</b>
+          ${!names.length ? '<button type="button" data-hrimp="1">Import current countries</button>' : ''}
+          <button type="button" data-hradd="1">+ Add region</button>
+          <button type="button" class="p" data-hcadd="">+ Add country</button>
+        </div>
+        ${!names.length ? `<p class="muted" style="margin:0 0 10px">Currently showing the built-in regions and countries on the website. Click <b>Import current countries</b> to add, edit or delete any country.</p>
+          ${BUILT_IN.map(([r, desc, list]) => `<div style="padding:10px 0;border-top:1px solid #f1f5f9">
+            <div><b>${esc(r)}</b> <small class="muted">(${list.length} countries)</small><br><small class="muted">${esc(desc)}</small></div>
+            <div style="padding-left:14px;margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${list.map(c => `<span class="tag">${esc(c)}</span>`).join('')}</div>
+          </div>`).join('')}`
+        : names.map(n => {
+            const reg = regs.find(r => r.name === n);
+            const list = cs.filter(c => c.region === n);
+            return `<div style="padding:10px 0;border-top:1px solid #f1f5f9">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <b style="flex:1">${esc(n)} <small class="muted">(${list.length} ${list.length === 1 ? 'country' : 'countries'})</small>${reg ? hid(reg.published) : ''}</b>
+                ${reg ? `<button type="button" data-hre="${reg.id}">Edit region</button>` : ''}
+                <button type="button" data-hcadd="${esc(n)}">+ Add country</button>
+              </div>
+              ${reg && reg.description ? `<small class="muted" style="display:block;margin:2px 0 6px">${esc(reg.description)}</small>` : ''}
+              ${list.length ? list.map(c => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0 6px 16px;border-top:1px solid #f8fafc">
+                <span style="flex:1">${esc(c.name)}${hid(c.published)}</span>
+                <button type="button" data-hce="${c.id}">Edit</button>
+                <button type="button" class="d" data-hcd="${c.id}">Delete</button>
+              </div>`).join('') : '<p class="muted" style="margin:6px 0 0 16px">No countries in this region yet.</p>'}
+            </div>`;
+          }).join('')}`;
+      box.onclick = async e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.hrimp) { backTo = 'page:home'; return importRegions(); }
+        if (b.dataset.hcd) {
+          const item = cs.find(c => String(c.id) === b.dataset.hcd);
+          if (!item || !confirm(`Delete "${item.name}" from ${item.region}?`)) return;
+          const { error } = await sb.from('region_countries').delete().eq('id', item.id);
+          if (error) return toast(error.message, 1);
+          toast(`Deleted "${item.name}".`);
+          return renderHomeRegions();
+        }
+        if (!leave()) return;
+        await loadRegionNames();
+        backTo = 'page:home';
+        if (b.dataset.hradd) return edit('regions', null, { published: true });
+        if (b.dataset.hre) return edit('regions', regs.find(r => String(r.id) === b.dataset.hre));
+        if (b.dataset.hce) return edit('region_countries', cs.find(c => String(c.id) === b.dataset.hce));
+        if (b.dataset.hcadd !== undefined) return edit('region_countries', null, { region: b.dataset.hcadd || (names[0] || 'Asia'), published: true });
+      };
+    });
+  }
+  function renderBudgetTables() {
+    if (P.file !== 'budget-guide.html') return;
+    let sec = $('#budget-tables-grp');
+    if (!sec) {
+      sec = document.createElement('section');
+      sec.id = 'budget-tables-grp';
+      sec.className = 'grp';
+      sec.innerHTML = '<div class="gh"><b>Estimated Costs by City &amp; Duration (All 3 Tables — Synced to City Pages)</b><span class="sp"></span><button type="button" data-btg="1">Close</button></div><div class="gb" id="budget-tables-body"></div>';
+      const firstGrp = $('#gf .grp');
+      if (firstGrp && firstGrp.nextSibling) $('#gf').insertBefore(sec, firstGrp.nextSibling);
+      else $('#gf').appendChild(sec);
+      sec.querySelector('[data-btg]').onclick = e => { const b = $('#budget-tables-body'); b.hidden = !b.hidden; e.target.textContent = b.hidden ? 'Open' : 'Close'; };
+    }
+    const host = $('#budget-tables-body');
+    host.innerHTML = '<p class="muted">Loading budget tables...</p>';
+    const DEFAULT_CITIES = [
+      ['kuala-lumpur', 'Malaysia', 'Kuala Lumpur'], ['istanbul', 'Turkey', 'Istanbul'], ['dammam', 'Saudi Arabia', 'Dammam'],
+      ['dubai', 'UAE', 'Dubai'], ['abu-dhabi', 'UAE', 'Abu Dhabi'], ['sharjah', 'UAE', 'Sharjah'], ['ajman', 'UAE', 'Ajman'],
+      ['muscat', 'Oman', 'Muscat'], ['doha', 'Qatar', 'Doha'], ['kuwait-city', 'Kuwait', 'Kuwait City'],
+      ['athens', 'Greece', 'Athens'], ['singapore', 'Singapore', 'Singapore'], ['berlin', 'Germany', 'Berlin'],
+      ['hamburg', 'Germany', 'Hamburg'], ['toronto', 'Canada', 'Toronto'], ['miami', 'USA', 'Miami']
+    ];
+    const DURS = ['1 Month', '3 Months', '6 Months'];
+    Promise.all([ensureCityBudgets().catch(() => {}), sb.from('site_settings').select('value').eq('key', 'city_budgets').maybeSingle()]).then(([, { data }]) => {
+      const saved = (data && data.value) || {};
+      const builtIn = window.InternAbroadCityBudgets || {};
+      const state = {
+        currencySymbol: saved.currencySymbol || '₹',
+        columns: ['Country & city', 'Registration fee', 'Shared accommodation & food', 'Visa, flights & insurance*', 'Estimated total'].map((c, i) => (saved.columns && saved.columns[i]) || c),
+        durations: {
+          '1 Month': (saved.durations && saved.durations['1 Month']) || '1-Month Internship Budget',
+          '3 Months': (saved.durations && saved.durations['3 Months']) || '3-Month Internship Budget',
+          '6 Months': (saved.durations && saved.durations['6 Months']) || '6-Month Internship Budget'
+        },
+        cities: {}
+      };
+      const addCity = (sl, country, name, budgets) => {
+        state.cities[sl] = {
+          country: country || '',
+          name: name || sl,
+          budgets: DURS.map(d => {
+            const found = (budgets || []).find(b => b.duration === d) || {};
+            const ac = Array.isArray(found.accommodationAndFood) ? found.accommodationAndFood : [0, 0];
+            const vf = Array.isArray(found.visaFlightsInsurance) ? found.visaFlightsInsurance : [0, 0];
+            const tot = Array.isArray(found.total) ? found.total : [0, 0];
+            return { duration: d, registrationFee: Number(found.registrationFee) || 0, accommodationAndFood: [Number(ac[0]) || 0, Number(ac[1]) || 0], visaFlightsInsurance: [Number(vf[0]) || 0, Number(vf[1]) || 0], total: [Number(tot[0]) || 0, Number(tot[1]) || 0] };
+          })
+        };
+      };
+      if (saved.cities && typeof saved.cities === 'object') {
+        Object.entries(saved.cities).forEach(([sl, entry]) => { if (entry && Array.isArray(entry.budgets)) addCity(sl, entry.country, entry.name, entry.budgets); });
+      }
+      DEFAULT_CITIES.forEach(([sl, country, name]) => {
+        if (!state.cities[sl] && !(saved.removed && saved.removed[sl])) addCity(sl, country, name, builtIn[sl]);
+      });
+      let activeDur = '1 Month';
+      const draw = () => {
+        const slugs = Object.keys(state.cities);
+        host.innerHTML = `<div class="bar" style="margin-bottom:4px">
+            <span class="muted" style="flex:1">Edits here update <b>all 3 tables on the Pricing page</b> and automatically sync to each <b>City page</b>.</span>
+            <button type="button" class="p" id="bt-save">Save Budget Tables</button>
+          </div>
+          <details style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;background:#f8fafc">
+            <summary style="cursor:pointer;font-weight:700;font-size:13px">Table titles, currency &amp; column headers</summary>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:10px">
+              <label>Currency symbol<input type="text" data-bt-cur value="${esc(state.currencySymbol)}"></label>
+              ${DURS.map(d => `<label>${esc(d)} table title<input type="text" data-bt-dt="${esc(d)}" value="${esc(state.durations[d])}"></label>`).join('')}
+              ${state.columns.map((c, i) => `<label>Column ${i + 1} header<input type="text" data-bt-col="${i}" value="${esc(c)}"></label>`).join('')}
+            </div>
+          </details>
+          <div class="bar" style="margin-bottom:0">
+            ${DURS.map(d => `<button type="button" class="${d === activeDur ? 'p' : ''}" data-bt-tab="${esc(d)}">${esc(state.durations[d])}</button>`).join('')}
+            <span class="sp"></span>
+            <button type="button" id="bt-add">+ Add city row</button>
+          </div>
+          <div style="overflow-x:auto;border:1px solid #e2e8f0;border-radius:10px">
+            <table style="min-width:920px;font-size:13px">
+              <thead><tr>
+                <th>Country</th><th>City</th><th>Reg. fee</th>
+                <th>Accomm &amp; food (Min)</th><th>Accomm &amp; food (Max)</th>
+                <th>Visa/flights (Min)</th><th>Visa/flights (Max)</th>
+                <th>Total (Min)</th><th>Total (Max)</th><th></th>
+              </tr></thead>
+              <tbody>${slugs.map(sl => {
+                const c = state.cities[sl];
+                const b = c.budgets.find(x => x.duration === activeDur);
+                return `<tr data-bt-row="${esc(sl)}">
+                  <td><input type="text" data-bt-f="country" value="${esc(c.country)}" style="min-width:100px"></td>
+                  <td><input type="text" data-bt-f="name" value="${esc(c.name)}" style="min-width:110px"></td>
+                  <td><input type="number" data-bt-f="fee" value="${b.registrationFee}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="ac0" value="${b.accommodationAndFood[0]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="ac1" value="${b.accommodationAndFood[1]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="vf0" value="${b.visaFlightsInsurance[0]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="vf1" value="${b.visaFlightsInsurance[1]}" style="width:90px"></td>
+                  <td><input type="number" data-bt-f="tot0" value="${b.total[0]}" style="width:95px"></td>
+                  <td><input type="number" data-bt-f="tot1" value="${b.total[1]}" style="width:95px"></td>
+                  <td><button type="button" class="d" data-bt-del="${esc(sl)}" style="padding:6px 10px;font-size:12px">Remove</button></td>
+                </tr>`;
+              }).join('')}</tbody>
+            </table>
+          </div>`;
+        host.querySelectorAll('[data-bt-tab]').forEach(btn => btn.onclick = () => { activeDur = btn.dataset.btTab; draw(); });
+        host.querySelector('[data-bt-cur]').oninput = e => { state.currencySymbol = e.target.value || '₹'; };
+        host.querySelectorAll('[data-bt-dt]').forEach(inp => inp.oninput = e => { state.durations[inp.dataset.btDt] = e.target.value; });
+        host.querySelectorAll('[data-bt-col]').forEach(inp => inp.oninput = e => { state.columns[Number(inp.dataset.btCol)] = e.target.value; });
+        host.querySelectorAll('tr[data-bt-row]').forEach(tr => {
+          const sl = tr.dataset.btRow, c = state.cities[sl], b = c.budgets.find(x => x.duration === activeDur);
+          tr.oninput = e => {
+            const f = e.target.dataset.btF; if (!f) return;
+            const v = e.target.value;
+            if (f === 'country') c.country = v;
+            else if (f === 'name') c.name = v;
+            else {
+              const n = Number(v) || 0;
+              if (f === 'fee') b.registrationFee = n;
+              else if (f === 'ac0') b.accommodationAndFood[0] = n;
+              else if (f === 'ac1') b.accommodationAndFood[1] = n;
+              else if (f === 'vf0') b.visaFlightsInsurance[0] = n;
+              else if (f === 'vf1') b.visaFlightsInsurance[1] = n;
+              else if (f === 'tot0') { b.total[0] = n; return; }
+              else if (f === 'tot1') { b.total[1] = n; return; }
+              b.total[0] = b.registrationFee + b.accommodationAndFood[0] + b.visaFlightsInsurance[0];
+              b.total[1] = b.registrationFee + b.accommodationAndFood[1] + b.visaFlightsInsurance[1];
+              tr.querySelector('[data-bt-f="tot0"]').value = b.total[0];
+              tr.querySelector('[data-bt-f="tot1"]').value = b.total[1];
+            }
+          };
+        });
+        host.querySelectorAll('[data-bt-del]').forEach(btn => btn.onclick = () => {
+          if (!confirm('Remove this city from all 3 budget tables?')) return;
+          delete state.cities[btn.dataset.btDel];
+          draw();
+        });
+        $('#bt-add').onclick = () => {
+          const country = (prompt('Country name (e.g. Germany):') || '').trim();
+          if (!country) return;
+          const name = (prompt('City name (e.g. Munich):') || '').trim();
+          if (!name) return;
+          const sl = slug(name);
+          if (state.cities[sl]) return toast('That city is already in the table.', 1);
+          addCity(sl, country, name, []);
+          draw();
+        };
+        $('#bt-save').onclick = async () => {
+          const removed = {};
+          DEFAULT_CITIES.forEach(([sl]) => { if (!state.cities[sl]) removed[sl] = true; });
+          const payload = { ...state, removed };
+          const { error } = await sb.from('site_settings').upsert({ key: 'city_budgets', value: payload, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+          if (error) return toast(error.message, 1);
+          toast('Budget tables saved. Updated Pricing page and all City pages.');
+        };
+      };
+      draw();
+    });
+  }
   $('#ef').onsubmit = async e => {
     e.preventDefault();
     const o = collect(s.f);
@@ -913,10 +1478,22 @@ function edit(k, row, preset) {
     if (k === 'internships' && o.vacancies != null && !o.vacancies_updated) o.vacancies_updated = new Date().toISOString().slice(0, 10);
     if (k === 'cities' && !o.slug) o.slug = o.name;
     if (s.pkText) o[s.pk] = slug(o[s.pk]);
-    const { error } = row && !s.pkText
-      ? await sb.from(s.table).update(o).eq(s.pk, row[s.pk])   // existing entry: the database owns the id
-      : await sb.from(s.table).upsert(o);
-    if (error) return toast(k === 'testimonials' && error.message.includes('poster_url') ? 'Run 20261217000000_testimonial_poster.sql in Supabase first to add the poster_url column.' : error.message, 1);
+    const q = row && !s.pkText
+      ? sb.from(s.table).update(o).eq(s.pk, row[s.pk])   // existing entry: the database owns the id
+      : sb.from(s.table).upsert(o);
+    let { data: savedRows, error } = k === 'testimonials' ? await q.select() : await q;
+    if (k === 'testimonials' && error && error.message.includes('poster_url')) {
+      const poster = o.poster_url;
+      const { poster_url, ...withoutPoster } = o;
+      const retry = row && !s.pkText
+        ? sb.from(s.table).update(withoutPoster).eq(s.pk, row[s.pk]).select()
+        : sb.from(s.table).upsert(withoutPoster).select();
+      const res = await retry;
+      savedRows = res.data;
+      error = res.error;
+      if (!error) await saveTestimonialPosters(savedRows || [row || withoutPoster], [poster]);
+    }
+    if (error) return toast(error.message, 1);
     if (k === 'regions' && row && row.name !== o.name) await sb.from('region_countries').update({ region: o.name }).eq('region', row.name);
     toast('Saved'); done(k);
   };
@@ -927,7 +1504,16 @@ function edit(k, row, preset) {
     toast('Deleted'); done(k);
   };
 }
+function updateMediaPreview(input) {
+  const box = $('#prev_' + input.id);
+  if (!box) return;
+  const v = input.value.trim(), t = input.dataset.media;
+  if (!v) { box.innerHTML = ''; return; }
+  const src = /^(https?:|data:|\/|\.\.\/)/i.test(v) ? v : '../' + v;
+  box.innerHTML = t === 'video' ? `<video src="${esc(src)}" controls preload="metadata"></video>` : `<img src="${esc(src)}" alt="">`;
+}
 function wireUploads() {
+  document.querySelectorAll('input[data-media]').forEach(inp => { inp.addEventListener('input', () => updateMediaPreview(inp)); });
   document.querySelectorAll('input[type=file][data-for]').forEach(input => input.onchange = async () => {
     const file = input.files[0];
     if (!file) return;
@@ -935,10 +1521,25 @@ function wireUploads() {
     const name = Date.now() + '-' + file.name.replace(/[^a-zA-Z0-9.]+/g, '-');
     const { error } = await sb.storage.from('site-media').upload(name, file);
     if (error) return toast(error.message, 1);
-    $('#' + input.dataset.for).value = sb.storage.from('site-media').getPublicUrl(name).data.publicUrl;
+    const target = $('#' + input.dataset.for);
+    target.value = sb.storage.from('site-media').getPublicUrl(name).data.publicUrl;
+    updateMediaPreview(target);
     toast('Uploaded. Now click Save.');
   });
 }
+(() => {
+  const topBtn = document.createElement('button');
+  topBtn.type = 'button'; topBtn.className = 'top-btn'; topBtn.textContent = '\u2191 Top';
+  topBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.body.appendChild(topBtn);
+  window.addEventListener('scroll', () => topBtn.classList.toggle('show', window.scrollY > 300), { passive: true });
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      const btn = $('#sd') || $('#ef button.p') || $('#sf button.p');
+      if (btn) { e.preventDefault(); btn.click(); }
+    }
+  });
+})();
 async function setting(k) {
   const s = S[k];
   const { data } = await sb.from('site_settings').select('value').eq('key', s.key).maybeSingle();

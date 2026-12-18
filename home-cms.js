@@ -67,14 +67,16 @@
     ['contact_eyebrow', 'text', '#contact-strip .eyebrow'],
     ['contact_heading', 'text', '#contact-strip-title'],
     ['contact_email_label', 'text', '.home-contact-strip-card:nth-child(1) .home-contact-strip-label'],
-    ['contact_email', 'text', '.home-contact-strip-card:nth-child(1) [data-email]'],
+    ['contact_email', 'email', '.home-contact-strip-card:nth-child(1) [data-email]'],
     ['contact_email_meta', 'text', '.home-contact-strip-card:nth-child(1) .home-contact-strip-meta'],
     ['contact_phone_label', 'text', '.home-contact-strip-card:nth-child(2) .home-contact-strip-label'],
-    ['contact_phone', 'text', '.home-contact-strip-card:nth-child(2) [data-phone]'],
+    ['contact_phone', 'phone', '.home-contact-strip-card:nth-child(2) [data-phone]'],
+    ['contact_call_button_text', 'icontext', '.home-contact-strip-actions a[data-phone-link]'],
+    ['contact_call_button_link', 'link', '.home-contact-strip-actions a[data-phone-link]'],
+    ['contact_whatsapp_button_text', 'icontext', '.home-contact-strip-actions a[data-wa]'],
     ['contact_whatsapp_link', 'link', '.home-contact-strip-card:nth-child(2) [data-wa]'],
     ['contact_address_label', 'text', '.home-contact-strip-card:nth-child(3) .home-contact-strip-label'],
     ['contact_address_text', 'area', '.home-contact-strip-address'],
-    ['contact_address_link', 'link', '.home-contact-strip-card:nth-child(3)'],
     ['footer_text', 'area', '.footer .grid > div:first-child p']
   ];
   const HOW = [
@@ -114,6 +116,7 @@
     ['cta_button_text', 'text', '.how-cta .btn'],
     ['cta_button_link', 'link', '.how-cta .btn']
   ];
+<<<<<<< HEAD
   const HOME_DEFAULTS = {
     contact_eyebrow: 'Get in touch',
     contact_heading: 'Have Questions? Reach Out to Our Team',
@@ -131,6 +134,27 @@
   const PAGES = {
     home: { title: 'Homepage', file: 'index.html', key: 'home', body: 'home-page', fields: HOME, defaults: HOME_DEFAULTS },
     'how-it-works': { title: 'How It Works', file: 'how-it-works.html', key: 'page_how_it_works', body: 'how-works-page', fields: HOW }
+=======
+  const BUDGET_GUIDE = [
+    G('Page header', '.budget-guide-hero'),
+    ['hero_eyebrow', 'text', '.budget-guide-hero .eyebrow'],
+    ['hero_heading', 'text', '.budget-guide-hero h1'],
+    G('Estimated costs section', '.budget-guide-content'),
+    ['costs_heading', 'text', '#budget-guide-title'],
+    ['costs_scroll_hint', 'text', '.budget-guide-scroll-hint'],
+    G('What to know before planning', '.budget-guide-notes'),
+    ['notes_heading', 'text', '.budget-guide-notes > h2'],
+    ['covers_heading', 'text', '.budget-guide-note:nth-child(1) h3'],
+    ['covers_items', 'bullets', '.budget-guide-note:nth-child(1) ul'],
+    ['paid_separately_heading', 'text', '.budget-guide-note:nth-child(2) h3'],
+    ['paid_separately_items', 'bullets', '.budget-guide-note:nth-child(2) ul'],
+    ['disclaimer', 'area', '.budget-guide-disclaimer']
+  ];
+  const PAGES = {
+    home: { title: 'Homepage', file: 'index.html', key: 'home', body: 'home-page', fields: HOME },
+    'how-it-works': { title: 'How It Works', file: 'how-it-works.html', key: 'page_how_it_works', body: 'how-works-page', fields: HOW },
+    'budget-guide': { title: 'Pricing / Budget Guide', file: 'budget-guide.html', key: 'page_budget_guide', body: 'budget-guide-page', fields: BUDGET_GUIDE }
+>>>>>>> 78efa107b5812c97dc147b324f3d2931abaea205
   };
   window.PAGE_CMS = PAGES;
   window.HOME_FIELDS = HOME;
@@ -144,9 +168,14 @@
 
   function apply(type, el, v) {
     if (type === 'text' || type === 'area') el.textContent = v;
+    else if (type === 'icontext') {
+      const icon = el.querySelector('i, svg');
+      el.replaceChildren(...(icon ? [icon, ' ' + v] : [v]));
+    }
     else if (type === 'after') { if (el.nextSibling) el.nextSibling.textContent = ' ' + v; else el.after(' ' + v); }
     else if (type === 'first') el.firstChild.textContent = v + ' ';
     else if (type === 'spans') el.replaceChildren(...[].concat(v).join('\n').split('\n').filter(Boolean).flatMap(line => [make('span', '', line.trim()), ' ']));
+    else if (type === 'bullets') el.replaceChildren(...[].concat(v).join('\n').split('\n').filter(Boolean).map(line => make('li', '', line.trim())));
     else if (type === 'link') { if (safe(v)) el.setAttribute('href', v); }
     else if (type === 'image') {
       if (!safe(v)) return;
@@ -162,9 +191,15 @@
     }
     else if (type === 'poster') { if (safe(v)) el.setAttribute('poster', v); }
     else if (type === 'email' || type === 'phone') {
-      el.href = (type === 'email' ? 'mailto:' : 'tel:') + v.replace(/\s/g, '');
-      const span = el.querySelector('span');
-      if (span) span.textContent = v;
+      const href = type === 'email' ? 'mailto:' + v.replace(/\s/g, '') : 'tel:' + v.replace(/[^+\d]/g, '');
+      const a = el.closest('a') || el;
+      if (a.tagName === 'A') a.href = href;
+      if (el.tagName === 'A') {
+        const span = el.querySelector('span, strong');
+        if (span) span.textContent = v;
+      } else {
+        el.textContent = v;
+      }
     }
   }
 
