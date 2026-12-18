@@ -30,14 +30,16 @@
       } catch (e) { out[name] = null; }
     }));
     const companyMeta = out.settings && out.settings.internship_company_details;
-    if (Array.isArray(out.internships) && companyMeta && typeof companyMeta === 'object') {
+    const companyProfiles = Array.isArray(out.settings && out.settings.company_profiles) ? out.settings.company_profiles : [];
+    const profileByName = new Map(companyProfiles.filter(p => p && p.company).map(p => [String(p.company).trim().toLowerCase(), p]));
+    if (Array.isArray(out.internships)) {
       out.internships.forEach(row => {
         const key = String(row.title || '').trim().toLowerCase() + '|' + String(row.city || '').trim().toLowerCase();
-        const extra = companyMeta[String(row.id)] || companyMeta[key];
-        if (!extra) return;
-        if (!row.company_overview && extra.company_overview) row.company_overview = extra.company_overview;
-        if (!row.company_location && extra.company_location) row.company_location = extra.company_location;
-        if (!row.company_email && extra.company_email) row.company_email = extra.company_email;
+        const extra = (companyMeta && (companyMeta[String(row.id)] || companyMeta[key])) || {};
+        const prof = profileByName.get(String(row.company || '').trim().toLowerCase()) || {};
+        if (!row.company_overview) row.company_overview = extra.company_overview || prof.company_overview || '';
+        if (!row.company_location) row.company_location = extra.company_location || prof.company_location || '';
+        if (!row.company_email) row.company_email = extra.company_email || prof.company_email || '';
       });
     }
     return out;

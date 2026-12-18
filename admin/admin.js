@@ -112,7 +112,7 @@ function loginView(msg) {
     start();
   };
 }
-const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-works.html', 'faqs.html', 'apply.html', 'fresher.html', 'experienced.html', 'remote-internship.html', 'program-details.html', 'city.html',
+const ALL_PAGES = ['index.html', 'programs.html', 'budget-guide.html', 'how-it-works.html', 'faqs.html', 'apply.html', 'fresher.html', 'experienced.html', 'remote-internship.html', 'city.html',
   'privacy-policy.html', 'refund-policy.html', 'destination-germany.html', 'destination-greece.html', 'destination-uae.html', 'destination-oman.html', 'destination-qatar.html',
   'destination-kuwait.html', 'destination-saudi-arabia.html', 'destination-malaysia.html', 'destination-singapore.html', 'destination-turkey.html', 'destination-canada.html', 'destination-usa.html'];
 const NAV = [
@@ -126,8 +126,7 @@ const NAV = [
     ['auto:apply.html', 'Apply Now'],
     ['auto:fresher.html', 'For Freshers'],
     ['auto:experienced.html', 'For Experienced'],
-    ['auto:remote-internship.html', 'Remote Internship'],
-    ['auto:program-details.html', 'Program Details']
+    ['auto:remote-internship.html', 'Remote Internship']
   ]],
   ['Opportunities', [
     ['opportunities', 'Regions, Countries & Cities'],
@@ -1330,6 +1329,180 @@ async function list(k) {
     edit(k, item);
   };
   if (s.import) $('#imp').onclick = s.import === 'internships' ? importInternships : s.import === 'regions' ? importRegions : s.import === 'faqs' ? importFaqs : s.import === 'testimonials' ? importTestimonials : importConfig;
+  if (k === 'internships') renderInternshipCompaniesSection(rows);
+}
+
+async function renderInternshipCompaniesSection(internshipRows) {
+  const main = $('#main');
+  if (!main) return;
+  let host = $('#company-profiles-section');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'company-profiles-section';
+    host.className = 'card';
+    main.appendChild(host);
+  }
+  host.innerHTML = '<div class="bar"><h2>Company Details <small class="muted" style="font-weight:500">(View Details Pop-up)</small></h2></div><p class="muted">Loading company profiles...</p>';
+
+  const [{ data: cpRow }, { data: extraRow }] = await Promise.all([
+    sb.from('site_settings').select('value').eq('key', 'company_profiles').maybeSingle(),
+    sb.from('site_settings').select('value').eq('key', 'internship_company_details').maybeSingle()
+  ]);
+
+  let profiles = Array.isArray(cpRow && cpRow.value) ? [...cpRow.value] : [];
+  const extraMap = (extraRow && extraRow.value && typeof extraRow.value === 'object') ? extraRow.value : {};
+
+  // Seed initial list from any internships that already have a company name if no saved profiles exist yet
+  if (!profiles.length && Array.isArray(internshipRows)) {
+    const seen = new Set();
+    internshipRows.forEach(r => {
+      const name = String(r.company || '').trim();
+      if (!name || seen.has(name.toLowerCase())) return;
+      seen.add(name.toLowerCase());
+      const key = String(r.title || '').trim().toLowerCase() + '|' + String(r.city || '').trim().toLowerCase();
+      const ex = extraMap[String(r.id)] || extraMap[key] || {};
+      profiles.push({
+        id: 'cp-' + Date.now() + '-' + profiles.length,
+        company: name,
+        company_overview: r.company_overview || ex.company_overview || '',
+        company_location: r.company_location || ex.company_location || '',
+        company_email: r.company_email || ex.company_email || ''
+      });
+    });
+  }
+
+  const saveProfiles = async () => {
+    const { error } = await sb.from('site_settings').upsert({
+      key: 'company_profiles',
+      value: profiles,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'key' });
+    return error;
+  };
+
+  const applyToInternship = async (internshipId, cp) => {
+    const row = (internshipRows || []).find(r => String(r.id) === String(internshipId));
+    if (!row) return null;
+    const payload = {
+      company: cp.company,
+      company_overview: cp.company_overview || null,
+      company_location: cp.company_location || null,
+      company_email: cp.company_email || null
+    };
+    let { error } = await sb.from('internships').update(payload).eq('id', row.id);
+    if (error && /company_(overview|location|email)/i.test(error.message)) {
+      const r2 = await sb.from('internships').update({ company: cp.company }).eq('id', row.id);
+      error = r2.error;
+      if (!error) {
+        const nextMap = { ...extraMap };
+        const meta = { company_overview: cp.company_overview, company_location: cp.company_location, company_email: cp.company_email };
+        nextMap[String(row.id)] = meta;
+        nextMap[String(row.title || '').trim().toLowerCase() + '|' + String(row.city || '').trim().toLowerCase()] = meta;
+        await sb.from('site_settings').upsert({ key: 'internship_company_details', value: nextMap, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+      }
+    }
+    return error;
+  };
+
+  let editingIdx = null;
+  const draw = () => {
+    if (editingIdx !== null) {
+      const cur = profiles[editingIdx] || { company: '', company_overview: '', company_location: '', company_email: '' };
+      const isNew = editingIdx === -1;
+      host.innerHTML = `
+        <div class="bar">
+          <h2>${isNew ? 'Add' : 'Edit'} Company Details</h2>
+          <span class="sp"></span>
+          <button type="button" id="cp-cancel">Back to list</button>
+        </div>
+        <form id="cp-form">
+          <label>Company Name *<input type="text" id="cp-name" required value="${esc(cur.company)}"></label>
+          <label>Company Overview (what is the business of this company)<textarea id="cp-overview" rows="3">${esc(cur.company_overview)}</textarea></label>
+          <label>Exact Company Location<input type="text" id="cp-location" value="${esc(cur.company_location)}"></label>
+          <label>Company Email (Demo)<input type="email" id="cp-email" value="${esc(cur.company_email)}"></label>
+          <label>Assign to Internship <small>(optional — updates that card's View details pop-up)</small>
+            <select id="cp-link">
+              <option value="">-- Save as company profile only --</option>
+              ${(internshipRows || []).map(r => `<option value="${esc(r.id)}"${String(r.company || '').trim().toLowerCase() === String(cur.company || '').trim().toLowerCase() && cur.company ? ' selected' : ''}>${esc(r.title)} (${esc(r.city)})</option>`).join('')}
+            </select>
+          </label>
+          <div class="bar">
+            <button type="submit" class="p">Save Company Details</button>
+            <button type="button" id="cp-cancel2">Cancel</button>
+          </div>
+        </form>`;
+      const cancel = () => { editingIdx = null; draw(); };
+      host.querySelector('#cp-cancel').onclick = cancel;
+      host.querySelector('#cp-cancel2').onclick = cancel;
+      host.querySelector('#cp-form').onsubmit = async e => {
+        e.preventDefault();
+        const entry = {
+          id: cur.id || ('cp-' + Date.now()),
+          company: host.querySelector('#cp-name').value.trim(),
+          company_overview: host.querySelector('#cp-overview').value.trim(),
+          company_location: host.querySelector('#cp-location').value.trim(),
+          company_email: host.querySelector('#cp-email').value.trim()
+        };
+        if (isNew) profiles.push(entry);
+        else profiles[editingIdx] = entry;
+        const err = await saveProfiles();
+        if (err) return toast(err.message, 1);
+        const linkId = host.querySelector('#cp-link').value;
+        if (linkId) {
+          const e2 = await applyToInternship(linkId, entry);
+          if (e2) return toast(e2.message, 1);
+        }
+        toast('Company details saved.');
+        editingIdx = null;
+        if (linkId) return list('internships');
+        draw();
+      };
+      return;
+    }
+
+    host.innerHTML = `
+      <div class="bar">
+        <h2>Company Details <small class="muted" style="font-weight:500">(View Details Pop-up)</small></h2>
+        <span class="sp"></span>
+        <button type="button" class="p" id="cp-add">+ Add Company</button>
+      </div>
+      <p class="muted" style="margin:0 0 12px">Add, edit, or delete company information shown in the <b>View details</b> pop-up. Profiles automatically match internships with the same Company Name or can be assigned directly.</p>
+      <table>
+        <thead><tr><th>Company Name</th><th class="hide-s">Overview</th><th class="hide-s">Location</th><th>Email (Demo)</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${profiles.length ? profiles.map((p, idx) => `
+            <tr>
+              <td><b>${esc(p.company)}</b></td>
+              <td class="hide-s">${esc(String(p.company_overview || '').slice(0, 65))}${String(p.company_overview || '').length > 65 ? '...' : ''}</td>
+              <td class="hide-s">${esc(p.company_location || '-')}</td>
+              <td>${esc(p.company_email || '-')}</td>
+              <td style="white-space:nowrap">
+                <button type="button" data-cp-edit="${idx}" style="padding:5px 10px;font-size:12px">Edit</button>
+                <button type="button" class="d" data-cp-del="${idx}" style="padding:5px 10px;font-size:12px">Delete</button>
+              </td>
+            </tr>`).join('') : '<tr><td colspan="5" class="muted">No company details added yet. Click "+ Add Company" to create one.</td></tr>'}
+        </tbody>
+      </table>`;
+
+    host.querySelector('#cp-add').onclick = () => { editingIdx = -1; draw(); };
+    host.onclick = async e => {
+      const ed = e.target.closest('[data-cp-edit]');
+      if (ed) { editingIdx = Number(ed.dataset.cpEdit); draw(); return; }
+      const del = e.target.closest('[data-cp-del]');
+      if (del) {
+        const i = Number(del.dataset.cpDel);
+        const item = profiles[i];
+        if (!item || !confirm(`Delete company details for "${item.company}"?`)) return;
+        profiles.splice(i, 1);
+        const err = await saveProfiles();
+        if (err) return toast(err.message, 1);
+        toast('Company details deleted.');
+        draw();
+      }
+    };
+  };
+
+  draw();
 }
 function edit(k, row, preset) {
   const s = S[k];
@@ -1648,16 +1821,37 @@ function edit(k, row, preset) {
       draw();
     });
   }
-  if (k === 'internships' && row) {
-    sb.from('site_settings').select('value').eq('key', 'internship_company_details').maybeSingle().then(({ data }) => {
-      const map = (data && data.value) || {};
-      const key = String(row.title || '').trim().toLowerCase() + '|' + String(row.city || '').trim().toLowerCase();
-      const extra = map[String(row.id)] || map[key];
-      if (!extra) return;
-      ['company_overview', 'company_location', 'company_email'].forEach(f => {
-        const el = $('#f_' + f);
-        if (el && !el.value && extra[f]) el.value = extra[f];
-      });
+  if (k === 'internships') {
+    Promise.all([
+      row ? sb.from('site_settings').select('value').eq('key', 'internship_company_details').maybeSingle() : Promise.resolve({ data: null }),
+      sb.from('site_settings').select('value').eq('key', 'company_profiles').maybeSingle()
+    ]).then(([extraRes, cpRes]) => {
+      if (row && extraRes.data && extraRes.data.value) {
+        const map = extraRes.data.value;
+        const key = String(row.title || '').trim().toLowerCase() + '|' + String(row.city || '').trim().toLowerCase();
+        const extra = map[String(row.id)] || map[key];
+        if (extra) {
+          ['company_overview', 'company_location', 'company_email'].forEach(f => {
+            const el = $('#f_' + f);
+            if (el && !el.value && extra[f]) el.value = extra[f];
+          });
+        }
+      }
+      const profiles = Array.isArray(cpRes.data && cpRes.data.value) ? cpRes.data.value : [];
+      const companyInput = $('#f_company');
+      if (profiles.length && companyInput && !$('#cp-quickfill')) {
+        const picker = document.createElement('label');
+        picker.innerHTML = `Quick-fill from saved Company Details <select id="cp-quickfill"><option value="">-- Choose saved company --</option>${profiles.map((p, idx) => `<option value="${idx}">${esc(p.company)}</option>`).join('')}</select>`;
+        companyInput.closest('label').before(picker);
+        $('#cp-quickfill').onchange = e => {
+          const p = profiles[Number(e.target.value)];
+          if (!p) return;
+          if ($('#f_company')) $('#f_company').value = p.company || '';
+          if ($('#f_company_overview')) $('#f_company_overview').value = p.company_overview || '';
+          if ($('#f_company_location')) $('#f_company_location').value = p.company_location || '';
+          if ($('#f_company_email')) $('#f_company_email').value = p.company_email || '';
+        };
+      }
     });
   }
   $('#ef').onsubmit = async e => {

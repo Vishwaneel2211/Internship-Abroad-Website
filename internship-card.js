@@ -46,7 +46,7 @@
   };
 
   let companyDialog = null;
-  const openCompanyPopup = (listing, titleText, applyHref, programHref) => {
+  const openCompanyPopup = (listing, titleText, applyHref) => {
     if (!companyDialog) {
       companyDialog = document.createElement('dialog');
       companyDialog.className = 'ia-company-dialog';
@@ -93,7 +93,6 @@
             </div>
           </div>
           <div class="ia-company-modal__foot">
-            <a class="ia-company-modal__link" id="iaCompanyFieldLink" href="#">Full field details <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
             <a class="ia-company-modal__cta" id="iaCompanyApplyLink" href="#">Apply Now</a>
           </div>
         </div>`;
@@ -115,7 +114,6 @@
     emailEl.textContent = info.companyEmail;
     emailEl.href = `mailto:${info.companyEmail}`;
 
-    companyDialog.querySelector('#iaCompanyFieldLink').href = programHref;
     const applyBtn = companyDialog.querySelector('#iaCompanyApplyLink');
     applyBtn.href = applyHref || 'apply.html';
     applyBtn.textContent = listing.isDemo === true ? 'Preview application' : 'Apply Now';
@@ -262,10 +260,6 @@
     const footer = document.createElement('div');
     footer.className = 'internship-listing-footer';
     const details = document.createElement('button');
-    const domain = window.InternAbroadConfig.domains.find(item => item.name === listing.department);
-    const programHref = domain
-      ? `program-details.html?domain=${encodeURIComponent(domain.id)}`
-      : 'programs.html';
     const applyHref = (!isClosed && vacancyCount !== 0)
       ? (listing.applyLink || `apply.html?${new URLSearchParams({
           country: listing.country,
@@ -276,7 +270,7 @@
     details.type = 'button';
     details.className = 'internship-listing-details-link';
     details.append(document.createTextNode('View details '), createIcon('fa-arrow-right'));
-    details.addEventListener('click', () => openCompanyPopup(listing, titleText, applyHref, programHref));
+    details.addEventListener('click', () => openCompanyPopup(listing, titleText, applyHref));
 
     let action;
     if (!isClosed && vacancyCount !== 0) {
