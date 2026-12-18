@@ -1,0 +1,102 @@
+/* InternAbroad home-page typography + motion polish (structure untouched) */
+.home-page {
+  --hm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Distinct editorial display + crisp body rhythm */
+.home-page h1,
+.home-page h2,
+.home-page .hero-text h2.pyramid {
+  font-family: "Poppins", "Manrope", system-ui, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.home-page .hero-text h2.pyramid .hero-highlight {
+  display: inline-block;
+  background: linear-gradient(110deg, #ff6414 0%, #ffb074 48%, #ff6414 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hmTextSheen 5.5s ease-in-out infinite;
+}
+
+.home-page .eyebrow {
+  letter-spacing: 0.14em;
+  animation: hmEyebrowPulse 4s var(--hm-ease) infinite;
+}
+
+/* Subtle continuous depth without moving layout boxes */
+.home-page .hero .grid-bg {
+  animation: hmMapDrift 18s ease-in-out infinite alternate;
+}
+
+.home-page .hero-bar-list i {
+  transition: transform 0.35s var(--hm-ease), box-shadow 0.35s var(--hm-ease);
+}
+.home-page .hero-bar-list li:hover i {
+  transform: translateY(-3px) scale(1.06);
+  box-shadow: 0 10px 22px rgba(255, 100, 20, 0.35);
+}
+
+/* Interactive chips, region items, cards, and contact strip */
+.home-page .home-domain-chips > *,
+.home-page .destination-region-grid > *,
+.home-page .card.dark,
+.home-page .home-contact-strip-card {
+  transition: transform 0.35s var(--hm-ease), box-shadow 0.35s var(--hm-ease), border-color 0.35s var(--hm-ease);
+}
+
+.home-page .home-domain-chips > *:hover,
+.home-page .destination-region-grid > *:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 26px rgba(11, 30, 63, 0.14);
+}
+
+.home-page .card.dark:hover,
+.home-page .home-contact-strip-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 42px rgba(10, 30, 69, 0.28);
+}
+
+/* CTA button tactile press + sheen */
+.home-page .btn {
+  transition: transform 0.28s var(--hm-ease), box-shadow 0.28s var(--hm-ease), background-color 0.28s var(--hm-ease);
+}
+.home-page .btn:active {
+  transform: scale(0.97);
+}
+
+/* Floating WhatsApp button breathing ring */
+.home-page .wa {
+  animation: hmWaBreath 3.2s ease-in-out infinite;
+}
+
+@keyframes hmTextSheen {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes hmEyebrowPulse {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes hmMapDrift {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  100% { transform: scale(1.04) translate3d(-1.5%, -1%, 0); }
+}
+
+@keyframes hmWaBreath {
+  0%, 100% { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22); }
+  50% { box-shadow: 0 10px 30px rgba(37, 211, 102, 0.45); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page *,
+  .home-page *::before,
+  .home-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
