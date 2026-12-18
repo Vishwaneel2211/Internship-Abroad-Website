@@ -116,7 +116,6 @@
     ['cta_button_text', 'text', '.how-cta .btn'],
     ['cta_button_link', 'link', '.how-cta .btn']
   ];
-<<<<<<< HEAD
   const HOME_DEFAULTS = {
     contact_eyebrow: 'Get in touch',
     contact_heading: 'Have Questions? Reach Out to Our Team',
@@ -133,28 +132,22 @@
   };
   const PAGES = {
     home: { title: 'Homepage', file: 'index.html', key: 'home', body: 'home-page', fields: HOME, defaults: HOME_DEFAULTS },
-    'how-it-works': { title: 'How It Works', file: 'how-it-works.html', key: 'page_how_it_works', body: 'how-works-page', fields: HOW }
-=======
-  const BUDGET_GUIDE = [
-    G('Page header', '.budget-guide-hero'),
-    ['hero_eyebrow', 'text', '.budget-guide-hero .eyebrow'],
-    ['hero_heading', 'text', '.budget-guide-hero h1'],
-    G('Estimated costs section', '.budget-guide-content'),
-    ['costs_heading', 'text', '#budget-guide-title'],
-    ['costs_scroll_hint', 'text', '.budget-guide-scroll-hint'],
-    G('What to know before planning', '.budget-guide-notes'),
-    ['notes_heading', 'text', '.budget-guide-notes > h2'],
-    ['covers_heading', 'text', '.budget-guide-note:nth-child(1) h3'],
-    ['covers_items', 'bullets', '.budget-guide-note:nth-child(1) ul'],
-    ['paid_separately_heading', 'text', '.budget-guide-note:nth-child(2) h3'],
-    ['paid_separately_items', 'bullets', '.budget-guide-note:nth-child(2) ul'],
-    ['disclaimer', 'area', '.budget-guide-disclaimer']
-  ];
-  const PAGES = {
-    home: { title: 'Homepage', file: 'index.html', key: 'home', body: 'home-page', fields: HOME },
     'how-it-works': { title: 'How It Works', file: 'how-it-works.html', key: 'page_how_it_works', body: 'how-works-page', fields: HOW },
-    'budget-guide': { title: 'Pricing / Budget Guide', file: 'budget-guide.html', key: 'page_budget_guide', body: 'budget-guide-page', fields: BUDGET_GUIDE }
->>>>>>> 78efa107b5812c97dc147b324f3d2931abaea205
+    'budget-guide': { title: 'Pricing / Budget Guide', file: 'budget-guide.html', key: 'page_budget_guide', body: 'budget-guide-page', fields: [
+      G('Page header', '.budget-guide-hero'),
+      ['hero_eyebrow', 'text', '.budget-guide-hero .eyebrow'],
+      ['hero_heading', 'text', '.budget-guide-hero h1'],
+      G('Estimated costs section', '.budget-guide-content'),
+      ['costs_heading', 'text', '#budget-guide-title'],
+      ['costs_scroll_hint', 'text', '.budget-guide-scroll-hint'],
+      G('What to know before planning', '.budget-guide-notes'),
+      ['notes_heading', 'text', '.budget-guide-notes > h2'],
+      ['covers_heading', 'text', '.budget-guide-note:nth-child(1) h3'],
+      ['covers_items', 'bullets', '.budget-guide-note:nth-child(1) ul'],
+      ['paid_separately_heading', 'text', '.budget-guide-note:nth-child(2) h3'],
+      ['paid_separately_items', 'bullets', '.budget-guide-note:nth-child(2) ul'],
+      ['disclaimer', 'area', '.budget-guide-disclaimer']
+    ] }
   };
   window.PAGE_CMS = PAGES;
   window.HOME_FIELDS = HOME;

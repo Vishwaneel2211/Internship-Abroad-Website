@@ -894,10 +894,10 @@ async function pageEditor(id) {
     origHints = {};
     let doc = null;
     try {
-<<<<<<< HEAD
+
       const res = await fetch('../' + P.file, { cache: 'no-store' });
       if (res.ok) doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-=======
+
       const doc = new DOMParser().parseFromString(await (await fetch('../' + P.file, { cache: 'no-store' })).text(), 'text/html');
       P.fields.forEach(([key, type, selector]) => {
         const el = key !== '@group' && selector && doc.querySelector(selector), box = $('#f_' + key);
@@ -913,7 +913,7 @@ async function pageEditor(id) {
         }
       });
       status();
->>>>>>> 78efa107b5812c97dc147b324f3d2931abaea205
+
     } catch (e) { /* hints are optional */ }
     const defs = P.defaults || {};
     P.fields.forEach(([key, type, selector]) => {
