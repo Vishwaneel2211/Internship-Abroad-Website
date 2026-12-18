@@ -1,0 +1,79 @@
+/* ==========================================================================
+   InternAbroads — Shared View Transitions Layer (GPU-Only)
+   Cross-document (@view-transition) & intra-page shared-element morphing
+   between launch.html, index.html, programs.html, budget-guide.html, apply.html
+   ========================================================================== */
+
+@view-transition {
+  navigation: auto;
+}
+
+.launch-nav,
+.nav {
+  view-transition-name: ia-top-nav;
+}
+
+.launch-nav__brand,
+.nav .logo {
+  view-transition-name: ia-brand-mark;
+}
+
+.launch-nav__cta,
+.nav .btn-gold[href="apply.html"] {
+  view-transition-name: ia-primary-cta;
+}
+
+.hero-display-title,
+.hero-text h2.pyramid,
+.page-hero h1,
+.apply-hero h1 {
+  view-transition-name: ia-hero-title;
+}
+
+::view-transition-group(*) {
+  animation-duration: 0.46s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-old(root) {
+  animation: ia-vt-out 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: ia-vt-in 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes ia-vt-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+}
+
+@keyframes ia-vt-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 3% 0);
+    transform: translate3d(0, 10px, 0) scale(1.012);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

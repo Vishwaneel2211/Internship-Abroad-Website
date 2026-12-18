@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InternAbroads — Global Mobility &amp; International Internships</title>
+  <meta name="description" content="Explore international internship placements across Europe, North America, Asia-Pacific, and the GCC with InternAbroads (www.internabroads.com).">
+  <link rel="icon" href="images/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <!-- Critical above-the-fold styles for <1.2s first paint -->
+  <style>
+    html,body{margin:0;background:#050914;color:#F8FAFC;font-family:'Manrope',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+    .preloader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#050914;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);will-change:clip-path,opacity}
+    .preloader__inner{width:min(540px,86vw);display:flex;flex-direction:column;gap:18px}
+    .preloader__mask{overflow:hidden}
+    .preloader__wordmark{margin:0;font-family:'Poppins',system-ui,sans-serif;font-size:clamp(1.75rem,4vw,2.75rem);font-weight:600;letter-spacing:-0.03em;transform:translate3d(0,0,0)}
+    .preloader__hairline{width:100%;height:1px;background:rgba(255,255,255,0.14);overflow:hidden}
+    .preloader__hairline-fill{display:block;width:100%;height:100%;background:linear-gradient(90deg,#94A3B8,#F8FAFC,#F59E0B);transform-origin:left center;transform:scaleX(0)}
+    .preloader__meta{display:flex;justify-content:space-between;align-items:center;gap:12px;font-family:'IBM Plex Mono',monospace;font-size:0.75rem;letter-spacing:0.12em;text-transform:uppercase;color:#94A3B8}
+    @media (prefers-reduced-motion:reduce){.preloader{display:none!important}}
+  </style>
+  <link rel="stylesheet" href="launch.css">
+  <link rel="stylesheet" href="view-transitions.css">
+</head>
+<body class="launch-page is-preloading">
+
+  <!-- =====================================================================
+       PRECISION KINETIC PRELOADER (Hairline Rule + Mask Reveal + Diagonal Wipe)
+       ===================================================================== -->
+  <div class="preloader" id="preloader" role="presentation">
+    <div class="preloader__inner">
+      <div class="preloader__meta">
+        <span class="preloader__mask"><span class="preloader__reveal" id="preloaderLabel">GLOBAL MOBILITY · 2027</span></span>
+        <button type="button" class="preloader__skip" id="preloaderSkip">Skip</button>
+      </div>
+      <div class="preloader__mask">
+        <p class="preloader__wordmark" id="preloaderWordmark">InternAbroads</p>
+      </div>
+      <div class="preloader__hairline" aria-hidden="true">
+        <span class="preloader__hairline-fill" id="preloaderFill"></span>
+      </div>
+      <div class="preloader__meta">
+        <div class="preloader__coords-window">
+          <span class="preloader__coords" id="preloaderCoords">London · 51.50°N</span>
+        </div>
+        <span id="preloaderPct">00%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll Progress Hairline -->
+  <div class="scroll-hairline" aria-hidden="true">
+    <span class="scroll-hairline__fill" id="scrollHairline"></span>
+  </div>
+
+  <!-- Architectural Header (Shared View Transition Elements) -->
+  <header class="launch-nav" id="launchNav">
+    <a href="index.html" class="launch-nav__brand">
+      <img src="images/logo.png" alt="InternAbroads" width="32" height="32">
+      <span>InternAbroads</span>
+    </a>
+
+    <nav class="launch-nav__links" aria-label="Primary sections">
+      <a href="#skylineStage" class="launch-nav__link">Horizon</a>
+      <a href="#programsSection" class="launch-nav__link">Programs</a>
+      <a href="programs.html" class="launch-nav__link">Destinations</a>
+      <a href="budget-guide.html" class="launch-nav__link">Pricing</a>
+    </nav>
+
+    <a href="apply.html" class="launch-nav__cta magnetic" data-magnetic="0.28">Apply Now</a>
+  </header>
+
+  <main id="launchMain">
+
+    <!-- ===================================================================
+         SCROLL-LINKED NARRATIVE: DAWN TO NIGHT SKYLINES + ROUTE MAP
+         =================================================================== -->
+    <section class="skyline-stage" id="skylineStage" aria-label="Global mobility horizon">
+      <div class="skyline-viewport" id="skylineViewport">
+
+        <!-- Layer 1: Dawn Horizon (1K) -->
+        <div class="skyline-layer skyline-layer--dawn" id="layerDawn">
+          <img src="assets/launch/sky-sunrise.jpg" alt="Dawn horizon over an international skyline" fetchpriority="high" decoding="async">
+          <img src="assets/launch/work-singapore.jpg" alt="" class="skyline-layer__blend" fetchpriority="high" decoding="async">
+        </div>
+
+        <!-- Layer 2: Golden Dusk Skylines (1K) -->
+        <div class="skyline-layer skyline-layer--dusk" id="layerDusk">
+          <img src="assets/launch/work-london.jpg" alt="London financial district at golden dusk" decoding="async">
+        </div>
+
+        <!-- Layer 3: Midnight City Lights Grid (1K) -->
+        <div class="skyline-layer skyline-layer--night" id="layerNight">
+          <img src="assets/launch/sky-midnight.jpg" alt="" class="skyline-layer__sky" decoding="async">
+          <img src="assets/launch/liftoff-citygrid.jpg" alt="Illuminated international city grid at night" class="skyline-layer__grid" decoding="async">
+        </div>
+
+        <!-- Architectural Vignette -->
+        <div class="skyline-scrim" aria-hidden="true"></div>
+
+        <!-- Editorial Map & Drawn Route Vectors -->
+        <div class="editorial-map" id="editorialMap" aria-hidden="true">
+          <div class="editorial-map__dots"></div>
+          <svg class="editorial-map__svg" viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice">
+            <!-- Great-circle route vectors -->
+            <g class="route-vectors" fill="none" stroke-linecap="round">
+              <path class="route-path" data-route d="M 310 225 Q 430 140 555 182" />
+              <path class="route-path" data-route d="M 555 182 Q 610 175 612 186" />
+              <path class="route-path" data-route d="M 612 186 Q 680 235 742 292" />
+              <path class="route-path" data-route d="M 742 292 Q 830 330 895 362" />
+              <path class="route-path" data-route d="M 895 362 Q 960 280 1008 232" />
+            </g>
+            <!-- City nodes -->
+            <g class="route-nodes">
+              <g transform="translate(310,225)"><circle r="3.5" /><text x="10" y="4">TORONTO</text></g>
+              <g transform="translate(555,182)"><circle r="4" /><text x="-62" y="-10">LONDON</text></g>
+              <g transform="translate(612,186)"><circle r="3.5" /><text x="10" y="-8">BERLIN</text></g>
+              <g transform="translate(742,292)"><circle r="4" /><text x="10" y="4">DUBAI</text></g>
+              <g transform="translate(895,362)"><circle r="4" /><text x="10" y="14">SINGAPORE</text></g>
+              <g transform="translate(1008,232)"><circle r="3.5" /><text x="-52" y="-10">TOKYO</text></g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Pinned Editorial Copy Beats -->
+        <div class="skyline-hud">
+          <article class="hud-beat is-active" id="hudBeat1">
+            <p class="hud-eyebrow">WWW.INTERNABROADS.COM · GLOBAL PLACEMENTS</p>
+            <h1 class="hero-display-title">Precision pathways<br>into global workplaces.</h1>
+            <p class="hud-sub">Structured international internships across 14+ cities and 12 career disciplines—from arrival guidance to real host organizations.</p>
+            <div class="hud-actions">
+              <a href="#programsSection" class="btn-outline magnetic" data-magnetic="0.22">Explore Programs</a>
+              <a href="apply.html" class="btn-primary magnetic" data-magnetic="0.26">Apply Now</a>
+            </div>
+          </article>
+
+          <article class="hud-beat" id="hudBeat2">
+            <p class="hud-eyebrow">DAWN TO DUSK · HOST CITIES</p>
+            <h2 class="hud-title">Fourteen global hubs,<br>connected by direct corridors.</h2>
+            <p class="hud-sub">From London boardrooms and Berlin studios to Singapore tech ecosystems and Gulf engineering corridors.</p>
+          </article>
+
+          <article class="hud-beat" id="hudBeat3">
+            <p class="hud-eyebrow">NIGHTFALL · CITY LIGHTS IGNITE</p>
+            <h2 class="hud-title">Built for mobility,<br>backed by transparent pricing.</h2>
+            <p class="hud-sub">Compare 1, 3, and 6-month city budgets, registration terms, and host fields before you submit your profile.</p>
+          </article>
+        </div>
+
+        <!-- Telemetry Footer Bar -->
+        <div class="skyline-telemetry" aria-hidden="true">
+          <span id="telemetryPhase">01 / DAWN HORIZON</span>
+          <span id="telemetryCoords">LONDON · SINGAPORE · DUBAI · TOKYO · BERLIN</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         GLASSMORPHIC PROGRAM CARDS + SHARED-ELEMENT VIEW MORPHING
+         =================================================================== -->
+    <section class="programs-section" id="programsSection">
+      <div class="section-header">
+        <div>
+          <p class="hud-eyebrow">DESTINATIONS · DURATIONS · PRICING</p>
+          <h2 class="section-title">Select a global corridor.</h2>
+        </div>
+
+        <!-- In-page View Switcher (uses document.startViewTransition) -->
+        <div class="view-tabs" role="tablist" aria-label="Program views">
+          <button type="button" class="view-tab is-active" data-view-filter="all" role="tab" aria-selected="true">All Corridors</button>
+          <button type="button" class="view-tab" data-view-filter="europe-na" role="tab" aria-selected="false">Europe &amp; N. America</button>
+          <button type="button" class="view-tab" data-view-filter="apac-gcc" role="tab" aria-selected="false">APAC &amp; GCC</button>
+          <a href="budget-guide.html" class="view-tab view-tab--route">Full Budget Matrix</a>
+        </div>
+      </div>
+
+      <!-- Camera-Parallax Glassmorphic Grid -->
+      <div class="cards-grid" id="cardsGrid">
+        <!-- Cards populated/hydrated cleanly in launch.html for fast SSR-like first paint -->
+        <article class="glass-card" data-region="europe-na" data-city="berlin" data-parallax="-0.04">
+          <div class="glass-card__media">
+            <img src="assets/launch/work-london.jpg" alt="European commercial district skyline at dusk" loading="lazy" decoding="async">
+            <span class="glass-card__coord">BERLIN · 52.52°N</span>
+          </div>
+          <div class="glass-card__body">
+            <h3>Germany — Berlin &amp; Hamburg</h3>
+            <p class="glass-card__fields">Engineering · IT · Business &amp; Finance</p>
+            <dl class="glass-card__metrics">
+              <div><dt>Durations</dt><dd>1 / 3 / 6 Mo</dd></div>
+              <div><dt>Reg. Fee</dt><dd>₹65k – ₹95k</dd></div>
+              <div><dt>Est. Total</dt><dd>₹2.85L+</dd></div>
+            </dl>
+            <div class="glass-card__foot">
+              <button type="button" class="card-inspect-btn" data-inspect="berlin">Inspect Brief</button>
+              <a href="destination-germany.html" class="card-route-link">City Guide</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card" data-region="apac-gcc" data-city="singapore" data-parallax="0.04">
+          <div class="glass-card__media">
+            <img src="assets/launch/work-singapore.jpg" alt="Singapore contemporary studio overlooking skyline" loading="lazy" decoding="async">
+            <span class="glass-card__coord">SINGAPORE · 1.35°N</span>
+          </div>
+          <div class="glass-card__body">
+            <h3>Singapore</h3>
+            <p class="glass-card__fields">Software · Finance · Digital Operations</p>
+            <dl class="glass-card__metrics">
+              <div><dt>Durations</dt><dd>1 / 3 / 6 Mo</dd></div>
+              <div><dt>Reg. Fee</dt><dd>₹50k – ₹70k</dd></div>
+              <div><dt>Est. Total</dt><dd>₹2.20L+</dd></div>
+            </dl>
+            <div class="glass-card__foot">
+              <button type="button" class="card-inspect-btn" data-inspect="singapore">Inspect Brief</button>
+              <a href="destination-singapore.html" class="card-route-link">City Guide</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card" data-region="apac-gcc" data-city="dubai" data-parallax="-0.04">
+          <div class="glass-card__media">
+            <img src="assets/launch/work-dubai.jpg" alt="Dubai architectural studio overlooking city towers" loading="lazy" decoding="async">
+            <span class="glass-card__coord">DUBAI · 25.20°N</span>
+          </div>
+          <div class="glass-card__body">
+            <h3>UAE — Dubai &amp; Abu Dhabi</h3>
+            <p class="glass-card__fields">Architecture · Logistics · Hospitality</p>
+            <dl class="glass-card__metrics">
+              <div><dt>Durations</dt><dd>1 / 3 / 6 Mo</dd></div>
+              <div><dt>Reg. Fee</dt><dd>₹35k – ₹55k</dd></div>
+              <div><dt>Est. Total</dt><dd>₹1.65L+</dd></div>
+            </dl>
+            <div class="glass-card__foot">
+              <button type="button" class="card-inspect-btn" data-inspect="dubai">Inspect Brief</button>
+              <a href="destination-uae.html" class="card-route-link">City Guide</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card" data-region="europe-na" data-city="toronto" data-parallax="0.04">
+          <div class="glass-card__media">
+            <img src="assets/launch/work-toronto.jpg" alt="Toronto creative agency studio workspace" loading="lazy" decoding="async">
+            <span class="glass-card__coord">TORONTO · 43.65°N</span>
+          </div>
+          <div class="glass-card__body">
+            <h3>Canada — Toronto</h3>
+            <p class="glass-card__fields">Marketing · Media · HR &amp; Strategy</p>
+            <dl class="glass-card__metrics">
+              <div><dt>Durations</dt><dd>1 / 3 / 6 Mo</dd></div>
+              <div><dt>Reg. Fee</dt><dd>₹55k – ₹95k</dd></div>
+              <div><dt>Est. Total</dt><dd>₹3.45L+</dd></div>
+            </dl>
+            <div class="glass-card__foot">
+              <button type="button" class="card-inspect-btn" data-inspect="toronto">Inspect Brief</button>
+              <a href="destination-canada.html" class="card-route-link">City Guide</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card" data-region="europe-na" data-city="athens" data-parallax="-0.03">
+          <div class="glass-card__media">
+            <img src="assets/launch/liftoff-clouds.jpg" alt="Mediterranean twilight clouds over coastal corridor" loading="lazy" decoding="async">
+            <span class="glass-card__coord">ATHENS · 37.98°N</span>
+          </div>
+          <div class="glass-card__body">
+            <h3>Greece — Athens</h3>
+            <p class="glass-card__fields">Hospitality · Maritime · Business Dev.</p>
+            <dl class="glass-card__metrics">
+              <div><dt>Durations</dt><dd>1 / 3 / 6 Mo</dd></div>
+              <div><dt>Reg. Fee</dt><dd>₹45k – ₹75k</dd></div>
+              <div><dt>Est. Total</dt><dd>₹2.30L+</dd></div>
+            </dl>
+            <div class="glass-card__foot">
+              <button type="button" class="card-inspect-btn" data-inspect="athens">Inspect Brief</button>
+              <a href="destination-greece.html" class="card-route-link">City Guide</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="glass-card" data-region="apac-gcc" data-city="kuala-lumpur" data-parallax="0.03">
+          <div class="glass-card__media">
+            <img src="assets/launch/liftoff-citygrid.jpg" alt="Kuala Lumpur evening city grid lights" loading="lazy" decoding="async">
+            <span class="glass-card__coord">KUALA LUMPUR · 3.13°N</span>
+          </div>
+          <div class="glass-card__body">
+            <h3>Malaysia — Kuala Lumpur</h3>
+            <p class="glass-card__fields">IT · Operations · Finance &amp; Sales</p>
+            <dl class="glass-card__metrics">
+              <div><dt>Durations</dt><dd>1 / 3 / 6 Mo</dd></div>
+              <div><dt>Reg. Fee</dt><dd>₹25k – ₹45k</dd></div>
+              <div><dt>Est. Total</dt><dd>₹1.05L+</dd></div>
+            </dl>
+            <div class="glass-card__foot">
+              <button type="button" class="card-inspect-btn" data-inspect="kuala-lumpur">Inspect Brief</button>
+              <a href="destination-malaysia.html" class="card-route-link">City Guide</a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Shared-Element Layout Morph Inspector Drawer -->
+      <div class="brief-overlay" id="briefOverlay" hidden aria-modal="true" role="dialog" aria-labelledby="briefTitle">
+        <div class="brief-panel" id="briefPanel">
+          <div class="brief-panel__top">
+            <span class="hud-eyebrow" id="briefCoord">CITY BRIEF</span>
+            <button type="button" class="brief-close" id="briefClose" aria-label="Close brief">Close</button>
+          </div>
+          <h3 class="brief-title" id="briefTitle">City</h3>
+          <p class="brief-fields" id="briefFields"></p>
+          <div class="brief-table-wrap">
+            <table class="brief-table">
+              <thead>
+                <tr>
+                  <th>Duration</th>
+                  <th>Registration</th>
+                  <th>Living &amp; Food</th>
+                  <th>Visa / Flights</th>
+                  <th>Estimated Total</th>
+                </tr>
+              </thead>
+              <tbody id="briefRows"></tbody>
+            </table>
+          </div>
+          <p class="brief-note">Internships are unpaid; placement is subject to host review and eligibility.</p>
+          <div class="brief-actions">
+            <a href="budget-guide.html" class="btn-outline magnetic" data-magnetic="0.2">Compare All Cities</a>
+            <a href="apply.html" class="btn-primary magnetic" id="briefApplyLink" data-magnetic="0.26">Apply for This Corridor</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         ANCHORED CTA FINALE
+         =================================================================== -->
+    <section class="apply-anchor" id="applyAnchor">
+      <div class="apply-anchor__inner">
+        <p class="hud-eyebrow">INTERNABROADS · 2027 INTAKE</p>
+        <h2 class="anchor-title">Ready to place your profile<br>into a global team?</h2>
+        <p class="anchor-sub">Submit your CV and preferred destination for advisor review across 14+ destinations and 12 career departments.</p>
+        <div class="anchor-cta-wrap">
+          <a href="apply.html" class="btn-primary btn-primary--xl magnetic" id="finalApplyBtn" data-magnetic="0.28">Apply Now</a>
+        </div>
+        <nav class="anchor-routes" aria-label="Explore full site">
+          <a href="index.html">Main Site</a>
+          <span>·</span>
+          <a href="programs.html">12 Internship Fields</a>
+          <span>·</span>
+          <a href="budget-guide.html">Pricing &amp; Budget Guide</a>
+          <span>·</span>
+          <a href="how-it-works.html">How It Works</a>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <script src="city-budget-data.js" defer></script>
+  <script src="launch.js" defer></script>
+</body>
+</html>
