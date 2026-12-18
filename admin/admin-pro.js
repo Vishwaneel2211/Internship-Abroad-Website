@@ -339,18 +339,6 @@
       document.getElementById('cmsCmdOpen').onclick = openCmdk;
       document.getElementById('cmsThemeBtn').onclick = toggleTheme;
     }
-
-    const nav = document.getElementById('nav');
-    if (nav && !nav.dataset.studioTabs) {
-      nav.dataset.studioTabs = '1';
-      nav.insertAdjacentHTML('beforeend', `
-        <button type="button" data-studio="media">Media Library</button>
-        <button type="button" data-studio="backup">Backup &amp; Audit</button>`);
-      nav.addEventListener('click', (e) => {
-        const s = e.target.dataset && e.target.dataset.studio;
-        if (s) openStudioTab(s);
-      });
-    }
   }
 
   function decorateLogin() {
@@ -511,6 +499,13 @@
 
   const appEl = document.getElementById('app');
   if (appEl) {
+    appEl.addEventListener('mousemove', (e) => {
+      const target = e.target.closest('#side .smain, .stat');
+      if (!target) return;
+      const r = target.getBoundingClientRect();
+      target.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
+      target.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
+    });
     observer.observe(appEl, { childList: true, subtree: true });
     decorateLogin();
     decorateHeaderAndNav();

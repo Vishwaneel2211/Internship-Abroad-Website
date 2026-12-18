@@ -325,6 +325,19 @@ header.top .btn:hover {
 #side .sgrp {
   position: relative;
   margin-bottom: 8px;
+  animation: iaSideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--gi, 0) * 28ms);
+}
+
+@keyframes iaSideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 #side .sgrp[hidden] {
@@ -332,6 +345,8 @@ header.top .btn:hover {
 }
 
 #side .smain {
+  position: relative;
+  overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -343,13 +358,50 @@ header.top .btn:hover {
   font-size: 15.5px;
   font-weight: 700;
   color: var(--ink);
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+#side .smain::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 99px;
+  background: var(--orange);
+  transform: scaleY(0);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#side .smain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(190px circle at var(--mx, 50%) var(--my, 50%), rgba(249, 115, 22, 0.16), transparent 70%);
+  transition: opacity 0.22s ease;
+}
+
+#side-nav:hover .sgrp:not(:hover) > .smain {
+  opacity: 0.72;
 }
 
 #side .sgrp:hover > .smain {
   background: var(--orange-soft);
   border-color: rgba(249, 115, 22, 0.45);
   color: var(--orange-hover);
+  transform: translateX(4px);
+  box-shadow: 0 6px 16px rgba(249, 115, 22, 0.14);
+}
+
+#side .sgrp:hover > .smain::before {
+  transform: scaleY(1);
+}
+
+#side .sgrp:hover > .smain::after {
+  opacity: 1;
 }
 
 #side .smain-label {
@@ -382,7 +434,12 @@ header.top .btn:hover {
   line-height: 1;
   color: var(--text-muted);
   flex-shrink: 0;
-  transition: transform 0.15s ease, color 0.15s ease;
+  transition: color 0.18s ease;
+}
+
+#side .schev {
+  display: inline-block;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
 }
 
 #side .scount {
@@ -393,10 +450,17 @@ header.top .btn:hover {
   background: var(--surface);
   border: 1px solid var(--line);
   color: var(--text-muted);
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#side .sgrp:hover > .smain .scount {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #ffffff;
+  transform: scale(1.08);
 }
 
 #side .sgrp:hover > .smain .schev {
-  display: inline-block;
   transform: rotate(180deg);
   color: var(--orange-hover);
 }
@@ -405,17 +469,29 @@ header.top .btn:hover {
   color: #fed7aa;
 }
 
+/* Smooth animated downward accordion (collapsed until hover or search) */
 #side .sdd {
-  display: none;
-  margin: 6px 0 10px 16px;
-  padding: 4px 0 4px 12px;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin: 0 0 0 16px;
+  padding: 0 0 0 12px;
   border-left: 2px solid var(--orange);
+  transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, margin 0.26s ease, padding 0.26s ease;
+}
+
+#side .sdd-clip {
+  overflow: hidden;
+  display: grid;
   gap: 4px;
 }
 
 #side .sgrp:hover > .sdd,
 #side .sgrp.search-open > .sdd {
-  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin: 6px 0 10px 16px;
+  padding: 4px 0 4px 12px;
 }
 
 #side .sdd-item {
@@ -432,6 +508,15 @@ header.top .btn:hover {
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);
+  transform: translateY(-4px);
+  opacity: 0;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, background 0.15s ease, color 0.15s ease;
+}
+
+#side .sgrp:hover > .sdd button,
+#side .sgrp.search-open > .sdd button {
+  transform: translateY(0);
+  opacity: 1;
 }
 
 #side .sdd button[hidden] {
@@ -441,6 +526,7 @@ header.top .btn:hover {
 #side .sdd button:hover {
   background: var(--orange-soft);
   color: var(--orange-hover);
+  transform: translateX(3px);
 }
 
 #side .sdd button.on {
@@ -451,22 +537,26 @@ header.top .btn:hover {
 
 /* 3rd-level nested sub-items (e.g. All program page -> 5 sections) */
 #side .sdd-sub {
-  display: none;
-  margin: 4px 0 6px 14px;
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin: 0 0 0 14px;
   padding-left: 12px;
   border-left: 2px solid var(--line-strong);
-  gap: 3px;
+  transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, margin 0.24s ease;
 }
 
 #side .sdd-item:hover > .sdd-sub,
 #side .sgrp.search-open .sdd-sub {
-  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin: 4px 0 6px 14px;
 }
 
 #side .sdd-sub-arr {
   font-size: 13px;
   color: var(--text-muted);
-  transition: transform 0.15s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #side .sdd-item:hover > button .sdd-sub-arr {
@@ -483,6 +573,18 @@ header.top .btn:hover {
 #side .sdd-sub button:hover,
 #side .sdd-sub button.on {
   color: var(--orange-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #side .sgrp,
+  #side .smain,
+  #side .sdd,
+  #side .sdd button,
+  #side .sdd-sub,
+  #side .schev {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 main {
