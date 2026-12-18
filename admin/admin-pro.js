@@ -499,13 +499,6 @@
 
   const appEl = document.getElementById('app');
   if (appEl) {
-    appEl.addEventListener('mousemove', (e) => {
-      const target = e.target.closest('#side .smain, .stat');
-      if (!target) return;
-      const r = target.getBoundingClientRect();
-      target.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`);
-      target.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`);
-    });
     observer.observe(appEl, { childList: true, subtree: true });
     decorateLogin();
     decorateHeaderAndNav();

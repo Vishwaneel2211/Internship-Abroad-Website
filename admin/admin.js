@@ -212,7 +212,7 @@ const SIDEBAR_TREE = [
       { label: 'Testimonial (Internabroads candidate stories)', i: 'testimonials' }
     ]
   },
-  { label: 'About us', i: 'page:home#sec=About us', children: [] },
+  { label: 'About us', i: 'page:about', children: [] },
   { label: 'Opportunities', i: 'opportunities', children: [] },
   {
     label: 'View all programs',
@@ -266,10 +266,10 @@ const SIDEBAR_TREE = [
   },
   {
     label: 'Footer',
-    i: 'page:home#sec=Footer',
+    i: 'page:footer',
     flip: true,
     children: [
-      { label: 'Footer details', i: 'page:home#sec=Footer' },
+      { label: 'Footer details', i: 'page:footer' },
       { label: 'Quick links', i: 'auto:index.html#sec=Footer' },
       { label: 'Destinations', i: 'auto:index.html#sec=Footer' },
       { label: 'Internships programs', i: 'auto:index.html#sec=Footer' },
@@ -293,6 +293,31 @@ function showTab(t, item) {
     $('#side').onclick = e => {
       const btn = e.target.closest('button');
       if (!btn) return;
+      if (btn.classList.contains('smain')) {
+        const grp = btn.closest('.sgrp');
+        const hasDd = grp && grp.classList.contains('has-dd');
+        if (hasDd) {
+          const wasOpen = grp.classList.contains('open');
+          const wasActive = grp.classList.contains('active-grp');
+          document.querySelectorAll('#side .sgrp.open').forEach(g => { if (g !== grp) g.classList.remove('open'); });
+          if (e.target.closest('.sarrow')) {
+            grp.classList.toggle('open', !wasOpen);
+            return;
+          }
+          if (wasOpen && wasActive) {
+            grp.classList.remove('open');
+            return;
+          }
+          grp.classList.add('open');
+        } else {
+          document.querySelectorAll('#side .sgrp.open').forEach(g => g.classList.remove('open'));
+        }
+      }
+      const subWrap = btn.closest('.sdd-item.has-sub');
+      if (subWrap && btn.parentElement === subWrap) {
+        const subWasOpen = subWrap.classList.contains('open');
+        subWrap.classList.toggle('open', !(subWasOpen && btn.classList.contains('on')));
+      }
       if (btn.dataset.i && leave()) return openItem(btn.dataset.i);
       if (btn.dataset.jpg && leave()) { backTo = 'opportunities'; return pageEditor('auto:' + btn.dataset.jpg); }
       if (btn.dataset.jcity && leave()) {
@@ -350,23 +375,34 @@ async function openItem(k) {
   document.querySelectorAll('#side .sgrp').forEach(grp => {
     const hasActiveChild = !!(grp.querySelector('.sdd button.on') || grp.querySelector('.smain.on'));
     grp.classList.toggle('active-grp', hasActiveChild);
+    if (hasActiveChild && grp.classList.contains('has-dd')) grp.classList.add('open');
   });
+  const mainEl = $('#main');
+  if (mainEl) { mainEl.classList.remove('ia-anim'); void mainEl.offsetWidth; mainEl.classList.add('ia-anim'); }
+
+  if (k === 'page:about') return pageEditor('home', { onlySec: 'About us', title: 'About Us' });
+  if (k === 'page:footer') return pageEditor('home', { onlySec: 'Footer', title: 'Footer' });
+
   const secSplit = k.split('#sec=');
   const baseKey = secSplit[0];
   const secQuery = secSplit[1] ? decodeURIComponent(secSplit[1]).toLowerCase() : '';
   if (secQuery) {
     if (baseKey.startsWith('page:')) await pageEditor(baseKey.slice(5));
     else if (baseKey.startsWith('auto:')) await pageEditor(baseKey);
-    const matches = [...document.querySelectorAll('#gf .grp')].filter(g => ((g.querySelector('.gh b') || {}).textContent || '').toLowerCase().includes(secQuery));
+    const allGroups = [...document.querySelectorAll('#gf .grp')];
+    const matches = allGroups.filter(g => ((g.querySelector('.gh b') || {}).textContent || '').toLowerCase().includes(secQuery));
     if (matches.length) {
-      matches.forEach(sec => {
-        const b = sec.querySelector('.gb'), tg = sec.querySelector('[data-tg]');
-        if (b) b.hidden = false;
-        if (tg) tg.textContent = 'Close';
+      allGroups.forEach(g => {
+        const isMatch = matches.includes(g);
+        const b = g.querySelector('.gb'), tg = g.querySelector('[data-tg]');
+        if (b) b.hidden = !isMatch;
+        if (tg) tg.textContent = isMatch ? 'Close' : 'Open';
       });
-      matches[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
-      matches[0].style.boxShadow = '0 0 0 2px var(--orange)';
-      setTimeout(() => { matches[0].style.boxShadow = ''; }, 1200);
+      requestAnimationFrame(() => {
+        matches[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        matches[0].style.boxShadow = '0 0 0 2px var(--orange)';
+        setTimeout(() => { matches[0].style.boxShadow = ''; }, 1400);
+      });
     }
     return;
   }
@@ -601,7 +637,8 @@ async function scanPage(file) {
   };
   return P;
 }
-async function pageEditor(id) {
+async function pageEditor(id, opts) {
+  opts = opts || {};
   const main = $('#main');
   let P;
   if (id.startsWith('auto:')) {
@@ -638,7 +675,7 @@ async function pageEditor(id) {
   const prevPage = curNavIdx > 0 ? navPages[curNavIdx - 1] : null;
   const nextPage = curNavIdx >= 0 && curNavIdx < navPages.length - 1 ? navPages[curNavIdx + 1] : null;
 
-  main.innerHTML = `<div class="edhead"><div><h1>${esc(P.title)} Editor</h1><span class="badge" id="bd"></span><small id="sv"></small></div>
+  main.innerHTML = `<div class="edhead"><div><h1>${esc(opts.title || P.title)} Editor</h1><span class="badge" id="bd"></span><small id="sv"></small></div>
       <div class="acts"><button type="button" id="spv">Split Preview</button><button id="pv">Preview</button><button id="sd">Save Draft</button><button class="g" id="pb">Publish Live</button></div></div>
     <div class="edtabs" style="flex-wrap:wrap"><button data-v="s" class="on">Sections</button><button data-v="h" id="htab">Version History</button><span class="sp"></span>
       <button type="button" id="pg-prev"${prevPage ? '' : ' disabled'} title="${prevPage ? esc(prevPage[1]) : ''}">&larr; Prev Page</button>
@@ -680,6 +717,32 @@ async function pageEditor(id) {
     renderHomeTestimonials();
     renderHomeRegions();
     renderBudgetTables();
+    if (opts.onlySec) {
+      const target = opts.onlySec.toLowerCase();
+      groups.forEach((g, i) => {
+        const match = g.title.toLowerCase() === target;
+        const sec = $('#gf .grp[data-g="' + i + '"]');
+        const pill = $('#sec-pills button[data-jump="' + i + '"]');
+        if (sec) {
+          sec.hidden = !match;
+          if (match) {
+            const b = sec.querySelector('.gb'), tg = sec.querySelector('[data-tg]');
+            if (b) b.hidden = false;
+            if (tg) tg.textContent = 'Close';
+          }
+        }
+        if (pill) pill.hidden = !match;
+      });
+    } else if (id === 'home') {
+      groups.forEach((g, i) => {
+        if (/^(about us|footer)$/i.test(g.title)) {
+          const sec = $('#gf .grp[data-g="' + i + '"]');
+          const pill = $('#sec-pills button[data-jump="' + i + '"]');
+          if (sec) sec.hidden = true;
+          if (pill) pill.hidden = true;
+        }
+      });
+    }
   }
   function renderDestinationCities() {
     if (!P.auto || !/^destination-.*\.html$/.test(P.file)) return;

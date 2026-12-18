@@ -33,7 +33,9 @@
     ['strip_4_small_text', 'text', '.hero-bar-list li:nth-child(4) small'],
     G('About us', '#about'),
     ['about_image', 'image', '.about-image img'],
+    ['about_badge_1_number', 'text', '.about-image-badge:nth-child(1) strong'],
     ['about_badge_1_text', 'text', '.about-image-badge:nth-child(1) span'],
+    ['about_badge_2_number', 'text', '.about-image-badge:nth-child(2) strong'],
     ['about_badge_2_text', 'text', '.about-image-badge:nth-child(2) span'],
     ['about_eyebrow', 'text', '#about .eyebrow'],
     ['about_heading', 'text', '#about h2'],
@@ -59,6 +61,12 @@
     ['card_2_text', 'area', '#why .card:nth-child(2) p'],
     ['card_3_title', 'text', '#why .card:nth-child(3) h3'],
     ['card_3_text', 'area', '#why .card:nth-child(3) p'],
+    ['stat_1_number', 'count', '#stats-grid > div:nth-child(1) b'],
+    ['stat_1_label', 'text', '#stats-grid > div:nth-child(1) span'],
+    ['stat_2_number', 'count', '#stats-grid > div:nth-child(2) b'],
+    ['stat_2_label', 'text', '#stats-grid > div:nth-child(2) span'],
+    ['stat_3_number', 'count', '#stats-grid > div:nth-child(3) b'],
+    ['stat_3_label', 'text', '#stats-grid > div:nth-child(3) span'],
     G('INTERNABROADS CANDIDATE STORIES (Testimonials)', '#testimonials'),
     ['testimonials_eyebrow', 'text', '.testimonial-label'],
     ['testimonials_heading', 'text', '#testimonials-title span'],
@@ -166,6 +174,11 @@
 
   function apply(type, el, v) {
     if (type === 'text' || type === 'area') el.textContent = v;
+    else if (type === 'count') {
+      const m = String(v).trim().match(/^(\d+)(.*)$/);
+      if (m) { el.dataset.count = m[1]; el.dataset.suffix = m[2] || ''; }
+      el.textContent = v;
+    }
     else if (type === 'icontext') {
       const icon = el.querySelector('i, svg');
       el.replaceChildren(...(icon ? [icon, ' ' + v] : [v]));
