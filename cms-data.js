@@ -29,6 +29,17 @@
         out[name] = name === 'settings' ? Object.fromEntries(rows.map(x => [x.key, x.value])) : rows;
       } catch (e) { out[name] = null; }
     }));
+    const companyMeta = out.settings && out.settings.internship_company_details;
+    if (Array.isArray(out.internships) && companyMeta && typeof companyMeta === 'object') {
+      out.internships.forEach(row => {
+        const key = String(row.title || '').trim().toLowerCase() + '|' + String(row.city || '').trim().toLowerCase();
+        const extra = companyMeta[String(row.id)] || companyMeta[key];
+        if (!extra) return;
+        if (!row.company_overview && extra.company_overview) row.company_overview = extra.company_overview;
+        if (!row.company_location && extra.company_location) row.company_location = extra.company_location;
+        if (!row.company_email && extra.company_email) row.company_email = extra.company_email;
+      });
+    }
     return out;
   };
   const load = async () => {
@@ -44,6 +55,9 @@
     l.duration = row.duration || ''; l.description = row.description || '';
     l.isDemo = row.demo === true;
     l.applyLink = row.apply_link || '';
+    l.companyOverview = row.company_overview || '';
+    l.companyLocation = row.company_location || '';
+    l.companyEmail = row.company_email || '';
     l.vacanciesUpdated = row.vacancies_updated || '';
     l.keywords = row.keywords || [];
     l.responsibilities = row.responsibilities || [];

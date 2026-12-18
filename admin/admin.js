@@ -23,7 +23,7 @@ const BUILTIN_TESTIMONIALS = [
 const S = {
   applications: { label: 'Applications' },
   internships: { label: 'Internships', table: 'internships', pk: 'id', order: 'created_at', cols: ['title', 'city', 'status', 'vacancies', 'published'], import: 'internships', f: [
-    ['title', 'text', 1], ['status', 'select', 0, ['open', 'closed'], 'Status (choose "closed" to show the No live vacancies box on the website)'], ['closed_message', 'text', 0, null, 'No live vacancies box text (shown when status is closed; you can edit it)'], ['department', 'select', 0, DEPTS], ['city', 'text', 1], ['country', 'text', 1], ['company', 'text', 0, null, 'Company name in this country (shown on the card)'], ['duration', 'text'], ['stipend', 'text', 0, null, 'Paid amount (for example: AED 1,500 / month). Leave empty if unpaid'], ['description', 'area'],
+    ['title', 'text', 1], ['status', 'select', 0, ['open', 'closed'], 'Status (choose "closed" to show the No live vacancies box on the website)'], ['closed_message', 'text', 0, null, 'No live vacancies box text (shown when status is closed; you can edit it)'], ['department', 'select', 0, DEPTS], ['city', 'text', 1], ['country', 'text', 1], ['company', 'text', 0, null, 'Company name in this country (shown on the card & pop-up)'], ['company_overview', 'area', 0, null, 'Company overview (what the company does — shown in View details pop-up)'], ['company_location', 'text', 0, null, 'Exact company location / address (shown in View details pop-up)'], ['company_email', 'text', 0, null, 'Company email (demo or contact — shown in View details pop-up)'], ['duration', 'text'], ['stipend', 'text', 0, null, 'Paid amount (for example: AED 1,500 / month). Leave empty if unpaid'], ['description', 'area'],
     ['responsibilities', 'lines'], ['keywords', 'list'], ['vacancies', 'num'], ['vacancies_updated', 'date'], ['apply_link', 'text'], ['demo', 'bool'], ['published', 'bool']] },
   regions: { label: 'Regions', table: 'regions', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'description', 'sort', 'published'], f: [
     ['name', 'text', 1, null, 'Region name (for example: Asia)'], ['description', 'area', 0, null, 'Short description shown under the region name'], ['sort', 'num', 0, null, 'Sort (smaller numbers show first)'], ['published', 'bool']] },
@@ -381,6 +381,7 @@ async function openItem(k) {
 
   if (k === 'page:about') return pageEditor('home', { onlySec: 'About us', title: 'About Us' });
   if (k === 'page:footer') return pageEditor('home', { onlySec: 'Footer', title: 'Footer' });
+  if (k === 'auto:index.html#sec=Footer') return pageEditor('auto:index.html', { onlySec: 'Footer', title: 'Footer Links & Columns' });
 
   const secSplit = k.split('#sec=');
   const baseKey = secSplit[0];
@@ -602,9 +603,9 @@ async function scanPage(file) {
   };
   const flush = () => cur && cur.items.forEach(it => P.fields.push(it));
   const body = doc.body, mainEl = doc.querySelector('main') || body;
-  const roots = [...mainEl.children].filter(c => !SKIP.has(c.tagName.toUpperCase()) && !c.matches('header.nav, nav, .announcement, .progress, .skip'));
+  const roots = [...mainEl.children].filter(c => !SKIP.has(c.tagName.toUpperCase()) && !c.matches('header.nav, nav, .announcement, .progress, .skip' + (file === 'index.html' ? '' : ', footer')));
   const foot = doc.querySelector('footer');
-  if (foot && !mainEl.contains(foot)) roots.push(foot);
+  if (foot && file === 'index.html' && !mainEl.contains(foot)) roots.push(foot);
   const walk = el => {
     if (SKIP.has(el.tagName.toUpperCase()) || el.matches('.announcement, [hidden]')) return;
     const tag = el.tagName.toLowerCase();
@@ -1647,6 +1648,18 @@ function edit(k, row, preset) {
       draw();
     });
   }
+  if (k === 'internships' && row) {
+    sb.from('site_settings').select('value').eq('key', 'internship_company_details').maybeSingle().then(({ data }) => {
+      const map = (data && data.value) || {};
+      const key = String(row.title || '').trim().toLowerCase() + '|' + String(row.city || '').trim().toLowerCase();
+      const extra = map[String(row.id)] || map[key];
+      if (!extra) return;
+      ['company_overview', 'company_location', 'company_email'].forEach(f => {
+        const el = $('#f_' + f);
+        if (el && !el.value && extra[f]) el.value = extra[f];
+      });
+    });
+  }
   $('#ef').onsubmit = async e => {
     e.preventDefault();
     const o = collect(s.f);
@@ -1658,7 +1671,25 @@ function edit(k, row, preset) {
     const q = row && !s.pkText
       ? sb.from(s.table).update(o).eq(s.pk, row[s.pk])   // existing entry: the database owns the id
       : sb.from(s.table).upsert(o);
-    let { data: savedRows, error } = k === 'testimonials' ? await q.select() : await q;
+    let { data: savedRows, error } = (k === 'testimonials' || k === 'internships') ? await q.select() : await q;
+    if (k === 'internships' && error && /company_(overview|location|email)/i.test(error.message)) {
+      const { company_overview, company_location, company_email, ...withoutMeta } = o;
+      const retry = row && !s.pkText
+        ? sb.from(s.table).update(withoutMeta).eq(s.pk, row[s.pk]).select()
+        : sb.from(s.table).upsert(withoutMeta).select();
+      const res = await retry;
+      savedRows = res.data;
+      error = res.error;
+      if (!error) {
+        const { data: curSet } = await sb.from('site_settings').select('value').eq('key', 'internship_company_details').maybeSingle();
+        const map = { ...((curSet && curSet.value) || {}) };
+        const saved = (savedRows && savedRows[0]) || row || withoutMeta;
+        const payload = { company_overview, company_location, company_email };
+        if (saved.id != null) map[String(saved.id)] = payload;
+        map[String(saved.title || '').trim().toLowerCase() + '|' + String(saved.city || '').trim().toLowerCase()] = payload;
+        await sb.from('site_settings').upsert({ key: 'internship_company_details', value: map, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+      }
+    }
     if (k === 'testimonials' && error && error.message.includes('poster_url')) {
       const poster = o.poster_url;
       const { poster_url, ...withoutPoster } = o;
@@ -1752,14 +1783,35 @@ async function importInternships() {
   const key = x => [x.title, x.city, x.department].map(v => String(v || '').trim().toLowerCase()).join('|');
   const known = new Set(have.map(key));
   const rows = all.filter(x => !known.has(key(x))).map(x => ({
-    title: x.title, department: x.department || null, city: x.city, country: x.country, duration: x.duration || null,
+    title: x.title, department: x.department || null, city: x.city, country: x.country,
+    company: x.company || null, company_overview: x.companyOverview || null,
+    company_location: x.companyLocation || null, company_email: x.companyEmail || null,
+    duration: x.duration || null,
     description: x.description || null, responsibilities: x.responsibilities || [], keywords: x.keywords || [],
     vacancies: Number.isInteger(x.vacancies) ? x.vacancies : null, vacancies_updated: x.vacanciesUpdated || null,
     apply_link: x.applyLink || null, demo: x.isDemo === true, published: true, status: 'open'
   }));
   const useCms = () => sb.from('site_settings').upsert({ key: 'internships_mode', value: { cms: true } }, { onConflict: 'key' });
   if (!rows.length) { await useCms(); return toast('Everything is already in the CMS. The website now shows only what is in the CMS.'); }
-  const { error } = await sb.from('internships').insert(rows);
+  let { error } = await sb.from('internships').insert(rows);
+  if (error && /company_(overview|location|email)/i.test(error.message)) {
+    const fallbackRows = rows.map(({ company_overview, company_location, company_email, ...rest }) => rest);
+    const r2 = await sb.from('internships').insert(fallbackRows);
+    error = r2.error;
+    if (!error) {
+      const map = {};
+      rows.forEach(r => {
+        if (r.company_overview || r.company_location || r.company_email) {
+          map[String(r.title || '').trim().toLowerCase() + '|' + String(r.city || '').trim().toLowerCase()] = {
+            company_overview: r.company_overview,
+            company_location: r.company_location,
+            company_email: r.company_email
+          };
+        }
+      });
+      await sb.from('site_settings').upsert({ key: 'internship_company_details', value: map, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+    }
+  }
   if (!error) await useCms();
   toast(error ? error.message : `Imported ${rows.length} internships. The website now shows only what is in the CMS.`, !!error);
   if (!error) list('internships');

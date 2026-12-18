@@ -7,6 +7,124 @@
     USA: 'United States'
   };
 
+  const SAMPLE_BUSINESS_BY_DEPT = {
+    'Human Resources': 'Talent advisory, workforce onboarding, and employee engagement services supporting regional corporate teams.',
+    'Marketing and Digital Media': 'Full-service digital marketing and brand communications agency running social campaigns, content production, and analytics.',
+    'Information Technology': 'Enterprise IT systems, cloud infrastructure support, and workplace technology consulting for growing businesses.',
+    'Operations': 'Commercial operations, workflow optimization, and regional supply-chain coordination across corporate offices.',
+    'Business Development': 'B2B market expansion, commercial partnerships, and client strategy consultancy serving international markets.',
+    'Sales': 'Enterprise client acquisition, account coordination, and commercial growth services across regional hubs.',
+    'Accounts and Finance': 'Corporate accounting, financial reporting, and audit advisory practice supporting international SMEs.',
+    'Engineering': 'Multidisciplinary engineering and technical project delivery firm working on commercial and infrastructure projects.',
+    'Hospitality': 'International hotel, guest experience, and tourism management group operating modern urban properties.',
+    'Healthcare': 'Healthcare administration, clinical coordination, and wellness services provider focused on patient operations.',
+    'Procurement and Logistics': 'Cross-border freight coordination, vendor management, and supply logistics operations.',
+    'Compliance and Documentation': 'Corporate governance, regulatory documentation, and quality-assurance advisory practice.'
+  };
+
+  const getCompanyDetails = (listing, titleText) => {
+    const city = String(listing.city || 'City').trim();
+    const country = countryNames[listing.country] || String(listing.country || '').trim();
+    const dept = String(listing.department || 'Corporate').trim();
+    const slugify = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const companyName = String(listing.company || '').trim() || `${city} ${dept.split(' ')[0]} Partners (Sample)`;
+    const companyOverview = String(listing.companyOverview || listing.company_overview || '').trim()
+      || SAMPLE_BUSINESS_BY_DEPT[dept]
+      || `International ${dept.toLowerCase()} host organization offering structured, mentored workplace exposure in ${city}.`;
+    const companyLocation = String(listing.companyLocation || listing.company_location || '').trim()
+      || `${city} Business District, ${city}${country ? ', ' + country : ''} (Sample)`;
+    const companyEmail = String(listing.companyEmail || listing.company_email || '').trim()
+      || `careers@${slugify(companyName.replace(/\(sample\)/i, '')) || 'host-company'}.demo.internabroads.com`;
+
+    return {
+      titleText,
+      companyName,
+      companyOverview,
+      companyLocation,
+      companyEmail
+    };
+  };
+
+  let companyDialog = null;
+  const openCompanyPopup = (listing, titleText, applyHref, programHref) => {
+    if (!companyDialog) {
+      companyDialog = document.createElement('dialog');
+      companyDialog.className = 'ia-company-dialog';
+      companyDialog.setAttribute('aria-labelledby', 'iaCompanyDialogTitle');
+      companyDialog.innerHTML = `
+        <div class="ia-company-modal">
+          <div class="ia-company-modal__head">
+            <div>
+              <span class="ia-company-modal__eyebrow" id="iaCompanyDialogDept"></span>
+              <h3 class="ia-company-modal__title" id="iaCompanyDialogTitle"></h3>
+            </div>
+            <button type="button" class="ia-company-modal__close" aria-label="Close company details">&times;</button>
+          </div>
+          <div class="ia-company-modal__body">
+            <div class="ia-company-modal__card">
+              <div class="ia-company-modal__row">
+                <i class="fa-solid fa-building" aria-hidden="true"></i>
+                <div>
+                  <small>Company Name</small>
+                  <strong id="iaCompanyName"></strong>
+                </div>
+              </div>
+              <div class="ia-company-modal__row">
+                <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
+                <div>
+                  <small>Company Overview (Business)</small>
+                  <p id="iaCompanyOverview"></p>
+                </div>
+              </div>
+              <div class="ia-company-modal__row">
+                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                <div>
+                  <small>Exact Location</small>
+                  <span id="iaCompanyLocation"></span>
+                </div>
+              </div>
+              <div class="ia-company-modal__row">
+                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                <div>
+                  <small>Company Email (Demo)</small>
+                  <a id="iaCompanyEmail" href="#"></a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ia-company-modal__foot">
+            <a class="ia-company-modal__link" id="iaCompanyFieldLink" href="#">Full field details <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+            <a class="ia-company-modal__cta" id="iaCompanyApplyLink" href="#">Apply Now</a>
+          </div>
+        </div>`;
+      document.body.appendChild(companyDialog);
+      companyDialog.querySelector('.ia-company-modal__close').addEventListener('click', () => companyDialog.close());
+      companyDialog.addEventListener('click', (e) => {
+        if (e.target === companyDialog) companyDialog.close();
+      });
+    }
+
+    const info = getCompanyDetails(listing, titleText);
+    companyDialog.querySelector('#iaCompanyDialogDept').textContent = `${listing.department || 'Internship'} · ${listing.duration || ''}`.replace(/\s*·\s*$/, '');
+    companyDialog.querySelector('#iaCompanyDialogTitle').textContent = info.titleText;
+    companyDialog.querySelector('#iaCompanyName').textContent = info.companyName;
+    companyDialog.querySelector('#iaCompanyOverview').textContent = info.companyOverview;
+    companyDialog.querySelector('#iaCompanyLocation').textContent = info.companyLocation;
+
+    const emailEl = companyDialog.querySelector('#iaCompanyEmail');
+    emailEl.textContent = info.companyEmail;
+    emailEl.href = `mailto:${info.companyEmail}`;
+
+    companyDialog.querySelector('#iaCompanyFieldLink').href = programHref;
+    const applyBtn = companyDialog.querySelector('#iaCompanyApplyLink');
+    applyBtn.href = applyHref || 'apply.html';
+    applyBtn.textContent = listing.isDemo === true ? 'Preview application' : 'Apply Now';
+    applyBtn.hidden = !applyHref;
+
+    if (typeof companyDialog.showModal === 'function') companyDialog.showModal();
+    else companyDialog.setAttribute('open', '');
+  };
+
   const createIcon = (className) => {
     const icon = document.createElement('i');
     icon.className = `fa-solid ${className}`;
@@ -143,13 +261,22 @@
 
     const footer = document.createElement('div');
     footer.className = 'internship-listing-footer';
-    const details = document.createElement('a');
+    const details = document.createElement('button');
     const domain = window.InternAbroadConfig.domains.find(item => item.name === listing.department);
-    details.className = 'internship-listing-details-link';
-    details.href = domain
+    const programHref = domain
       ? `program-details.html?domain=${encodeURIComponent(domain.id)}`
       : 'programs.html';
+    const applyHref = (!isClosed && vacancyCount !== 0)
+      ? (listing.applyLink || `apply.html?${new URLSearchParams({
+          country: listing.country,
+          city: listing.city,
+          department: listing.department
+        })}`)
+      : '';
+    details.type = 'button';
+    details.className = 'internship-listing-details-link';
     details.append(document.createTextNode('View details '), createIcon('fa-arrow-right'));
+    details.addEventListener('click', () => openCompanyPopup(listing, titleText, applyHref, programHref));
 
     let action;
     if (!isClosed && vacancyCount !== 0) {
