@@ -197,16 +197,50 @@ function sidebarQuickIndex() {
   cities.sort((a, b) => a.name.localeCompare(b.name));
   return { countries, cities };
 }
+const SIDEBAR_9 = [
+  { label: 'Home', i: 'page:home', children: [['page:home', 'Home Page Sections'], ['announcement', 'Announcement Bar'], ['testimonials', 'Testimonials']] },
+  { label: 'About Us', i: 'page:home#about', children: [['page:home#about', 'About Section (Home)'], ['offices', 'Our Offices']] },
+  { label: 'Opportunities', i: 'opportunities', children: [['opportunities', 'Regions, Countries & Cities'], ['internships', 'Internships']] },
+  { label: 'View all programs', i: 'auto:programs.html', children: [['auto:programs.html', 'All Programs Page'], ['auto:fresher.html', 'For Freshers'], ['auto:experienced.html', 'For Experienced'], ['auto:remote-internship.html', 'Remote Internship'], ['auto:program-details.html', 'Program Details']] },
+  { label: 'Pricing', i: 'page:budget-guide', children: [['page:budget-guide', 'Pricing / Budget Guide'], ['fee', 'Registration Fee']] },
+  { label: 'How It Works', i: 'page:how-it-works', children: [['page:how-it-works', 'How It Works (Sections)'], ['auto:how-it-works.html', 'How It Works (Full Page)']] },
+  { label: 'FAQs', i: 'faqs', children: [] },
+  { label: 'Contact Us', i: 'contacts', children: [['contacts', 'Contact Details'], ['auto:privacy-policy.html', 'Privacy Policy'], ['auto:refund-policy.html', 'Refund Policy'], ['sitecheck', 'Site Check (Health & Links)']] },
+  { label: 'Apply Now', i: 'auto:apply.html', children: [] }
+];
+
 function showTab(t, item) {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   const body = $('#body');
   if (t === 'website') {
-    body.innerHTML = `<div class="split"><aside id="side"><input id="side-search" type="search" placeholder="Search anything in CMS..." style="margin-bottom:10px;font-size:13px"><div id="side-nav">${NAV.map(([g, items]) => `<div class="sgrp"><h4>${g}</h4>${items.map(([k, l]) => `<button data-i="${k}">${l}</button>`).join('')}</div>`).join('')}</div><div id="side-jump" hidden></div></aside><main id="main"></main></div>`;
+    body.innerHTML = `<div class="split"><aside id="side"><input id="side-search" type="search" placeholder="Search anything in CMS..." style="margin-bottom:10px;font-size:13px"><div id="side-nav"><h4>Website Menu (9)</h4>${SIDEBAR_9.map((g, gi) => `<div class="sgrp" data-gi="${gi}"><div class="srow"><button type="button" class="smain" data-i="${g.i}">${g.label}</button>${g.children.length ? `<button type="button" class="sdd-btn" data-dd="${gi}" aria-expanded="false" aria-label="Toggle ${g.label} content">&#9662;</button>` : ''}</div>${g.children.length ? `<div class="sdd" hidden>${g.children.map(([k, l]) => `<button type="button" data-i="${k}">${l}</button>`).join('')}</div>` : ''}</div>`).join('')}</div><div id="side-jump" hidden></div></aside><main id="main"></main></div>`;
     const idx = sidebarQuickIndex();
     $('#side').onclick = e => {
+      const ddBtn = e.target.closest('button[data-dd]');
+      if (ddBtn) {
+        const grp = ddBtn.closest('.sgrp');
+        const dd = grp && grp.querySelector('.sdd');
+        if (dd) {
+          const open = dd.hidden;
+          dd.hidden = !open;
+          ddBtn.setAttribute('aria-expanded', String(open));
+          grp.classList.toggle('open', open);
+        }
+        return;
+      }
       const btn = e.target.closest('button');
       if (!btn) return;
-      if (btn.dataset.i && leave()) return openItem(btn.dataset.i);
+      if (btn.dataset.i && leave()) {
+        const grp = btn.closest('.sgrp');
+        const dd = grp && grp.querySelector('.sdd');
+        const tog = grp && grp.querySelector('.sdd-btn');
+        if (dd && btn.classList.contains('smain')) {
+          dd.hidden = false;
+          if (tog) tog.setAttribute('aria-expanded', 'true');
+          grp.classList.add('open');
+        }
+        return openItem(btn.dataset.i);
+      }
       if (btn.dataset.jpg && leave()) { backTo = 'opportunities'; return pageEditor('auto:' + btn.dataset.jpg); }
       if (btn.dataset.jcity && leave()) {
         const c = idx.cities.find(x => x.slug === btn.dataset.jcity);
@@ -218,14 +252,22 @@ function showTab(t, item) {
     $('#side-search').oninput = e => {
       const q = e.target.value.trim().toLowerCase();
       document.querySelectorAll('#side-nav .sgrp').forEach(grp => {
-        const h = grp.querySelector('h4').textContent.toLowerCase();
-        let vis = 0;
-        grp.querySelectorAll('button[data-i]').forEach(b => {
-          const ok = !q || b.textContent.toLowerCase().includes(q) || h.includes(q);
-          b.hidden = !ok;
-          if (ok) vis++;
-        });
-        grp.hidden = vis === 0;
+        const mainBtn = grp.querySelector('.smain');
+        const mainOk = !q || (mainBtn && mainBtn.textContent.toLowerCase().includes(q));
+        const dd = grp.querySelector('.sdd');
+        const tog = grp.querySelector('.sdd-btn');
+        let childVis = 0;
+        if (dd) {
+          dd.querySelectorAll('button[data-i]').forEach(b => {
+            const ok = !q || b.textContent.toLowerCase().includes(q) || mainOk;
+            b.hidden = !ok;
+            if (ok) childVis++;
+          });
+          dd.hidden = !q || childVis === 0;
+          if (tog) tog.setAttribute('aria-expanded', String(!dd.hidden));
+          grp.classList.toggle('open', !dd.hidden);
+        }
+        grp.hidden = !mainOk && childVis === 0;
       });
       const jump = $('#side-jump');
       if (!q) { jump.hidden = true; jump.innerHTML = ''; return; }
@@ -234,7 +276,7 @@ function showTab(t, item) {
       let html = '';
       if (mc.length) html += `<h4>Countries</h4>${mc.map(([n, pg]) => `<button type="button" data-jpg="${esc(pg)}">${esc(n)} <small class="muted">(Page)</small></button>`).join('')}`;
       if (mci.length) html += `<h4>Cities</h4>${mci.map(c => `<button type="button" data-jcity="${esc(c.slug)}">${esc(c.name)} <small class="muted">(${esc(c.country)})</small></button>`).join('')}`;
-      const anyNav = [...document.querySelectorAll('#side-nav button[data-i]')].some(b => !b.hidden);
+      const anyNav = [...document.querySelectorAll('#side-nav .sgrp')].some(g => !g.hidden);
       if (!html && !anyNav) html = '<p class="muted" style="padding:8px 4px">No matches found.</p>';
       jump.innerHTML = html;
       jump.hidden = !html;
@@ -254,7 +296,27 @@ let backTo = null; // set when an item is opened from inside another screen (for
 const done = k => { const b = backTo; backTo = null; return b ? openItem(b) : list(k); };
 async function openItem(k) {
   backTo = null;
-  document.querySelectorAll('#side button').forEach(b => b.classList.toggle('on', b.dataset.i === k));
+  document.querySelectorAll('#side button[data-i]').forEach(b => b.classList.toggle('on', b.dataset.i === k));
+  document.querySelectorAll('#side .sgrp').forEach(grp => {
+    const dd = grp.querySelector('.sdd');
+    const tog = grp.querySelector('.sdd-btn');
+    if (dd && dd.querySelector('button.on')) {
+      dd.hidden = false;
+      if (tog) tog.setAttribute('aria-expanded', 'true');
+      grp.classList.add('open');
+    }
+  });
+  if (k === 'page:home#about') {
+    await pageEditor('home');
+    const aboutSec = [...document.querySelectorAll('#gf .grp')].find(g => /about/i.test((g.querySelector('.gh b') || {}).textContent || ''));
+    if (aboutSec) {
+      const b = aboutSec.querySelector('.gb'), tg = aboutSec.querySelector('[data-tg]');
+      if (b) b.hidden = false;
+      if (tg) tg.textContent = 'Close';
+      aboutSec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    return;
+  }
   if (k === 'region_countries' || k === 'regions') await loadRegionNames();
   if (k === 'opportunities') { await loadRegionNames(); return opportunities(); }
   if (k === 'sitecheck') return siteCheck();
