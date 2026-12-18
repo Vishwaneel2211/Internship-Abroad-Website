@@ -304,7 +304,8 @@ header.top .btn:hover {
   position: sticky;
   top: 78px;
   box-shadow: var(--shadow-sm);
-  overflow: visible;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
   z-index: 20;
 }
 
@@ -418,84 +419,31 @@ header.top .btn:hover {
   color: var(--text-muted);
 }
 
-#side .sgrp:hover > .smain .sarrow {
-  transform: translateX(3px);
+#side .sgrp:hover > .smain .schev,
+#side .sgrp.open > .smain .schev {
   color: var(--orange-hover);
+}
+
+#side .sgrp.open > .smain .schev {
+  display: inline-block;
+  transform: rotate(180deg);
+}
+
+#side .sgrp.active-grp > .smain .schev {
+  color: #fed7aa;
 }
 
 #side .sdd {
-  position: absolute;
-  left: calc(100% + 12px);
-  top: -6px;
-  min-width: 350px;
-  max-width: 400px;
-  padding: 12px;
-  border-radius: 14px;
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow-lg);
-  display: grid;
-  gap: 4px;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform: translateX(-6px);
-  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
-  z-index: 45;
-}
-
-#side .sgrp.flip-up > .sdd {
-  top: auto;
-  bottom: -6px;
-}
-
-#side .sdd-head {
-  padding: 6px 12px 9px;
-  margin-bottom: 4px;
-  border-bottom: 2px solid var(--orange-soft);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--orange-hover);
-}
-
-#side .sdd::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -18px;
-  width: 18px;
-}
-
-#side .sgrp:hover > .sdd,
-#side .sgrp:focus-within > .sdd {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateX(0);
-}
-
-#side .sgrp.search-open > .sdd {
-  position: static;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: none;
-  box-shadow: none;
-  border: 0;
-  border-left: 2px solid var(--orange);
-  border-radius: 0;
-  margin: 6px 0 10px 14px;
-  padding: 2px 0 2px 12px;
-  min-width: 0;
-  max-width: none;
-}
-
-#side .sgrp.search-open > .sdd .sdd-head {
   display: none;
+  margin: 6px 0 10px 16px;
+  padding: 4px 0 4px 12px;
+  border-left: 2px solid var(--orange);
+  gap: 4px;
+}
+
+#side .sgrp.open > .sdd,
+#side .sgrp.search-open > .sdd {
+  display: grid;
 }
 
 #side .sdd-item {
@@ -531,16 +479,31 @@ header.top .btn:hover {
 
 /* 3rd-level nested sub-items (e.g. All program page -> 5 sections) */
 #side .sdd-sub {
+  display: none;
   margin: 4px 0 6px 14px;
   padding-left: 12px;
-  border-left: 2px solid var(--line);
-  display: grid;
+  border-left: 2px solid var(--line-strong);
   gap: 3px;
 }
 
-#side .sdd-sub button {
-  padding: 8px 11px;
+#side .sdd-item.open > .sdd-sub,
+#side .sgrp.search-open .sdd-sub {
+  display: grid;
+}
+
+#side .sdd-sub-arr {
   font-size: 13px;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+
+#side .sdd-item.open > button .sdd-sub-arr {
+  transform: rotate(180deg);
+}
+
+#side .sdd-sub button {
+  padding: 9px 11px;
+  font-size: 13.5px;
   font-weight: 500;
   color: var(--text-muted);
 }
@@ -548,30 +511,6 @@ header.top .btn:hover {
 #side .sdd-sub button:hover,
 #side .sdd-sub button.on {
   color: var(--orange-hover);
-}
-
-@media (max-width: 900px) {
-  #side .sdd {
-    position: static;
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: none;
-    box-shadow: none;
-    border: 0;
-    border-left: 2px solid var(--orange);
-    border-radius: 0;
-    margin: 6px 0 10px 14px;
-    padding: 2px 0 2px 12px;
-    min-width: 0;
-    max-width: none;
-    display: none;
-  }
-  #side .sgrp:hover > .sdd,
-  #side .sgrp:focus-within > .sdd,
-  #side .sgrp.search-open > .sdd {
-    display: grid;
-  }
 }
 
 main {
