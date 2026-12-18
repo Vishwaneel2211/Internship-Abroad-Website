@@ -320,10 +320,6 @@
     const top = document.querySelector('header.top');
     if (top && !top.dataset.studioDone) {
       top.dataset.studioDone = '1';
-      const mark = document.createElement('div');
-      mark.className = 'cms-brand-mark';
-      mark.innerHTML = '<img src="../images/logo.png" alt="InternAbroad">';
-      top.prepend(mark);
 
       const title = top.querySelector('b');
       if (title && !title.querySelector('.cms-env-pill')) {
@@ -377,7 +373,6 @@
       const head = document.createElement('div');
       head.className = 'cms-login-head';
       head.innerHTML = `
-        <img src="../images/logo.png" alt="InternAbroad">
         <div>
           <h2>InternAbroad Studio</h2>
           <small>Authorized Staff CMS</small>
