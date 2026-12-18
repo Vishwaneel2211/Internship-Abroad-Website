@@ -25,13 +25,21 @@
 <link rel="icon" href="images/logo.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link rel="stylesheet" href="style.css?v=20261216-office-footer-layout">
 <link rel="stylesheet" href="hero-video.css">
 <link rel="stylesheet" href="home-hero-dark.css">
+<link rel="stylesheet" href="cinematic-intro.css">
 </head>
-<body class="home-page">
+<body class="home-page intro-active">
+<div class="cinematic-intro" id="cinematicIntro" aria-hidden="true">
+  <div class="cinematic-intro__map"></div>
+  <canvas class="cinematic-intro__canvas" id="cinematicIntroCanvas"></canvas>
+  <p class="cinematic-intro__tagline" id="cinematicTagline"></p>
+</div>
+<div class="cinematic-intro__portal-ring" id="cinematicPortalRing" aria-hidden="true"></div>
+<button type="button" class="cinematic-intro__skip" id="cinematicSkipBtn">Skip Intro &rarr;</button>
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" id="progress"></div>
 
@@ -280,5 +288,6 @@
 <script src="home-cms.js?v=202612171520"></script>
 <script src="hero-video-modal.js"></script>
 <script src="page-cms.js"></script>
+<script src="cinematic-intro.js"></script>
 </body>
 </html>
