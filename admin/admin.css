@@ -173,6 +173,19 @@ header.top .btn:hover {
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
+#stats .stat {
+  animation: iaStatIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+#stats .stat:nth-child(2) { animation-delay: 45ms; }
+#stats .stat:nth-child(3) { animation-delay: 90ms; }
+#stats .stat:nth-child(4) { animation-delay: 135ms; }
+#stats .stat:nth-child(5) { animation-delay: 180ms; }
+
+@keyframes iaStatIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 .stat::before {
   content: "";
   position: absolute;
@@ -180,12 +193,13 @@ header.top .btn:hover {
   left: 0;
   right: 0;
   height: 3px;
-  background: linear-gradient(90deg, #0f2a5c, #3b82f6);
-  opacity: 0.7;
+  background: linear-gradient(90deg, #0b2a6b, #3b82f6);
+  opacity: 0.75;
+  transition: opacity 0.2s ease, height 0.2s ease;
 }
 
 .stat:nth-child(2)::before {
-  background: linear-gradient(90deg, #ea580c, #f59e0b);
+  background: linear-gradient(90deg, #f97316, #fbbf24);
   opacity: 1;
 }
 
@@ -194,9 +208,14 @@ header.top .btn:hover {
 }
 
 .stat:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
   box-shadow: var(--shadow-md);
   border-color: var(--line-strong);
+}
+
+.stat:hover::before {
+  opacity: 1;
+  height: 4px;
 }
 
 .stat small {
@@ -564,13 +583,19 @@ header.top .btn:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #stats .stat,
   #side .sgrp,
   #side .smain,
   #side .sdd,
   #side .sdd button,
   #side .sdd-sub,
   #side .schev,
-  #main.ia-anim {
+  #main.ia-anim,
+  .card,
+  .edhead,
+  .grp,
+  .gb,
+  .cms-cmdk {
     animation: none !important;
     transition: none !important;
   }
@@ -580,6 +605,20 @@ main {
   min-width: 0;
 }
 
+.card,
+.edhead,
+.grp {
+  animation: iaMainIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.gb:not([hidden]) {
+  animation: iaMainIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cms-cmdk {
+  animation: iaStatIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .card {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -587,6 +626,7 @@ main {
   padding: 20px 22px;
   margin-bottom: 16px;
   box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 h2 {

@@ -375,7 +375,6 @@ async function openItem(k) {
   document.querySelectorAll('#side .sgrp').forEach(grp => {
     const hasActiveChild = !!(grp.querySelector('.sdd button.on') || grp.querySelector('.smain.on'));
     grp.classList.toggle('active-grp', hasActiveChild);
-    if (hasActiveChild && grp.classList.contains('has-dd')) grp.classList.add('open');
   });
   const mainEl = $('#main');
   if (mainEl) { mainEl.classList.remove('ia-anim'); void mainEl.offsetWidth; mainEl.classList.add('ia-anim'); }
