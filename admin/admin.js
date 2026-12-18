@@ -198,10 +198,10 @@ function sidebarQuickIndex() {
   return { countries, cities };
 }
 const SIDEBAR_9 = [
-  { label: 'Home', i: 'page:home', children: [['page:home', 'Home Page Sections'], ['announcement', 'Announcement Bar'], ['testimonials', 'Testimonials']] },
+  { label: 'Home', i: 'page:home', children: [['page:home', 'Home Page Sections'], ['auto:fresher.html', 'For Freshers'], ['auto:experienced.html', 'For Experienced'], ['auto:remote-internship.html', 'Remote Internship'], ['announcement', 'Announcement Bar'], ['testimonials', 'Testimonials']] },
   { label: 'About Us', i: 'page:home#about', children: [['page:home#about', 'About Section (Home)'], ['offices', 'Our Offices']] },
   { label: 'Opportunities', i: 'opportunities', children: [['opportunities', 'Regions, Countries & Cities'], ['internships', 'Internships']] },
-  { label: 'View all programs', i: 'auto:programs.html', children: [['auto:programs.html', 'All Programs Page'], ['auto:fresher.html', 'For Freshers'], ['auto:experienced.html', 'For Experienced'], ['auto:remote-internship.html', 'Remote Internship'], ['auto:program-details.html', 'Program Details']] },
+  { label: 'View all programs', i: 'auto:programs.html', children: [['auto:programs.html', 'All Programs Page'], ['auto:program-details.html', 'Program Details'], ['auto:fresher.html', 'For Freshers'], ['auto:experienced.html', 'For Experienced'], ['auto:remote-internship.html', 'Remote Internship']] },
   { label: 'Pricing', i: 'page:budget-guide', children: [['page:budget-guide', 'Pricing / Budget Guide'], ['fee', 'Registration Fee']] },
   { label: 'How It Works', i: 'page:how-it-works', children: [['page:how-it-works', 'How It Works (Sections)'], ['auto:how-it-works.html', 'How It Works (Full Page)']] },
   { label: 'FAQs', i: 'faqs', children: [] },
@@ -213,34 +213,12 @@ function showTab(t, item) {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   const body = $('#body');
   if (t === 'website') {
-    body.innerHTML = `<div class="split"><aside id="side"><input id="side-search" type="search" placeholder="Search anything in CMS..." style="margin-bottom:10px;font-size:13px"><div id="side-nav"><h4>Website Menu (9)</h4>${SIDEBAR_9.map((g, gi) => `<div class="sgrp" data-gi="${gi}"><div class="srow"><button type="button" class="smain" data-i="${g.i}">${g.label}</button>${g.children.length ? `<button type="button" class="sdd-btn" data-dd="${gi}" aria-expanded="false" aria-label="Toggle ${g.label} content">&#9662;</button>` : ''}</div>${g.children.length ? `<div class="sdd" hidden>${g.children.map(([k, l]) => `<button type="button" data-i="${k}">${l}</button>`).join('')}</div>` : ''}</div>`).join('')}</div><div id="side-jump" hidden></div></aside><main id="main"></main></div>`;
+    body.innerHTML = `<div class="split"><aside id="side"><input id="side-search" type="search" placeholder="Search anything in CMS..." style="margin-bottom:10px;font-size:13px"><div id="side-nav">${SIDEBAR_9.map((g, gi) => `<div class="sgrp${g.children.length ? ' has-dd' : ''}" data-gi="${gi}"><button type="button" class="smain" data-i="${g.i}"><span>${g.label}</span>${g.children.length ? `<span class="sarrow" aria-hidden="true"><small class="scount">${g.children.length}</small>&#8250;</span>` : ''}</button>${g.children.length ? `<div class="sdd" role="menu" aria-label="${g.label} pages">${g.children.map(([k, l]) => `<button type="button" data-i="${k}">${l}</button>`).join('')}</div>` : ''}</div>`).join('')}</div><div id="side-jump" hidden></div></aside><main id="main"></main></div>`;
     const idx = sidebarQuickIndex();
     $('#side').onclick = e => {
-      const ddBtn = e.target.closest('button[data-dd]');
-      if (ddBtn) {
-        const grp = ddBtn.closest('.sgrp');
-        const dd = grp && grp.querySelector('.sdd');
-        if (dd) {
-          const open = dd.hidden;
-          dd.hidden = !open;
-          ddBtn.setAttribute('aria-expanded', String(open));
-          grp.classList.toggle('open', open);
-        }
-        return;
-      }
       const btn = e.target.closest('button');
       if (!btn) return;
-      if (btn.dataset.i && leave()) {
-        const grp = btn.closest('.sgrp');
-        const dd = grp && grp.querySelector('.sdd');
-        const tog = grp && grp.querySelector('.sdd-btn');
-        if (dd && btn.classList.contains('smain')) {
-          dd.hidden = false;
-          if (tog) tog.setAttribute('aria-expanded', 'true');
-          grp.classList.add('open');
-        }
-        return openItem(btn.dataset.i);
-      }
+      if (btn.dataset.i && leave()) return openItem(btn.dataset.i);
       if (btn.dataset.jpg && leave()) { backTo = 'opportunities'; return pageEditor('auto:' + btn.dataset.jpg); }
       if (btn.dataset.jcity && leave()) {
         const c = idx.cities.find(x => x.slug === btn.dataset.jcity);
@@ -255,7 +233,6 @@ function showTab(t, item) {
         const mainBtn = grp.querySelector('.smain');
         const mainOk = !q || (mainBtn && mainBtn.textContent.toLowerCase().includes(q));
         const dd = grp.querySelector('.sdd');
-        const tog = grp.querySelector('.sdd-btn');
         let childVis = 0;
         if (dd) {
           dd.querySelectorAll('button[data-i]').forEach(b => {
@@ -263,9 +240,7 @@ function showTab(t, item) {
             b.hidden = !ok;
             if (ok) childVis++;
           });
-          dd.hidden = !q || childVis === 0;
-          if (tog) tog.setAttribute('aria-expanded', String(!dd.hidden));
-          grp.classList.toggle('open', !dd.hidden);
+          grp.classList.toggle('search-open', !!q && childVis > 0);
         }
         grp.hidden = !mainOk && childVis === 0;
       });
@@ -298,13 +273,8 @@ async function openItem(k) {
   backTo = null;
   document.querySelectorAll('#side button[data-i]').forEach(b => b.classList.toggle('on', b.dataset.i === k));
   document.querySelectorAll('#side .sgrp').forEach(grp => {
-    const dd = grp.querySelector('.sdd');
-    const tog = grp.querySelector('.sdd-btn');
-    if (dd && dd.querySelector('button.on')) {
-      dd.hidden = false;
-      if (tog) tog.setAttribute('aria-expanded', 'true');
-      grp.classList.add('open');
-    }
+    const hasActiveChild = !!(grp.querySelector('.sdd button.on') || grp.querySelector('.smain.on'));
+    grp.classList.toggle('active-grp', hasActiveChild);
   });
   if (k === 'page:home#about') {
     await pageEditor('home');
