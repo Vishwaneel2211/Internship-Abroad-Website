@@ -162,8 +162,6 @@
     const globalP = maxScroll > 0 ? clamp01(window.scrollY / maxScroll) : 0;
     els.scrollHairline.style.transform = `scaleX(${globalP.toFixed(4)})`;
 
-    if (reducedMotion) return;
-
     // Skyline dawn -> dusk -> night progression
     const rect = els.skylineStage.getBoundingClientRect();
     const travel = els.skylineStage.offsetHeight - window.innerHeight;
@@ -173,20 +171,21 @@
     const nightOp = range01(p, 0.52, 0.84);
 
     els.layerDawn.style.opacity = (1 - duskOp * 0.92).toFixed(3);
-    els.layerDawn.style.transform = `translate3d(0, ${(p * -18).toFixed(1)}px, 0) scale(${(1 + p * 0.05).toFixed(3)})`;
-
     els.layerDusk.style.opacity = (duskOp * (1 - nightOp * 0.85)).toFixed(3);
-    els.layerDusk.style.transform = `translate3d(0, ${((p - 0.35) * -14).toFixed(1)}px, 0) scale(${(1.03 - duskOp * 0.03 + nightOp * 0.04).toFixed(3)})`;
-
     els.layerNight.style.opacity = nightOp.toFixed(3);
-    els.layerNight.style.transform = `scale(${(1.05 - nightOp * 0.05).toFixed(3)})`;
+
+    if (!reducedMotion) {
+      els.layerDawn.style.transform = `translate3d(0, ${(p * -18).toFixed(1)}px, 0) scale(${(1 + p * 0.05).toFixed(3)})`;
+      els.layerDusk.style.transform = `translate3d(0, ${((p - 0.35) * -14).toFixed(1)}px, 0) scale(${(1.03 - duskOp * 0.03 + nightOp * 0.04).toFixed(3)})`;
+      els.layerNight.style.transform = `scale(${(1.05 - nightOp * 0.05).toFixed(3)})`;
+    }
 
     // Editorial route map intensity & vector draw
-    const mapDraw = range01(p, 0.10, 0.82);
-    els.editorialMap.style.opacity = (0.24 + mapDraw * 0.46).toFixed(3);
+    const mapDraw = reducedMotion ? 1 : Math.max(0.18, range01(p, 0.04, 0.78));
+    els.editorialMap.style.opacity = (0.28 + mapDraw * 0.44).toFixed(3);
     routePaths.forEach((item, idx) => {
       const segStart = idx * 0.14;
-      const segP = range01(mapDraw, segStart, Math.min(1, segStart + 0.42));
+      const segP = reducedMotion ? 1 : range01(mapDraw, segStart, Math.min(1, segStart + 0.42));
       item.path.style.strokeDashoffset = (item.length * (1 - easeOutCubic(segP))).toFixed(1);
     });
 
@@ -200,6 +199,8 @@
     if (els.telemetryPhase.textContent !== phaseLabel) {
       els.telemetryPhase.textContent = phaseLabel;
     }
+
+    if (reducedMotion) return;
 
     // Camera parallax push through glassmorphic program cards
     const vhCenter = window.innerHeight * 0.5;

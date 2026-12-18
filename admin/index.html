@@ -1,75 +1,23 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>InternAbroad CMS</title>
-<style>
-:root{--navy:#0F2A5C;--ink:#0B1B3A;--orange:#C2410C;--green:#059669;--bg:#F4F7FC;--line:#dbe3ef}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#1E293B}
-header.top{display:flex;align-items:center;gap:14px;padding:14px 28px;background:#fff;border-bottom:1px solid var(--line)}
-header.top>div{flex:1}header.top b{display:block;font-size:22px;color:var(--ink);letter-spacing:-.01em}header.top small{color:#64748b;text-transform:uppercase;letter-spacing:.08em;font-size:11px}
-header.top span{font-size:13px;color:#64748b}
-#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;max-width:1280px;margin:20px auto 0;padding:0 28px}
-.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;box-shadow:0 1px 3px rgba(15,42,92,.06);cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
-.stat:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,42,92,.1);border-color:#94a3b8}
-.stat small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#64748b}.stat b{font-size:28px;color:var(--ink)}.stat b.hot{color:#d97706}
-#nav{display:flex;gap:22px;max-width:1280px;margin:18px auto 0;padding:0 28px;border-bottom:1px solid var(--line)}
-#nav button{border:0;background:none;border-radius:0;padding:12px 2px;font:700 14px inherit;letter-spacing:.05em;text-transform:uppercase;color:#94a3b8;cursor:pointer;border-bottom:3px solid transparent}
-#nav button.on{color:var(--green);border-bottom-color:var(--green)}
-#body{max-width:1280px;margin:20px auto;padding:0 28px}
-.split{display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
-#side{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;position:sticky;top:10px}
-#side h4{margin:12px 8px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}#side h4:first-child{margin-top:4px}
-#side button{display:block;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:9px;font-weight:600;color:#334155}
-#side button:hover{background:#f1f5f9}#side button.on{background:#E7F8F0;color:var(--green)}
-main{min-width:0}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-h2{margin:0 0 12px;color:var(--navy);font-size:20px}
-button,.btn{font:600 14px inherit;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:#fff;color:var(--navy);cursor:pointer;transition:background .15s,border-color .15s,transform .1s,box-shadow .15s}
-button:hover:not(:disabled),.btn:hover{background:#f8fafc;border-color:#94a3b8;box-shadow:0 2px 6px rgba(15,42,92,.08)}
-button:active:not(:disabled){transform:translateY(1px)}
-button:disabled{opacity:.45;cursor:not-allowed}
-button.p{background:var(--orange);border-color:var(--orange);color:#fff}button.p:hover:not(:disabled){background:#9a3412;border-color:#9a3412}
-button.g{background:var(--green);border-color:var(--green);color:#fff}button.g:hover:not(:disabled){background:#047857;border-color:#047857}
-button.d{color:#b91c1c;border-color:#fecaca}button.d:hover:not(:disabled){background:#fef2f2;border-color:#fca5a5}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}.bar .sp,.sp{flex:1}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#64748b}tbody tr{cursor:pointer}tbody tr:hover{background:#f8fafc}
-form{display:grid;gap:12px}label{display:grid;gap:5px;font-weight:600;font-size:13px;text-transform:capitalize}label small{font-weight:400;text-transform:none;color:#64748b}
-input,select,textarea{font:inherit;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:9px;width:100%;background:#fff}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--orange);outline-offset:1px}
-label.chk{display:flex;align-items:center;gap:8px;text-transform:capitalize}label.chk input{width:auto}
-dl{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;margin:0 0 14px}dt{font-weight:700;color:#64748b;font-size:13px;text-transform:capitalize}dd{margin:0;overflow-wrap:anywhere}
-.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:#EEF3FB;font-size:12px;font-weight:700}
-.edhead{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:14px 14px 0 0;padding:22px 24px}
-.edhead>div:first-child{flex:1;min-width:240px}.edhead h1{margin:0 0 6px;font-size:30px}.edhead small{margin-left:10px;opacity:.75}
-.acts{display:flex;gap:10px;flex-wrap:wrap}.acts button{background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.2)}.acts button.g{background:var(--green);border-color:var(--green)}
-.badge{display:inline-block;padding:3px 12px;border-radius:99px;background:#064E3B;color:#6EE7B7;font-size:11px;font-weight:800;letter-spacing:.06em}.badge.warn{background:#78350F;color:#FCD34D}
-.edtabs{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-top:0;padding:10px 16px;margin-bottom:14px;border-radius:0 0 14px 14px}
-.edtabs button{border:0;background:none;color:#64748b}.edtabs button.on{color:var(--green);box-shadow:inset 0 -3px 0 var(--green);border-radius:0}
-.gsearch{margin-bottom:12px;background:#fff}
-.grp{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:12px;overflow:hidden;transition:box-shadow .15s}.grp:hover{box-shadow:0 3px 10px rgba(15,42,92,.06)}.grp[hidden]{display:none}
-.gh{display:flex;align-items:center;gap:10px;padding:14px 18px;background:#F8FAFC;cursor:pointer;user-select:none;transition:background .15s}.gh:hover{background:#f1f5f9}.gh b{font-size:16px;color:var(--ink)}
-.media-prev{margin-top:6px;display:flex;align-items:center;gap:10px}.media-prev img,.media-prev video{max-height:76px;max-width:140px;border-radius:8px;border:1px solid var(--line);background:#f8fafc;object-fit:cover}
-.pill-cnt{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#EEF3FB;color:#475569}
-.sec-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.sec-pills button{padding:5px 11px;font-size:12px;border-radius:99px;background:#fff;color:#334155}
-.sec-pills button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.dirty{border-left:4px solid var(--orange)!important;background:#fffaf5!important}
-.split-ed{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-.split-pv-pane{position:sticky;top:12px;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(15,42,92,.08)}
-.split-pv-pane .mb{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:var(--ink);color:#fff;font-size:12px}
-.split-pv-pane iframe{width:100%;height:76vh;border:0;display:block}
-@media(max-width:1100px){.split-ed{grid-template-columns:1fr}.split-pv-pane{position:static}}
-.top-btn{position:fixed;right:22px;bottom:22px;z-index:40;border-radius:99px;padding:10px 16px;background:var(--ink);color:#fff;border:0;box-shadow:0 6px 18px rgba(11,27,58,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;transform:translateY(8px)}.top-btn.show{opacity:1;pointer-events:auto;transform:translateY(0)}
-.gh button{padding:5px 12px;font-size:12px}.gh .eye{color:var(--green);border-color:#A7F3D0;background:#ECFDF5}.gh .eye.off{color:#6b7280;border-color:#e5e7eb;background:#f3f4f6}
-.gb{padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.gb[hidden]{display:none}
-.fi{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.fi.rm label{opacity:.4;text-decoration:line-through}.rmv{padding:7px 12px;font-size:12px;color:#b91c1c;border-color:#fecaca}.fi.rm .rmv{color:var(--green);border-color:#A7F3D0}
-.modal{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column}.modal .mb{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--ink);color:#fff}.modal iframe{flex:1;border:0;width:100%}
-#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);padding:11px 18px;border-radius:10px;background:#166534;color:#fff;opacity:0;transition:.25s;pointer-events:none;z-index:99}
-#toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{background:#b91c1c}
-.login{max-width:380px;margin:12vh auto}.muted{color:#64748b;font-size:13px}
-@media(max-width:900px){.split{grid-template-columns:1fr}#side{position:static}dl{grid-template-columns:1fr}.hide-s{display:none}}
-</style></head>
-<body><div id="app"></div><div id="toast" role="status"></div>
-<script src="../supabase-config.js"></script><script src="../site-config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="admin.js?v=202612171755"></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>InternAbroad CMS Studio</title>
+  <link rel="icon" href="../images/logo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css?v=20261218-studio">
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast" role="status"></div>
+  <script src="../supabase-config.js"></script>
+  <script src="../site-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="admin.js?v=202612171755"></script>
+  <script src="admin-pro.js?v=20261218-studio"></script>
+</body>
+</html>
