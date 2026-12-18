@@ -198,22 +198,95 @@ function sidebarQuickIndex() {
   return { countries, cities };
 }
 const SIDEBAR_9 = [
-  { label: 'Home', i: 'page:home', children: [['page:home', 'Home Page Sections'], ['auto:fresher.html', 'For Freshers'], ['auto:experienced.html', 'For Experienced'], ['auto:remote-internship.html', 'Remote Internship'], ['announcement', 'Announcement Bar'], ['testimonials', 'Testimonials']] },
-  { label: 'About Us', i: 'page:home#about', children: [['page:home#about', 'About Section (Home)'], ['offices', 'Our Offices']] },
-  { label: 'Opportunities', i: 'opportunities', children: [['opportunities', 'Regions, Countries & Cities'], ['internships', 'Internships']] },
-  { label: 'View all programs', i: 'auto:programs.html', children: [['auto:programs.html', 'All Programs Page'], ['auto:program-details.html', 'Program Details'], ['auto:fresher.html', 'For Freshers'], ['auto:experienced.html', 'For Experienced'], ['auto:remote-internship.html', 'Remote Internship']] },
-  { label: 'Pricing', i: 'page:budget-guide', children: [['page:budget-guide', 'Pricing / Budget Guide'], ['fee', 'Registration Fee']] },
-  { label: 'How It Works', i: 'page:how-it-works', children: [['page:how-it-works', 'How It Works (Sections)'], ['auto:how-it-works.html', 'How It Works (Full Page)']] },
-  { label: 'FAQs', i: 'faqs', children: [] },
-  { label: 'Contact Us', i: 'contacts', children: [['contacts', 'Contact Details'], ['auto:privacy-policy.html', 'Privacy Policy'], ['auto:refund-policy.html', 'Refund Policy'], ['sitecheck', 'Site Check (Health & Links)']] },
-  { label: 'Apply Now', i: 'auto:apply.html', children: [] }
+  {
+    label: 'Home',
+    hint: 'Hero, pathways, banner & reviews',
+    i: 'page:home',
+    children: [
+      ['page:home', 'Home Page Sections', 'Hero, video, stats & home blocks'],
+      ['announcement', 'Announcement Bar', 'Top site-wide notice & CTA link'],
+      ['testimonials', 'Testimonials', 'Candidate quotes, ratings & videos'],
+      ['auto:fresher.html', 'For Freshers', 'First-internship landing page'],
+      ['auto:experienced.html', 'For Experienced', 'Experienced candidates page'],
+      ['auto:remote-internship.html', 'Remote Internship', 'Remote program landing page']
+    ]
+  },
+  {
+    label: 'About Us',
+    hint: 'Company overview & global offices',
+    i: 'page:home#about',
+    children: [
+      ['page:home#about', 'About Section (Home)', 'Edit About story on homepage'],
+      ['offices', 'Our Offices', 'Mumbai, Berlin & regional offices']
+    ]
+  },
+  {
+    label: 'Opportunities',
+    hint: 'Destinations, cities & live roles',
+    i: 'opportunities',
+    children: [
+      ['opportunities', 'Regions, Countries & Cities', 'Manage 14+ countries & city guides'],
+      ['internships', 'Internships', 'Add roles, vacancies & closed state']
+    ]
+  },
+  {
+    label: 'View all programs',
+    hint: '12 career fields & program template',
+    i: 'auto:programs.html',
+    children: [
+      ['auto:programs.html', 'All Programs Page', 'Main directory & department cards'],
+      ['auto:program-details.html', 'Program Details', 'Department detail page layout']
+    ]
+  },
+  {
+    label: 'Pricing',
+    hint: 'City budgets & registration fee',
+    i: 'page:budget-guide',
+    children: [
+      ['page:budget-guide', 'Pricing / Budget Guide', '1, 3 & 6-month city cost tables'],
+      ['fee', 'Registration Fee', 'Fee terms, inclusions & exclusions']
+    ]
+  },
+  {
+    label: 'How It Works',
+    hint: 'Process steps & student guide',
+    i: 'page:how-it-works',
+    children: [
+      ['page:how-it-works', 'How It Works (Sections)', 'Edit structured process steps'],
+      ['auto:how-it-works.html', 'How It Works (Full Page)', 'Edit full-page text & images']
+    ]
+  },
+  {
+    label: 'FAQs',
+    hint: 'Student, fee & visa questions',
+    i: 'faqs',
+    children: []
+  },
+  {
+    label: 'Contact Us',
+    hint: 'Channels, legal pages & site check',
+    i: 'contacts',
+    flip: true,
+    children: [
+      ['contacts', 'Contact Details', 'Email, phone, WhatsApp & socials'],
+      ['auto:privacy-policy.html', 'Privacy Policy', 'Website privacy notice'],
+      ['auto:refund-policy.html', 'Refund Policy', 'Refund & cancellation terms'],
+      ['sitecheck', 'Site Check (Health & Links)', 'Verify links & CMS readiness']
+    ]
+  },
+  {
+    label: 'Apply Now',
+    hint: 'Application form page & labels',
+    i: 'auto:apply.html',
+    children: []
+  }
 ];
 
 function showTab(t, item) {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   const body = $('#body');
   if (t === 'website') {
-    body.innerHTML = `<div class="split"><aside id="side"><input id="side-search" type="search" placeholder="Search anything in CMS..." style="margin-bottom:10px;font-size:13px"><div id="side-nav">${SIDEBAR_9.map((g, gi) => `<div class="sgrp${g.children.length ? ' has-dd' : ''}" data-gi="${gi}"><button type="button" class="smain" data-i="${g.i}"><span>${g.label}</span>${g.children.length ? `<span class="sarrow" aria-hidden="true"><small class="scount">${g.children.length}</small>&#8250;</span>` : ''}</button>${g.children.length ? `<div class="sdd" role="menu" aria-label="${g.label} pages">${g.children.map(([k, l]) => `<button type="button" data-i="${k}">${l}</button>`).join('')}</div>` : ''}</div>`).join('')}</div><div id="side-jump" hidden></div></aside><main id="main"></main></div>`;
+    body.innerHTML = `<div class="split"><aside id="side"><input id="side-search" type="search" placeholder="Search anything in CMS..." style="margin-bottom:12px;font-size:13.5px"><div id="side-nav">${SIDEBAR_9.map((g, gi) => `<div class="sgrp${g.children.length ? ' has-dd' : ''}${g.flip ? ' flip-up' : ''}" data-gi="${gi}"><button type="button" class="smain" data-i="${g.i}"><span class="smain-text"><strong>${g.label}</strong><small>${g.hint}</small></span>${g.children.length ? `<span class="sarrow" aria-hidden="true"><small class="scount">${g.children.length}</small>&#8250;</span>` : ''}</button>${g.children.length ? `<div class="sdd" role="menu" aria-label="${g.label} pages"><div class="sdd-head">${g.label} · Content &amp; Pages</div>${g.children.map(([k, l, desc]) => `<button type="button" data-i="${k}"><strong>${l}</strong><small>${desc}</small></button>`).join('')}</div>` : ''}</div>`).join('')}</div><div id="side-jump" hidden></div></aside><main id="main"></main></div>`;
     const idx = sidebarQuickIndex();
     $('#side').onclick = e => {
       const btn = e.target.closest('button');
