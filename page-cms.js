@@ -9,6 +9,65 @@
   const touched = new WeakMap();
   const safe = u => !/^\s*(javascript|data|vbscript):/i.test(u);
 
+  const DEFAULT_ELIG_LABELS = { duration: 'Duration', intakes: 'Intake months', eligibility: 'Eligibility', included: "What's included" };
+  const DEFAULT_ELIG_CARDS = [
+    { name: 'Short Internship', duration: '4-8 weeks', intakes: 'Jan / May / Sept', eligibility: 'Final-year students', included: ['Placement matching', 'Application guidance', 'Host organization orientation'] },
+    { name: 'Standard Internship', duration: '3-6 months', intakes: 'Jan / May / Sept', eligibility: 'Graduates and young professionals', included: ['Placement matching', 'Pre-departure support', 'Regular program check-ins'] },
+    { name: 'Extended Internship', duration: '6-12 months', intakes: 'Jan / May / Sept', eligibility: 'Graduates and young professionals', included: ['Placement matching', 'Long-term career guidance', 'Completion certificate support'] }
+  ];
+
+  function renderEligibilityGrid(cards, labels) {
+    const grid = document.getElementById('internship-program-grid');
+    if (!grid) return;
+    const lbl = Object.assign({}, DEFAULT_ELIG_LABELS, labels || {});
+    const list = Array.isArray(cards) ? cards : DEFAULT_ELIG_CARDS;
+    const nodes = list.map(program => {
+      const card = document.createElement('article');
+      card.className = 'card internship-card';
+      const h3 = document.createElement('h3');
+      h3.textContent = (program && program.name) || '';
+      card.appendChild(h3);
+
+      const dl = document.createElement('dl');
+      dl.className = 'internship-details';
+      [
+        [lbl.duration, program && program.duration],
+        [lbl.intakes, program && program.intakes],
+        [lbl.eligibility, program && program.eligibility]
+      ].forEach(([term, detail]) => {
+        if (!detail) return;
+        const row = document.createElement('div');
+        const dt = document.createElement('dt');
+        dt.textContent = term;
+        const dd = document.createElement('dd');
+        dd.textContent = detail;
+        row.append(dt, dd);
+        dl.appendChild(row);
+      });
+      card.appendChild(dl);
+
+      const items = Array.isArray(program && program.included) ? program.included.filter(Boolean) : [];
+      if (items.length) {
+        const h4 = document.createElement('h4');
+        h4.textContent = lbl.included;
+        card.appendChild(h4);
+        const ul = document.createElement('ul');
+        ul.className = 'internship-includes';
+        items.forEach(item => {
+          const li = document.createElement('li');
+          const icon = document.createElement('i');
+          icon.className = 'fa-solid fa-check';
+          icon.setAttribute('aria-hidden', 'true');
+          li.append(icon, document.createTextNode(String(item)));
+          ul.appendChild(li);
+        });
+        card.appendChild(ul);
+      }
+      return card;
+    });
+    grid.replaceChildren(...nodes);
+  }
+
   function applyAll(v) {
     const map = v.__map || {}, removed = v.__removed || {}, hidden = v.__hidden || {}, boxes = v.__boxes || {};
     Object.keys(boxes).forEach(title => {
@@ -40,6 +99,9 @@
         }
       }
     });
+    if (Array.isArray(v.__eligibilityCards) || v.__eligibilityLabels || preview) {
+      renderEligibilityGrid(v.__eligibilityCards, v.__eligibilityLabels);
+    }
   }
 
   if (preview) {

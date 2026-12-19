@@ -652,7 +652,41 @@ async function pageEditor(id, opts) {
     sb.from('content_versions').select('*').eq('key', P.key).order('created_at', { ascending: false }).limit(30)]);
   if (draft.error || vers.error) return main.innerHTML = '<div class="card"><h2>One-time setup needed</h2><p>Run <b>page-editor.sql</b> in Supabase, then reload this page.</p></div>';
   const liveV = (live.data && live.data.value) || {};
-  let hidden = {}, origHints = {}, versions = vers.data || [];
+  let hidden = {}, origHints = {}, versions = vers.data || [], eligibilityState = null;
+  const DEFAULT_ELIG_LABELS = { duration: 'Duration', intakes: 'Intake months', eligibility: 'Eligibility', included: "What's included" };
+  const DEFAULT_ELIG_CARDS = [
+    { name: 'Short Internship', duration: '4-8 weeks', intakes: 'Jan / May / Sept', eligibility: 'Final-year students', included: ['Placement matching', 'Application guidance', 'Host organization orientation'] },
+    { name: 'Standard Internship', duration: '3-6 months', intakes: 'Jan / May / Sept', eligibility: 'Graduates and young professionals', included: ['Placement matching', 'Pre-departure support', 'Regular program check-ins'] },
+    { name: 'Extended Internship', duration: '6-12 months', intakes: 'Jan / May / Sept', eligibility: 'Graduates and young professionals', included: ['Placement matching', 'Long-term career guidance', 'Completion certificate support'] }
+  ];
+  if (P.file === 'programs.html') {
+    const baseFinish = P.finish;
+    P.finish = v => {
+      if (baseFinish) v = baseFinish(v);
+      if (eligibilityState) {
+        const cleanLabels = {
+          duration: (eligibilityState.labels.duration || '').trim() || DEFAULT_ELIG_LABELS.duration,
+          intakes: (eligibilityState.labels.intakes || '').trim() || DEFAULT_ELIG_LABELS.intakes,
+          eligibility: (eligibilityState.labels.eligibility || '').trim() || DEFAULT_ELIG_LABELS.eligibility,
+          included: (eligibilityState.labels.included || '').trim() || DEFAULT_ELIG_LABELS.included
+        };
+        const cleanCards = eligibilityState.cards.map(c => ({
+          name: (c.name || '').trim(),
+          duration: (c.duration || '').trim(),
+          intakes: (c.intakes || '').trim(),
+          eligibility: (c.eligibility || '').trim(),
+          included: (Array.isArray(c.included) ? c.included : []).map(s => String(s).trim()).filter(Boolean)
+        })).filter(c => c.name || c.duration || c.intakes || c.eligibility || c.included.length);
+        const sameCards = JSON.stringify(cleanCards) === JSON.stringify(DEFAULT_ELIG_CARDS);
+        const sameLabels = JSON.stringify(cleanLabels) === JSON.stringify(DEFAULT_ELIG_LABELS);
+        if (!sameCards || Array.isArray(liveV.__eligibilityCards)) v.__eligibilityCards = cleanCards;
+        else delete v.__eligibilityCards;
+        if (!sameLabels || liveV.__eligibilityLabels) v.__eligibilityLabels = cleanLabels;
+        else delete v.__eligibilityLabels;
+      }
+      return v;
+    };
+  }
   const groups = [];
   P.fields.forEach(f => { if (f[0] === '@group') groups.push({ title: f[1], box: f[2], items: [] }); else (groups[groups.length - 1] || groups[groups.push({ title: 'Content', items: [] }) - 1]).items.push([f[0], (f[1] === 'spans' || f[1] === 'bullets') ? 'lines' : f[1], 0, null, P.auto ? f[4] : undefined]); });
   const flat = groups.flatMap(g => g.items);
@@ -716,6 +750,7 @@ async function pageEditor(id, opts) {
     renderHomeTestimonials();
     renderHomeRegions();
     renderBudgetTables();
+    renderEligibilityCards(val);
     if (opts.onlySec) {
       const target = opts.onlySec.toLowerCase();
       groups.forEach((g, i) => {
@@ -1065,6 +1100,134 @@ async function pageEditor(id, opts) {
       };
       draw();
     });
+  }
+  function renderEligibilityCards(val) {
+    if (P.file !== 'programs.html') return;
+    const idx = groups.findIndex(g => /eligibility/i.test(g.title));
+    if (idx < 0) return;
+    const grpEl = $('#gf .grp[data-g="' + idx + '"]');
+    const host = grpEl && grpEl.querySelector('.gb');
+    if (!host) return;
+    const cloneCards = arr => arr.map(c => ({
+      name: String(c.name || ''),
+      duration: String(c.duration || ''),
+      intakes: String(c.intakes || ''),
+      eligibility: String(c.eligibility || ''),
+      included: Array.isArray(c.included) ? c.included.map(x => String(x)) : String(c.included || '').split('\n').map(s => s.trim()).filter(Boolean)
+    }));
+    eligibilityState = {
+      labels: { ...DEFAULT_ELIG_LABELS, ...((val && val.__eligibilityLabels) || {}) },
+      cards: cloneCards(Array.isArray(val && val.__eligibilityCards) ? val.__eligibilityCards : DEFAULT_ELIG_CARDS)
+    };
+    let box = host.querySelector('#eligibility-cards-box');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'eligibility-cards-box';
+      box.style.cssText = 'border-top:1px solid #e2e8f0;padding-top:14px;margin-top:6px;min-width:0;max-width:100%';
+      host.appendChild(box);
+    }
+    const markDirty = () => {
+      unsaved = true;
+      $('#sv').textContent = 'Unsaved changes';
+      status();
+      pushSplitPreview();
+    };
+    const draw = () => {
+      const cntEl = grpEl.querySelector('.pill-cnt');
+      if (cntEl) cntEl.textContent = `${groups[idx].items.length} fields · ${eligibilityState.cards.length} ${eligibilityState.cards.length === 1 ? 'card' : 'cards'}`;
+      box.innerHTML = `
+        <div class="bar" style="margin-bottom:8px">
+          <b style="flex:1">Duration &amp; Eligibility Cards (${eligibilityState.cards.length})</b>
+          <button type="button" data-ec-reset="1">Reset defaults</button>
+          <button type="button" class="p" data-ec-add="1">+ Add card</button>
+        </div>
+        <details style="border:1px solid #e2e8f0;border-radius:10px;padding:10px 14px;background:#f8fafc;margin-bottom:12px">
+          <summary style="cursor:pointer;font-weight:700;font-size:13px">Row labels &amp; included heading</summary>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px">
+            <label>Duration label<input type="text" id="elig_lbl_duration" data-ec-lbl="duration" value="${esc(eligibilityState.labels.duration)}"></label>
+            <label>Intake months label<input type="text" id="elig_lbl_intakes" data-ec-lbl="intakes" value="${esc(eligibilityState.labels.intakes)}"></label>
+            <label>Eligibility label<input type="text" id="elig_lbl_eligibility" data-ec-lbl="eligibility" value="${esc(eligibilityState.labels.eligibility)}"></label>
+            <label>Included heading<input type="text" id="elig_lbl_included" data-ec-lbl="included" value="${esc(eligibilityState.labels.included)}"></label>
+          </div>
+        </details>
+        <div style="display:grid;gap:12px">
+          ${eligibilityState.cards.map((c, ci) => `
+            <div data-ec-card="${ci}" style="border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;background:#fff">
+              <div class="bar" style="margin-bottom:8px">
+                <b style="flex:1">Card ${ci + 1}${c.name ? ': ' + esc(c.name) : ''}</b>
+                ${ci > 0 ? `<button type="button" data-ec-up="${ci}" style="padding:4px 9px;font-size:12px">Move up</button>` : ''}
+                ${ci < eligibilityState.cards.length - 1 ? `<button type="button" data-ec-dn="${ci}" style="padding:4px 9px;font-size:12px">Move down</button>` : ''}
+                <button type="button" class="d" data-ec-del="${ci}" style="padding:4px 9px;font-size:12px">Remove</button>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">
+                <label>Card title<input type="text" id="elig_card_${ci}_name" data-ec-i="${ci}" data-ec-f="name" value="${esc(c.name)}"></label>
+                <label>Duration<input type="text" id="elig_card_${ci}_duration" data-ec-i="${ci}" data-ec-f="duration" value="${esc(c.duration)}"></label>
+                <label>Intake months<input type="text" id="elig_card_${ci}_intakes" data-ec-i="${ci}" data-ec-f="intakes" value="${esc(c.intakes)}"></label>
+                <label>Eligibility<input type="text" id="elig_card_${ci}_eligibility" data-ec-i="${ci}" data-ec-f="eligibility" value="${esc(c.eligibility)}"></label>
+              </div>
+              <label style="display:block;margin-top:10px">What's included <small>(one per line)</small>
+                <textarea id="elig_card_${ci}_included" rows="3" data-ec-i="${ci}" data-ec-f="included">${esc(c.included.join('\n'))}</textarea>
+              </label>
+            </div>
+          `).join('') || '<p class="muted">No cards yet. Click <b>+ Add card</b> to create one.</p>'}
+        </div>`;
+    };
+    box.oninput = e => {
+      const t = e.target;
+      if (t.dataset.ecLbl) {
+        eligibilityState.labels[t.dataset.ecLbl] = t.value;
+        return;
+      }
+      if (t.dataset.ecI !== undefined && t.dataset.ecF) {
+        const c = eligibilityState.cards[Number(t.dataset.ecI)];
+        if (!c) return;
+        const f = t.dataset.ecF;
+        if (f === 'included') {
+          c.included = t.value.split('\n').map(s => s.trim()).filter(Boolean);
+        } else {
+          c[f] = t.value;
+          if (f === 'name') {
+            const titleEl = t.closest('[data-ec-card]') && t.closest('[data-ec-card]').querySelector('.bar b');
+            if (titleEl) titleEl.textContent = `Card ${Number(t.dataset.ecI) + 1}${t.value.trim() ? ': ' + t.value.trim() : ''}`;
+          }
+        }
+      }
+    };
+    box.onclick = e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      if (b.dataset.ecAdd) {
+        eligibilityState.cards.push({ name: 'New Internship Track', duration: '', intakes: '', eligibility: '', included: [] });
+        draw(); markDirty(); return;
+      }
+      if (b.dataset.ecReset) {
+        if (!confirm('Reset all Eligibility and Duration cards back to the built-in defaults?')) return;
+        eligibilityState = { labels: { ...DEFAULT_ELIG_LABELS }, cards: cloneCards(DEFAULT_ELIG_CARDS) };
+        draw(); markDirty(); return;
+      }
+      if (b.dataset.ecDel !== undefined) {
+        const i = Number(b.dataset.ecDel);
+        if (!confirm(`Remove "${eligibilityState.cards[i].name || 'this card'}"?`)) return;
+        eligibilityState.cards.splice(i, 1);
+        draw(); markDirty(); return;
+      }
+      if (b.dataset.ecUp !== undefined) {
+        const i = Number(b.dataset.ecUp);
+        if (i > 0) {
+          [eligibilityState.cards[i - 1], eligibilityState.cards[i]] = [eligibilityState.cards[i], eligibilityState.cards[i - 1]];
+          draw(); markDirty();
+        }
+        return;
+      }
+      if (b.dataset.ecDn !== undefined) {
+        const i = Number(b.dataset.ecDn);
+        if (i < eligibilityState.cards.length - 1) {
+          [eligibilityState.cards[i], eligibilityState.cards[i + 1]] = [eligibilityState.cards[i + 1], eligibilityState.cards[i]];
+          draw(); markDirty();
+        }
+      }
+    };
+    draw();
   }
   async function hints() {
     if (P.auto) return;
