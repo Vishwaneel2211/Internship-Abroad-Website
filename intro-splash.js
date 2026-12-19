@@ -1,21 +1,23 @@
-/* InternAbroad editorial intro (~4.0s):
+/* InternAbroad editorial intro (~5.0s):
    Unified paper canvas, passenger airliner climbing in an upper-sky lane,
-   center-aligned editorial lockup, stick-figure interview scene (new joinee
-   walking to the chair and sitting down across from two interviewers at a desk),
-   and a clean fade-out onto the home page.
+   center-aligned editorial lockup with "Internship Portal" subtitle,
+   stick-figure interview scene (new joinee walking to the chair and sitting
+   down across from two interviewers at a desk), and a clean fade-out onto
+   the home page.
    Add inside <head> after stylesheet links: <script src="intro-splash.js"></script>
    Test anytime: index.html?splash */
 (function () {
   'use strict';
 
   var CFG = {
-    brand: 'InternAbroad',
+    brand: 'InternAbroads',
+    subtitle: 'Internship Portal',
     splitAt: 6,
     tagline: 'GLOBAL INTERNSHIP OPPORTUNITIES',
     cities: ['TOKYO', 'BERLIN', 'LONDON', 'SINGAPORE', 'NEW YORK', 'MUMBAI'],
     homeOnly: true,
     oncePerSession: true,
-    holdMs: 3350,
+    holdMs: 4350,
     fadeMs: 650,
     colors: {
       paper: '#f5f1e8',
@@ -71,10 +73,10 @@
     'width:min(300px,44vw);height:86px;z-index:2;pointer-events:none;opacity:.92}',
     '.ia-sky-svg{width:100%;height:100%;overflow:visible}',
     '.ia-sky-trail{fill:none;stroke:url(#iaSkyGrad);stroke-width:2;stroke-linecap:round;stroke-dasharray:5 7;',
-    'stroke-dashoffset:360;transition:stroke-dashoffset 2.0s cubic-bezier(.16,1,.3,1) .15s}',
+    'stroke-dashoffset:360;transition:stroke-dashoffset 2.4s cubic-bezier(.16,1,.3,1) .15s}',
     '.ia-sky-plane{offset-path:path("M 10 72 Q 124 54 282 14");offset-rotate:auto;offset-distance:0%;opacity:0;',
     'filter:drop-shadow(0 6px 12px rgba(11,30,63,.14));',
-    'transition:offset-distance 2.2s cubic-bezier(.22,1,.36,1) .15s,opacity .3s ease .15s}',
+    'transition:offset-distance 2.65s cubic-bezier(.22,1,.36,1) .15s,opacity .35s ease .15s}',
     '#ia-splash.is-ready .ia-sky-trail{stroke-dashoffset:0}',
     '#ia-splash.is-ready .ia-sky-plane{opacity:1;offset-distance:100%}',
 
@@ -96,7 +98,7 @@
     'transform:rotate(-4deg) scale(1.16);opacity:0;transition:transform .45s cubic-bezier(.22,1,.36,1) .2s,opacity .3s ease .2s}',
 
     '.ia-word{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;',
-    'width:100%;margin:10px auto 6px;font-family:"Fraunces",Georgia,serif;font-weight:800;',
+    'width:100%;margin:10px auto 2px;font-family:"Fraunces",Georgia,serif;font-weight:800;',
     'font-size:clamp(2.6rem,8.4vw,6.2rem);line-height:.96;letter-spacing:-.045em;text-align:center}',
     '.ia-ch{display:inline-block;overflow:hidden;padding:.06em .01em .12em}',
     '.ia-ch > span{display:inline-block;transform:translateY(118%) rotate(5deg);',
@@ -104,6 +106,13 @@
     '.ia-ch.is-acc > span{background:linear-gradient(115deg,#ff5500 0%,#ff8b3d 38%,#ffd09b 50%,#ff6414 64%,#d9480f 100%);',
     'background-size:240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}',
     '.ia-ch.is-ink > span{color:' + CFG.colors.ink + '}',
+
+    '.ia-sub{width:100%;margin:0 auto 8px;text-align:center;',
+    'font-family:"Fraunces",Georgia,serif;font-weight:600;font-style:italic;',
+    'font-size:clamp(1.05rem,2.4vw,1.65rem);letter-spacing:.02em;color:' + CFG.colors.muted + ';',
+    'opacity:0;transform:translateY(10px);',
+    'transition:opacity .6s ease .34s,transform .75s cubic-bezier(.16,1,.3,1) .34s}',
+    '#ia-splash.is-ready .ia-sub{opacity:1;transform:none}',
 
     '#ia-splash.is-ready .ia-top{opacity:1;transform:none}',
     '#ia-splash.is-ready .ia-stamp{opacity:1;transform:rotate(-4deg) scale(1)}',
@@ -121,29 +130,29 @@
     '.ia-desk-leg{stroke:' + CFG.colors.ink + ';stroke-width:2.8;stroke-linecap:round}',
     '.ia-floor{stroke:rgba(11,30,63,.24);stroke-width:2;stroke-linecap:round}',
 
-    /* Walk right to the chair (x=88 -> x=292), then sit down smoothly inside 4s */
+    /* Walk right to the chair (x=88 -> x=292), then sit down smoothly inside 5s */
     '.ia-pivot{transform-box:fill-box;transform-origin:top center}',
-    '.ia-joinee{transform:translate3d(0,0,0);transition:transform 1.75s cubic-bezier(.25,.9,.3,1) .3s}',
+    '.ia-joinee{transform:translate3d(0,0,0);transition:transform 2.2s cubic-bezier(.25,.9,.3,1) .35s}',
     '#ia-splash.is-ready .ia-joinee{transform:translate3d(204px,0,0)}',
 
-    '.ia-walk-legs{opacity:1;transition:opacity .15s ease 2.02s}',
-    '.ia-sit-legs{opacity:0;transition:opacity .18s ease 2.05s}',
+    '.ia-walk-legs{opacity:1;transition:opacity .15s ease 2.52s}',
+    '.ia-sit-legs{opacity:0;transition:opacity .18s ease 2.55s}',
     '#ia-splash.is-ready .ia-walk-legs{opacity:0}',
     '#ia-splash.is-ready .ia-sit-legs{opacity:1}',
 
-    '.ia-upper-sit{transform:translate3d(0,0,0);transition:transform .32s cubic-bezier(.22,1,.36,1) 2.02s}',
+    '.ia-upper-sit{transform:translate3d(0,0,0);transition:transform .36s cubic-bezier(.22,1,.36,1) 2.52s}',
     '#ia-splash.is-ready .ia-upper-sit{transform:translate3d(0,8px,0)}',
 
-    '#ia-splash.is-ready .ia-joinee .ia-leg-a{animation:iaLegSwingA .3s ease-in-out .3s 6 alternate}',
-    '#ia-splash.is-ready .ia-joinee .ia-leg-b{animation:iaLegSwingB .3s ease-in-out .3s 6 alternate}',
-    '#ia-splash.is-ready .ia-joinee .ia-arm-a{animation:iaArmSwingA .3s ease-in-out .3s 6 alternate}',
-    '#ia-splash.is-ready .ia-joinee .ia-arm-b{animation:iaArmSwingB .3s ease-in-out .3s 6 alternate}',
-    '#ia-splash.is-ready .ia-joinee .ia-body-bob{animation:iaBob .3s ease-in-out .3s 6 alternate}',
+    '#ia-splash.is-ready .ia-joinee .ia-leg-a{animation:iaLegSwingA .32s ease-in-out .35s 8 alternate}',
+    '#ia-splash.is-ready .ia-joinee .ia-leg-b{animation:iaLegSwingB .32s ease-in-out .35s 8 alternate}',
+    '#ia-splash.is-ready .ia-joinee .ia-arm-a{animation:iaArmSwingA .32s ease-in-out .35s 8 alternate}',
+    '#ia-splash.is-ready .ia-joinee .ia-arm-b{animation:iaArmSwingB .32s ease-in-out .35s 8 alternate}',
+    '#ia-splash.is-ready .ia-joinee .ia-body-bob{animation:iaBob .32s ease-in-out .35s 8 alternate}',
 
     '.ia-interviewer{transform-box:fill-box;transform-origin:bottom center}',
-    '#ia-splash.is-ready .ia-interviewer{animation:iaNod 1.1s ease-in-out 2.25s 2}',
+    '#ia-splash.is-ready .ia-interviewer{animation:iaNod 1.1s ease-in-out 2.85s 2}',
 
-    '.ia-cue{opacity:0;transform:translateY(6px);transition:opacity .38s ease 2.3s,transform .38s ease 2.3s}',
+    '.ia-cue{opacity:0;transform:translateY(6px);transition:opacity .4s ease 2.9s,transform .4s ease 2.9s}',
     '#ia-splash.is-ready .ia-cue{opacity:1;transform:none}',
 
     '.ia-tag{width:100%;text-align:center;font-size:clamp(.72rem,1.35vw,.9rem);font-weight:600;letter-spacing:.32em;',
@@ -152,7 +161,7 @@
 
     '.ia-rule{width:min(260px,56vw);height:2px;margin:12px auto 0;background:' + CFG.colors.rule + ';border-radius:99px;overflow:hidden}',
     '.ia-rule > i{display:block;height:100%;width:100%;background:linear-gradient(90deg,' + CFG.colors.ink + ',' + CFG.colors.orange + ');',
-    'transform:scaleX(0);transform-origin:left;transition:transform 3.2s cubic-bezier(.22,1,.36,1) .1s}',
+    'transform:scaleX(0);transform-origin:left;transition:transform 4.25s cubic-bezier(.22,1,.36,1) .1s}',
     '#ia-splash.is-ready .ia-rule > i{transform:scaleX(1)}',
 
     '@keyframes iaFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-3px) rotate(-.4deg)}}',
@@ -237,6 +246,7 @@
         '<span class="ia-stamp">COHORT \'26</span>',
       '</div>',
       '<div class="ia-word">' + charsHtml + '</div>',
+      '<div class="ia-sub">' + CFG.subtitle + '</div>',
 
       '<div class="ia-scene-wrap">',
         '<svg class="ia-scene-svg" viewBox="0 0 600 138" aria-hidden="true">',
@@ -354,7 +364,7 @@
         cityEl.style.transform = 'translateY(0)';
       });
     }, 160);
-  }, 520);
+  }, 650);
 
   function cleanup() {
     if (done) return;
