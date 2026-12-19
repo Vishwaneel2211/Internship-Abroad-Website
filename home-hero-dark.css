@@ -101,6 +101,11 @@
 
 @media(min-width:961px){
   .home-page .hero-text h2.pyramid{margin-left:-.5rem}
+  .home-page .hero-text p.pyramid-p{max-width:100%;font-size:clamp(.86rem,1.08vw,1.02rem)}
+  .home-page .hero-text p.pyramid-p::before{
+    content:"";float:right;width:13%;height:4.6em;
+    shape-outside:polygon(0 0,100% 0,100% 100%)
+  }
 }
 .home-page .wa{font-size:2rem}
 .home-page #about .about-content>p:not(.eyebrow){text-align:justify}
