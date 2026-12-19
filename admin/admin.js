@@ -251,7 +251,7 @@ const SIDEBAR_TREE = [
     ]
   },
   { label: "FAQ's", i: 'faqs', children: [] },
-  { label: 'Contact us (Get in touch)', i: 'contacts', children: [] },
+  { label: 'Contact us (Get in touch)', i: 'page:contact', children: [] },
   {
     label: 'Apply Now',
     i: 'auto:apply.html',
@@ -379,6 +379,7 @@ async function openItem(k) {
   if (mainEl) { mainEl.classList.remove('ia-anim'); void mainEl.offsetWidth; mainEl.classList.add('ia-anim'); }
 
   if (k === 'page:about') return pageEditor('home', { onlySec: 'About us', title: 'About Us' });
+  if (k === 'page:contact') return pageEditor('home', { onlySec: 'Contact us (Get in touch)', title: 'Contact Us (Get in touch)' });
   if (k === 'page:footer') return pageEditor('home', { onlySec: 'Footer', title: 'Footer' });
   if (k === 'auto:index.html#sec=Footer') return pageEditor('auto:index.html', { onlySec: 'Footer', title: 'Footer Links & Columns' });
 
@@ -769,7 +770,7 @@ async function pageEditor(id, opts) {
       });
     } else if (id === 'home') {
       groups.forEach((g, i) => {
-        if (/^(about us|footer)$/i.test(g.title)) {
+        if (/^(about us|contact us \(get in touch\)|footer)$/i.test(g.title)) {
           const sec = $('#gf .grp[data-g="' + i + '"]');
           const pill = $('#sec-pills button[data-jump="' + i + '"]');
           if (sec) sec.hidden = true;
