@@ -3825,3 +3825,83 @@ button.internship-listing-details-link{background:none;border:0;padding:0;font:i
 .ia-company-modal__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px;padding:14px 22px 20px;border-top:1px solid #E2E8F0}
 .ia-company-modal__cta{display:inline-flex;align-items:center;justify-content:center;padding:10px 22px;border-radius:999px;background:#C2410C;color:#fff;font-weight:700;font-size:.9rem;text-decoration:none}
 .ia-company-modal__cta:hover{background:#9A3412}
+
+/* 30-second Lead Capture Pop-up Modal */
+.ia-lead-dialog{border:0;padding:0;background:transparent;max-width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);width:100%;margin:auto;overflow:hidden}
+.ia-lead-dialog::backdrop{background:rgba(10,30,69,.62);backdrop-filter:blur(5px)}
+.ia-lead-modal{display:flex;flex-direction:column;max-height:calc(100dvh - 24px);background:var(--white);border:1px solid #dbe3ef;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(10,30,69,.32);animation:iaPopIn .24s cubic-bezier(.22,1,.36,1)}
+.ia-lead-modal__head{
+  display:flex;
+  flex-shrink:0;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+  padding:18px 20px 16px;
+  background:
+    radial-gradient(ellipse at 92% 15%,rgba(249,115,22,.22),transparent 45%),
+    linear-gradient(135deg,var(--navy-deep) 0%,var(--navy) 65%,var(--navy-mid) 100%);
+  color:var(--white)
+}
+.ia-lead-modal__eyebrow{display:inline-block;margin-bottom:6px;padding:3px 10px;border:1px solid rgba(249,115,22,.35);border-radius:999px;background:rgba(249,115,22,.16);color:#FDBA74;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.ia-lead-modal__title{margin:0 0 6px;color:var(--white);font-family:var(--head);font-size:1.18rem;font-weight:700;line-height:1.25}
+.ia-lead-modal__subtitle{margin:0;color:#E2E8F0!important;font-size:.84rem!important;font-weight:500;line-height:1.4!important}
+.ia-lead-modal__close{display:grid;width:34px;height:34px;flex-shrink:0;place-items:center;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.1);color:var(--white);font-size:1.35rem;line-height:1;cursor:pointer;transition:background .2s,border-color .2s}
+.ia-lead-modal__close:hover{background:var(--orange);border-color:var(--orange)}
+.ia-lead-modal__body{overflow-y:auto;padding:18px 20px 20px}
+.ia-lead-modal__form{display:grid;gap:12px}
+.ia-lead-modal__field{display:grid;gap:6px}
+.ia-lead-modal__field label{color:var(--navy);font-size:.82rem;font-weight:700}
+.ia-lead-modal__field label span{color:var(--orange-dark)}
+.ia-lead-modal__input-wrap{position:relative;display:flex;align-items:center}
+.ia-lead-modal__input-wrap i{position:absolute;left:13px;color:var(--orange-dark);font-size:.9rem;pointer-events:none}
+.ia-lead-modal__input-wrap input{
+  width:100%;
+  min-height:44px;
+  padding:.62rem .85rem .62rem 2.45rem;
+  border:1px solid #cbd5e1;
+  border-radius:11px;
+  background:var(--bg);
+  color:var(--text);
+  font:500 .92rem var(--font);
+  transition:border-color .2s,box-shadow .2s,background .2s
+}
+.ia-lead-modal__input-wrap input:focus{border-color:var(--orange-dark);background:var(--white);outline:none;box-shadow:0 0 0 3px rgba(249,115,22,.18)}
+.ia-lead-modal__error{margin:0;padding:8px 12px;border:1px solid #fecaca;border-radius:10px;background:#fef2f2;color:#b91c1c!important;font-size:.82rem!important;font-weight:700;line-height:1.4!important}
+.ia-lead-modal__actions{display:flex;align-items:center;gap:10px;margin-top:4px}
+.ia-lead-modal__submit{
+  flex:1 1 auto;
+  min-height:44px;
+  padding:.7rem 1.25rem;
+  border:0;
+  border-radius:999px;
+  background:var(--gold-grad);
+  color:var(--white);
+  font:700 .94rem var(--font);
+  cursor:pointer;
+  box-shadow:0 10px 22px rgba(194,65,12,.22);
+  transition:transform .2s,filter .2s
+}
+.ia-lead-modal__submit:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.04)}
+.ia-lead-modal__submit:disabled{opacity:.7;cursor:wait}
+.ia-lead-modal__dismiss{
+  padding:.65rem .95rem;
+  border:1px solid #dbe3ef;
+  border-radius:999px;
+  background:transparent;
+  color:var(--muted);
+  font:700 .84rem var(--font);
+  cursor:pointer;
+  transition:background .2s,color .2s,border-color .2s
+}
+.ia-lead-modal__dismiss:hover{border-color:#cbd5e1;background:#f8fafc;color:var(--navy)}
+.ia-lead-modal__note{margin:0;text-align:center;color:var(--muted)!important;font-size:.76rem!important;line-height:1.45!important}
+.ia-lead-modal__success{display:grid;justify-items:center;gap:10px;padding:12px 6px;text-align:center}
+.ia-lead-modal__success[hidden],.ia-lead-modal__form[hidden],.ia-lead-modal__error[hidden]{display:none}
+.ia-lead-modal__success-icon{display:grid;width:54px;height:54px;place-items:center;border-radius:50%;background:var(--orange-soft);color:var(--orange-dark);font-size:1.35rem}
+.ia-lead-modal__success h4{margin:0;color:var(--navy);font-family:var(--head);font-size:1.25rem}
+.ia-lead-modal__success p{margin:0 0 6px;max-width:340px;color:var(--muted)!important;font-size:.9rem!important;line-height:1.5!important}
+@media(max-width:560px){
+  .ia-lead-modal__head{padding:18px 18px 16px}
+  .ia-lead-modal__body{padding:18px}
+  .ia-lead-modal__actions{flex-direction:column;align-items:stretch}
+}

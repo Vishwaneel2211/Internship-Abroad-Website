@@ -154,7 +154,7 @@ async function start() {
   app.innerHTML = `<header class="top"><div><b>InternAbroad CMS</b><small>Content management portal</small></div><span>${esc(session.user.email)}</span><button id="out">Sign out</button></header>
     <div id="stats"></div><nav id="nav"></nav><div id="body"></div>`;
   $('#out').onclick = async () => { await sb.auth.signOut(); loginView(); };
-  $('#nav').innerHTML = [['dashboard', 'Dashboard'], ['applications', 'Applications'], ['website', 'Website']].map(([k, l]) => `<button data-t="${k}">${l}</button>`).join('');
+  $('#nav').innerHTML = [['dashboard', 'Dashboard'], ['applications', 'Applications'], ['enquiries', 'Enquiries'], ['website', 'Website']].map(([k, l]) => `<button data-t="${k}">${l}</button>`).join('');
   $('#nav').onclick = e => { if (e.target.dataset.t && leave()) showTab(e.target.dataset.t); };
   window.onbeforeunload = () => unsaved || null;
   renderStats();
@@ -163,9 +163,9 @@ async function start() {
 const leave = () => !unsaved || confirm('You have unsaved changes in the editor. Leave without saving?') && !(unsaved = false);
 async function renderStats() {
   const n = async (t, q) => { let r = sb.from(t).select('*', { count: 'exact', head: true }); if (q) r = q(r); const { count } = await r; return count ?? '-'; };
-  const v = await Promise.all([n('applications'), n('applications', r => r.eq('status', 'new')), n('internships', r => r.eq('published', true)), n('internships', r => r.eq('status', 'closed')), n('testimonials', r => r.eq('published', true))]);
+  const v = await Promise.all([n('applications'), n('applications', r => r.eq('status', 'new')), n('enquiries', r => r.eq('status', 'new')), n('internships', r => r.eq('published', true)), n('internships', r => r.eq('status', 'closed')), n('testimonials', r => r.eq('published', true))]);
   const box = $('#stats'); if (!box) return;
-  const statTargets = [['Total applications', v[0], 0, 'applications'], ['New applications', v[1], 1, 'applications'], ['Live internships', v[2], 0, 'website:internships'], ['No live vacancies', v[3], 0, 'website:internships'], ['Live testimonials', v[4], 0, 'website:testimonials']];
+  const statTargets = [['Total applications', v[0], 0, 'applications'], ['New applications', v[1], 1, 'applications'], ['New enquiries', v[2], 1, 'enquiries'], ['Live internships', v[3], 0, 'website:internships'], ['No live vacancies', v[4], 0, 'website:internships'], ['Live testimonials', v[5], 0, 'website:testimonials']];
   box.innerHTML = statTargets.map(([l, x, hot, dest]) => `<div class="stat" data-dest="${dest}" title="Click to open ${l}"><small>${l}</small><b${hot ? ' class="hot"' : ''}>${x}</b></div>`).join('');
   box.onclick = e => {
     const card = e.target.closest('.stat[data-dest]');
@@ -358,7 +358,7 @@ function showTab(t, item) {
     openItem(item || 'page:home');
   } else {
     body.innerHTML = '<main id="main"></main>';
-    t === 'applications' ? apps() : dashboard();
+    t === 'enquiries' ? enquiriesList() : t === 'applications' ? apps() : dashboard();
   }
 }
 async function loadRegionNames() {
@@ -447,7 +447,8 @@ const DB_CHECKS = [
   ['faqs', 'id,published', 'Run cms-setup.sql in Supabase'],
   ['site_settings', 'key,value', 'Run cms-setup.sql in Supabase'],
   ['site_drafts', 'key', 'Run page-editor.sql in Supabase', 1],
-  ['content_versions', 'id', 'Run page-editor.sql in Supabase', 1]
+  ['content_versions', 'id', 'Run page-editor.sql in Supabase', 1],
+  ['enquiries', 'id', 'Run 20261219000000_enquiries.sql in Supabase', 1]
 ];
 async function siteCheck() {
   $('#main').innerHTML = '<div class="card"><div class="bar"><h2>Site check</h2><button id="rc">Run again</button><button id="lv">Open live site</button></div><div id="sc" class="muted" style="padding:16px">Checking...</div></div>';
@@ -2329,6 +2330,52 @@ function appDetail(r) {
     if (r.cv_path) await sb.storage.from('cvs').remove([r.cv_path]);
     const { error } = await sb.from('applications').delete().eq('id', r.id);
     toast(error ? error.message : 'Deleted', !!error); if (!error) apps();
+  };
+}
+
+/* ---------- popup enquiries ---------- */
+async function enquiriesList() {
+  const { data, error } = await sb.from('enquiries').select('*').order('created_at', { ascending: false }).limit(500);
+  if (error) return toast(error.message, 1);
+  const main = $('#main');
+  main.innerHTML = `<div class="card"><div class="bar"><h2>Pop-up Enquiries <span class="muted" id="cnt"></span></h2><span class="sp"></span>
+    <input id="q" placeholder="Search name, email, phone" style="width:220px"><select id="st" style="width:150px"><option value="">All statuses</option>${STATUSES.map(s => `<option>${s}</option>`).join('')}</select><button id="csv">Export CSV</button></div>
+    <table><thead><tr><th>Date</th><th>Name</th><th class="hide-s">Phone</th><th class="hide-s">Page</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>`;
+  let shown = [];
+  const draw = () => {
+    const q = $('#q').value.toLowerCase(), st = $('#st').value;
+    shown = data.filter(r => (!st || r.status === st) && (!q || [r.full_name, r.email, r.phone, r.source_page].join(' ').toLowerCase().includes(q)));
+    $('#cnt').textContent = `(${shown.length})`;
+    $('#tb').innerHTML = shown.map((r, i) => `<tr data-i="${i}"><td>${esc((r.created_at || '').slice(0, 10))}</td><td>${esc(r.full_name)}<br><span class="muted">${esc(r.email)}</span></td><td class="hide-s">${esc(r.phone)}</td><td class="hide-s">${esc(r.source_page || '-')}</td><td><span class="tag">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No enquiries yet.</td></tr>';
+  };
+  $('#q').oninput = draw; $('#st').onchange = draw; draw();
+  $('#tb').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) enquiryDetail(shown[tr.dataset.i]); };
+  $('#csv').onclick = () => {
+    if (!shown.length) return toast('Nothing to export', 1);
+    const keys = Object.keys(shown[0]);
+    const safe = v => { let s = Array.isArray(v) ? v.join('; ') : String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const csv = [keys.join(','), ...shown.map(r => keys.map(k => safe(r[k])).join(','))].join('\n');
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: `enquiries-${new Date().toISOString().slice(0, 10)}.csv` });
+    a.click(); URL.revokeObjectURL(a.href);
+  };
+}
+function enquiryDetail(r) {
+  const skip = ['id', 'status', 'notes'];
+  $('#main').innerHTML = `<div class="card"><div class="bar"><h2>${esc(r.full_name)}</h2><span class="sp"></span><button id="bk">Back</button></div>
+    <dl>${Object.entries(r).filter(([k]) => !skip.includes(k)).map(([k, v]) => `<dt>${lab(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <form id="uf" style="margin-top:14px"><label>Status<select id="s2">${STATUSES.map(s => `<option${s === r.status ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
+    <label>Internal notes<textarea id="n2" rows="4">${esc(r.notes)}</textarea></label>
+    <div class="bar"><button class="p">Save</button><span class="sp"></span><button type="button" class="d" id="del">Delete enquiry</button></div></form></div>`;
+  $('#bk').onclick = enquiriesList;
+  $('#uf').onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await sb.from('enquiries').update({ status: $('#s2').value, notes: $('#n2').value.trim() || null }).eq('id', r.id);
+    toast(error ? error.message : 'Saved', !!error); if (!error) enquiriesList();
+  };
+  $('#del').onclick = async () => {
+    if (!confirm('Permanently delete this enquiry?')) return;
+    const { error } = await sb.from('enquiries').delete().eq('id', r.id);
+    toast(error ? error.message : 'Deleted', !!error); if (!error) enquiriesList();
   };
 }
 start();

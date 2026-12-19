@@ -1965,4 +1965,224 @@
   };
   window.InternAbroadTriangleHeaders.apply(document);
 
+  /* ---- 30-second lead capture pop-up connected to Supabase ---- */
+  (() => {
+    if (document.getElementById('form') || /[?&]ia-preview=1/.test(location.search)) return;
+    const DELAY_MS = 30000;
+    const OPENED_KEY = 'ia_site_opened_at';
+    const DONE_KEY = 'ia_lead_popup_done';
+    const readSession = key => {
+      try { return sessionStorage.getItem(key); } catch (e) { return null; }
+    };
+    const writeSession = (key, value) => {
+      try { sessionStorage.setItem(key, value); } catch (e) {}
+    };
+    if (readSession(DONE_KEY) === '1') return;
+
+    let openedAt = Number(readSession(OPENED_KEY));
+    if (!Number.isFinite(openedAt) || openedAt <= 0) {
+      openedAt = Date.now();
+      writeSession(OPENED_KEY, String(openedAt));
+    }
+
+    const sbHeaders = extra => {
+      const cfg = window.SupabaseConfig || {};
+      const h = { apikey: cfg.key || '', ...extra };
+      if ((cfg.key || '').startsWith('eyJ')) h.Authorization = 'Bearer ' + cfg.key;
+      return h;
+    };
+
+    let dialog = null;
+    const buildDialog = () => {
+      if (dialog) return dialog;
+      dialog = document.createElement('dialog');
+      dialog.className = 'ia-lead-dialog';
+      dialog.setAttribute('aria-labelledby', 'iaLeadDialogTitle');
+      dialog.innerHTML = `
+        <div class="ia-lead-modal">
+          <div class="ia-lead-modal__head">
+            <div>
+              <span class="ia-lead-modal__eyebrow">Free Consultation</span>
+              <h3 class="ia-lead-modal__title" id="iaLeadDialogTitle">Get Personalized Internship Guidance</h3>
+              <p class="ia-lead-modal__subtitle">Leave your details and our team will help you explore global internship opportunities.</p>
+            </div>
+            <button type="button" class="ia-lead-modal__close" aria-label="Close pop-up">&times;</button>
+          </div>
+          <div class="ia-lead-modal__body">
+            <form class="ia-lead-modal__form" id="ia-lead-form" novalidate>
+              <input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0">
+              <div class="ia-lead-modal__field">
+                <label for="ia-lead-name">Full Name <span aria-hidden="true">*</span></label>
+                <div class="ia-lead-modal__input-wrap">
+                  <i class="fa-solid fa-user" aria-hidden="true"></i>
+                  <input id="ia-lead-name" name="full_name" type="text" required autocomplete="name" placeholder="Enter your full name">
+                </div>
+              </div>
+              <div class="ia-lead-modal__field">
+                <label for="ia-lead-phone">Phone Number <span aria-hidden="true">*</span></label>
+                <div class="ia-lead-modal__input-wrap">
+                  <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                  <input id="ia-lead-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+91 98765 43210">
+                </div>
+              </div>
+              <div class="ia-lead-modal__field">
+                <label for="ia-lead-email">Email Address <span aria-hidden="true">*</span></label>
+                <div class="ia-lead-modal__input-wrap">
+                  <i class="fa-solid fa-envelope" aria-hidden="true"></i>
+                  <input id="ia-lead-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
+                </div>
+              </div>
+              <p class="ia-lead-modal__error" id="ia-lead-error" role="alert" hidden></p>
+              <div class="ia-lead-modal__actions">
+                <button type="submit" class="ia-lead-modal__submit" id="ia-lead-submit">Request Callback</button>
+                <button type="button" class="ia-lead-modal__dismiss">Maybe later</button>
+              </div>
+              <p class="ia-lead-modal__note">Your information is kept private and used only to connect with you about internships.</p>
+            </form>
+            <div class="ia-lead-modal__success" id="ia-lead-success" hidden>
+              <span class="ia-lead-modal__success-icon" aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+              <h4>Thank You!</h4>
+              <p>Your details have been saved. One of our internship advisors will reach out to you soon.</p>
+              <button type="button" class="ia-lead-modal__submit" id="ia-lead-done">Done</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(dialog);
+
+      const dismiss = () => {
+        writeSession(DONE_KEY, '1');
+        if (dialog.open) dialog.close();
+      };
+      dialog.querySelector('.ia-lead-modal__close').addEventListener('click', dismiss);
+      dialog.querySelector('.ia-lead-modal__dismiss').addEventListener('click', dismiss);
+      dialog.querySelector('#ia-lead-done').addEventListener('click', dismiss);
+      dialog.addEventListener('cancel', () => writeSession(DONE_KEY, '1'));
+      dialog.addEventListener('click', e => {
+        if (e.target === dialog) dismiss();
+      });
+
+      const leadForm = dialog.querySelector('#ia-lead-form');
+      const errorBox = dialog.querySelector('#ia-lead-error');
+      const submitBtn = dialog.querySelector('#ia-lead-submit');
+      const successBox = dialog.querySelector('#ia-lead-success');
+      const showError = msg => {
+        errorBox.textContent = msg;
+        errorBox.hidden = !msg;
+      };
+      let submitting = false;
+      leadForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        if (submitting) return;
+        showError('');
+        if (leadForm.elements.botcheck && leadForm.elements.botcheck.checked) {
+          leadForm.hidden = true;
+          successBox.hidden = false;
+          writeSession(DONE_KEY, '1');
+          return;
+        }
+        const fullName = (leadForm.elements.full_name.value || '').trim();
+        const phone = (leadForm.elements.phone.value || '').trim();
+        const email = (leadForm.elements.email.value || '').trim().toLowerCase();
+        const phoneDigits = phone.replace(/\D/g, '');
+
+        if (fullName.length < 2) {
+          showError('Please enter your full name.');
+          leadForm.elements.full_name.focus();
+          return;
+        }
+        if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+          showError('Please enter a valid phone number.');
+          leadForm.elements.phone.focus();
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showError('Please enter a valid email address.');
+          leadForm.elements.email.focus();
+          return;
+        }
+
+        const cfg = window.SupabaseConfig || {};
+        if (!cfg.url || !cfg.key || cfg.url.includes('YOUR-PROJECT')) {
+          showError('Unable to connect right now. Please contact us on WhatsApp.');
+          return;
+        }
+
+        submitting = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+        const sourcePage = location.pathname.split('/').pop() || 'index.html';
+        const postRow = async (table, payload) => {
+          const res = await fetch(`${cfg.url}/rest/v1/${table}`, {
+            method: 'POST',
+            headers: sbHeaders({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+            body: JSON.stringify(payload)
+          });
+          if (res.ok || res.status === 409) return { ok: true, status: res.status };
+          const text = await res.text().catch(() => '');
+          return { ok: false, status: res.status, text };
+        };
+        try {
+          let result = await postRow('enquiries', {
+            full_name: fullName,
+            phone,
+            email,
+            source_page: sourcePage
+          });
+          if (!result.ok && result.status === 404) {
+            const countryCodeMatch = phone.match(/^\+(\d{1,4})/);
+            const callingCodeDigits = countryCodeMatch ? countryCodeMatch[1] : '';
+            const appRow = {
+              full_name: fullName,
+              email,
+              country_code: countryCodeMatch ? `+${callingCodeDigits}` : null,
+              phone: callingCodeDigits ? phoneDigits.slice(callingCodeDigits.length) : phoneDigits,
+              qualification: 'Quick Enquiry Pop-up',
+              department: 'General Enquiry',
+              graduation_year: new Date().getFullYear(),
+              has_passport: false,
+              message: `Submitted via 30-second website pop-up on ${sourcePage}`,
+              cv_path: null,
+              consent: true,
+              fee_acknowledged: true
+            };
+            result = await postRow('applications', appRow);
+            if (!result.ok && result.status === 400 && /cv_path/i.test(result.text)) {
+              result = await postRow('applications', { ...appRow, cv_path: '' });
+            }
+          }
+          if (!result.ok) {
+            console.error('Supabase enquiry error:', result.status, result.text);
+            throw new Error(`HTTP ${result.status}`);
+          }
+          writeSession(DONE_KEY, '1');
+          leadForm.reset();
+          leadForm.hidden = true;
+          successBox.hidden = false;
+        } catch (err) {
+          showError('Could not save your details right now. Please try again or reach out on WhatsApp.');
+        } finally {
+          submitting = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Request Callback';
+        }
+      });
+      return dialog;
+    };
+
+    const showLeadPopup = () => {
+      if (readSession(DONE_KEY) === '1') return;
+      if (document.querySelector('dialog[open]')) {
+        setTimeout(showLeadPopup, 2000);
+        return;
+      }
+      const dlg = buildDialog();
+      if (typeof dlg.showModal === 'function') dlg.showModal();
+      else dlg.setAttribute('open', '');
+    };
+
+    const remaining = Math.max(0, DELAY_MS - (Date.now() - openedAt));
+    setTimeout(showLeadPopup, remaining);
+  })();
+
 })();
