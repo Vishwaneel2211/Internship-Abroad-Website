@@ -3866,6 +3866,14 @@ button.internship-listing-details-link{background:none;border:0;padding:0;font:i
   transition:border-color .2s,box-shadow .2s,background .2s
 }
 .ia-lead-modal__input-wrap input:focus{border-color:var(--orange-dark);background:var(--white);outline:none;box-shadow:0 0 0 3px rgba(249,115,22,.18)}
+/* Country code picker beside the pop-up phone input */
+.ia-lead-modal__phone-row{display:flex;gap:8px}
+.ia-lead-modal__phone-row .ia-lead-modal__input-wrap{flex:1 1 auto;min-width:0}
+.ia-lead-modal__cc{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 .7rem;border:1px solid #cbd5e1;border-radius:11px;background:var(--bg);color:var(--navy);font:700 .9rem var(--font);white-space:nowrap;transition:border-color .2s,box-shadow .2s,background .2s}
+.ia-lead-modal__cc i{color:var(--muted);font-size:.7rem}
+.ia-lead-modal__cc select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.ia-lead-modal__cc:focus-within{border-color:var(--orange-dark);background:var(--white);box-shadow:0 0 0 3px rgba(249,115,22,.18)}
+.ia-lead-modal__cc:hover{border-color:var(--orange-dark)}
 .ia-lead-modal__error{margin:0;padding:8px 12px;border:1px solid #fecaca;border-radius:10px;background:#fef2f2;color:#b91c1c!important;font-size:.82rem!important;font-weight:700;line-height:1.4!important}
 .ia-lead-modal__actions{display:flex;align-items:center;gap:10px;margin-top:4px}
 .ia-lead-modal__submit{
