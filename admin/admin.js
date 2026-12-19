@@ -1001,8 +1001,31 @@ async function pageEditor(id, opts) {
       DEFAULT_CITIES.forEach(([sl, country, name]) => {
         if (!state.cities[sl] && !(saved.removed && saved.removed[sl])) addCity(sl, country, name, builtIn[sl]);
       });
+      const normCountry = c => {
+        const s = String(c || '').trim().toLowerCase();
+        if (s === 'united arab emirates') return 'uae';
+        if (s === 'united states' || s === 'united states of america') return 'usa';
+        return s;
+      };
+      const groupCitiesByCountry = () => {
+        const entries = Object.entries(state.cities);
+        const order = [];
+        const byCountry = new Map();
+        entries.forEach(([sl, entry]) => {
+          const ck = normCountry(entry.country);
+          if (!byCountry.has(ck)) {
+            byCountry.set(ck, []);
+            order.push(ck);
+          }
+          byCountry.get(ck).push([sl, entry]);
+        });
+        const sorted = {};
+        order.forEach(ck => byCountry.get(ck).forEach(([sl, entry]) => { sorted[sl] = entry; }));
+        state.cities = sorted;
+      };
+      groupCitiesByCountry();
       let activeDur = '1 Month';
-      const draw = () => {
+      const draw = (highlightSlug) => {
         const slugs = Object.keys(state.cities);
         host.innerHTML = `<div class="bar" style="margin-bottom:4px">
             <span class="muted" style="flex:1">Edits here update <b>all 3 tables on the Pricing page</b> and automatically sync to each <b>City page</b>.</span>
@@ -1073,6 +1096,8 @@ async function pageEditor(id, opts) {
               tr.querySelector('[data-bt-f="tot1"]').value = b.total[1];
             }
           };
+          const countryInp = tr.querySelector('[data-bt-f="country"]');
+          if (countryInp) countryInp.onchange = () => { groupCitiesByCountry(); draw(sl); };
         });
         host.querySelectorAll('[data-bt-del]').forEach(btn => btn.onclick = () => {
           if (!confirm('Remove this city from all 3 budget tables?')) return;
@@ -1087,9 +1112,20 @@ async function pageEditor(id, opts) {
           const sl = slug(name);
           if (state.cities[sl]) return toast('That city is already in the table.', 1);
           addCity(sl, country, name, []);
-          draw();
+          groupCitiesByCountry();
+          draw(sl);
         };
+        if (highlightSlug) {
+          const addedTr = host.querySelector(`tr[data-bt-row="${highlightSlug}"]`);
+          if (addedTr) {
+            addedTr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            addedTr.style.background = '#FFF7ED';
+            addedTr.style.boxShadow = 'inset 4px 0 0 #F97316';
+            setTimeout(() => { addedTr.style.background = ''; addedTr.style.boxShadow = ''; }, 2200);
+          }
+        }
         $('#bt-save').onclick = async () => {
+          groupCitiesByCountry();
           const removed = {};
           DEFAULT_CITIES.forEach(([sl]) => { if (!state.cities[sl]) removed[sl] = true; });
           const payload = { ...state, removed };
@@ -1884,8 +1920,31 @@ function edit(k, row, preset) {
       DEFAULT_CITIES.forEach(([sl, country, name]) => {
         if (!state.cities[sl] && !(saved.removed && saved.removed[sl])) addCity(sl, country, name, builtIn[sl]);
       });
+      const normCountry = c => {
+        const s = String(c || '').trim().toLowerCase();
+        if (s === 'united arab emirates') return 'uae';
+        if (s === 'united states' || s === 'united states of america') return 'usa';
+        return s;
+      };
+      const groupCitiesByCountry = () => {
+        const entries = Object.entries(state.cities);
+        const order = [];
+        const byCountry = new Map();
+        entries.forEach(([sl, entry]) => {
+          const ck = normCountry(entry.country);
+          if (!byCountry.has(ck)) {
+            byCountry.set(ck, []);
+            order.push(ck);
+          }
+          byCountry.get(ck).push([sl, entry]);
+        });
+        const sorted = {};
+        order.forEach(ck => byCountry.get(ck).forEach(([sl, entry]) => { sorted[sl] = entry; }));
+        state.cities = sorted;
+      };
+      groupCitiesByCountry();
       let activeDur = '1 Month';
-      const draw = () => {
+      const draw = (highlightSlug) => {
         const slugs = Object.keys(state.cities);
         host.innerHTML = `<div class="bar" style="margin-bottom:4px">
             <span class="muted" style="flex:1">Edits here update <b>all 3 tables on the Pricing page</b> and automatically sync to each <b>City page</b>.</span>
@@ -1956,6 +2015,8 @@ function edit(k, row, preset) {
               tr.querySelector('[data-bt-f="tot1"]').value = b.total[1];
             }
           };
+          const countryInp = tr.querySelector('[data-bt-f="country"]');
+          if (countryInp) countryInp.onchange = () => { groupCitiesByCountry(); draw(sl); };
         });
         host.querySelectorAll('[data-bt-del]').forEach(btn => btn.onclick = () => {
           if (!confirm('Remove this city from all 3 budget tables?')) return;
@@ -1970,9 +2031,20 @@ function edit(k, row, preset) {
           const sl = slug(name);
           if (state.cities[sl]) return toast('That city is already in the table.', 1);
           addCity(sl, country, name, []);
-          draw();
+          groupCitiesByCountry();
+          draw(sl);
         };
+        if (highlightSlug) {
+          const addedTr = host.querySelector(`tr[data-bt-row="${highlightSlug}"]`);
+          if (addedTr) {
+            addedTr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            addedTr.style.background = '#FFF7ED';
+            addedTr.style.boxShadow = 'inset 4px 0 0 #F97316';
+            setTimeout(() => { addedTr.style.background = ''; addedTr.style.boxShadow = ''; }, 2200);
+          }
+        }
         $('#bt-save').onclick = async () => {
+          groupCitiesByCountry();
           const removed = {};
           DEFAULT_CITIES.forEach(([sl]) => { if (!state.cities[sl]) removed[sl] = true; });
           const payload = { ...state, removed };

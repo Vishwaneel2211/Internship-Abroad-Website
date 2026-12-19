@@ -101,7 +101,8 @@
           </select>
         </label>
         <label for="internship-department-filter">Department
-          <select id="internship-department-filter"><option value="all">All departments</option></select>
+          <input id="internship-department-filter" type="search" list="internship-department-options" placeholder="e.g. Human Resources" autocomplete="off">
+          <datalist id="internship-department-options"></datalist>
         </label>
         <label for="internship-duration-filter">Duration
           <input id="internship-duration-filter" type="search" placeholder="e.g. 3 months" autocomplete="off">

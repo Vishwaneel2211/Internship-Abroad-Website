@@ -709,10 +709,21 @@
     const emptyState = $('#internship-empty-state', internshipSearchSection);
     const noResults = $('#internship-no-results', internshipSearchSection);
 
-    departmentFilter.replaceChildren(
-      new Option('All departments', 'all'),
-      ...DOMAIN_DATA.map(domain => new Option(domain.name, domain.name))
-    );
+    const departmentOptions = $('#internship-department-options', internshipSearchSection);
+    if (departmentOptions) {
+      departmentOptions.replaceChildren(
+        ...DOMAIN_DATA.map(domain => {
+          const opt = document.createElement('option');
+          opt.value = domain.name;
+          return opt;
+        })
+      );
+    } else if (departmentFilter && departmentFilter.tagName === 'SELECT') {
+      departmentFilter.replaceChildren(
+        new Option('All departments', 'all'),
+        ...DOMAIN_DATA.map(domain => new Option(domain.name, domain.name))
+      );
+    }
     const cityUtils = window.InternAbroadCityUtils;
     if (!cityUtils || typeof cityUtils.getAllCities !== 'function') {
       throw new Error('InternAbroadCityUtils must be loaded before initializing internship filters.');
@@ -755,7 +766,7 @@
 
     const requestedDomain = new URLSearchParams(location.search).get('domain');
     const requestedDepartment = DOMAIN_DATA.find(domain => domain.id === requestedDomain);
-    departmentFilter.value = requestedDepartment ? requestedDepartment.name : 'all';
+    departmentFilter.value = requestedDepartment ? requestedDepartment.name : (departmentFilter.tagName === 'SELECT' ? 'all' : '');
 
     const createInternshipCard = listing => {
       return window.InternAbroadListingCards.create(listing);
@@ -764,7 +775,7 @@
     const updateInternshipResults = () => {
       const profileQuery = profileFilter.value.trim().toLowerCase();
       const selectedLocation = locationLookup.get(locationFilter.value);
-      const selectedDepartment = departmentFilter.value;
+      const departmentQuery = departmentFilter.value.trim().toLowerCase();
       const durationQuery = durationFilter.value.trim().toLowerCase();
       const matchingListings = internshipListings.filter(listing => {
         const profileText = [listing.title, listing.department, listing.description, ...listing.keywords]
@@ -775,7 +786,7 @@
             listing.country.toLowerCase() === selectedLocation.country.toLowerCase()
             && (!selectedLocation.city || listing.city.toLowerCase() === selectedLocation.city.toLowerCase())
           ))
-          && (selectedDepartment === 'all' || listing.department === selectedDepartment)
+          && (!departmentQuery || departmentQuery === 'all' || String(listing.department || '').toLowerCase().includes(departmentQuery))
           && (!durationQuery || listing.duration.toLowerCase().includes(durationQuery));
       });
 
@@ -795,16 +806,14 @@
       noResults.hidden = internshipListings.length === 0 || matchingListings.length > 0;
     };
 
-    [profileFilter, durationFilter].forEach(input => {
+    [profileFilter, departmentFilter, durationFilter].forEach(input => {
       input.addEventListener('input', updateInternshipResults);
     });
-    [locationFilter, departmentFilter].forEach(select => {
-      select.addEventListener('change', updateInternshipResults);
-    });
+    locationFilter.addEventListener('change', updateInternshipResults);
     clearFiltersButton.addEventListener('click', () => {
       profileFilter.value = '';
       locationFilter.value = '';
-      departmentFilter.value = 'all';
+      departmentFilter.value = departmentFilter.tagName === 'SELECT' ? 'all' : '';
       durationFilter.value = '';
       updateInternshipResults();
     });

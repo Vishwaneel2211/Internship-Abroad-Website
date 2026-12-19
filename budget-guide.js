@@ -146,6 +146,21 @@
         return { slug: c.slug, country: c.country, name: c.name, budgets: cityBudgets[c.slug] || [] };
       });
     }
+    var countryOrder = [];
+    var byCountry = {};
+    activeCities.forEach(function (c) {
+      var ck = String(c.country || '').trim().toLowerCase();
+      if (ck === 'united arab emirates') ck = 'uae';
+      if (ck === 'united states' || ck === 'united states of america') ck = 'usa';
+      if (!byCountry[ck]) {
+        byCountry[ck] = [];
+        countryOrder.push(ck);
+      }
+      byCountry[ck].push(c);
+    });
+    activeCities = countryOrder.reduce(function (acc, ck) {
+      return acc.concat(byCountry[ck]);
+    }, []);
     tables.replaceChildren();
     durations.forEach(function (duration) {
       tables.append(createTable(duration, activeCities, columns, symbol));
