@@ -57,6 +57,9 @@ const S = {
     f: [['1. CV / Resume', 'head'], ['cv_show', 'bool', 0, null, 'Show on the form'], ['cv_required', 'bool', 0, null, 'Required'], ['cv_label', 'text', 0, null, 'Document name'], ['cv_help', 'area', 0, null, 'Help text under the upload box'],
       ['2. Passport size photo', 'head'], ['photo_show', 'bool', 0, null, 'Show on the form'], ['photo_required', 'bool', 0, null, 'Required'], ['photo_label', 'text', 0, null, 'Document name'], ['photo_help', 'area', 0, null, 'Help text under the upload box'],
       ['3. Passport copy', 'head'], ['copy_show', 'bool', 0, null, 'Show on the form'], ['copy_required', 'bool', 0, null, 'Required'], ['copy_label', 'text', 0, null, 'Document name'], ['copy_help', 'area', 0, null, 'Help text under the upload box']] },
+  pricing_page: { label: 'Show / hide Pricing page', kind: 'setting', key: 'pricing_page', defaults: { visible: true },
+    note: 'Untick to hide the Pricing page: the "Pricing" menu and footer links disappear from every page, and anyone opening the Pricing page is sent to the homepage. Tick it again and Save to bring it back. Changes go live when you click Save.',
+    f: [['visible', 'bool', 0, null, 'Show the Pricing page on the website']] },
   announcement: { label: 'Announcement bar', kind: 'setting', key: 'announcement', f: [['enabled', 'bool'], ['text', 'text', 1], ['link', 'text']] },
   fee: { label: 'Registration fee', kind: 'setting', key: 'registration_fee', f: [
     ['label', 'text'], ['amount', 'num'], ['currencySymbol', 'text'], ['unpaidText', 'text'], ['placementText', 'area'],
@@ -244,6 +247,7 @@ const SIDEBAR_TREE = [
     label: 'Pricing',
     i: 'page:budget-guide',
     children: [
+      { label: 'Show / hide Pricing page', i: 'pricing_page' },
       { label: 'Top banner', i: 'page:budget-guide#sec=Top banner' },
       { label: 'Estimated costs by city & duration', i: 'page:budget-guide#sec=Estimated costs' },
       { label: 'What to know before planning', i: 'page:budget-guide#sec=What to know' }

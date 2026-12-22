@@ -72,6 +72,29 @@
   const regionsOnCms = d => !!(d && d.settings && d.settings.regions_mode && d.settings.regions_mode.cms === true && Array.isArray(d.regionCountries));
   window.CMS = { ready, toListing, cmsOnly, regionsOnCms };
 
+  // Pricing page on/off (CMS > Pricing > Show / hide Pricing page). When hidden: menu and footer links are removed,
+  // links inside sentences become plain text, and budget-guide.html sends visitors to the homepage.
+  const PRICING_KEY = 'ia-pricing-hidden';
+  const setPricing = hidden => {
+    try { hidden ? localStorage.setItem(PRICING_KEY, '1') : localStorage.removeItem(PRICING_KEY); } catch (e) {}
+    const onPricing = /(^|\/)budget-guide\.html$/i.test(location.pathname);
+    if (hidden && onPricing) { location.replace('index.html'); return; }
+    document.querySelectorAll('a[href*="budget-guide.html"]').forEach(a => {
+      if (hidden) {
+        const inSentence = [...a.parentNode.childNodes].some(n => n !== a && n.nodeType === 3 && n.textContent.trim());
+        if (inSentence) { a.dataset.pricingText = '1'; a.removeAttribute('href'); a.removeAttribute('target'); a.style.color = 'inherit'; a.style.textDecoration = 'none'; a.style.cursor = 'text'; }
+        else { a.dataset.pricingHidden = '1'; a.style.display = 'none'; }
+      }
+    });
+  };
+  try { if (localStorage.getItem(PRICING_KEY) === '1') setPricing(true); } catch (e) {} // last known choice, so links do not flash
+  ready.then(d => {
+    const p = d && d.settings && d.settings.pricing_page;
+    if (!p) return;
+    if (p.visible === false) setPricing(true);
+    else { try { if (localStorage.getItem(PRICING_KEY) === '1') { localStorage.removeItem(PRICING_KEY); location.reload(); } } catch (e) {} }
+  }).catch(() => {});
+
   // Announcement bar: apply only after the page's other scripts have run
   const pageReady = new Promise(resolve => {
     const later = () => setTimeout(resolve, 0);
