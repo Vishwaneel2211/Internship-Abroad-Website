@@ -1,0 +1,50 @@
+/* Internship Fields page */
+.fields-hero .fields-hero-stats{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.4rem}
+.fields-hero .fields-hero-stats span{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1rem;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:.92rem;backdrop-filter:blur(6px)}
+.fields-hero .fields-hero-stats i{color:var(--orange)}
+
+.fields-section{background:linear-gradient(180deg,#F4F7FC 0%,#fff 60%)}
+.fields-toolbar{display:flex;flex-direction:column;align-items:center;gap:1.1rem;margin:0 auto 2.4rem;max-width:960px}
+.fields-search{position:relative;width:100%;max-width:520px}
+.fields-search i{position:absolute;left:1.1rem;top:50%;transform:translateY(-50%);color:#94A3B8;pointer-events:none}
+.fields-search input{width:100%;padding:.95rem 1.2rem .95rem 2.8rem;border:1px solid #DCE4EF;border-radius:999px;background:#fff;font:500 1rem var(--font);color:var(--navy);box-shadow:0 6px 18px rgba(15,42,92,.06);transition:border-color .2s,box-shadow .2s}
+.fields-search input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 4px rgba(249,115,22,.15)}
+.fields-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem}
+.fields-chip{border:1px solid #DCE4EF;background:#fff;color:var(--navy);padding:.5rem 1.05rem;border-radius:999px;font:700 .88rem var(--font);cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.fields-chip:hover{border-color:var(--orange);color:var(--orange-dark);transform:translateY(-1px)}
+.fields-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+
+.fields-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem}
+.field-card{position:relative;display:flex;flex-direction:column;gap:.75rem;padding:1.6rem 1.5rem 1.4rem;background:#fff;border:1px solid #E6ECF4;border-radius:18px;box-shadow:0 10px 28px rgba(15,42,92,.06);overflow:hidden;transition:transform .28s,box-shadow .28s,border-color .28s}
+.field-card::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--gold-grad);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.field-card:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(15,42,92,.13);border-color:transparent}
+.field-card:hover::before{transform:scaleX(1)}
+.field-card-top{display:flex;align-items:center;justify-content:space-between}
+.field-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--orange-accessible-grad);color:#fff;font-size:1.25rem;box-shadow:0 8px 18px rgba(194,65,12,.28);transition:transform .3s}
+.field-card:hover .field-icon{transform:rotate(-6deg) scale(1.06)}
+.field-num{font:700 2rem var(--head);line-height:1;color:#E8EEF6;letter-spacing:-.02em;transition:color .3s}
+.field-card:hover .field-num{color:var(--orange-soft)}
+.field-tag{align-self:flex-start;font:800 .7rem var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--orange-dark);background:var(--orange-tint);padding:.28rem .6rem;border-radius:6px}
+.field-card h3{font-size:1.08rem;margin:0}
+.field-card p{margin:0;color:#526075;font-size:.96rem;line-height:1.6;flex:1}
+.field-card a{display:inline-flex;align-items:center;gap:.4rem;margin-top:.35rem;font-weight:800;font-size:.9rem;color:var(--orange-dark)}
+.field-card a i{transition:transform .2s}
+.field-card a:hover i{transform:translateX(4px)}
+.field-card[hidden]{display:none}
+
+.fields-empty{text-align:center;padding:2.5rem 1rem;color:#526075}
+.fields-empty i{font-size:2rem;color:var(--orange);margin-bottom:.6rem}
+
+.fields-cta-box{display:grid;grid-template-columns:1.4fr 1fr;gap:2rem;align-items:center;padding:2.6rem 2.8rem;border-radius:24px;background:var(--navy-orange-grad);color:#E2E8F0;box-shadow:0 24px 50px rgba(15,42,92,.22)}
+.fields-cta-box h2{color:#fff;margin:0 0 .6rem}
+.fields-cta-box p{margin:0}
+.fields-cta-actions{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:flex-end}
+
+@media (max-width:1000px){.fields-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){
+  .fields-grid{grid-template-columns:1fr}
+  .fields-cta-box{grid-template-columns:1fr;padding:2rem 1.5rem;text-align:center}
+  .fields-cta-actions{justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){.field-card,.field-card::before,.field-icon{transition:none}}
+.fields-chips[hidden],.fields-empty[hidden]{display:none}

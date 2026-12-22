@@ -206,6 +206,7 @@ const SIDEBAR_TREE = [
       { label: 'Video', i: 'page:home#sec=Video' },
       { label: 'Highlight strip', i: 'page:home#sec=Highlights strip' },
       { label: 'Internship field', i: 'page:home#sec=Internship fields' },
+      { label: 'Internship fields (all fields page)', i: 'fieldslist' },
       { label: 'Regions', i: 'page:home#sec=Regions' },
       { label: 'Why choose us', i: 'page:home#sec=Why choose us' },
       { label: 'Testimonial (Internabroads candidate stories)', i: 'testimonials' }
@@ -409,6 +410,7 @@ async function openItem(k) {
   if (k === 'region_countries' || k === 'regions') await loadRegionNames();
   if (k === 'opportunities') { await loadRegionNames(); return opportunities(); }
   if (k === 'sitecheck') return siteCheck();
+  if (k === 'fieldslist') return fieldsEditor();
   if (k.startsWith('page:')) return pageEditor(k.slice(5));
   if (k.startsWith('auto:')) return pageEditor(k);
   (S[k].kind === 'setting' ? setting : list)(k);
@@ -2179,6 +2181,102 @@ function wireUploads() {
     }
   });
 })();
+/* ---------- Internship Fields page (internship-fields.html): add, edit, delete and reorder fields ---------- */
+const FIELD_ICONS = ['fa-briefcase', 'fa-ship', 'fa-truck-fast', 'fa-earth-europe', 'fa-calculator', 'fa-chart-line', 'fa-bullhorn', 'fa-users', 'fa-headset', 'fa-laptop-code', 'fa-chart-pie', 'fa-palette', 'fa-gears', 'fa-industry', 'fa-helmet-safety', 'fa-cart-shopping', 'fa-building', 'fa-hotel', 'fa-scale-balanced', 'fa-graduation-cap', 'fa-stethoscope', 'fa-plane', 'fa-utensils', 'fa-leaf', 'fa-flask', 'fa-camera', 'fa-pen-nib', 'fa-code', 'fa-database', 'fa-handshake', 'fa-globe', 'fa-car', 'fa-bolt', 'fa-landmark', 'fa-microchip', 'fa-shield-halved'];
+const FIELD_CATS = ['Business', 'Trade & Logistics', 'Marketing & Creative', 'Tech & Engineering', 'Services'];
+const BUILTIN_FIELDS = [
+  ['Business Administration & Management', 'Learn business operations, office administration, planning and project coordination.', 'fa-briefcase', 'Business'],
+  ['Maritime & Shipping', 'Explore shipping operations, vessel management, crew coordination and maritime business.', 'fa-ship', 'Trade & Logistics'],
+  ['Logistics & Supply Chain', 'Gain exposure to transportation, warehousing, inventory and supply chain operations.', 'fa-truck-fast', 'Trade & Logistics'],
+  ['International Trade & Import-Export', 'Learn global trade, import-export documentation and international business operations.', 'fa-earth-europe', 'Trade & Logistics'],
+  ['Finance & Accounting', 'Develop skills in bookkeeping, financial reporting, budgeting and accounting.', 'fa-calculator', 'Business'],
+  ['Sales & Marketing', 'Learn sales strategies, client communication, market research and business promotion.', 'fa-chart-line', 'Marketing & Creative'],
+  ['Digital Marketing', 'Explore SEO, social media marketing, online advertising and digital branding.', 'fa-bullhorn', 'Marketing & Creative'],
+  ['Human Resources & Recruitment', 'Gain experience in recruitment, talent acquisition and employee management.', 'fa-users', 'Business'],
+  ['Customer Service & Support', 'Develop communication, problem-solving and customer relationship skills.', 'fa-headset', 'Services'],
+  ['Information Technology (IT)', 'Explore software development, website management, IT support and technology solutions.', 'fa-laptop-code', 'Tech & Engineering'],
+  ['Data Analytics & Business Research', 'Learn data analysis, market research, reporting and business insights.', 'fa-chart-pie', 'Tech & Engineering'],
+  ['Graphic Design & Creative Media', 'Develop creative skills in graphic design, branding and video editing.', 'fa-palette', 'Marketing & Creative'],
+  ['Engineering & Technical', 'Gain exposure to engineering projects, technical operations and industrial maintenance.', 'fa-gears', 'Tech & Engineering'],
+  ['Factory & Manufacturing Operations', 'Understand production processes, quality control, factory management and industrial safety.', 'fa-industry', 'Tech & Engineering'],
+  ['Building Construction & Civil Engineering', 'Explore construction projects, site operations, building development and project planning.', 'fa-helmet-safety', 'Tech & Engineering'],
+  ['Procurement & Purchasing', 'Learn supplier coordination, vendor management and purchasing operations.', 'fa-cart-shopping', 'Trade & Logistics'],
+  ['Real Estate & Property Management', 'Gain exposure to property operations, real estate marketing and client relations.', 'fa-building', 'Services'],
+  ['Hospitality & Hotel Management', 'Develop skills in hotel operations, guest relations, tourism and hospitality services.', 'fa-hotel', 'Services'],
+  ['Legal & Corporate Compliance', 'Understand legal documentation, corporate administration and regulatory compliance.', 'fa-scale-balanced', 'Business']
+].map(([title, description, icon, category]) => ({ title, description, icon, category, link: '', published: true }));
+async function fieldsEditor() {
+  const main = $('#main');
+  main.innerHTML = '<div class="card"><p class="muted">Loading internship fields...</p></div>';
+  if (!document.querySelector('link[href*="font-awesome"]')) {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css'; document.head.append(l);
+  }
+  const { data, error } = await sb.from('site_settings').select('value').eq('key', 'internship_fields').maybeSingle();
+  if (error) { main.innerHTML = `<div class="card"><p class="muted">${esc(error.message)}</p></div>`; return; }
+  const saved = data && data.value && Array.isArray(data.value.items);
+  let items = saved ? data.value.items.map(x => ({ ...x })) : BUILTIN_FIELDS.map(x => ({ ...x }));
+  const cats = () => [...new Set([...FIELD_CATS, ...items.map(i => i.category).filter(Boolean)])];
+  const iconOpts = cur => [...new Set([...FIELD_ICONS, ...(cur ? [cur] : [])])].map(ic => `<option value="${esc(ic)}"${ic === cur ? ' selected' : ''}>${esc(ic.replace('fa-', ''))}</option>`).join('');
+  const mark = () => { unsaved = true; const s = $('#fl-status'); if (s) s.textContent = 'Unsaved changes'; };
+  const row = (it, i) => `<div class="card fl-item" data-i="${i}" style="margin:0 0 12px;padding:14px 16px;border:1px solid #e5e7eb${it.published === false ? ';opacity:.6' : ''}">
+      <div class="bar" style="margin:0 0 8px;gap:8px;flex-wrap:wrap">
+        <span style="display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#C2410C,#9A3412);color:#fff"><i class="fa-solid ${esc(it.icon || 'fa-briefcase')}"></i></span>
+        <b style="flex:1;min-width:160px">${String(i + 1).padStart(2, '0')}. ${esc(it.title || 'New field')}</b>
+        <button type="button" data-act="up" ${i === 0 ? 'disabled' : ''} title="Move up">&uarr;</button>
+        <button type="button" data-act="down" ${i === items.length - 1 ? 'disabled' : ''} title="Move down">&darr;</button>
+        <button type="button" data-act="del" style="color:#b91c1c">Delete</button>
+      </div>
+      <label>Field name *<input type="text" data-k="title" value="${esc(it.title)}" required></label>
+      <label>Short description<textarea data-k="description" rows="2">${esc(it.description)}</textarea></label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+        <label>Category <small>(choose or type a new one)</small><input type="text" data-k="category" list="fl-cats" value="${esc(it.category)}"></label>
+        <label>Icon<select data-k="icon">${iconOpts(it.icon)}</select></label>
+        <label>Button link <small>(empty = Apply page)</small><input type="text" data-k="link" value="${esc(it.link)}" placeholder="apply.html"></label>
+      </div>
+      <label class="chk"><input type="checkbox" data-k="published"${it.published !== false ? ' checked' : ''}> Show on website</label>
+    </div>`;
+  const render = () => {
+    main.innerHTML = `<div class="card">
+        <div class="bar"><h2>Internship Fields page</h2><span class="sp"></span><button type="button" onclick="window.open('../internship-fields.html','_blank','noopener')">View page</button><button type="button" id="fl-add">+ Add field</button><button type="button" class="p" id="fl-save">Save &amp; publish</button></div>
+        <p class="muted">These fields show on the <b>Internship Fields</b> page (opened from "View all domains" on the homepage). Add, edit, delete or reorder them, then click <b>Save &amp; publish</b>. The category filter buttons on the website are made from the categories you use here.</p>
+        <p class="muted" id="fl-status">${saved ? `${items.length} fields` : 'Showing the built-in fields. Click Save & publish once to start managing them here.'}</p>
+      </div>
+      <datalist id="fl-cats">${cats().map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+      <div id="fl-list">${items.map(row).join('') || '<div class="card"><p class="muted">No fields yet. Click "+ Add field".</p></div>'}</div>
+      <div class="card"><div class="bar"><button type="button" id="fl-add2">+ Add field</button><span class="sp"></span><button type="button" class="p" id="fl-save2">Save &amp; publish</button></div></div>`;
+    const add = () => { items.push({ title: '', description: '', icon: 'fa-briefcase', category: '', link: '', published: true }); mark(); render(); const last = [...document.querySelectorAll('.fl-item')].pop(); if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); last.querySelector('input').focus(); } };
+    $('#fl-add').onclick = add; $('#fl-add2').onclick = add;
+    $('#fl-save').onclick = save; $('#fl-save2').onclick = save;
+    $('#fl-list').oninput = $('#fl-list').onchange = e => {
+      const k = e.target.dataset.k, box = e.target.closest('.fl-item');
+      if (!k || !box) return;
+      const it = items[+box.dataset.i];
+      it[k] = k === 'published' ? e.target.checked : e.target.value;
+      if (k === 'icon') box.querySelector('.bar i').className = 'fa-solid ' + e.target.value;
+      if (k === 'title') box.querySelector('.bar b').textContent = String(+box.dataset.i + 1).padStart(2, '0') + '. ' + (e.target.value || 'New field');
+      if (k === 'published') box.style.opacity = e.target.checked ? '' : '.6';
+      mark();
+    };
+    $('#fl-list').onclick = e => {
+      const b = e.target.closest('button[data-act]'); if (!b) return;
+      const i = +b.closest('.fl-item').dataset.i, act = b.dataset.act;
+      if (act === 'del') { if (!confirm(`Delete "${items[i].title || 'this field'}"? It is removed from the website when you Save & publish.`)) return; items.splice(i, 1); }
+      else { const j = act === 'up' ? i - 1 : i + 1; [items[i], items[j]] = [items[j], items[i]]; }
+      mark(); render();
+    };
+  };
+  async function save() {
+    const bad = items.findIndex(it => !String(it.title || '').trim());
+    if (bad > -1) { toast(`Field ${bad + 1} needs a name`, 1); return; }
+    const clean = items.map(it => ({ title: it.title.trim(), description: String(it.description || '').trim(), icon: it.icon || 'fa-briefcase', category: String(it.category || '').trim(), link: String(it.link || '').trim(), published: it.published !== false }));
+    const { error: e2 } = await sb.from('site_settings').upsert({ key: 'internship_fields', value: { items: clean }, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+    if (e2) return toast(e2.message, 1);
+    unsaved = false;
+    toast('Internship fields published');
+    const s = $('#fl-status'); if (s) s.textContent = `${clean.length} fields saved and live`;
+  }
+  render();
+}
 async function setting(k) {
   const s = S[k];
   const { data } = await sb.from('site_settings').select('value').eq('key', s.key).maybeSingle();
