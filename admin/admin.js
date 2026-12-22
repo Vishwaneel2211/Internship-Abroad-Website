@@ -246,6 +246,7 @@ const SIDEBAR_TREE = [
   {
     label: 'Pricing',
     i: 'page:budget-guide',
+    eye: 'pricing_page', // eye button: show / hide this page on the website
     children: [
       { label: 'Show / hide Pricing page', i: 'pricing_page' },
       { label: 'Top banner', i: 'page:budget-guide#sec=Top banner' },
@@ -301,9 +302,13 @@ function showTab(t, item) {
         <button type="button" data-i="${c.i}"><span>${esc(c.label)}</span>${c.sub ? '<span class="sdd-sub-arr" aria-hidden="true">&#9662;</span>' : ''}</button>
         ${c.sub ? `<div class="sdd-sub"><div class="sdd-clip">${c.sub.map(([sk, sl]) => `<button type="button" data-i="${sk}">${esc(sl)}</button>`).join('')}</div></div>` : ''}
       </div>`;
-    body.innerHTML = `<div class="split"><aside id="side"><input id="side-search" type="search" placeholder="Search anything in CMS..." style="margin-bottom:12px;font-size:14px"><div id="side-nav">${SIDEBAR_TREE.map((g, gi) => `<div class="sgrp${g.children.length ? ' has-dd' : ''}" data-gi="${gi}" style="--gi:${gi}"><button type="button" class="smain" data-i="${g.i}"><span class="smain-label">${esc(g.label)}</span>${g.children.length ? `<span class="sarrow" aria-hidden="true"><small class="scount">${g.children.length}</small><span class="schev">&#9662;</span></span>` : ''}</button>${g.children.length ? `<div class="sdd" role="menu" aria-label="${esc(g.label)} menu"><div class="sdd-clip">${g.children.map(renderChild).join('')}</div></div>` : ''}</div>`).join('')}</div><div id="side-jump" hidden></div></aside><main id="main"></main></div>`;
+    body.innerHTML = `<div class="split"><aside id="side"><input id="side-search" type="search" placeholder="Search anything in CMS..." style="margin-bottom:12px;font-size:14px"><div id="side-nav">${SIDEBAR_TREE.map((g, gi) => `<div class="sgrp${g.children.length ? ' has-dd' : ''}" data-gi="${gi}" style="--gi:${gi}"><button type="button" class="smain" data-i="${g.i}"><span class="smain-label">${esc(g.label)}</span>${g.eye ? `<span class="seye" role="button" tabindex="0" data-eye-key="${g.eye}" title="Hide this page on the website" aria-label="Hide ${esc(g.label)} page on the website" aria-pressed="false">${EYE_ON}</span>` : ''}${g.children.length ? `<span class="sarrow" aria-hidden="true"><small class="scount">${g.children.length}</small><span class="schev">&#9662;</span></span>` : ''}</button>${g.children.length ? `<div class="sdd" role="menu" aria-label="${esc(g.label)} menu"><div class="sdd-clip">${g.children.map(renderChild).join('')}</div></div>` : ''}</div>`).join('')}</div><div id="side-jump" hidden></div></aside><main id="main"></main></div>`;
     const idx = sidebarQuickIndex();
+    loadPageEyes();
+    $('#side').onkeydown = e => { const eye = e.target.closest('.seye'); if (eye && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); togglePageEye(eye); } };
     $('#side').onclick = e => {
+      const eye = e.target.closest('.seye');
+      if (eye) { e.preventDefault(); e.stopPropagation(); return togglePageEye(eye); }
       const btn = e.target.closest('button');
       if (!btn) return;
       if (btn.classList.contains('smain')) {
@@ -374,6 +379,38 @@ function showTab(t, item) {
     body.innerHTML = '<main id="main"></main>';
     t === 'enquiries' ? enquiriesList() : t === 'applications' ? apps() : dashboard();
   }
+}
+/* Eye buttons in the sidebar: hide / show a whole page on the website in one click (setting { visible: true|false }) */
+const EYE_ON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+function paintPageEye(eye, visible) {
+  const name = eye.closest('.smain').querySelector('.smain-label').textContent;
+  eye.innerHTML = visible ? EYE_ON : EYE_OFF;
+  eye.classList.toggle('off', !visible);
+  eye.closest('.sgrp').classList.toggle('page-hidden', !visible);
+  eye.setAttribute('aria-pressed', String(!visible));
+  eye.title = visible ? `${name} page is visible. Click to hide it on the website` : `${name} page is hidden. Click to show it on the website`;
+  eye.setAttribute('aria-label', eye.title);
+}
+async function loadPageEyes() {
+  const eyes = [...document.querySelectorAll('#side .seye')];
+  if (!eyes.length) return;
+  const { data } = await sb.from('site_settings').select('key,value').in('key', eyes.map(e => e.dataset.eyeKey));
+  const map = Object.fromEntries((data || []).map(r => [r.key, r.value]));
+  eyes.forEach(e => paintPageEye(e, !(map[e.dataset.eyeKey] && map[e.dataset.eyeKey].visible === false)));
+}
+async function togglePageEye(eye) {
+  if (eye.dataset.busy) return;
+  const key = eye.dataset.eyeKey, name = eye.closest('.smain').querySelector('.smain-label').textContent;
+  const next = eye.classList.contains('off'); // currently hidden -> show
+  if (!next && !confirm(`Hide the ${name} page on the website?\n\nIts menu and footer links will disappear and visitors will be sent to the homepage. Click the eye again to bring it back.`)) return;
+  eye.dataset.busy = '1';
+  const { error } = await sb.from('site_settings').upsert({ key, value: { visible: next }, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  delete eye.dataset.busy;
+  if (error) return toast(error.message, 1);
+  paintPageEye(eye, next);
+  const box = $('#f_visible'); if (box && S[key] && $('#sf')) box.checked = next; // keep the open settings form in step
+  toast(`${name} page is now ${next ? 'visible' : 'hidden'} on the website`);
 }
 async function loadRegionNames() {
   const { data } = await sb.from('regions').select('name').order('sort', { ascending: true });
@@ -2299,8 +2336,11 @@ async function setting(k) {
   wireUploads();
   $('#sf').onsubmit = async e => {
     e.preventDefault();
-    const { error } = await sb.from('site_settings').upsert({ key: s.key, value: collect(s.f), updated_at: new Date().toISOString() });
+    const value = collect(s.f);
+    const { error } = await sb.from('site_settings').upsert({ key: s.key, value, updated_at: new Date().toISOString() });
     toast(error ? error.message : 'Saved', !!error);
+    const eye = document.querySelector(`#side .seye[data-eye-key="${s.key}"]`);
+    if (!error && eye && 'visible' in value) paintPageEye(eye, value.visible !== false);
   };
 }
 /* Loads the website's own data scripts (listed in programs.html) so the built-in internships can be copied */

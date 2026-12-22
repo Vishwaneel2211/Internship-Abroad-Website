@@ -1435,3 +1435,22 @@ dd {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Sidebar eye button: show / hide a page on the website */
+#side .seye {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: #15803d;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+}
+#side .seye:hover { border-color: currentColor; transform: scale(1.06); }
+#side .seye:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+#side .seye.off { color: #b91c1c; background: #fef2f2; border-color: #fecaca; }
+#side .sgrp.page-hidden > .smain .smain-label { opacity: 0.55; text-decoration: line-through; }
