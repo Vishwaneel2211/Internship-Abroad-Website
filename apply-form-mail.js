@@ -17,7 +17,7 @@
     ['message', 'Career goal / message'], ['consent', 'Consent given'],
     ['feeAcknowledged', 'Fee and unpaid internship information acknowledged']
   ];
-  var FILES = [['attachment', 'CV'], ['passportCopy', 'Passport copy'], ['academicDocuments', 'Academic documents']];
+  var FILES = [['attachment', 'CV'], ['passportPhoto', 'Passport size photo'], ['passportCopy', 'Passport copy']];
 
   function readFile(file, field) {
     return new Promise(function (resolve, reject) {

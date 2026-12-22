@@ -49,6 +49,14 @@ const S = {
   ] },
   contacts: { label: 'Contacts', table: 'contacts', pk: 'id', order: 'sort', asc: 1, cols: ['type', 'value', 'sort', 'published'], f: [
     ['type', 'select', 1, ['email', 'phone', 'whatsapp', 'address', 'instagram', 'linkedin', 'facebook', 'website']], ['value', 'text', 1], ['sort', 'num'], ['published', 'bool']] },
+  apply_docs: { label: 'Upload documents (Apply form)', kind: 'setting', key: 'apply_documents',
+    note: 'Choose which documents the Apply form asks for. Every document accepts PDF, DOC, DOCX, JPG and PNG files up to 5 MB. Changes go live when you click Save.',
+    defaults: { cv_show: true, cv_required: true, cv_label: 'Updated CV / Resume', cv_help: 'Required. PDF, DOC, DOCX, JPG or PNG, no larger than 5 MB.',
+      photo_show: true, photo_required: false, photo_label: 'Passport Size Photo', photo_help: 'A recent photo with a plain background. PDF, DOC, DOCX, JPG or PNG, up to 5 MB.',
+      copy_show: true, copy_required: false, copy_label: 'Passport Copy', copy_help: 'PDF, DOC, DOCX, JPG or PNG, up to 5 MB. You can also share this later when our team asks.' },
+    f: [['1. CV / Resume', 'head'], ['cv_show', 'bool', 0, null, 'Show on the form'], ['cv_required', 'bool', 0, null, 'Required'], ['cv_label', 'text', 0, null, 'Document name'], ['cv_help', 'area', 0, null, 'Help text under the upload box'],
+      ['2. Passport size photo', 'head'], ['photo_show', 'bool', 0, null, 'Show on the form'], ['photo_required', 'bool', 0, null, 'Required'], ['photo_label', 'text', 0, null, 'Document name'], ['photo_help', 'area', 0, null, 'Help text under the upload box'],
+      ['3. Passport copy', 'head'], ['copy_show', 'bool', 0, null, 'Show on the form'], ['copy_required', 'bool', 0, null, 'Required'], ['copy_label', 'text', 0, null, 'Document name'], ['copy_help', 'area', 0, null, 'Help text under the upload box']] },
   announcement: { label: 'Announcement bar', kind: 'setting', key: 'announcement', f: [['enabled', 'bool'], ['text', 'text', 1], ['link', 'text']] },
   fee: { label: 'Registration fee', kind: 'setting', key: 'registration_fee', f: [
     ['label', 'text'], ['amount', 'num'], ['currencySymbol', 'text'], ['unpaidText', 'text'], ['placementText', 'area'],
@@ -70,7 +78,7 @@ function field([k, t, req, opts, label], v, dis) {
   }
   const id = 'f_' + k, r = req ? ' required' : '', d = dis ? ' disabled' : '', val = Array.isArray(v) ? v.join(t === 'lines' ? '\n' : ', ') : (v ?? '');
   if (t === 'country') return `<label>${esc(L)}<select id="${id}"><option value="">- no flag -</option>${Object.entries(COUNTRIES).sort((x, y) => x[1].localeCompare(y[1])).map(([code, name]) => `<option value="${code}"${String(v || '').toUpperCase() === code ? ' selected' : ''}>${esc(name)} (${code})</option>`).join('')}${v && !COUNTRIES[String(v).toUpperCase()] ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : ''}</select></label>`;
-  if (t === 'bool') return `<label class="chk"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${lab(k)}</label>`;
+  if (t === 'bool') return `<label class="chk"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${esc(label || lab(k))}</label>`;
   const hint = t === 'lines' ? ' <small>(one per line)</small>' : t === 'list' ? ' <small>(comma separated)</small>' : '';
   let ctl;
   if (t === 'area' || t === 'lines') ctl = `<textarea id="${id}" rows="${t === 'lines' ? 5 : 4}"${r}>${esc(val)}</textarea>`;
@@ -260,6 +268,7 @@ const SIDEBAR_TREE = [
     children: [
       { label: 'Top banner', i: 'auto:apply.html#sec=Take the First Step' },
       { label: 'Application form', i: 'auto:apply.html#sec=Application Form' },
+      { label: 'Upload documents (CV, photo, passport)', i: 'apply_docs' },
       { label: 'Privacy policy', i: 'auto:privacy-policy.html' },
       { label: 'Refund policy', i: 'auto:refund-policy.html' }
     ]
@@ -610,13 +619,14 @@ async function scanPage(file) {
   const foot = doc.querySelector('footer');
   if (foot && file === 'index.html' && !mainEl.contains(foot)) roots.push(foot);
   const walk = el => {
-    if (SKIP.has(el.tagName.toUpperCase()) || el.matches('.announcement, [hidden]')) return;
+    if (SKIP.has(el.tagName.toUpperCase()) || el.matches('.announcement, [hidden], [data-role-fields], .ia-doc[data-doc]')) return; // role options come from Internship fields; upload rows from Upload documents
     const tag = el.tagName.toLowerCase();
     [...el.childNodes].forEach((node, n) => {
       if (node.nodeType === 3 && node.textContent.trim()) add(el, null, n, node.textContent.trim(), NAMES[tag] || 'Text');
     });
     if (tag === 'img') { if (el.getAttribute('src')) add(el, 'src', 0, el.getAttribute('src'), 'Image address', 'image'); if (el.getAttribute('alt')) add(el, 'alt', 0, el.getAttribute('alt'), 'Image description'); }
     if (tag === 'a' && el.getAttribute('href')) add(el, 'href', 0, el.getAttribute('href'), 'Link address' + (el.textContent.trim() ? ' (' + el.textContent.trim().slice(0, 25) + ')' : ''));
+    if ((tag === 'input' || tag === 'textarea') && el.getAttribute('placeholder')) add(el, 'placeholder', 0, el.getAttribute('placeholder'), 'Text box hint (placeholder)');
     if (tag === 'source' && el.getAttribute('src')) add(el, 'src', 0, el.getAttribute('src'), 'Video address', 'video');
     if (tag === 'video' && el.getAttribute('poster')) add(el, 'poster', 0, el.getAttribute('poster'), 'Video cover image', 'image');
     [...el.children].forEach(walk);
@@ -2238,7 +2248,7 @@ async function fieldsEditor() {
   const render = () => {
     main.innerHTML = `<div class="card">
         <div class="bar"><h2>Internship Fields page</h2><span class="sp"></span><button type="button" onclick="window.open('../internship-fields.html','_blank','noopener')">View page</button><button type="button" id="fl-add">+ Add field</button><button type="button" class="p" id="fl-save">Save &amp; publish</button></div>
-        <p class="muted">These fields show on the <b>Internship Fields</b> page (opened from "View all domains" on the homepage). Add, edit, delete or reorder them, then click <b>Save &amp; publish</b>. The category filter buttons on the website are made from the categories you use here.</p>
+        <p class="muted">These fields show on the <b>Internship Fields</b> page (opened from "View all domains" on the homepage). Add, edit, delete or reorder them, then click <b>Save &amp; publish</b>. The category filter buttons on the website are made from the categories you use here. These fields also fill the <b>Specific Internship Role</b> dropdown on the Apply form (with Any first and Others last).</p>
         <p class="muted" id="fl-status">${saved ? `${items.length} fields` : 'Showing the built-in fields. Click Save & publish once to start managing them here.'}</p>
       </div>
       <datalist id="fl-cats">${cats().map(c => `<option value="${esc(c)}">`).join('')}</datalist>
@@ -2280,8 +2290,8 @@ async function fieldsEditor() {
 async function setting(k) {
   const s = S[k];
   const { data } = await sb.from('site_settings').select('value').eq('key', s.key).maybeSingle();
-  const v = (data && data.value) || {};
-  $('#main').innerHTML = `<form class="card" id="sf"><div class="bar"><h2>${s.label}</h2></div>${s.f.map(f => field(f, v[f[0]])).join('')}<div class="bar"><button class="p">Save</button></div></form>`;
+  const v = { ...(s.defaults || {}), ...((data && data.value) || {}) };
+  $('#main').innerHTML = `<form class="card" id="sf"><div class="bar"><h2>${s.label}</h2></div>${s.note ? `<p class="muted">${esc(s.note)}</p>` : ''}${s.f.map(f => field(f, v[f[0]])).join('')}<div class="bar"><button class="p">Save</button></div></form>`;
   wireUploads();
   $('#sf').onsubmit = async e => {
     e.preventDefault();
@@ -2386,7 +2396,7 @@ async function apps() {
   const main = $('#main');
   main.innerHTML = `<div class="card"><div class="bar"><h2>Applications <span class="muted" id="cnt"></span></h2><span class="sp"></span>
     <input id="q" placeholder="Search name, email, phone" style="width:220px"><select id="st" style="width:150px"><option value="">All statuses</option>${STATUSES.map(s => `<option>${s}</option>`).join('')}</select><button id="csv">Export CSV</button></div>
-    <table><thead><tr><th>Date</th><th>Name</th><th class="hide-s">Country / city</th><th class="hide-s">Department</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>`;
+    <table><thead><tr><th>Date</th><th>Name</th><th class="hide-s">Country / city</th><th class="hide-s">Role applied for</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>`;
   let shown = [];
   const draw = () => {
     const q = $('#q').value.toLowerCase(), st = $('#st').value;
@@ -2407,9 +2417,11 @@ async function apps() {
 }
 function appDetail(r) {
   const skip = ['id', 'cv_path', 'status', 'notes'];
+  // Other uploaded documents (passport size photo, passport copy, older academic documents) are listed in the message as "<Label> file: <path>"
+  const extraDocs = [...String(r.message || '').matchAll(/^(.+?) file: ([\w-]+\.[a-z0-9]+)$/gim)].map(m => ({ label: m[1].trim(), path: m[2] }));
   $('#main').innerHTML = `<div class="card"><div class="bar"><h2>${esc(r.full_name)}</h2><span class="sp"></span><button id="bk">Back</button></div>
     <dl>${Object.entries(r).filter(([k]) => !skip.includes(k)).map(([k, v]) => `<dt>${lab(k)}</dt><dd>${esc(typeof v === 'boolean' ? (v ? 'Yes' : 'No') : v)}</dd>`).join('')}</dl>
-    ${r.cv_path ? '<button id="cv">Open CV (PDF)</button>' : '<p class="muted">No CV uploaded.</p>'}
+    <div class="bar" style="gap:8px;flex-wrap:wrap">${r.cv_path ? '<button id="cv">Open CV / Resume</button>' : '<span class="muted">No CV uploaded.</span>'}${extraDocs.map((d, i) => `<button type="button" data-doc="${i}">Open ${esc(d.label)}</button>`).join('')}</div>
     <form id="uf" style="margin-top:14px"><label>Status<select id="s2">${STATUSES.map(s => `<option${s === r.status ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
     <label>Internal notes<textarea id="n2" rows="4">${esc(r.notes)}</textarea></label>
     <div class="bar"><button class="p">Save</button><span class="sp"></span><button type="button" class="d" id="del">Delete application</button></div></form></div>`;
@@ -2418,14 +2430,19 @@ function appDetail(r) {
     const { data, error } = await sb.storage.from('cvs').createSignedUrl(r.cv_path, 300);   // link works for 5 minutes
     error ? toast(error.message, 1) : window.open(data.signedUrl, '_blank', 'noopener');
   };
+  document.querySelectorAll('[data-doc]').forEach(b => b.onclick = async () => {
+    const { data, error } = await sb.storage.from('cvs').createSignedUrl(extraDocs[+b.dataset.doc].path, 300);
+    error ? toast(error.message, 1) : window.open(data.signedUrl, '_blank', 'noopener');
+  });
   $('#uf').onsubmit = async e => {
     e.preventDefault();
     const { error } = await sb.from('applications').update({ status: $('#s2').value, notes: $('#n2').value.trim() || null }).eq('id', r.id);
     toast(error ? error.message : 'Saved', !!error); if (!error) apps();
   };
   $('#del').onclick = async () => {
-    if (!confirm('Permanently delete this application and its CV?')) return;
-    if (r.cv_path) await sb.storage.from('cvs').remove([r.cv_path]);
+    if (!confirm('Permanently delete this application and its uploaded documents?')) return;
+    const files = [r.cv_path, ...extraDocs.map(d => d.path)].filter(Boolean);
+    if (files.length) await sb.storage.from('cvs').remove(files);
     const { error } = await sb.from('applications').delete().eq('id', r.id);
     toast(error ? error.message : 'Deleted', !!error); if (!error) apps();
   };

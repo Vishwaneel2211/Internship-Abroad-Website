@@ -9,6 +9,8 @@
   const f = form.elements;
   const val = n => (f.namedItem(n).value || '').trim();
   const MAX_DOCUMENT = 5 * 1024 * 1024;
+  const DOC_EXTENSIONS = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png'];
+  const DOC_TYPES = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' };
   const dob = f.namedItem('dob');
   const ageValue = f.namedItem('age');
   const ageDisplay = $('age-display');
@@ -142,6 +144,8 @@
     $('submit-spinner').hidden = !on;
     $('submit-label').textContent = on ? 'Submitting...' : 'Submit My Application';
   };
+  // Document name as shown on the form (it can be renamed in CMS > Apply Now > Upload documents)
+  const docLabel = field => { const row = field.closest('.ia-doc'), l = row && row.querySelector('.ia-doc-name'); return l ? l.firstChild.textContent.trim() : 'document'; };
   const fail = msg => { const e = $('form-error'); e.textContent = msg; e.hidden = false; e.scrollIntoView({ block: 'center' }); };
   const newId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
   const success = msg => {
@@ -178,7 +182,7 @@
     let firstInvalid = null;
     const checkedRadioGroups = new Set();
     [...form.querySelectorAll('input, select, textarea')].forEach(field => {
-      if (field.name === 'botcheck' || field.type === 'hidden') return;
+      if (field.name === 'botcheck' || field.type === 'hidden' || field.disabled) return;
       let message = '';
       if (field.type === 'radio') {
         if (checkedRadioGroups.has(field.name)) return;
@@ -190,7 +194,7 @@
           ? field.name === 'feeAcknowledged'
             ? 'Please acknowledge the internship and registration-fee information.'
             : 'Please provide consent to submit your application.'
-          : field.type === 'file' ? 'Please attach your updated CV / Resume.' : 'This field is required.';
+          : field.type === 'file' ? `Please attach your ${docLabel(field)}.` : 'This field is required.';
       }
       if (!message && field.name === 'email' && field.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(field.value.trim())) {
         message = 'Enter a valid email address.';
@@ -203,15 +207,11 @@
       }
       if (!message && field.type === 'file' && field.files.length) {
         const file = field.files[0];
-        const isCv = field.name === 'attachment';
         const extension = file.name.split('.').pop().toLowerCase();
-        const allowedExtensions = isCv ? ['pdf'] : ['pdf', 'jpg', 'jpeg', 'png'];
-        const allowedTypes = isCv ? ['application/pdf'] : ['application/pdf', 'image/jpeg', 'image/png'];
-        if (!allowedExtensions.includes(extension) || (file.type && !allowedTypes.includes(file.type))) {
-          message = isCv ? 'Your CV / Resume must be a PDF file.' : 'Upload this document as a PDF, JPG, or PNG file.';
+        if (!DOC_EXTENSIONS.includes(extension)) {
+          message = 'Upload this file as a PDF, DOC, DOCX, JPG or PNG.';
         } else if (file.size > MAX_DOCUMENT) {
-          const label = isCv ? 'Your CV / Resume' : field.name === 'passportCopy' ? 'Your passport copy' : 'Your academic documents';
-          message = `${label} must be 5 MB or smaller.`;
+          message = `${docLabel(field)} must be 5 MB or smaller.`;
         }
       }
       setInlineError(field, message);
@@ -235,25 +235,24 @@
     const age = calculateAge(val('dob'));
     if (age === null) return fail('Enter a valid date of birth that is not in the future.');
     const acceptedDocuments = {
-      attachment: { label: 'CV / Resume', extensions: ['pdf'], types: ['application/pdf'] },
-      passportCopy: { label: 'Passport Copy', extensions: ['pdf', 'jpg', 'jpeg', 'png'], types: ['application/pdf', 'image/jpeg', 'image/png'] },
-      academicDocuments: { label: 'Academic Documents', extensions: ['pdf', 'jpg', 'jpeg', 'png'], types: ['application/pdf', 'image/jpeg', 'image/png'] }
+      attachment: 'CV / Resume',
+      passportPhoto: 'Passport Size Photo',
+      passportCopy: 'Passport Copy'
     };
     const uploads = [];
-    for (const [fieldName, rules] of Object.entries(acceptedDocuments)) {
-      const file = f.namedItem(fieldName).files[0];
+    for (let [fieldName, label] of Object.entries(acceptedDocuments)) {
+      const input = f.namedItem(fieldName);
+      if (!input || input.disabled) continue; // document switched off in CMS > Apply Now > Upload documents
+      label = docLabel(input) || label;
+      const file = input.files[0];
       if (!file) {
-        if (fieldName === 'attachment') return fail('Please attach your updated CV / Resume.');
+        if (input.required) return fail(`Please attach your ${label}.`);
         continue;
       }
       const extension = file.name.split('.').pop().toLowerCase();
-      if (!rules.extensions.includes(extension) || (file.type && !rules.types.includes(file.type))) {
-        return fail(fieldName === 'attachment'
-          ? 'Your CV / Resume must be a PDF file.'
-          : `${rules.label} must be a PDF, JPG, or PNG file.`);
-      }
-      if (file.size > MAX_DOCUMENT) return fail(`${rules.label} must be 5 MB or smaller.`);
-      uploads.push({ fieldName, label: rules.label, file, path: `${newId()}.${extension}` });
+      if (!DOC_EXTENSIONS.includes(extension)) return fail(`${label} must be a PDF, DOC, DOCX, JPG or PNG file.`);
+      if (file.size > MAX_DOCUMENT) return fail(`${label} must be 5 MB or smaller.`);
+      uploads.push({ fieldName, label, file, contentType: file.type || DOC_TYPES[extension], path: `${newId()}.${extension}` });
     }
     if (f.namedItem('botcheck').checked) return success(); // spam trap filled: bots only
     if (!cfg.url || cfg.url.includes('YOUR-PROJECT')) return fail('The form is not connected yet. Please contact us on WhatsApp.');
@@ -297,7 +296,7 @@
         graduation_year: Number(val('studyYear')),
         has_passport: val('passport') === 'Valid passport',
         message: details.join('\n\n') || null,
-        cv_path: uploads.find(upload => upload.fieldName === 'attachment').path,
+        cv_path: (uploads.find(upload => upload.fieldName === 'attachment') || {}).path || null,
         consent: f.namedItem('consent').checked
       };
       // Sent only if apply.html has this checkbox; reading a missing one would stop every submission
@@ -324,7 +323,7 @@
       const failedUploads = []; // 2) upload documents to the private "cvs" bucket
       for (const upload of uploads) {
         try {
-          const up = await fetch(`${cfg.url}/storage/v1/object/cvs/${upload.path}`, { method: 'POST', headers: headers({ 'Content-Type': upload.file.type || 'application/octet-stream' }), body: upload.file });
+          const up = await fetch(`${cfg.url}/storage/v1/object/cvs/${upload.path}`, { method: 'POST', headers: headers({ 'Content-Type': upload.contentType || 'application/octet-stream' }), body: upload.file });
           if (!up.ok) throw new Error(`${upload.label} upload failed: ${up.status}`);
         } catch (err) { console.error(err); failedUploads.push(upload.path); }
       }
