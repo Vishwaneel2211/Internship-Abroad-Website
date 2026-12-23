@@ -677,22 +677,131 @@
   }
 
   const statsGrid = $('#stats-grid');
+  const heroStats = $('#hero-stats');
+  const siteStatEls = $$('[data-site-stat]');
+  const animateStatCounter = (el, fromVal) => {
+    const end = Number(el.dataset.count) || 0;
+    const suffix = el.dataset.suffix || '';
+    if (el._statTimer) { cancelAnimationFrame(el._statTimer); el._statTimer = null; }
+    if (end <= 0) { el.textContent = '0' + suffix; return; }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = end + suffix;
+      return;
+    }
+    const start = Number.isFinite(fromVal) ? fromVal : 0;
+    if (start === end) { el.textContent = end + suffix; return; }
+    const t0 = performance.now(), dur = 750;
+    const step = now => {
+      const u = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - u, 3);
+      const val = Math.round(start + (end - start) * eased);
+      el.textContent = val + suffix;
+      if (u < 1) el._statTimer = requestAnimationFrame(step);
+      else { el._statTimer = null; el.textContent = end + suffix; }
+    };
+    el._statTimer = requestAnimationFrame(step);
+  };
+  const computeDynamicStats = data => {
+    const slugOf = text => String(text || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const hasRegionsCms = !!(data && window.CMS && window.CMS.regionsOnCms(data));
+    let destinationCount = DESTINATION_CARD_DATA.length;
+    const visibleCountryNames = new Set();
+
+    if (hasRegionsCms) {
+      const allCmsRegions = Array.isArray(data.regions) ? data.regions : [];
+      const visibleRegions = new Set(allCmsRegions.filter(r => r.published !== false).map(r => r.name));
+      const visibleRows = (data.regionCountries || []).filter(row => !allCmsRegions.length || visibleRegions.has(row.region));
+      visibleRows.forEach(row => {
+        const key = slugOf(row.name);
+        if (key) visibleCountryNames.add(key);
+      });
+      destinationCount = visibleCountryNames.size;
+    } else {
+      HOMEPAGE_COUNTRIES.forEach(c => { const k = slugOf(c.name); if (k) visibleCountryNames.add(k); });
+    }
+
+    const deptSet = new Set(DOMAIN_DATA.map(d => String(d.name || '').trim().toLowerCase()).filter(Boolean));
+    if (data && Array.isArray(data.internships)) {
+      data.internships.forEach(row => {
+        const dep = String((row && row.department) || '').trim().toLowerCase();
+        if (dep) deptSet.add(dep);
+      });
+    }
+
+    const citySet = new Set();
+    const matchVisibleCountry = name => !hasRegionsCms || visibleCountryNames.has(slugOf(name));
+    DESTINATION_CARD_DATA.forEach(dest => {
+      if (Array.isArray(dest.countries)) {
+        dest.countries.forEach(c => {
+          if (!matchVisibleCountry(c.name)) return;
+          (c.cities || []).forEach(city => { const s = slugOf(city.name); if (s) citySet.add(s); });
+        });
+      } else {
+        if (!matchVisibleCountry(dest.formCountry || dest.name)) return;
+        (dest.cities || []).forEach(city => { const s = slugOf(city.name); if (s) citySet.add(s); });
+      }
+    });
+    if (data && Array.isArray(data.cities)) {
+      data.cities.forEach(city => {
+        if (hasRegionsCms) {
+          const matchesCountry = visibleCountryNames.has(slugOf(city.country)) || visibleCountryNames.has(slugOf(city.destination_id));
+          if (!matchesCountry) return;
+        }
+        const s = slugOf(city.name);
+        if (s) citySet.add(s);
+      });
+    }
+
+    return [
+      { key: 'destinations', label: 'Destinations', value: destinationCount, suffix: '' },
+      { key: 'departments', label: 'Departments', value: deptSet.size, suffix: '' },
+      { key: 'cities', label: 'City profiles', value: citySet.size, suffix: '' }
+    ];
+  };
   if (statsGrid) {
     statsGrid.innerHTML = STATS.map(stat => `
-      <div><b class="count" data-count="${stat.value}" data-suffix="${stat.suffix}">0</b><span>${stat.label}</span></div>
+      <div><b class="count" data-stat-key="${stat.key}" data-count="${stat.value}" data-suffix="${stat.suffix}">0</b><span>${stat.label}</span></div>
     `).join('');
   }
-  const heroStats = $('#hero-stats');
   if (heroStats) {
     heroStats.innerHTML = STATS.map(stat => `
-      <div class="hero-stat"><strong>${stat.value.toLocaleString()}</strong><span>${stat.label}</span></div>
+      <div class="hero-stat" data-stat-key="${stat.key}"><strong>${stat.value.toLocaleString()}</strong><span>${stat.label}</span></div>
     `).join('');
   }
-  $$('[data-site-stat]').forEach(element => {
+  siteStatEls.forEach(element => {
     const stat = STATS.find(item => item.key === element.dataset.siteStat);
     if (!stat) throw new Error(`Unknown site statistic: ${element.dataset.siteStat}`);
     element.textContent = stat.value.toLocaleString();
   });
+  if (window.CMS && window.CMS.ready && (statsGrid || heroStats || siteStatEls.length)) {
+    window.CMS.ready.then(data => {
+      const liveStats = computeDynamicStats(data);
+      if (statsGrid) {
+        liveStats.forEach(stat => {
+          const el = statsGrid.querySelector(`b.count[data-stat-key="${stat.key}"]`);
+          if (!el) return;
+          const prevTarget = Number(el.dataset.count) || 0;
+          el.dataset.count = String(stat.value);
+          el.dataset.suffix = stat.suffix || '';
+          if (el.dataset.counted === '1' && stat.value !== prevTarget) {
+            animateStatCounter(el, parseInt(el.textContent, 10) || 0);
+          }
+        });
+      }
+      if (heroStats) {
+        liveStats.forEach(stat => {
+          const el = heroStats.querySelector(`.hero-stat[data-stat-key="${stat.key}"] strong`);
+          if (el) el.textContent = stat.value.toLocaleString();
+        });
+      }
+      siteStatEls.forEach(element => {
+        const stat = liveStats.find(item => item.key === element.dataset.siteStat);
+        if (!stat) return;
+        element.dataset.hmCancelled = '1';
+        element.textContent = stat.value.toLocaleString();
+      });
+    });
+  }
 
   const internshipSearchSection = $('#internship-search');
   if (internshipSearchSection) {
@@ -1310,18 +1419,13 @@
   }), { threshold: .12 });
   revealEls.forEach(el => io.observe(el));
 
-  /* ---- Counters: animate config-derived facts when they enter the viewport ---- */
+  /* ---- Counters: animate config & CMS-derived facts when they enter the viewport ---- */
   const co = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
-    const el = e.target, end = +el.dataset.count;
+    const el = e.target;
     co.unobserve(el);
-    if (!(end > 0)) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.textContent = end + (el.dataset.suffix || '');
-      return;
-    }
-    let n = 0; const step = Math.max(1, Math.ceil(end / 60));
-    const t = setInterval(() => { n = Math.min(end, n + step); el.textContent = n + (el.dataset.suffix || ''); if (n >= end) clearInterval(t); }, 25);
+    el.dataset.counted = '1';
+    animateStatCounter(el, 0);
   }), { threshold: .5 });
   $$('.count').forEach(el => co.observe(el));
 

@@ -88,6 +88,7 @@
       var prefix = match[1], suffix = match[3], decimals = (match[2].split('.')[1] || '').length;
       var t0 = performance.now(), dur = 950;
       function step(now) {
+        if (el.dataset.hmCancelled === '1') return;
         var u = Math.min(1, (now - t0) / dur);
         var eased = 1 - Math.pow(1 - u, 3);
         var val = target * eased;
