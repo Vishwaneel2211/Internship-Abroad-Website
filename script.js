@@ -374,9 +374,10 @@
       : (destination.cities || []).length;
     return count + cities;
   }, 0);
+  const BUILTIN_INTERNSHIP_FIELDS_COUNT = 19;
   const STATS = [
     { key: 'destinations', label: 'Destinations', value: DESTINATION_CARD_DATA.length, suffix: '' },
-    { key: 'departments', label: 'Departments', value: DOMAIN_DATA.length, suffix: '' },
+    { key: 'departments', label: 'Departments', value: BUILTIN_INTERNSHIP_FIELDS_COUNT, suffix: '' },
     { key: 'cities', label: 'City profiles', value: CITY_PROFILE_COUNT, suffix: '' }
   ];
   const DESTINATION_DETAILS = Object.fromEntries(DESTINATION_CARD_DATA.map(destination => [destination.id, destination]));
@@ -720,13 +721,10 @@
       HOMEPAGE_COUNTRIES.forEach(c => { const k = slugOf(c.name); if (k) visibleCountryNames.add(k); });
     }
 
-    const deptSet = new Set(DOMAIN_DATA.map(d => String(d.name || '').trim().toLowerCase()).filter(Boolean));
-    if (data && Array.isArray(data.internships)) {
-      data.internships.forEach(row => {
-        const dep = String((row && row.department) || '').trim().toLowerCase();
-        if (dep) deptSet.add(dep);
-      });
-    }
+    const fieldsSetting = data && data.settings && data.settings.internship_fields;
+    const departmentCount = (fieldsSetting && Array.isArray(fieldsSetting.items))
+      ? fieldsSetting.items.filter(it => it && it.published !== false && String(it.title || '').trim()).length
+      : BUILTIN_INTERNSHIP_FIELDS_COUNT;
 
     const citySet = new Set();
     const matchVisibleCountry = name => !hasRegionsCms || visibleCountryNames.has(slugOf(name));
@@ -754,7 +752,7 @@
 
     return [
       { key: 'destinations', label: 'Destinations', value: destinationCount, suffix: '' },
-      { key: 'departments', label: 'Departments', value: deptSet.size, suffix: '' },
+      { key: 'departments', label: 'Departments', value: departmentCount, suffix: '' },
       { key: 'cities', label: 'City profiles', value: citySet.size, suffix: '' }
     ];
   };
