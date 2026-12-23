@@ -2125,9 +2125,6 @@
       `<option value="${c.iso}" data-dial="${c.dial}"${c.iso === DEFAULT_ISO ? ' selected' : ''}>${flagOf(c.iso)} ${c.name} (+${c.dial})</option>`
     ).join('');
 
-    const countryOptionsHtml = DIAL_CODES.slice().sort((a, b) => a.name.localeCompare(b.name))
-      .map(c => `<option value="${c.name}" data-iso="${c.iso}"${c.iso === DEFAULT_ISO ? ' selected' : ''}>${c.name}</option>`).join('');
-
     let dialog = null;
     const buildDialog = () => {
       if (dialog) return dialog;
@@ -2184,10 +2181,10 @@
                   </div>
                 </div>
                 <div class="ia-lead-modal__field">
-                  <label for="ia-lead-country">Country <span aria-hidden="true">*</span></label>
-                  <div class="ia-lead-modal__input-wrap ia-lead-modal__select-wrap">
-                    <i class="fa-solid fa-earth-asia" aria-hidden="true"></i>
-                    <select id="ia-lead-country" name="country" required autocomplete="country-name">${countryOptionsHtml}</select>
+                  <label for="ia-lead-city">City <span aria-hidden="true">*</span></label>
+                  <div class="ia-lead-modal__input-wrap">
+                    <i class="fa-solid fa-city" aria-hidden="true"></i>
+                    <input id="ia-lead-city" name="city" type="text" required autocomplete="address-level2" maxlength="80" placeholder="e.g. Mumbai">
                   </div>
                 </div>
               </div>
@@ -2232,16 +2229,6 @@
         if (opt) ccLabel.textContent = `${flagOf(opt.value)} +${opt.dataset.dial}`;
       };
       ccSelect.addEventListener('change', syncCcLabel);
-      // Country follows the phone code until the visitor picks a country themselves
-      const countrySelect = dialog.querySelector('#ia-lead-country');
-      let countryTouched = false;
-      countrySelect.addEventListener('change', () => { countryTouched = true; });
-      ccSelect.addEventListener('change', () => {
-        if (countryTouched) return;
-        const match = [...countrySelect.options].find(o => o.dataset.iso === ccSelect.value);
-        if (match) countrySelect.value = match.value;
-      });
-      leadForm.addEventListener('reset', () => { countryTouched = false; });
       leadForm.addEventListener('reset', () => setTimeout(syncCcLabel));
       const showError = msg => {
         errorBox.textContent = msg;
@@ -2284,15 +2271,15 @@
           return;
         }
         const state = (leadForm.elements.state.value || '').replace(/\s+/g, ' ').trim();
-        const country = (countrySelect.value || '').trim();
+        const city = (leadForm.elements.city.value || '').replace(/\s+/g, ' ').trim();
         if (state.length < 2) {
           showError('Please enter your state.');
           leadForm.elements.state.focus();
           return;
         }
-        if (!country) {
-          showError('Please choose your country.');
-          countrySelect.focus();
+        if (city.length < 2) {
+          showError('Please enter your city.');
+          leadForm.elements.city.focus();
           return;
         }
 
@@ -2322,12 +2309,17 @@
             phone,
             email,
             state,
-            country,
+            city,
             source_page: sourcePage
           });
-          // Database not updated yet (no state / country columns): save anyway and keep them in the page note
-          if (!result.ok && result.status === 400 && /state|country|PGRST204/i.test(result.text || '')) {
-            result = await postRow('enquiries', { full_name: fullName, phone, email, source_page: `${sourcePage} | State: ${state} | Country: ${country}` });
+          // Database not updated yet (no city / state columns): keep them in source_page so submission never fails
+          if (!result.ok && result.status === 400 && /city|state|PGRST204/i.test(result.text || '')) {
+            if (/city/i.test(result.text || '')) {
+              result = await postRow('enquiries', { full_name: fullName, phone, email, state, source_page: `${sourcePage} | City: ${city}` });
+            }
+            if (!result.ok && result.status === 400 && /state|PGRST204/i.test(result.text || '')) {
+              result = await postRow('enquiries', { full_name: fullName, phone, email, source_page: `${sourcePage} | City: ${city} | State: ${state}` });
+            }
           }
           if (!result.ok && result.status === 404) {
             const countryCodeMatch = phone.match(/^\+(\d{1,4})/);
@@ -2341,7 +2333,7 @@
               department: 'General Enquiry',
               graduation_year: new Date().getFullYear(),
               has_passport: false,
-              message: `Submitted via website pop-up on ${sourcePage}\nState: ${state}\nCountry: ${country}`,
+              message: `Submitted via website pop-up on ${sourcePage}\nCity: ${city}\nState: ${state}`,
               cv_path: null,
               consent: true,
               fee_acknowledged: true
