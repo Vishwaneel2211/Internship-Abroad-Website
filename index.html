@@ -32,8 +32,6 @@
 <link rel="stylesheet" href="home-hero-dark.css">
 <link rel="stylesheet" href="view-transitions.css">
 <link rel="stylesheet" href="motion-plus.css">
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="about-flight-map.css?v=20261222-deck2">
 </head>
 <body class="home-page">
 <a class="skip" href="#main">Skip to content</a>
@@ -121,13 +119,7 @@
 <!-- 3. ABOUT -->
 <section class="section" id="about">
   <div class="container split about-layout">
-    <div class="ph about-image">
-      <img src="assets/images/about-us-header.png" alt="International internship team collaborating around a table in a modern office" loading="lazy">
-      <div class="about-image-badges">
-        <div class="about-image-badge"><i class="fa-solid fa-globe" aria-hidden="true"></i><span><strong data-site-stat="destinations"></strong> Destinations</span></div>
-        <div class="about-image-badge"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span><strong data-domain-count>12</strong> Departments</span></div>
-      </div>
-    </div>
+    <flying-interns-card destinations-href="#destination-explorer" departments-href="internship-fields.html"></flying-interns-card>
     <div class="about-content">
       <p class="eyebrow">Get to know us</p>
       <h2>About Us</h2>
@@ -317,7 +309,7 @@
 <script src="text-motion.js" defer></script>
 <script src="home-motion.js" defer></script>
 <script src="motion-plus.js" defer></script>
-<script src="about-flight-map.js?v=20261222-nocompass" defer></script>
+<script src="flying-interns-card.js" defer></script>
 <script src="home-cms.js?v=202612171520"></script>
 </body>
 </html>
