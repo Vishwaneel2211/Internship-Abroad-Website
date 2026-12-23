@@ -1,0 +1,33 @@
+/* InternAbroads: About Us section. Text left, route card right, clouds on scroll.
+   Add in <head> after the other stylesheets. */
+.home-page #about{position:relative;z-index:2;background:linear-gradient(#b3d5fa,#d3e7fd 45%,#eaf3ff)}
+.home-page #about>.container{position:relative;z-index:1}
+
+/* side by side: text first, card second (phones keep the card on top) */
+@media(min-width:992px){
+  .home-page #about .about-layout{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"content image";align-items:center;column-gap:clamp(40px,5vw,80px)}
+  .home-page #about flying-interns-card{grid-area:image}
+  .home-page #about .about-content{grid-area:content}
+}
+
+/* reading comfort: no stretched gaps between words, a clear lead paragraph */
+.home-page #about .about-content>p:not(.eyebrow){text-align:left;max-width:58ch;text-wrap:pretty}
+.home-page #about .about-content h2{font-size:clamp(2.3rem,3.9vw,3.4rem);line-height:1.05;letter-spacing:-.02em}
+.home-page #about .about-content>p.about-intro:not(.eyebrow){font-size:clamp(1.15rem,1.5vw,1.32rem);line-height:1.55;font-weight:700;color:#0b2559!important}
+.home-page #about .about-content>p:not(.eyebrow):not(.about-intro){font-size:1.05rem;line-height:1.7;margin-top:1rem;color:#43546b}
+.home-page #about .about-learn-more{margin-top:1.6rem;padding:.85rem 1.6rem;border-radius:99px;background:#c2410c;color:#fff;text-decoration:none;transition:background .2s}
+.home-page #about .about-learn-more:hover{background:#9a3412;color:#fff}
+.home-page #about .about-learn-more:focus-visible{outline:3px solid #0b2559;outline-offset:3px}
+/* only ever show one arrow */
+.home-page #about .about-learn-more>span~span,.home-page #about .about-learn-more>i{display:none}
+
+/* cloud layers, filled in by about-clouds.js */
+.sky-clouds{position:absolute;inset:0 0 auto;height:0;z-index:5;overflow-x:clip;overflow-y:visible;pointer-events:none}
+.sky-clouds.back{z-index:0}
+.sky-clouds img{position:absolute;left:0;top:0;max-width:none;height:auto;will-change:transform,opacity}
+.sky-clouds .mist{position:absolute;left:0;right:0;top:-55vh;height:110vh;background:linear-gradient(#fff0,#f3f8ff 38%,#f3f8ff 62%,#fff0);opacity:0;will-change:opacity}
+/* gentle permanent drift, on top of the scroll movement */
+.sky-clouds img{animation:sky-drift 18s ease-in-out infinite alternate}
+.sky-clouds img:nth-of-type(even){animation-direction:alternate-reverse}
+@keyframes sky-drift{from{translate:-22px 5px}to{translate:26px -7px}}
+@media(prefers-reduced-motion:reduce){.sky-clouds img{animation:none}}

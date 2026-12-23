@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link rel="stylesheet" href="style.css?v=20261216-office-footer-layout">
+<link rel="stylesheet" href="style.css?v=20261222-popup">
 <link rel="stylesheet" href="apply-form.css">
 <link rel="stylesheet" href="view-transitions.css">
 </head>
@@ -76,8 +76,8 @@
       </div>
       <div class="ia-row ia-applyfor">
         <label class="ia-cell">Internship Domain / Field of Interest <i class="req">*</i>
-          <select name="domain" id="domain" required hidden aria-hidden="true" style="display:none"><option value="">Select department</option></select></label>
-        <label class="ia-cell">Specific Internship Role (if selected)<input name="specificRole"></label>
+          <input type="text" name="domain" id="domain" required maxlength="100" autocomplete="off" placeholder="Type the role you are applying for"><small class="field-help">For example: Digital Marketing, HR, Logistics.</small></label>
+        <label class="ia-cell">Specific Internship Role (if selected)<select name="specificRole" id="specificRole" data-role-fields><option value="Any" selected>Any</option><option>Business Administration &amp; Management</option><option>Maritime &amp; Shipping</option><option>Logistics &amp; Supply Chain</option><option>International Trade &amp; Import-Export</option><option>Finance &amp; Accounting</option><option>Sales &amp; Marketing</option><option>Digital Marketing</option><option>Human Resources &amp; Recruitment</option><option>Customer Service &amp; Support</option><option>Information Technology (IT)</option><option>Data Analytics &amp; Business Research</option><option>Graphic Design &amp; Creative Media</option><option>Engineering &amp; Technical</option><option>Factory &amp; Manufacturing Operations</option><option>Building Construction &amp; Civil Engineering</option><option>Procurement &amp; Purchasing</option><option>Real Estate &amp; Property Management</option><option>Hospitality &amp; Hotel Management</option><option>Legal &amp; Corporate Compliance</option><option>Remote Work</option><option>Others</option></select></label>
       </div>
 
       <div class="ia-sec"><h3>1. Personal &amp; Contact Details</h3></div>
@@ -230,19 +230,19 @@
         <label class="ia-cell">Your career goal / message to our team<textarea name="message" rows="4"></textarea></label>
       </div>
       <div class="ia-doc-head"><span>Document</span><span>Upload</span><span>Status</span></div>
-      <div class="ia-doc">
+      <div class="ia-doc" data-doc="cv">
         <label class="ia-doc-name" for="cv-file">Updated CV / Resume <i class="req">*</i></label>
-        <div><input id="cv-file" name="attachment" type="file" accept=".pdf,application/pdf" required aria-describedby="cv-help"><small id="cv-help" class="field-help">Required. PDF, no larger than 5 MB.</small></div>
+        <div><input id="cv-file" name="attachment" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required aria-describedby="cv-help"><small id="cv-help" class="field-help">Required. PDF, DOC, DOCX, JPG or PNG, no larger than 5 MB.</small></div>
         <span class="ia-pill req-pill">Required</span>
       </div>
-      <div class="ia-doc">
-        <label class="ia-doc-name" for="passport-copy-file">Passport Copy</label>
-        <div><input id="passport-copy-file" name="passportCopy" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="passport-copy-help"><small id="passport-copy-help" class="field-help">You can share this later when our team asks.</small></div>
+      <div class="ia-doc" data-doc="photo">
+        <label class="ia-doc-name" for="passport-photo-file">Passport Size Photo</label>
+        <div><input id="passport-photo-file" name="passportPhoto" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" aria-describedby="passport-photo-help"><small id="passport-photo-help" class="field-help">A recent photo with a plain background. PDF, DOC, DOCX, JPG or PNG, up to 5 MB.</small></div>
         <span class="ia-pill opt-pill">Optional</span>
       </div>
-      <div class="ia-doc">
-        <label class="ia-doc-name" for="academic-docs-file">Academic Documents</label>
-        <div><input id="academic-docs-file" name="academicDocuments" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="academic-documents-help"><small id="academic-documents-help" class="field-help">You can share these later when our team asks.</small></div>
+      <div class="ia-doc" data-doc="copy">
+        <label class="ia-doc-name" for="passport-copy-file">Passport Copy</label>
+        <div><input id="passport-copy-file" name="passportCopy" type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" aria-describedby="passport-copy-help"><small id="passport-copy-help" class="field-help">PDF, DOC, DOCX, JPG or PNG, up to 5 MB. You can also share this later when our team asks.</small></div>
         <span class="ia-pill opt-pill">Optional</span>
       </div>
 
@@ -306,14 +306,16 @@ document.getElementById('share-form').addEventListener('click', async function (
 <a href="https://wa.me/918591913634" data-wa class="wa" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
 <button class="top" id="top" aria-label="Back to top"><i class="fa-solid fa-arrow-up"></i></button>
 <script src="site-config.js"></script>
-<script src="script.js"></script>
+<script src="script.js?v=20261222-popup"></script>
 <script src="supabase-config.js"></script>
-<script src="cms-data.js?v=202612161627"></script>
-<script src="supabase-form.js"></script>
+<script src="cms-data.js?v=20261222-pricing"></script>
+<script src="apply-documents.js"></script>
+<script src="supabase-form.js?v=20261222-docs2"></script>
 <script src="apply-thankyou.js"></script>
-<script src="domain-combo.js"></script>
+<script src="role-options.js"></script>
+<script src="domain-combo.js?v=20261222-role"></script>
 <script src="preferred-month-picker.js"></script>
-<script src="apply-form-mail.js"></script>
+<script src="apply-form-mail.js?v=20261222-docs"></script>
   <script src="footer-office-carousel.js?v=202612161627"></script>
 <script src="page-cms.js"></script>
 </body>

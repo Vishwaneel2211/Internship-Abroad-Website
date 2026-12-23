@@ -49,6 +49,17 @@ const S = {
   ] },
   contacts: { label: 'Contacts', table: 'contacts', pk: 'id', order: 'sort', asc: 1, cols: ['type', 'value', 'sort', 'published'], f: [
     ['type', 'select', 1, ['email', 'phone', 'whatsapp', 'address', 'instagram', 'linkedin', 'facebook', 'website']], ['value', 'text', 1], ['sort', 'num'], ['published', 'bool']] },
+  apply_docs: { label: 'Upload documents (Apply form)', kind: 'setting', key: 'apply_documents',
+    note: 'Choose which documents the Apply form asks for. Every document accepts PDF, DOC, DOCX, JPG and PNG files up to 5 MB. Changes go live when you click Save.',
+    defaults: { cv_show: true, cv_required: true, cv_label: 'Updated CV / Resume', cv_help: 'Required. PDF, DOC, DOCX, JPG or PNG, no larger than 5 MB.',
+      photo_show: true, photo_required: false, photo_label: 'Passport Size Photo', photo_help: 'A recent photo with a plain background. PDF, DOC, DOCX, JPG or PNG, up to 5 MB.',
+      copy_show: true, copy_required: false, copy_label: 'Passport Copy', copy_help: 'PDF, DOC, DOCX, JPG or PNG, up to 5 MB. You can also share this later when our team asks.' },
+    f: [['1. CV / Resume', 'head'], ['cv_show', 'bool', 0, null, 'Show on the form'], ['cv_required', 'bool', 0, null, 'Required'], ['cv_label', 'text', 0, null, 'Document name'], ['cv_help', 'area', 0, null, 'Help text under the upload box'],
+      ['2. Passport size photo', 'head'], ['photo_show', 'bool', 0, null, 'Show on the form'], ['photo_required', 'bool', 0, null, 'Required'], ['photo_label', 'text', 0, null, 'Document name'], ['photo_help', 'area', 0, null, 'Help text under the upload box'],
+      ['3. Passport copy', 'head'], ['copy_show', 'bool', 0, null, 'Show on the form'], ['copy_required', 'bool', 0, null, 'Required'], ['copy_label', 'text', 0, null, 'Document name'], ['copy_help', 'area', 0, null, 'Help text under the upload box']] },
+  pricing_page: { label: 'Show / hide Pricing page', kind: 'setting', key: 'pricing_page', defaults: { visible: true },
+    note: 'Untick to hide the Pricing page: the "Pricing" menu and footer links disappear from every page, and anyone opening the Pricing page is sent to the homepage. Tick it again and Save to bring it back. Changes go live when you click Save.',
+    f: [['visible', 'bool', 0, null, 'Show the Pricing page on the website']] },
   announcement: { label: 'Announcement bar', kind: 'setting', key: 'announcement', f: [['enabled', 'bool'], ['text', 'text', 1], ['link', 'text']] },
   fee: { label: 'Registration fee', kind: 'setting', key: 'registration_fee', f: [
     ['label', 'text'], ['amount', 'num'], ['currencySymbol', 'text'], ['unpaidText', 'text'], ['placementText', 'area'],
@@ -70,7 +81,7 @@ function field([k, t, req, opts, label], v, dis) {
   }
   const id = 'f_' + k, r = req ? ' required' : '', d = dis ? ' disabled' : '', val = Array.isArray(v) ? v.join(t === 'lines' ? '\n' : ', ') : (v ?? '');
   if (t === 'country') return `<label>${esc(L)}<select id="${id}"><option value="">- no flag -</option>${Object.entries(COUNTRIES).sort((x, y) => x[1].localeCompare(y[1])).map(([code, name]) => `<option value="${code}"${String(v || '').toUpperCase() === code ? ' selected' : ''}>${esc(name)} (${code})</option>`).join('')}${v && !COUNTRIES[String(v).toUpperCase()] ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : ''}</select></label>`;
-  if (t === 'bool') return `<label class="chk"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${lab(k)}</label>`;
+  if (t === 'bool') return `<label class="chk"><input type="checkbox" id="${id}"${v ? ' checked' : ''}> ${esc(label || lab(k))}</label>`;
   const hint = t === 'lines' ? ' <small>(one per line)</small>' : t === 'list' ? ' <small>(comma separated)</small>' : '';
   let ctl;
   if (t === 'area' || t === 'lines') ctl = `<textarea id="${id}" rows="${t === 'lines' ? 5 : 4}"${r}>${esc(val)}</textarea>`;
@@ -206,6 +217,7 @@ const SIDEBAR_TREE = [
       { label: 'Video', i: 'page:home#sec=Video' },
       { label: 'Highlight strip', i: 'page:home#sec=Highlights strip' },
       { label: 'Internship field', i: 'page:home#sec=Internship fields' },
+      { label: 'Internship fields (all fields page)', i: 'fieldslist' },
       { label: 'Regions', i: 'page:home#sec=Regions' },
       { label: 'Why choose us', i: 'page:home#sec=Why choose us' },
       { label: 'Testimonial (Internabroads candidate stories)', i: 'testimonials' }
@@ -234,7 +246,9 @@ const SIDEBAR_TREE = [
   {
     label: 'Pricing',
     i: 'page:budget-guide',
+    eye: 'pricing_page', // eye button: show / hide this page on the website
     children: [
+      { label: 'Show / hide Pricing page', i: 'pricing_page' },
       { label: 'Top banner', i: 'page:budget-guide#sec=Top banner' },
       { label: 'Estimated costs by city & duration', i: 'page:budget-guide#sec=Estimated costs' },
       { label: 'What to know before planning', i: 'page:budget-guide#sec=What to know' }
@@ -259,6 +273,7 @@ const SIDEBAR_TREE = [
     children: [
       { label: 'Top banner', i: 'auto:apply.html#sec=Take the First Step' },
       { label: 'Application form', i: 'auto:apply.html#sec=Application Form' },
+      { label: 'Upload documents (CV, photo, passport)', i: 'apply_docs' },
       { label: 'Privacy policy', i: 'auto:privacy-policy.html' },
       { label: 'Refund policy', i: 'auto:refund-policy.html' }
     ]
@@ -287,9 +302,13 @@ function showTab(t, item) {
         <button type="button" data-i="${c.i}"><span>${esc(c.label)}</span>${c.sub ? '<span class="sdd-sub-arr" aria-hidden="true">&#9662;</span>' : ''}</button>
         ${c.sub ? `<div class="sdd-sub"><div class="sdd-clip">${c.sub.map(([sk, sl]) => `<button type="button" data-i="${sk}">${esc(sl)}</button>`).join('')}</div></div>` : ''}
       </div>`;
-    body.innerHTML = `<div class="split"><aside id="side"><input id="side-search" type="search" placeholder="Search anything in CMS..." style="margin-bottom:12px;font-size:14px"><div id="side-nav">${SIDEBAR_TREE.map((g, gi) => `<div class="sgrp${g.children.length ? ' has-dd' : ''}" data-gi="${gi}" style="--gi:${gi}"><button type="button" class="smain" data-i="${g.i}"><span class="smain-label">${esc(g.label)}</span>${g.children.length ? `<span class="sarrow" aria-hidden="true"><small class="scount">${g.children.length}</small><span class="schev">&#9662;</span></span>` : ''}</button>${g.children.length ? `<div class="sdd" role="menu" aria-label="${esc(g.label)} menu"><div class="sdd-clip">${g.children.map(renderChild).join('')}</div></div>` : ''}</div>`).join('')}</div><div id="side-jump" hidden></div></aside><main id="main"></main></div>`;
+    body.innerHTML = `<div class="split"><aside id="side"><input id="side-search" type="search" placeholder="Search anything in CMS..." style="margin-bottom:12px;font-size:14px"><div id="side-nav">${SIDEBAR_TREE.map((g, gi) => `<div class="sgrp${g.children.length ? ' has-dd' : ''}" data-gi="${gi}" style="--gi:${gi}"><button type="button" class="smain" data-i="${g.i}"><span class="smain-label">${esc(g.label)}</span>${g.eye ? `<span class="seye" role="button" tabindex="0" data-eye-key="${g.eye}" title="Hide this page on the website" aria-label="Hide ${esc(g.label)} page on the website" aria-pressed="false">${EYE_ON}</span>` : ''}${g.children.length ? `<span class="sarrow" aria-hidden="true"><small class="scount">${g.children.length}</small><span class="schev">&#9662;</span></span>` : ''}</button>${g.children.length ? `<div class="sdd" role="menu" aria-label="${esc(g.label)} menu"><div class="sdd-clip">${g.children.map(renderChild).join('')}</div></div>` : ''}</div>`).join('')}</div><div id="side-jump" hidden></div></aside><main id="main"></main></div>`;
     const idx = sidebarQuickIndex();
+    loadPageEyes();
+    $('#side').onkeydown = e => { const eye = e.target.closest('.seye'); if (eye && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); togglePageEye(eye); } };
     $('#side').onclick = e => {
+      const eye = e.target.closest('.seye');
+      if (eye) { e.preventDefault(); e.stopPropagation(); return togglePageEye(eye); }
       const btn = e.target.closest('button');
       if (!btn) return;
       if (btn.classList.contains('smain')) {
@@ -361,6 +380,38 @@ function showTab(t, item) {
     t === 'enquiries' ? enquiriesList() : t === 'applications' ? apps() : dashboard();
   }
 }
+/* Eye buttons in the sidebar: hide / show a whole page on the website in one click (setting { visible: true|false }) */
+const EYE_ON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+function paintPageEye(eye, visible) {
+  const name = eye.closest('.smain').querySelector('.smain-label').textContent;
+  eye.innerHTML = visible ? EYE_ON : EYE_OFF;
+  eye.classList.toggle('off', !visible);
+  eye.closest('.sgrp').classList.toggle('page-hidden', !visible);
+  eye.setAttribute('aria-pressed', String(!visible));
+  eye.title = visible ? `${name} page is visible. Click to hide it on the website` : `${name} page is hidden. Click to show it on the website`;
+  eye.setAttribute('aria-label', eye.title);
+}
+async function loadPageEyes() {
+  const eyes = [...document.querySelectorAll('#side .seye')];
+  if (!eyes.length) return;
+  const { data } = await sb.from('site_settings').select('key,value').in('key', eyes.map(e => e.dataset.eyeKey));
+  const map = Object.fromEntries((data || []).map(r => [r.key, r.value]));
+  eyes.forEach(e => paintPageEye(e, !(map[e.dataset.eyeKey] && map[e.dataset.eyeKey].visible === false)));
+}
+async function togglePageEye(eye) {
+  if (eye.dataset.busy) return;
+  const key = eye.dataset.eyeKey, name = eye.closest('.smain').querySelector('.smain-label').textContent;
+  const next = eye.classList.contains('off'); // currently hidden -> show
+  if (!next && !confirm(`Hide the ${name} page on the website?\n\nIts menu and footer links will disappear and visitors will be sent to the homepage. Click the eye again to bring it back.`)) return;
+  eye.dataset.busy = '1';
+  const { error } = await sb.from('site_settings').upsert({ key, value: { visible: next }, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+  delete eye.dataset.busy;
+  if (error) return toast(error.message, 1);
+  paintPageEye(eye, next);
+  const box = $('#f_visible'); if (box && S[key] && $('#sf')) box.checked = next; // keep the open settings form in step
+  toast(`${name} page is now ${next ? 'visible' : 'hidden'} on the website`);
+}
 async function loadRegionNames() {
   const { data } = await sb.from('regions').select('name').order('sort', { ascending: true });
   const names = (data || []).map(r => r.name);
@@ -409,6 +460,7 @@ async function openItem(k) {
   if (k === 'region_countries' || k === 'regions') await loadRegionNames();
   if (k === 'opportunities') { await loadRegionNames(); return opportunities(); }
   if (k === 'sitecheck') return siteCheck();
+  if (k === 'fieldslist') return fieldsEditor();
   if (k.startsWith('page:')) return pageEditor(k.slice(5));
   if (k.startsWith('auto:')) return pageEditor(k);
   (S[k].kind === 'setting' ? setting : list)(k);
@@ -685,13 +737,14 @@ async function scanPage(file) {
   const foot = doc.querySelector('footer');
   if (foot && file === 'index.html' && !mainEl.contains(foot)) roots.push(foot);
   const walk = el => {
-    if (SKIP.has(el.tagName.toUpperCase()) || el.matches('.announcement, [hidden]')) return;
+    if (SKIP.has(el.tagName.toUpperCase()) || el.matches('.announcement, [hidden], [data-role-fields], .ia-doc[data-doc]')) return; // role options come from Internship fields; upload rows from Upload documents
     const tag = el.tagName.toLowerCase();
     [...el.childNodes].forEach((node, n) => {
       if (node.nodeType === 3 && node.textContent.trim()) add(el, null, n, node.textContent.trim(), NAMES[tag] || 'Text');
     });
     if (tag === 'img') { if (el.getAttribute('src')) add(el, 'src', 0, el.getAttribute('src'), 'Image address', 'image'); if (el.getAttribute('alt')) add(el, 'alt', 0, el.getAttribute('alt'), 'Image description'); }
     if (tag === 'a' && el.getAttribute('href')) add(el, 'href', 0, el.getAttribute('href'), 'Link address' + (el.textContent.trim() ? ' (' + el.textContent.trim().slice(0, 25) + ')' : ''));
+    if ((tag === 'input' || tag === 'textarea') && el.getAttribute('placeholder')) add(el, 'placeholder', 0, el.getAttribute('placeholder'), 'Text box hint (placeholder)');
     if (tag === 'source' && el.getAttribute('src')) add(el, 'src', 0, el.getAttribute('src'), 'Video address', 'video');
     if (tag === 'video' && el.getAttribute('poster')) add(el, 'poster', 0, el.getAttribute('poster'), 'Video cover image', 'image');
     [...el.children].forEach(walk);
@@ -1354,8 +1407,7 @@ async function pageEditor(id, opts) {
 
       const res = await fetch('../' + P.file, { cache: 'no-store' });
       if (res.ok) doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-
-      const doc = new DOMParser().parseFromString(await (await fetch('../' + P.file, { cache: 'no-store' })).text(), 'text/html');
+      if (!doc) throw new Error('page not found');
       P.fields.forEach(([key, type, selector]) => {
         const el = key !== '@group' && selector && doc.querySelector(selector), box = $('#f_' + key);
         if (!el || !box) return;
@@ -2260,16 +2312,115 @@ function wireUploads() {
     }
   });
 })();
+/* ---------- Internship Fields page (internship-fields.html): add, edit, delete and reorder fields ---------- */
+const FIELD_ICONS = ['fa-briefcase', 'fa-ship', 'fa-truck-fast', 'fa-earth-europe', 'fa-calculator', 'fa-chart-line', 'fa-bullhorn', 'fa-users', 'fa-headset', 'fa-laptop-code', 'fa-chart-pie', 'fa-palette', 'fa-gears', 'fa-industry', 'fa-helmet-safety', 'fa-cart-shopping', 'fa-building', 'fa-hotel', 'fa-scale-balanced', 'fa-graduation-cap', 'fa-stethoscope', 'fa-plane', 'fa-utensils', 'fa-leaf', 'fa-flask', 'fa-camera', 'fa-pen-nib', 'fa-code', 'fa-database', 'fa-handshake', 'fa-globe', 'fa-car', 'fa-bolt', 'fa-landmark', 'fa-microchip', 'fa-shield-halved'];
+const FIELD_CATS = ['Business', 'Trade & Logistics', 'Marketing & Creative', 'Tech & Engineering', 'Services'];
+const BUILTIN_FIELDS = [
+  ['Business Administration & Management', 'Learn business operations, office administration, planning and project coordination.', 'fa-briefcase', 'Business'],
+  ['Maritime & Shipping', 'Explore shipping operations, vessel management, crew coordination and maritime business.', 'fa-ship', 'Trade & Logistics'],
+  ['Logistics & Supply Chain', 'Gain exposure to transportation, warehousing, inventory and supply chain operations.', 'fa-truck-fast', 'Trade & Logistics'],
+  ['International Trade & Import-Export', 'Learn global trade, import-export documentation and international business operations.', 'fa-earth-europe', 'Trade & Logistics'],
+  ['Finance & Accounting', 'Develop skills in bookkeeping, financial reporting, budgeting and accounting.', 'fa-calculator', 'Business'],
+  ['Sales & Marketing', 'Learn sales strategies, client communication, market research and business promotion.', 'fa-chart-line', 'Marketing & Creative'],
+  ['Digital Marketing', 'Explore SEO, social media marketing, online advertising and digital branding.', 'fa-bullhorn', 'Marketing & Creative'],
+  ['Human Resources & Recruitment', 'Gain experience in recruitment, talent acquisition and employee management.', 'fa-users', 'Business'],
+  ['Customer Service & Support', 'Develop communication, problem-solving and customer relationship skills.', 'fa-headset', 'Services'],
+  ['Information Technology (IT)', 'Explore software development, website management, IT support and technology solutions.', 'fa-laptop-code', 'Tech & Engineering'],
+  ['Data Analytics & Business Research', 'Learn data analysis, market research, reporting and business insights.', 'fa-chart-pie', 'Tech & Engineering'],
+  ['Graphic Design & Creative Media', 'Develop creative skills in graphic design, branding and video editing.', 'fa-palette', 'Marketing & Creative'],
+  ['Engineering & Technical', 'Gain exposure to engineering projects, technical operations and industrial maintenance.', 'fa-gears', 'Tech & Engineering'],
+  ['Factory & Manufacturing Operations', 'Understand production processes, quality control, factory management and industrial safety.', 'fa-industry', 'Tech & Engineering'],
+  ['Building Construction & Civil Engineering', 'Explore construction projects, site operations, building development and project planning.', 'fa-helmet-safety', 'Tech & Engineering'],
+  ['Procurement & Purchasing', 'Learn supplier coordination, vendor management and purchasing operations.', 'fa-cart-shopping', 'Trade & Logistics'],
+  ['Real Estate & Property Management', 'Gain exposure to property operations, real estate marketing and client relations.', 'fa-building', 'Services'],
+  ['Hospitality & Hotel Management', 'Develop skills in hotel operations, guest relations, tourism and hospitality services.', 'fa-hotel', 'Services'],
+  ['Legal & Corporate Compliance', 'Understand legal documentation, corporate administration and regulatory compliance.', 'fa-scale-balanced', 'Business']
+].map(([title, description, icon, category]) => ({ title, description, icon, category, link: '', published: true }));
+async function fieldsEditor() {
+  const main = $('#main');
+  main.innerHTML = '<div class="card"><p class="muted">Loading internship fields...</p></div>';
+  if (!document.querySelector('link[href*="font-awesome"]')) {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css'; document.head.append(l);
+  }
+  const { data, error } = await sb.from('site_settings').select('value').eq('key', 'internship_fields').maybeSingle();
+  if (error) { main.innerHTML = `<div class="card"><p class="muted">${esc(error.message)}</p></div>`; return; }
+  const saved = data && data.value && Array.isArray(data.value.items);
+  let items = saved ? data.value.items.map(x => ({ ...x })) : BUILTIN_FIELDS.map(x => ({ ...x }));
+  const cats = () => [...new Set([...FIELD_CATS, ...items.map(i => i.category).filter(Boolean)])];
+  const iconOpts = cur => [...new Set([...FIELD_ICONS, ...(cur ? [cur] : [])])].map(ic => `<option value="${esc(ic)}"${ic === cur ? ' selected' : ''}>${esc(ic.replace('fa-', ''))}</option>`).join('');
+  const mark = () => { unsaved = true; const s = $('#fl-status'); if (s) s.textContent = 'Unsaved changes'; };
+  const row = (it, i) => `<div class="card fl-item" data-i="${i}" style="margin:0 0 12px;padding:14px 16px;border:1px solid #e5e7eb${it.published === false ? ';opacity:.6' : ''}">
+      <div class="bar" style="margin:0 0 8px;gap:8px;flex-wrap:wrap">
+        <span style="display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#C2410C,#9A3412);color:#fff"><i class="fa-solid ${esc(it.icon || 'fa-briefcase')}"></i></span>
+        <b style="flex:1;min-width:160px">${String(i + 1).padStart(2, '0')}. ${esc(it.title || 'New field')}</b>
+        <button type="button" data-act="up" ${i === 0 ? 'disabled' : ''} title="Move up">&uarr;</button>
+        <button type="button" data-act="down" ${i === items.length - 1 ? 'disabled' : ''} title="Move down">&darr;</button>
+        <button type="button" data-act="del" style="color:#b91c1c">Delete</button>
+      </div>
+      <label>Field name *<input type="text" data-k="title" value="${esc(it.title)}" required></label>
+      <label>Short description<textarea data-k="description" rows="2">${esc(it.description)}</textarea></label>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px">
+        <label>Category <small>(choose or type a new one)</small><input type="text" data-k="category" list="fl-cats" value="${esc(it.category)}"></label>
+        <label>Icon<select data-k="icon">${iconOpts(it.icon)}</select></label>
+        <label>Button link <small>(empty = Apply page)</small><input type="text" data-k="link" value="${esc(it.link)}" placeholder="apply.html"></label>
+      </div>
+      <label class="chk"><input type="checkbox" data-k="published"${it.published !== false ? ' checked' : ''}> Show on website</label>
+    </div>`;
+  const render = () => {
+    main.innerHTML = `<div class="card">
+        <div class="bar"><h2>Internship Fields page</h2><span class="sp"></span><button type="button" onclick="window.open('../internship-fields.html','_blank','noopener')">View page</button><button type="button" id="fl-add">+ Add field</button><button type="button" class="p" id="fl-save">Save &amp; publish</button></div>
+        <p class="muted">These fields show on the <b>Internship Fields</b> page (opened from "View all domains" on the homepage). Add, edit, delete or reorder them, then click <b>Save &amp; publish</b>. The category filter buttons on the website are made from the categories you use here. These fields also fill the <b>Specific Internship Role</b> dropdown on the Apply form (with Any first and Others last).</p>
+        <p class="muted" id="fl-status">${saved ? `${items.length} fields` : 'Showing the built-in fields. Click Save & publish once to start managing them here.'}</p>
+      </div>
+      <datalist id="fl-cats">${cats().map(c => `<option value="${esc(c)}">`).join('')}</datalist>
+      <div id="fl-list">${items.map(row).join('') || '<div class="card"><p class="muted">No fields yet. Click "+ Add field".</p></div>'}</div>
+      <div class="card"><div class="bar"><button type="button" id="fl-add2">+ Add field</button><span class="sp"></span><button type="button" class="p" id="fl-save2">Save &amp; publish</button></div></div>`;
+    const add = () => { items.push({ title: '', description: '', icon: 'fa-briefcase', category: '', link: '', published: true }); mark(); render(); const last = [...document.querySelectorAll('.fl-item')].pop(); if (last) { last.scrollIntoView({ behavior: 'smooth', block: 'center' }); last.querySelector('input').focus(); } };
+    $('#fl-add').onclick = add; $('#fl-add2').onclick = add;
+    $('#fl-save').onclick = save; $('#fl-save2').onclick = save;
+    $('#fl-list').oninput = $('#fl-list').onchange = e => {
+      const k = e.target.dataset.k, box = e.target.closest('.fl-item');
+      if (!k || !box) return;
+      const it = items[+box.dataset.i];
+      it[k] = k === 'published' ? e.target.checked : e.target.value;
+      if (k === 'icon') box.querySelector('.bar i').className = 'fa-solid ' + e.target.value;
+      if (k === 'title') box.querySelector('.bar b').textContent = String(+box.dataset.i + 1).padStart(2, '0') + '. ' + (e.target.value || 'New field');
+      if (k === 'published') box.style.opacity = e.target.checked ? '' : '.6';
+      mark();
+    };
+    $('#fl-list').onclick = e => {
+      const b = e.target.closest('button[data-act]'); if (!b) return;
+      const i = +b.closest('.fl-item').dataset.i, act = b.dataset.act;
+      if (act === 'del') { if (!confirm(`Delete "${items[i].title || 'this field'}"? It is removed from the website when you Save & publish.`)) return; items.splice(i, 1); }
+      else { const j = act === 'up' ? i - 1 : i + 1; [items[i], items[j]] = [items[j], items[i]]; }
+      mark(); render();
+    };
+  };
+  async function save() {
+    const bad = items.findIndex(it => !String(it.title || '').trim());
+    if (bad > -1) { toast(`Field ${bad + 1} needs a name`, 1); return; }
+    const clean = items.map(it => ({ title: it.title.trim(), description: String(it.description || '').trim(), icon: it.icon || 'fa-briefcase', category: String(it.category || '').trim(), link: String(it.link || '').trim(), published: it.published !== false }));
+    const { error: e2 } = await sb.from('site_settings').upsert({ key: 'internship_fields', value: { items: clean }, updated_at: new Date().toISOString() }, { onConflict: 'key' });
+    if (e2) return toast(e2.message, 1);
+    unsaved = false;
+    toast('Internship fields published');
+    const s = $('#fl-status'); if (s) s.textContent = `${clean.length} fields saved and live`;
+  }
+  render();
+}
 async function setting(k) {
   const s = S[k];
   const { data } = await sb.from('site_settings').select('value').eq('key', s.key).maybeSingle();
-  const v = (data && data.value) || {};
-  $('#main').innerHTML = `<form class="card" id="sf"><div class="bar"><h2>${s.label}</h2></div>${s.f.map(f => field(f, v[f[0]])).join('')}<div class="bar"><button class="p">Save</button></div></form>`;
+  const v = { ...(s.defaults || {}), ...((data && data.value) || {}) };
+  $('#main').innerHTML = `<form class="card" id="sf"><div class="bar"><h2>${s.label}</h2></div>${s.note ? `<p class="muted">${esc(s.note)}</p>` : ''}${s.f.map(f => field(f, v[f[0]])).join('')}<div class="bar"><button class="p">Save</button></div></form>`;
   wireUploads();
   $('#sf').onsubmit = async e => {
     e.preventDefault();
-    const { error } = await sb.from('site_settings').upsert({ key: s.key, value: collect(s.f), updated_at: new Date().toISOString() });
+    const value = collect(s.f);
+    const { error } = await sb.from('site_settings').upsert({ key: s.key, value, updated_at: new Date().toISOString() });
     toast(error ? error.message : 'Saved', !!error);
+    const eye = document.querySelector(`#side .seye[data-eye-key="${s.key}"]`);
+    if (!error && eye && 'visible' in value) paintPageEye(eye, value.visible !== false);
   };
 }
 /* Loads the website's own data scripts (listed in programs.html) so the built-in internships can be copied */
@@ -2360,7 +2511,7 @@ async function apps() {
   const main = $('#main');
   main.innerHTML = `<div class="card"><div class="bar"><h2>Applications <span class="muted" id="cnt"></span></h2><span class="sp"></span>
     <input id="q" placeholder="Search name, email, phone" style="width:220px"><select id="st" style="width:150px"><option value="">All statuses</option>${STATUSES.map(s => `<option>${s}</option>`).join('')}</select><button id="csv">Export CSV</button></div>
-    <table><thead><tr><th>Date</th><th>Name</th><th class="hide-s">Country / city</th><th class="hide-s">Department</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>`;
+    <table><thead><tr><th>Date</th><th>Name</th><th class="hide-s">Country / city</th><th class="hide-s">Role applied for</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>`;
   let shown = [];
   const draw = () => {
     const q = $('#q').value.toLowerCase(), st = $('#st').value;
@@ -2381,9 +2532,11 @@ async function apps() {
 }
 function appDetail(r) {
   const skip = ['id', 'cv_path', 'status', 'notes'];
+  // Other uploaded documents (passport size photo, passport copy, older academic documents) are listed in the message as "<Label> file: <path>"
+  const extraDocs = [...String(r.message || '').matchAll(/^(.+?) file: ([\w-]+\.[a-z0-9]+)$/gim)].map(m => ({ label: m[1].trim(), path: m[2] }));
   $('#main').innerHTML = `<div class="card"><div class="bar"><h2>${esc(r.full_name)}</h2><span class="sp"></span><button id="bk">Back</button></div>
     <dl>${Object.entries(r).filter(([k]) => !skip.includes(k)).map(([k, v]) => `<dt>${lab(k)}</dt><dd>${esc(typeof v === 'boolean' ? (v ? 'Yes' : 'No') : v)}</dd>`).join('')}</dl>
-    ${r.cv_path ? '<button id="cv">Open CV (PDF)</button>' : '<p class="muted">No CV uploaded.</p>'}
+    <div class="bar" style="gap:8px;flex-wrap:wrap">${r.cv_path ? '<button id="cv">Open CV / Resume</button>' : '<span class="muted">No CV uploaded.</span>'}${extraDocs.map((d, i) => `<button type="button" data-doc="${i}">Open ${esc(d.label)}</button>`).join('')}</div>
     <form id="uf" style="margin-top:14px"><label>Status<select id="s2">${STATUSES.map(s => `<option${s === r.status ? ' selected' : ''}>${s}</option>`).join('')}</select></label>
     <label>Internal notes<textarea id="n2" rows="4">${esc(r.notes)}</textarea></label>
     <div class="bar"><button class="p">Save</button><span class="sp"></span><button type="button" class="d" id="del">Delete application</button></div></form></div>`;
@@ -2392,14 +2545,19 @@ function appDetail(r) {
     const { data, error } = await sb.storage.from('cvs').createSignedUrl(r.cv_path, 300);   // link works for 5 minutes
     error ? toast(error.message, 1) : window.open(data.signedUrl, '_blank', 'noopener');
   };
+  document.querySelectorAll('[data-doc]').forEach(b => b.onclick = async () => {
+    const { data, error } = await sb.storage.from('cvs').createSignedUrl(extraDocs[+b.dataset.doc].path, 300);
+    error ? toast(error.message, 1) : window.open(data.signedUrl, '_blank', 'noopener');
+  });
   $('#uf').onsubmit = async e => {
     e.preventDefault();
     const { error } = await sb.from('applications').update({ status: $('#s2').value, notes: $('#n2').value.trim() || null }).eq('id', r.id);
     toast(error ? error.message : 'Saved', !!error); if (!error) apps();
   };
   $('#del').onclick = async () => {
-    if (!confirm('Permanently delete this application and its CV?')) return;
-    if (r.cv_path) await sb.storage.from('cvs').remove([r.cv_path]);
+    if (!confirm('Permanently delete this application and its uploaded documents?')) return;
+    const files = [r.cv_path, ...extraDocs.map(d => d.path)].filter(Boolean);
+    if (files.length) await sb.storage.from('cvs').remove(files);
     const { error } = await sb.from('applications').delete().eq('id', r.id);
     toast(error ? error.message : 'Deleted', !!error); if (!error) apps();
   };
@@ -2412,13 +2570,13 @@ async function enquiriesList() {
   const main = $('#main');
   main.innerHTML = `<div class="card"><div class="bar"><h2>Pop-up Enquiries <span class="muted" id="cnt"></span></h2><span class="sp"></span>
     <input id="q" placeholder="Search name, email, phone" style="width:220px"><select id="st" style="width:150px"><option value="">All statuses</option>${STATUSES.map(s => `<option>${s}</option>`).join('')}</select><button id="csv">Export CSV</button></div>
-    <table><thead><tr><th>Date</th><th>Name</th><th class="hide-s">Phone</th><th class="hide-s">Page</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>`;
+    <table><thead><tr><th>Date</th><th>Name</th><th class="hide-s">Phone</th><th class="hide-s">State / Country</th><th class="hide-s">Page</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>`;
   let shown = [];
   const draw = () => {
     const q = $('#q').value.toLowerCase(), st = $('#st').value;
-    shown = data.filter(r => (!st || r.status === st) && (!q || [r.full_name, r.email, r.phone, r.source_page].join(' ').toLowerCase().includes(q)));
+    shown = data.filter(r => (!st || r.status === st) && (!q || [r.full_name, r.email, r.phone, r.state, r.country, r.source_page].join(' ').toLowerCase().includes(q)));
     $('#cnt').textContent = `(${shown.length})`;
-    $('#tb').innerHTML = shown.map((r, i) => `<tr data-i="${i}"><td>${esc((r.created_at || '').slice(0, 10))}</td><td>${esc(r.full_name)}<br><span class="muted">${esc(r.email)}</span></td><td class="hide-s">${esc(r.phone)}</td><td class="hide-s">${esc(r.source_page || '-')}</td><td><span class="tag">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No enquiries yet.</td></tr>';
+    $('#tb').innerHTML = shown.map((r, i) => `<tr data-i="${i}"><td>${esc((r.created_at || '').slice(0, 10))}</td><td>${esc(r.full_name)}<br><span class="muted">${esc(r.email)}</span></td><td class="hide-s">${esc(r.phone)}</td><td class="hide-s">${esc([r.state, r.country].filter(Boolean).join(', ') || '-')}</td><td class="hide-s">${esc(r.source_page || '-')}</td><td><span class="tag">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="6" class="muted">No enquiries yet.</td></tr>';
   };
   $('#q').oninput = draw; $('#st').onchange = draw; draw();
   $('#tb').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) enquiryDetail(shown[tr.dataset.i]); };
