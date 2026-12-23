@@ -3076,9 +3076,9 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
 .home-page .home-domain-all a{color:var(--orange-dark);font-weight:800}
 .home-page .home-work-modes{
   display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-columns:repeat(3,minmax(0,1fr));
   gap:.9rem;
-  width:min(980px,100%);
+  width:min(1080px,100%);
   margin:0 auto 1.15rem
 }
 .home-page .home-work-mode-card{
@@ -3235,6 +3235,7 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
 .home-contact-strip-address{font-family:var(--font);font-size:.9rem;font-weight:600;line-height:1.45}
 .home-contact-strip-meta{color:var(--text-on-dark);font-size:.84rem;line-height:1.45}
 @media(max-width:960px){
+  .home-page .home-work-modes{grid-template-columns:repeat(2,minmax(0,1fr))}
   .home-page .hero{min-height:0;padding:calc(var(--fixed-header-height) + 2rem) 0 3.5rem}
   .home-page .hero-in{grid-template-columns:minmax(0,1fr);gap:2.5rem}
   .home-page .hero-text{max-width:700px}
@@ -3866,6 +3867,11 @@ button.internship-listing-details-link{background:none;border:0;padding:0;font:i
   transition:border-color .2s,box-shadow .2s,background .2s
 }
 .ia-lead-modal__input-wrap input:focus{border-color:var(--orange-dark);background:var(--white);outline:none;box-shadow:0 0 0 3px rgba(249,115,22,.18)}
+.ia-lead-modal__row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ia-lead-modal__row .ia-lead-modal__field{min-width:0}
+.ia-lead-modal__select-wrap select{width:100%;min-height:44px;padding:.62rem 2rem .62rem 2.45rem;border:1px solid #cbd5e1;border-radius:11px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right .8rem center;color:var(--text);font:500 .92rem var(--font);appearance:none;-webkit-appearance:none;cursor:pointer;text-overflow:ellipsis;transition:border-color .2s,box-shadow .2s,background-color .2s}
+.ia-lead-modal__select-wrap select:focus{border-color:var(--orange-dark);background-color:var(--white);outline:none;box-shadow:0 0 0 3px rgba(249,115,22,.18)}
+@media(max-width:420px){.ia-lead-modal__row{grid-template-columns:1fr}}
 /* Country code picker beside the pop-up phone input */
 .ia-lead-modal__phone-row{display:flex;gap:8px}
 .ia-lead-modal__phone-row .ia-lead-modal__input-wrap{flex:1 1 auto;min-width:0}

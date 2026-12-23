@@ -1328,8 +1328,7 @@ async function pageEditor(id, opts) {
 
       const res = await fetch('../' + P.file, { cache: 'no-store' });
       if (res.ok) doc = new DOMParser().parseFromString(await res.text(), 'text/html');
-
-      const doc = new DOMParser().parseFromString(await (await fetch('../' + P.file, { cache: 'no-store' })).text(), 'text/html');
+      if (!doc) throw new Error('page not found');
       P.fields.forEach(([key, type, selector]) => {
         const el = key !== '@group' && selector && doc.querySelector(selector), box = $('#f_' + key);
         if (!el || !box) return;
@@ -2499,13 +2498,13 @@ async function enquiriesList() {
   const main = $('#main');
   main.innerHTML = `<div class="card"><div class="bar"><h2>Pop-up Enquiries <span class="muted" id="cnt"></span></h2><span class="sp"></span>
     <input id="q" placeholder="Search name, email, phone" style="width:220px"><select id="st" style="width:150px"><option value="">All statuses</option>${STATUSES.map(s => `<option>${s}</option>`).join('')}</select><button id="csv">Export CSV</button></div>
-    <table><thead><tr><th>Date</th><th>Name</th><th class="hide-s">Phone</th><th class="hide-s">Page</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>`;
+    <table><thead><tr><th>Date</th><th>Name</th><th class="hide-s">Phone</th><th class="hide-s">State / Country</th><th class="hide-s">Page</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div>`;
   let shown = [];
   const draw = () => {
     const q = $('#q').value.toLowerCase(), st = $('#st').value;
-    shown = data.filter(r => (!st || r.status === st) && (!q || [r.full_name, r.email, r.phone, r.source_page].join(' ').toLowerCase().includes(q)));
+    shown = data.filter(r => (!st || r.status === st) && (!q || [r.full_name, r.email, r.phone, r.state, r.country, r.source_page].join(' ').toLowerCase().includes(q)));
     $('#cnt').textContent = `(${shown.length})`;
-    $('#tb').innerHTML = shown.map((r, i) => `<tr data-i="${i}"><td>${esc((r.created_at || '').slice(0, 10))}</td><td>${esc(r.full_name)}<br><span class="muted">${esc(r.email)}</span></td><td class="hide-s">${esc(r.phone)}</td><td class="hide-s">${esc(r.source_page || '-')}</td><td><span class="tag">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="5" class="muted">No enquiries yet.</td></tr>';
+    $('#tb').innerHTML = shown.map((r, i) => `<tr data-i="${i}"><td>${esc((r.created_at || '').slice(0, 10))}</td><td>${esc(r.full_name)}<br><span class="muted">${esc(r.email)}</span></td><td class="hide-s">${esc(r.phone)}</td><td class="hide-s">${esc([r.state, r.country].filter(Boolean).join(', ') || '-')}</td><td class="hide-s">${esc(r.source_page || '-')}</td><td><span class="tag">${esc(r.status)}</span></td></tr>`).join('') || '<tr><td colspan="6" class="muted">No enquiries yet.</td></tr>';
   };
   $('#q').oninput = draw; $('#st').onchange = draw; draw();
   $('#tb').onclick = e => { const tr = e.target.closest('tr[data-i]'); if (tr) enquiryDetail(shown[tr.dataset.i]); };

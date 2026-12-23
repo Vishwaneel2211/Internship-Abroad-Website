@@ -1967,10 +1967,10 @@
   };
   window.InternAbroadTriangleHeaders.apply(document);
 
-  /* ---- 30-second lead capture pop-up connected to Supabase ---- */
+  /* ---- lead capture pop-up (opens 1 min 40 sec after the visit starts) connected to Supabase ---- */
   (() => {
     if (document.getElementById('form') || /[?&]ia-preview=1/.test(location.search)) return;
-    const DELAY_MS = 30000;
+    const DELAY_MS = 100000; // 1 minute 40 seconds
     const OPENED_KEY = 'ia_site_opened_at';
     const DONE_KEY = 'ia_lead_popup_done';
     const readSession = key => {
@@ -2013,6 +2013,9 @@
     const dialOptionsHtml = DIAL_CODES.map(c =>
       `<option value="${c.iso}" data-dial="${c.dial}"${c.iso === DEFAULT_ISO ? ' selected' : ''}>${flagOf(c.iso)} ${c.name} (+${c.dial})</option>`
     ).join('');
+
+    const countryOptionsHtml = DIAL_CODES.slice().sort((a, b) => a.name.localeCompare(b.name))
+      .map(c => `<option value="${c.name}" data-iso="${c.iso}"${c.iso === DEFAULT_ISO ? ' selected' : ''}>${c.name}</option>`).join('');
 
     let dialog = null;
     const buildDialog = () => {
@@ -2061,6 +2064,22 @@
                   <input id="ia-lead-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com">
                 </div>
               </div>
+              <div class="ia-lead-modal__row">
+                <div class="ia-lead-modal__field">
+                  <label for="ia-lead-state">State <span aria-hidden="true">*</span></label>
+                  <div class="ia-lead-modal__input-wrap">
+                    <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+                    <input id="ia-lead-state" name="state" type="text" required autocomplete="address-level1" maxlength="80" placeholder="e.g. Maharashtra">
+                  </div>
+                </div>
+                <div class="ia-lead-modal__field">
+                  <label for="ia-lead-country">Country <span aria-hidden="true">*</span></label>
+                  <div class="ia-lead-modal__input-wrap ia-lead-modal__select-wrap">
+                    <i class="fa-solid fa-earth-asia" aria-hidden="true"></i>
+                    <select id="ia-lead-country" name="country" required autocomplete="country-name">${countryOptionsHtml}</select>
+                  </div>
+                </div>
+              </div>
               <p class="ia-lead-modal__error" id="ia-lead-error" role="alert" hidden></p>
               <div class="ia-lead-modal__actions">
                 <button type="submit" class="ia-lead-modal__submit" id="ia-lead-submit">Request Callback</button>
@@ -2102,6 +2121,16 @@
         if (opt) ccLabel.textContent = `${flagOf(opt.value)} +${opt.dataset.dial}`;
       };
       ccSelect.addEventListener('change', syncCcLabel);
+      // Country follows the phone code until the visitor picks a country themselves
+      const countrySelect = dialog.querySelector('#ia-lead-country');
+      let countryTouched = false;
+      countrySelect.addEventListener('change', () => { countryTouched = true; });
+      ccSelect.addEventListener('change', () => {
+        if (countryTouched) return;
+        const match = [...countrySelect.options].find(o => o.dataset.iso === ccSelect.value);
+        if (match) countrySelect.value = match.value;
+      });
+      leadForm.addEventListener('reset', () => { countryTouched = false; });
       leadForm.addEventListener('reset', () => setTimeout(syncCcLabel));
       const showError = msg => {
         errorBox.textContent = msg;
@@ -2143,6 +2172,18 @@
           leadForm.elements.email.focus();
           return;
         }
+        const state = (leadForm.elements.state.value || '').replace(/\s+/g, ' ').trim();
+        const country = (countrySelect.value || '').trim();
+        if (state.length < 2) {
+          showError('Please enter your state.');
+          leadForm.elements.state.focus();
+          return;
+        }
+        if (!country) {
+          showError('Please choose your country.');
+          countrySelect.focus();
+          return;
+        }
 
         const cfg = window.SupabaseConfig || {};
         if (!cfg.url || !cfg.key || cfg.url.includes('YOUR-PROJECT')) {
@@ -2169,8 +2210,14 @@
             full_name: fullName,
             phone,
             email,
+            state,
+            country,
             source_page: sourcePage
           });
+          // Database not updated yet (no state / country columns): save anyway and keep them in the page note
+          if (!result.ok && result.status === 400 && /state|country|PGRST204/i.test(result.text || '')) {
+            result = await postRow('enquiries', { full_name: fullName, phone, email, source_page: `${sourcePage} | State: ${state} | Country: ${country}` });
+          }
           if (!result.ok && result.status === 404) {
             const countryCodeMatch = phone.match(/^\+(\d{1,4})/);
             const callingCodeDigits = countryCodeMatch ? countryCodeMatch[1] : '';
@@ -2183,7 +2230,7 @@
               department: 'General Enquiry',
               graduation_year: new Date().getFullYear(),
               has_passport: false,
-              message: `Submitted via 30-second website pop-up on ${sourcePage}`,
+              message: `Submitted via website pop-up on ${sourcePage}\nState: ${state}\nCountry: ${country}`,
               cv_path: null,
               consent: true,
               fee_acknowledged: true
