@@ -1331,6 +1331,7 @@ body.about-in-view .wa,body.about-in-view .top{visibility:hidden;pointer-events:
 .faq-nav button.active,.faq-nav button:hover{border-left-color:var(--orange-dark);background:var(--orange-tint);color:var(--navy)}
 .faq-nav .faq-nav-contact{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:.85rem;padding:.7rem .75rem;border:0;border-radius:10px;background:var(--navy-orange-grad);color:var(--white)!important;font-weight:800;box-shadow:0 8px 18px rgba(194,65,12,.2)}
 .faq-nav .faq-nav-contact i{color:var(--white)}
+.faq-nav a.faq-nav-contact:hover,.faq-nav a.faq-nav-contact:focus-visible{background:var(--navy-orange-grad);color:var(--white)!important;border:0;filter:brightness(1.08);box-shadow:0 10px 22px rgba(194,65,12,.28)}
 .faq-sections{display:block}
 .faq-section[hidden]{display:none}
 .faq-section .step-label{margin-bottom:.35rem}

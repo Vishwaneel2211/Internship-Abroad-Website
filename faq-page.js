@@ -20,6 +20,21 @@
     if (button) setCategory(button.dataset.faqCategory);
   });
 
+  const categoryGrid = document.querySelector('.faq-category-grid');
+  if (categoryGrid) {
+    categoryGrid.addEventListener('click', e => {
+      const button = e.target.closest('[data-faq-category]');
+      if (!button) return;
+      setCategory(button.dataset.faqCategory);
+      const target = document.querySelector('.faq-content') || document.querySelector('.faq-sections');
+      if (!target) return;
+      const header = document.querySelector('header, .site-header, .navbar');
+      const offset = header && getComputedStyle(header).position === 'fixed' ? header.offsetHeight : 0;
+      const top = target.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: 'smooth' });
+    });
+  }
+
   const hashCategory = window.location.hash.slice(1);
   if ([...document.querySelectorAll('[data-faq-section]')].some(section => section.dataset.faqSection === hashCategory)) {
     setCategory(hashCategory);
