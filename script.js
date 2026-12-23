@@ -572,8 +572,9 @@
             flags: [flagSources(row)]
           }))
         }));
-        renderRegionGrid(regions);
-        destinationRegionGrid.hidden = !regions.some(region => region.countries.length);
+        const visibleRegions = regions.filter(region => region.countries.length);
+        renderRegionGrid(visibleRegions);
+        destinationRegionGrid.hidden = !visibleRegions.length;
       });
     }
     const destinationFallback = $('#destination-fallback');
