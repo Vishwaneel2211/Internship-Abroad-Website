@@ -4,7 +4,7 @@
   --fd-bg:#0B1322;--fd-panel:#0F1A2D;--fd-line:rgba(148,163,184,.22);--fd-line-2:rgba(148,163,184,.12);
   --fd-gold:#F5B942;--fd-gold-2:#E6A832;--fd-cyan:#22D3EE;--fd-cyan-2:#67E8F9;--fd-text:#E6EDF7;--fd-muted:#8A9AB5;
   --fd-head:'Rajdhani','Poppins',var(--font);--fd-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  min-width:0;max-width:100%;min-height:740px;border-radius:26px;background:transparent;box-shadow:0 30px 70px rgba(5,12,30,.38)
+  min-width:0;max-width:100%;min-height:0;border-radius:26px;background:transparent;box-shadow:0 30px 70px rgba(5,12,30,.38)
 }
 #about .about-image.has-flight-map::after{display:none}
 #about .about-image .afm{
@@ -34,7 +34,7 @@
 #about .about-image .afm-hubinfo{padding:.2rem .5rem;border:1px solid var(--fd-line);border-radius:4px;background:rgba(255,255,255,.03);font:500 .66rem var(--fd-mono);color:#B7C3D8;letter-spacing:.05em;white-space:nowrap}
 
 /* map */
-#about .about-image .afm-map{position:relative;flex:1 1 auto;min-height:240px;display:flex;align-items:center;padding:.3rem .4rem 0}
+#about .about-image .afm-map{position:relative;flex:1 1 auto;min-height:170px;display:flex;align-items:center;padding:.3rem .4rem 0}
 #about .about-image .afm-map svg{display:block;width:100%;height:100%;min-width:0;overflow:visible}
 #about .about-image .afm-cross{position:absolute;width:26px;height:26px;color:rgba(148,163,184,.45);pointer-events:none}
 #about .about-image .afm-cross.tl{left:1.3rem;top:.6rem}#about .about-image .afm-cross.tr{right:1.3rem;top:.6rem}
