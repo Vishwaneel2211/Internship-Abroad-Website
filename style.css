@@ -3283,9 +3283,9 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
 .nav-dropdown-panel{
   left:50%;
   right:auto;
-  width:min(1040px,calc(100vw - 32px));
+  width:min(calc(var(--nav-cols,4) * 240px + (var(--nav-cols,4) - 1) * 16px + 32px),calc(100vw - 32px));
   transform:translateX(-50%);
-  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-columns:repeat(var(--nav-cols,4),minmax(0,1fr));
   gap:1rem;
   padding:1rem
 }
@@ -3787,6 +3787,14 @@ figcaption{color:#475569;font-size:1.1rem;font-weight:500;line-height:1.7}
 @media(max-width:960px){.experienced-destination-row-top,.experienced-destination-row-bottom{width:100%;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.experienced-destination-row-top,.experienced-destination-row-bottom{grid-template-columns:1fr}}
 .experienced-fees-grid{align-items:stretch}
+@media (min-width: 961px) {
+  .destination-region-grid[data-cols="1"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .destination-region-grid[data-cols="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 @media (max-width: 960px) {
   .g3,
   .mini-grid,

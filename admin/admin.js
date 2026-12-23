@@ -575,10 +575,13 @@ function countryEyeIcon(visible) {
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
 }
-function countryEyeBtnHtml({ id, region, name, visible, attr }) {
+function visibilityEyeBtnHtml({ id, region, name, visible, attr, kind }) {
   const isVis = visible !== false;
-  return `<button type="button" class="eye-btn${isVis ? '' : ' off'}" ${attr}="${esc(id != null ? String(id) : '')}" data-cr="${esc(region || '')}" data-cn="${esc(name || '')}" data-cv="${isVis ? '1' : '0'}" aria-pressed="${isVis ? 'true' : 'false'}" title="${isVis ? 'Hide country on website' : 'Show country on website'}">${countryEyeIcon(isVis)}<span>${isVis ? 'Visible' : 'Hidden'}</span></button>`;
+  const label = kind === 'region' ? 'region' : 'country';
+  return `<button type="button" class="eye-btn${isVis ? '' : ' off'}" ${attr}="${esc(id != null ? String(id) : '')}" data-cr="${esc(region || '')}" data-cn="${esc(name || '')}" data-cv="${isVis ? '1' : '0'}" aria-pressed="${isVis ? 'true' : 'false'}" title="${isVis ? `Hide ${label} on website` : `Show ${label} on website`}">${countryEyeIcon(isVis)}<span>${isVis ? 'Visible' : 'Hidden'}</span></button>`;
 }
+function countryEyeBtnHtml(opts) { return visibilityEyeBtnHtml({ ...opts, kind: 'country' }); }
+function regionEyeBtnHtml(opts) { return visibilityEyeBtnHtml({ ...opts, kind: 'region' }); }
 async function ensureBuiltInRegionsImported() {
   const { data: haveRegions } = await sb.from('regions').select('name');
   const haveNames = new Set((haveRegions || []).map(r => r.name));
@@ -601,6 +604,42 @@ async function ensureBuiltInRegionsImported() {
   const { error: e2 } = await sb.from('site_settings').upsert({ key: 'regions_mode', value: { cms: true } }, { onConflict: 'key' });
   if (e2) throw e2;
   return rows.length;
+}
+async function toggleRegionVisibility(btn) {
+  const id = btn.getAttribute('data-reye') || btn.getAttribute('data-hreye') || '';
+  const name = btn.dataset.cn || '';
+  const nextVisible = btn.dataset.cv !== '1';
+  btn.disabled = true;
+  try {
+    if (id) {
+      const { error } = await sb.from('regions').update({ published: nextVisible }).eq('id', id);
+      if (error) throw error;
+      const { error: e2 } = await sb.from('site_settings').upsert({ key: 'regions_mode', value: { cms: true } }, { onConflict: 'key' });
+      if (e2) throw e2;
+    } else {
+      const { data: existingRegs } = await sb.from('regions').select('id,name');
+      if (!existingRegs || !existingRegs.length) await ensureBuiltInRegionsImported();
+      const { data: allRegs, error: eFind } = await sb.from('regions').select('id,name');
+      if (eFind) throw eFind;
+      const match = (allRegs || []).find(r => String(r.name).toLowerCase() === name.toLowerCase());
+      if (match) {
+        const { error } = await sb.from('regions').update({ published: nextVisible }).eq('id', match.id);
+        if (error) throw error;
+      } else {
+        const built = BUILT_IN_REGION_COUNTRIES.find(([rName]) => rName.toLowerCase() === name.toLowerCase());
+        const { error } = await sb.from('regions').insert({ name, description: built ? built[1] : `Explore internship destinations across ${name}.`, sort: (allRegs || []).length, published: nextVisible });
+        if (error) throw error;
+      }
+      const { error: e2 } = await sb.from('site_settings').upsert({ key: 'regions_mode', value: { cms: true } }, { onConflict: 'key' });
+      if (e2) throw e2;
+    }
+    toast(`${name} region is now ${nextVisible ? 'visible' : 'hidden'} on the website.`);
+    return true;
+  } catch (err) {
+    btn.disabled = false;
+    toast(err.message || 'Could not update region visibility.', 1);
+    return false;
+  }
 }
 async function toggleCountryVisibility(btn) {
   const id = btn.getAttribute('data-ceye') || btn.getAttribute('data-hceye') || '';
@@ -650,11 +689,11 @@ async function opportunities() {
     return `<div style="padding:4px 0 4px 18px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1;font-weight:600;opacity:${vis ? '1' : '.62'}">${esc(c.name)}${hid(vis)}</b>${countryEyeBtnHtml({ id: c.id, region: c.region, name: c.name, visible: vis, attr: 'data-ceye' })}${pg ? `<button type="button" data-pg="${esc(pg)}">Edit country page</button>` : ''}<button type="button" data-ce="${c.id}">Edit country</button><button type="button" data-cia="${c.id}">+ Add city</button></div>${cityListHtml(c.name)}</div>`;
   }).join('') || '<p class="muted" style="padding-left:18px">No countries yet.</p>';
   const builtInFallback = () => BUILT_IN_REGION_COUNTRIES
-    .map(([r, , list]) => `<div style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><h3 style="margin:0 0 6px">${esc(r)}</h3>${list.map(([name]) => { const pg = countryPageFile({ name }); return `<div style="padding:4px 0 4px 18px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1;font-weight:600">${esc(name)}</b>${countryEyeBtnHtml({ region: r, name, visible: true, attr: 'data-ceye' })}${pg ? `<button type="button" data-pg="${esc(pg)}">Edit country page</button>` : ''}</div>${cityListHtml(name)}</div>`; }).join('')}</div>`).join('');
+    .map(([r, , list]) => `<div style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h3 style="flex:1;margin:0">${esc(r)}</h3>${regionEyeBtnHtml({ name: r, visible: true, attr: 'data-reye' })}<button type="button" data-cbadd="${esc(r)}">+ Add country</button></div>${list.map(([name]) => { const pg = countryPageFile({ name }); return `<div style="padding:4px 0 4px 18px"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b style="flex:1;font-weight:600">${esc(name)}</b>${countryEyeBtnHtml({ region: r, name, visible: true, attr: 'data-ceye' })}${pg ? `<button type="button" data-pg="${esc(pg)}">Edit country page</button>` : ''}</div>${cityListHtml(name)}</div>`; }).join('')}</div>`).join('');
   main.innerHTML = `<div class="card"><div class="bar"><h2>Opportunities</h2><span class="sp"></span><button type="button" data-pg="city.html">Edit city page (all cities)</button><button class="p" type="button" data-radd="1">+ Add region</button><button type="button" data-imp="1">Import current countries</button></div>
-    <p class="muted" style="padding:0 16px 8px">Everything here builds the <b>Explore Internship Regions</b> cards and the <b>Opportunities</b> menu on the website. Use the eye button on any country to show or hide it immediately. Changes show as soon as you save.</p>
+    <p class="muted" style="padding:0 16px 8px">Everything here builds the <b>Explore Internship Regions</b> cards and the <b>Opportunities</b> menu on the website. Use the eye button on any region or country to show or hide it immediately. Changes show as soon as you save.</p>
     <div style="padding:0 16px 10px"><input id="opp-search" type="search" placeholder="Search region, country or city..."></div>
-    <div id="opp-list" style="padding:0 16px 16px">${names.length ? names.map(n => { const reg = regs.find(r => r.name === n); return `<div class="opp-reg" style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><div style="display:flex;gap:10px;align-items:center"><h3 style="flex:1;margin:0">${esc(n)}${reg ? hid(reg.published) : ''}</h3>${reg ? `<button type="button" data-re="${reg.id}">Edit region</button>` : ''}<button type="button" data-cadd="${esc(n)}">+ Add country</button></div>${countryRows(n)}</div>`; }).join('') : `<p class="muted">Use the eye buttons to show or hide countries right away, or click "Import current countries" to edit regions:</p>${builtInFallback()}`}</div></div>`;
+    <div id="opp-list" style="padding:0 16px 16px">${names.length ? names.map(n => { const reg = regs.find(r => r.name === n); const rVis = reg ? reg.published !== false : true; return `<div class="opp-reg" style="margin:14px 0;padding-top:12px;border-top:1px solid #e2e8f0"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="flex:1;margin:0;opacity:${rVis ? '1' : '.62'}">${esc(n)}${reg ? hid(rVis) : ''}</h3>${regionEyeBtnHtml({ id: reg ? reg.id : '', name: n, visible: rVis, attr: 'data-reye' })}${reg ? `<button type="button" data-re="${reg.id}">Edit region</button>` : ''}<button type="button" data-cadd="${esc(n)}">+ Add country</button></div>${countryRows(n)}</div>`; }).join('') : `<p class="muted">Use the eye buttons to show or hide regions or countries right away, or click "Import current countries" to edit regions:</p>${builtInFallback()}`}</div></div>`;
   const applyOppSearch = q => {
     const query = (q || '').trim().toLowerCase();
     document.querySelectorAll('#opp-list > div').forEach(regEl => {
@@ -664,6 +703,14 @@ async function opportunities() {
   $('#opp-search').oninput = e => applyOppSearch(e.target.value);
   main.onclick = async e => {
     const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.reye !== undefined) {
+      const q = $('#opp-search') ? $('#opp-search').value : '';
+      if (await toggleRegionVisibility(t)) {
+        await opportunities();
+        if ($('#opp-search') && q) { $('#opp-search').value = q; applyOppSearch(q); }
+      }
+      return;
+    }
     if (t.dataset.ceye !== undefined) {
       const q = $('#opp-search') ? $('#opp-search').value : '';
       if (await toggleCountryVisibility(t)) {
@@ -672,10 +719,21 @@ async function opportunities() {
       }
       return;
     }
+    if (t.dataset.cbadd !== undefined) {
+      try { await ensureBuiltInRegionsImported(); } catch (err) { return toast(err.message || 'Could not prepare regions.', 1); }
+      await loadRegionNames();
+      backTo = 'opportunities';
+      return edit('region_countries', null, { region: t.dataset.cbadd, published: true });
+    }
     await loadRegionNames();
     const go = (k, row, preset) => { backTo = 'opportunities'; edit(k, row, preset); };
     if (t.dataset.pg) { if (!leave()) return; backTo = 'opportunities'; return pageEditor('auto:' + t.dataset.pg); }
-    if (t.dataset.radd) go('regions', null);
+    if (t.dataset.radd) {
+      if (!names.length) {
+        try { await ensureBuiltInRegionsImported(); await loadRegionNames(); } catch (err) { return toast(err.message || 'Could not prepare regions.', 1); }
+      }
+      go('regions', null);
+    }
     else if (t.dataset.re) go('regions', regs.find(r => String(r.id) === t.dataset.re));
     else if (t.dataset.ce) go('region_countries', cs.find(c => String(c.id) === t.dataset.ce));
     else if (t.dataset.cadd) go('region_countries', null, { region: t.dataset.cadd });
@@ -1029,9 +1087,9 @@ async function pageEditor(id, opts) {
           <button type="button" data-hradd="1">+ Add region</button>
           <button type="button" class="p" data-hcadd="">+ Add country</button>
         </div>
-        ${!names.length ? `<p class="muted" style="margin:0 0 10px">Use the eye button on any country to show or hide it on the website, or click <b>Import current countries</b> to customize region titles and add new ones.</p>
+        ${!names.length ? `<p class="muted" style="margin:0 0 10px">Use the eye button on any region or country to show or hide it on the website, or click <b>Import current countries</b> to customize region titles and add new ones.</p>
           ${BUILT_IN_REGION_COUNTRIES.map(([r, desc, list]) => `<div style="padding:10px 0;border-top:1px solid #f1f5f9">
-            <div><b>${esc(r)}</b> <small class="muted">(${list.length} countries)</small><br><small class="muted">${esc(desc)}</small></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1">${esc(r)} <small class="muted">(${list.length} countries)</small></b>${regionEyeBtnHtml({ name: r, visible: true, attr: 'data-hreye' })}</div><small class="muted" style="display:block;margin:2px 0 6px">${esc(desc)}</small>
             ${list.map(([c]) => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0 6px 16px;border-top:1px solid #f8fafc">
               <span style="flex:1">${esc(c)}</span>
               ${countryEyeBtnHtml({ region: r, name: c, visible: true, attr: 'data-hceye' })}
@@ -1039,10 +1097,12 @@ async function pageEditor(id, opts) {
           </div>`).join('')}`
         : names.map(n => {
             const reg = regs.find(r => r.name === n);
+            const rVis = reg ? reg.published !== false : true;
             const list = cs.filter(c => c.region === n);
             return `<div style="padding:10px 0;border-top:1px solid #f1f5f9">
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <b style="flex:1">${esc(n)} <small class="muted">(${list.length} ${list.length === 1 ? 'country' : 'countries'})</small>${reg ? hid(reg.published) : ''}</b>
+                <b style="flex:1;opacity:${rVis ? '1' : '.62'}">${esc(n)} <small class="muted">(${list.length} ${list.length === 1 ? 'country' : 'countries'})</small>${reg ? hid(rVis) : ''}</b>
+                ${regionEyeBtnHtml({ id: reg ? reg.id : '', name: n, visible: rVis, attr: 'data-hreye' })}
                 ${reg ? `<button type="button" data-hre="${reg.id}">Edit region</button>` : ''}
                 <button type="button" data-hcadd="${esc(n)}">+ Add country</button>
               </div>
@@ -1057,6 +1117,10 @@ async function pageEditor(id, opts) {
           }).join('')}`;
       box.onclick = async e => {
         const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.hreye !== undefined) {
+          if (await toggleRegionVisibility(b)) return renderHomeRegions();
+          return;
+        }
         if (b.dataset.hceye !== undefined) {
           if (await toggleCountryVisibility(b)) return renderHomeRegions();
           return;
@@ -1071,6 +1135,9 @@ async function pageEditor(id, opts) {
           return renderHomeRegions();
         }
         if (!leave()) return;
+        if ((b.dataset.hradd || b.dataset.hcadd !== undefined) && !names.length) {
+          try { await ensureBuiltInRegionsImported(); } catch (err) { return toast(err.message || 'Could not prepare regions.', 1); }
+        }
         await loadRegionNames();
         backTo = 'page:home';
         if (b.dataset.hradd) return edit('regions', null, { published: true });
@@ -1949,9 +2016,9 @@ function edit(k, row, preset) {
           <button type="button" data-hradd="1">+ Add region</button>
           <button type="button" class="p" data-hcadd="">+ Add country</button>
         </div>
-        ${!names.length ? `<p class="muted" style="margin:0 0 10px">Use the eye button on any country to show or hide it on the website, or click <b>Import current countries</b> to customize region titles and add new ones.</p>
+        ${!names.length ? `<p class="muted" style="margin:0 0 10px">Use the eye button on any region or country to show or hide it on the website, or click <b>Import current countries</b> to customize region titles and add new ones.</p>
           ${BUILT_IN_REGION_COUNTRIES.map(([r, desc, list]) => `<div style="padding:10px 0;border-top:1px solid #f1f5f9">
-            <div><b>${esc(r)}</b> <small class="muted">(${list.length} countries)</small><br><small class="muted">${esc(desc)}</small></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1">${esc(r)} <small class="muted">(${list.length} countries)</small></b>${regionEyeBtnHtml({ name: r, visible: true, attr: 'data-hreye' })}</div><small class="muted" style="display:block;margin:2px 0 6px">${esc(desc)}</small>
             ${list.map(([c]) => `<div style="display:flex;gap:8px;align-items:center;padding:6px 0 6px 16px;border-top:1px solid #f8fafc">
               <span style="flex:1">${esc(c)}</span>
               ${countryEyeBtnHtml({ region: r, name: c, visible: true, attr: 'data-hceye' })}
@@ -1959,10 +2026,12 @@ function edit(k, row, preset) {
           </div>`).join('')}`
         : names.map(n => {
             const reg = regs.find(r => r.name === n);
+            const rVis = reg ? reg.published !== false : true;
             const list = cs.filter(c => c.region === n);
             return `<div style="padding:10px 0;border-top:1px solid #f1f5f9">
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <b style="flex:1">${esc(n)} <small class="muted">(${list.length} ${list.length === 1 ? 'country' : 'countries'})</small>${reg ? hid(reg.published) : ''}</b>
+                <b style="flex:1;opacity:${rVis ? '1' : '.62'}">${esc(n)} <small class="muted">(${list.length} ${list.length === 1 ? 'country' : 'countries'})</small>${reg ? hid(rVis) : ''}</b>
+                ${regionEyeBtnHtml({ id: reg ? reg.id : '', name: n, visible: rVis, attr: 'data-hreye' })}
                 ${reg ? `<button type="button" data-hre="${reg.id}">Edit region</button>` : ''}
                 <button type="button" data-hcadd="${esc(n)}">+ Add country</button>
               </div>
@@ -1977,6 +2046,10 @@ function edit(k, row, preset) {
           }).join('')}`;
       box.onclick = async e => {
         const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.hreye !== undefined) {
+          if (await toggleRegionVisibility(b)) return renderHomeRegions();
+          return;
+        }
         if (b.dataset.hceye !== undefined) {
           if (await toggleCountryVisibility(b)) return renderHomeRegions();
           return;
@@ -1991,6 +2064,9 @@ function edit(k, row, preset) {
           return renderHomeRegions();
         }
         if (!leave()) return;
+        if ((b.dataset.hradd || b.dataset.hcadd !== undefined) && !names.length) {
+          try { await ensureBuiltInRegionsImported(); } catch (err) { return toast(err.message || 'Could not prepare regions.', 1); }
+        }
         await loadRegionNames();
         backTo = 'page:home';
         if (b.dataset.hradd) return edit('regions', null, { published: true });
@@ -2267,6 +2343,7 @@ function edit(k, row, preset) {
     }
     if (error) return toast(error.message, 1);
     if (k === 'regions' && row && row.name !== o.name) await sb.from('region_countries').update({ region: o.name }).eq('region', row.name);
+    if (k === 'regions' || k === 'region_countries') await sb.from('site_settings').upsert({ key: 'regions_mode', value: { cms: true } }, { onConflict: 'key' });
     toast('Saved'); done(k);
   };
   if (row) $('#del').onclick = async () => {

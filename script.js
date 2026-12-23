@@ -546,11 +546,12 @@
         if (!window.CMS.regionsOnCms(data)) return;
         const slug = text => String(text || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
         const DESC = Object.fromEntries(HOME_REGION_CONFIG.map(region => [region.name, region.description]));
-        const cmsRegions = Array.isArray(data.regions) ? data.regions : [];
+        const allCmsRegions = Array.isArray(data.regions) ? data.regions : [];
+        const cmsRegions = allCmsRegions.filter(region => region.published !== false);
         const groups = new Map(cmsRegions.map(region => [region.name, { description: region.description, rows: [] }]));
         data.regionCountries.forEach(row => {
           if (!groups.has(row.region)) {
-            if (cmsRegions.length) return; // this region is hidden or removed under Regions
+            if (allCmsRegions.length) return; // this region is hidden or removed under Regions
             groups.set(row.region, { description: '', rows: [] });
           }
           groups.get(row.region).rows.push(row);
@@ -573,6 +574,7 @@
           }))
         }));
         const visibleRegions = regions.filter(region => region.countries.length);
+        destinationRegionGrid.dataset.cols = String(visibleRegions.length);
         renderRegionGrid(visibleRegions);
         destinationRegionGrid.hidden = !visibleRegions.length;
       });
@@ -1137,56 +1139,61 @@
       panel.id = 'opportunities-panel';
       panel.setAttribute('aria-label', 'Internship destinations');
 
-      const renderMenuRegions = menuRegions => menuRegions.forEach((region, regionIndex) => {
-        const section = document.createElement('section');
-        section.className = 'nav-dropdown-region';
-        const heading = document.createElement('h2');
-        heading.id = `nav-dropdown-region-${regionIndex}`;
-        heading.textContent = region.name;
-        section.setAttribute('aria-labelledby', heading.id);
-        section.append(heading);
+      const renderMenuRegions = menuRegions => {
+        const list = menuRegions.filter(region => region.countries && region.countries.length);
+        panel.hidden = !list.length;
+        panel.style.setProperty('--nav-cols', String(Math.min(Math.max(list.length, 1), 5)));
+        list.forEach((region, regionIndex) => {
+          const section = document.createElement('section');
+          section.className = 'nav-dropdown-region';
+          const heading = document.createElement('h2');
+          heading.id = `nav-dropdown-region-${regionIndex}`;
+          heading.textContent = region.name;
+          section.setAttribute('aria-labelledby', heading.id);
+          section.append(heading);
 
-        const countryList = document.createElement('ul');
-        countryList.className = 'nav-dropdown-countries';
-        region.countries.forEach(country => {
-          const countryItem = document.createElement('li');
-          countryItem.className = 'nav-dropdown-country';
-          const countryLink = document.createElement('a');
-          countryLink.className = 'nav-dropdown-country-link';
-          countryLink.href = country.href;
-          if (country.flag && country.flag.image) {
-            const flag = document.createElement('img');
-            flag.className = 'nav-dropdown-flag';
-            flag.src = country.flag.image;
-            if (country.flag.fallback) flag.onerror = () => { flag.onerror = null; flag.src = country.flag.fallback; };
-            flag.alt = '';
-            flag.setAttribute('aria-hidden', 'true');
-            countryLink.append(flag);
-          }
-          const countryName = document.createElement('span');
-          countryName.textContent = country.name;
-          countryLink.append(countryName);
-          countryItem.append(countryLink);
+          const countryList = document.createElement('ul');
+          countryList.className = 'nav-dropdown-countries';
+          region.countries.forEach(country => {
+            const countryItem = document.createElement('li');
+            countryItem.className = 'nav-dropdown-country';
+            const countryLink = document.createElement('a');
+            countryLink.className = 'nav-dropdown-country-link';
+            countryLink.href = country.href;
+            if (country.flag && country.flag.image) {
+              const flag = document.createElement('img');
+              flag.className = 'nav-dropdown-flag';
+              flag.src = country.flag.image;
+              if (country.flag.fallback) flag.onerror = () => { flag.onerror = null; flag.src = country.flag.fallback; };
+              flag.alt = '';
+              flag.setAttribute('aria-hidden', 'true');
+              countryLink.append(flag);
+            }
+            const countryName = document.createElement('span');
+            countryName.textContent = country.name;
+            countryLink.append(countryName);
+            countryItem.append(countryLink);
 
-          if (country.cities.length) {
-            const cityList = document.createElement('ul');
-            cityList.className = 'nav-dropdown-city-list';
-            cityList.setAttribute('aria-label', `${country.name} city profiles`);
-            country.cities.forEach(city => {
-              const cityItem = document.createElement('li');
-              const cityLink = document.createElement('a');
-              cityLink.href = getCityPageHref(city);
-              cityLink.textContent = city.name;
-              cityItem.append(cityLink);
-              cityList.append(cityItem);
-            });
-            countryItem.append(cityList);
-          }
-          countryList.append(countryItem);
+            if (country.cities.length) {
+              const cityList = document.createElement('ul');
+              cityList.className = 'nav-dropdown-city-list';
+              cityList.setAttribute('aria-label', `${country.name} city profiles`);
+              country.cities.forEach(city => {
+                const cityItem = document.createElement('li');
+                const cityLink = document.createElement('a');
+                cityLink.href = getCityPageHref(city);
+                cityLink.textContent = city.name;
+                cityItem.append(cityLink);
+                cityList.append(cityItem);
+              });
+              countryItem.append(cityList);
+            }
+            countryList.append(countryItem);
+          });
+          section.append(countryList);
+          panel.append(section);
         });
-        section.append(countryList);
-        panel.append(section);
-      });
+      };
       renderMenuRegions(regions);
       setupNavDropdown(opportunityLink, dropdown, panel);
       // CMS: the regions and countries chosen in the CMS also build this menu (cities come from the site data and the CMS Cities list)
@@ -1196,10 +1203,11 @@
           const slugOf = text => String(text || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
           const okUrl = url => !/^\s*(javascript|data|vbscript):/i.test(url);
           const builtIn = new Map(regions.flatMap(region => region.countries).map(country => [country.name.toLowerCase(), country]));
-          const cmsRegions = Array.isArray(data.regions) ? data.regions : [];
+          const allCmsRegions = Array.isArray(data.regions) ? data.regions : [];
+          const cmsRegions = allCmsRegions.filter(region => region.published !== false);
           const groups = new Map(cmsRegions.map(region => [region.name, []]));
           data.regionCountries.forEach(row => {
-            if (!groups.has(row.region)) { if (cmsRegions.length) return; groups.set(row.region, []); }
+            if (!groups.has(row.region)) { if (allCmsRegions.length) return; groups.set(row.region, []); }
             groups.get(row.region).push(row);
           });
           const menuRegions = [...groups].map(([name, rows]) => ({
