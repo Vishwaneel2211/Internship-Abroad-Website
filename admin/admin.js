@@ -8,7 +8,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': 
 const lab = k => k.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2');
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const toast = (m, bad) => { const t = $('#toast'); t.textContent = m; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(toast.t); toast.t = setTimeout(() => t.className = '', 3800); };
-const DEPTS = ((window.InternAbroadConfig || {}).domains || []).map(d => d.name);
+const DEPTS = [...((window.InternAbroadConfig || {}).domains || []).map(d => d.name), 'Remote'];
 const COUNTRIES = { IN: 'India', AE: 'United Arab Emirates', DE: 'Germany', GR: 'Greece', SG: 'Singapore', MY: 'Malaysia', TR: 'Turkey', CA: 'Canada', US: 'United States', GB: 'United Kingdom', QA: 'Qatar', OM: 'Oman', KW: 'Kuwait', SA: 'Saudi Arabia', BH: 'Bahrain', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands', CH: 'Switzerland', AT: 'Austria', IE: 'Ireland', SE: 'Sweden', NO: 'Norway', DK: 'Denmark', FI: 'Finland', PL: 'Poland', PT: 'Portugal', BE: 'Belgium', CZ: 'Czech Republic', HU: 'Hungary', RO: 'Romania', RU: 'Russia', UA: 'Ukraine', AU: 'Australia', NZ: 'New Zealand', JP: 'Japan', KR: 'South Korea', CN: 'China', HK: 'Hong Kong', TW: 'Taiwan', TH: 'Thailand', ID: 'Indonesia', VN: 'Vietnam', PH: 'Philippines', LK: 'Sri Lanka', BD: 'Bangladesh', NP: 'Nepal', PK: 'Pakistan', MV: 'Maldives', EG: 'Egypt', JO: 'Jordan', LB: 'Lebanon', IL: 'Israel', MA: 'Morocco', ZA: 'South Africa', KE: 'Kenya', NG: 'Nigeria', GH: 'Ghana', BR: 'Brazil', MX: 'Mexico', AR: 'Argentina', CL: 'Chile', CO: 'Colombia', PE: 'Peru' };
 const REGIONS = ['Asia', 'Europe', 'Middle East', 'North America'];
 const NO_VAC = 'No live vacancies';
@@ -24,7 +24,7 @@ const S = {
   applications: { label: 'Applications' },
   internships: { label: 'Internships', table: 'internships', pk: 'id', order: 'created_at', cols: ['title', 'city', 'status', 'vacancies', 'published'], import: 'internships', f: [
     ['title', 'text', 1], ['status', 'select', 0, ['open', 'closed'], 'Status (choose "closed" to show the No live vacancies box on the website)'], ['closed_message', 'text', 0, null, 'No live vacancies box text (shown when status is closed; you can edit it)'], ['department', 'select', 0, DEPTS], ['city', 'text', 1], ['country', 'text', 1], ['company', 'text', 0, null, 'Company name in this country (shown on the card & pop-up)'], ['company_overview', 'area', 0, null, 'Company overview (what the company does — shown in View details pop-up)'], ['company_location', 'text', 0, null, 'Exact company location / address (shown in View details pop-up)'], ['company_email', 'text', 0, null, 'Company email (demo or contact — shown in View details pop-up)'], ['duration', 'text'], ['stipend', 'text', 0, null, 'Paid amount (for example: AED 1,500 / month). Leave empty if unpaid'], ['description', 'area'],
-    ['responsibilities', 'lines'], ['keywords', 'list'], ['vacancies', 'num'], ['vacancies_updated', 'date'], ['apply_link', 'text'], ['demo', 'bool'], ['published', 'bool']] },
+    ['responsibilities', 'lines'], ['requirements', 'area', 0, null, 'Requirements (skills, qualifications, or eligibility — shown in View details pop-up)'], ['experience_required', 'text', 0, null, 'Experience required (e.g. Fresher / 0-1 years — shown in View details pop-up)'], ['certificates', 'text', 0, null, 'Certificates (e.g. Certificate of Completion — shown in View details pop-up)'], ['keywords', 'list'], ['vacancies', 'num'], ['vacancies_updated', 'date'], ['apply_link', 'text'], ['demo', 'bool'], ['published', 'bool']] },
   regions: { label: 'Regions', table: 'regions', pk: 'id', order: 'sort', asc: 1, cols: ['name', 'description', 'sort', 'published'], f: [
     ['name', 'text', 1, null, 'Region name (for example: Asia)'], ['description', 'area', 0, null, 'Short description shown under the region name'], ['sort', 'num', 0, null, 'Sort (smaller numbers show first)'], ['published', 'bool']] },
   region_countries: { label: 'Region countries', table: 'region_countries', pk: 'id', order: 'sort', asc: 1, cols: ['region', 'name', 'sort', 'published'], import: 'regions', f: [
@@ -2277,7 +2277,7 @@ function edit(k, row, preset) {
         const key = String(row.title || '').trim().toLowerCase() + '|' + String(row.city || '').trim().toLowerCase();
         const extra = map[String(row.id)] || map[key];
         if (extra) {
-          ['company_overview', 'company_location', 'company_email'].forEach(f => {
+          ['company_overview', 'company_location', 'company_email', 'requirements', 'experience_required', 'certificates'].forEach(f => {
             const el = $('#f_' + f);
             if (el && !el.value && extra[f]) el.value = extra[f];
           });
@@ -2312,8 +2312,8 @@ function edit(k, row, preset) {
       ? sb.from(s.table).update(o).eq(s.pk, row[s.pk])   // existing entry: the database owns the id
       : sb.from(s.table).upsert(o);
     let { data: savedRows, error } = (k === 'testimonials' || k === 'internships') ? await q.select() : await q;
-    if (k === 'internships' && error && /company_(overview|location|email)/i.test(error.message)) {
-      const { company_overview, company_location, company_email, ...withoutMeta } = o;
+    if (k === 'internships' && error && /(company_(overview|location|email)|requirements|experience_required|certificates)/i.test(error.message)) {
+      const { company_overview, company_location, company_email, requirements, experience_required, certificates, ...withoutMeta } = o;
       const retry = row && !s.pkText
         ? sb.from(s.table).update(withoutMeta).eq(s.pk, row[s.pk]).select()
         : sb.from(s.table).upsert(withoutMeta).select();
@@ -2324,7 +2324,7 @@ function edit(k, row, preset) {
         const { data: curSet } = await sb.from('site_settings').select('value').eq('key', 'internship_company_details').maybeSingle();
         const map = { ...((curSet && curSet.value) || {}) };
         const saved = (savedRows && savedRows[0]) || row || withoutMeta;
-        const payload = { company_overview, company_location, company_email };
+        const payload = { company_overview, company_location, company_email, requirements, experience_required, certificates };
         if (saved.id != null) map[String(saved.id)] = payload;
         map[String(saved.title || '').trim().toLowerCase() + '|' + String(saved.city || '').trim().toLowerCase()] = payload;
         await sb.from('site_settings').upsert({ key: 'internship_company_details', value: map, updated_at: new Date().toISOString() }, { onConflict: 'key' });

@@ -35,13 +35,19 @@
       || `${city} Business District, ${city}${country ? ', ' + country : ''} (Sample)`;
     const companyEmail = String(listing.companyEmail || listing.company_email || '').trim()
       || `careers@${slugify(companyName.replace(/\(sample\)/i, '')) || 'host-company'}.demo.internabroads.com`;
+    const requirements = String(listing.requirements || '').trim();
+    const experienceRequired = String(listing.experienceRequired || listing.experience_required || '').trim();
+    const certificates = String(listing.certificates || '').trim();
 
     return {
       titleText,
       companyName,
       companyOverview,
       companyLocation,
-      companyEmail
+      companyEmail,
+      requirements,
+      experienceRequired,
+      certificates
     };
   };
 
@@ -90,6 +96,27 @@
                   <a id="iaCompanyEmail" href="#"></a>
                 </div>
               </div>
+              <div class="ia-company-modal__row" id="iaCompanyRequirementsRow" hidden>
+                <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+                <div>
+                  <small>Requirements</small>
+                  <p id="iaCompanyRequirements"></p>
+                </div>
+              </div>
+              <div class="ia-company-modal__row" id="iaCompanyExperienceRow" hidden>
+                <i class="fa-solid fa-user-clock" aria-hidden="true"></i>
+                <div>
+                  <small>Experience Required</small>
+                  <span id="iaCompanyExperience"></span>
+                </div>
+              </div>
+              <div class="ia-company-modal__row" id="iaCompanyCertificatesRow" hidden>
+                <i class="fa-solid fa-certificate" aria-hidden="true"></i>
+                <div>
+                  <small>Certificates</small>
+                  <span id="iaCompanyCertificates"></span>
+                </div>
+              </div>
             </div>
           </div>
           <div class="ia-company-modal__foot">
@@ -113,6 +140,18 @@
     const emailEl = companyDialog.querySelector('#iaCompanyEmail');
     emailEl.textContent = info.companyEmail;
     emailEl.href = `mailto:${info.companyEmail}`;
+
+    const reqRow = companyDialog.querySelector('#iaCompanyRequirementsRow');
+    reqRow.hidden = !info.requirements;
+    companyDialog.querySelector('#iaCompanyRequirements').textContent = info.requirements;
+
+    const expRow = companyDialog.querySelector('#iaCompanyExperienceRow');
+    expRow.hidden = !info.experienceRequired;
+    companyDialog.querySelector('#iaCompanyExperience').textContent = info.experienceRequired;
+
+    const certRow = companyDialog.querySelector('#iaCompanyCertificatesRow');
+    certRow.hidden = !info.certificates;
+    companyDialog.querySelector('#iaCompanyCertificates').textContent = info.certificates;
 
     const applyBtn = companyDialog.querySelector('#iaCompanyApplyLink');
     applyBtn.href = applyHref || 'apply.html';

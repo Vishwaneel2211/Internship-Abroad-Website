@@ -73,6 +73,10 @@
     option.textContent = domain.name;
     department.append(option);
   });
+  const remoteOption = document.createElement('option');
+  remoteOption.value = 'Remote';
+  remoteOption.textContent = 'Remote';
+  department.append(remoteOption);
   departmentLabel.append(department);
 
   const clear = document.createElement('button');
@@ -116,7 +120,9 @@
         listing.description,
         ...(listing.keywords || [])
       ].join(' ').toLowerCase();
-      return (selectedDepartment === 'all' || listing.department === selectedDepartment)
+      return (selectedDepartment === 'all'
+        || listing.department === selectedDepartment
+        || (selectedDepartment === 'Remote' && [listing.department, listing.city, listing.country, listing.title].some(v => String(v || '').toLowerCase().includes('remote'))))
         && (!query || searchableText.includes(query));
     });
 

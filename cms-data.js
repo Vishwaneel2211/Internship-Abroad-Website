@@ -40,6 +40,9 @@
         if (!row.company_overview) row.company_overview = extra.company_overview || prof.company_overview || '';
         if (!row.company_location) row.company_location = extra.company_location || prof.company_location || '';
         if (!row.company_email) row.company_email = extra.company_email || prof.company_email || '';
+        if (!row.requirements) row.requirements = extra.requirements || '';
+        if (!row.experience_required) row.experience_required = extra.experience_required || '';
+        if (!row.certificates) row.certificates = extra.certificates || '';
       });
     }
     return out;
@@ -60,6 +63,9 @@
     l.companyOverview = row.company_overview || '';
     l.companyLocation = row.company_location || '';
     l.companyEmail = row.company_email || '';
+    l.requirements = row.requirements || '';
+    l.experienceRequired = row.experience_required || '';
+    l.certificates = row.certificates || '';
     l.vacanciesUpdated = row.vacancies_updated || '';
     l.keywords = row.keywords || [];
     l.responsibilities = row.responsibilities || [];

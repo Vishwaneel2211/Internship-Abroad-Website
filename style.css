@@ -547,8 +547,8 @@ h2.center::after,.split h2::after{content:"";display:block;width:64px;height:4px
 #about .about-image-badge i{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:50%;background:var(--grad);color:#fff;font-size:.95rem}
 #about .about-content{grid-area:content;text-align:left}
 #about .about-content h2::after{width:56px;margin-left:0;margin-right:0}
-#about .about-intro{max-width:540px;margin:0 0 1.25rem;color:var(--text)}
-#about .about-content>p{font-size:1.1rem;line-height:1.75}
+#about .about-intro{max-width:none;margin:0 0 1.25rem;color:var(--text)}
+#about .about-content>p{font-size:1.1rem;line-height:1.75;text-align:justify}
 #about .about-content>p:not(.about-intro){margin-top:1.25rem}
 #how{background:linear-gradient(180deg,#fff,var(--bg))}
 /* cards */
@@ -2740,6 +2740,14 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
 .footer h4{display:flex;align-items:center;gap:.55rem;margin:0 0 .95rem;color:var(--navy);font-size:1.02rem;font-weight:700}
 .footer h4::after{display:block;width:24px;height:6px;border-radius:999px;background:var(--gold-grad);content:""}
 .footer .f4>div:not(:first-child):not(.footer-offices) a{margin:.42rem 0;line-height:1.45}
+.footer-policies-dropdown{margin:.42rem 0}
+.footer-policies-dropdown summary{display:inline-flex;align-items:center;gap:.4rem;cursor:pointer;list-style:none;color:inherit;font:inherit;line-height:1.45;transition:color .2s}
+.footer-policies-dropdown summary::-webkit-details-marker{display:none}
+.footer-policies-dropdown summary:hover{color:var(--orange-dark)}
+.footer-policies-dropdown summary i{font-size:.75rem;transition:transform .2s ease}
+.footer-policies-dropdown[open] summary i{transform:rotate(180deg)}
+.footer-policies-menu{display:grid;gap:.25rem;margin-top:.35rem;padding-left:.75rem;border-left:2px solid rgba(15,42,92,.14)}
+.footer .f4>div:not(:first-child):not(.footer-offices) .footer-policies-menu a{margin:.2rem 0;font-size:.9em}
 .footer-offices{position:relative;min-width:0}
 .footer-office-list{display:grid;width:100%;max-width:100%;min-width:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1.25rem;overflow:visible}
 .footer-office-list.is-carousel{display:block;width:calc(100% - 48px);overflow:hidden}
@@ -3051,6 +3059,7 @@ h1,h2,h3,h4{color:var(--navy);letter-spacing:-.025em}
 .home-page #about .about-image-badge i{width:30px;height:30px;flex-basis:30px;border-radius:50%;background:var(--orange-dark);color:var(--white);font-size:.8rem}
 .home-page #about .about-image-badge strong{color:var(--navy)}
 .home-page #about .about-content .eyebrow{margin-left:0}
+.home-page #about .about-content p,#about .about-content p{text-align:justify;text-justify:inter-word}
 .home-page #about .about-content h2{margin-bottom:1.1rem}
 .home-page #about .about-content h2::after{width:58px;height:4px;margin:.75rem 0 0;border-radius:4px;background:var(--gold-grad)}
 .home-page .about-learn-more{display:inline-flex;align-items:center;gap:.35rem;margin-top:.25rem;color:var(--orange-dark);font-weight:800}

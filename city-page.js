@@ -938,6 +938,7 @@
   config.domains.forEach(function (domain) {
     elements.department.add(new Option(domain.name, domain.name));
   });
+  elements.department.add(new Option('Remote', 'Remote'));
 
   elements.search.value = new URLSearchParams(window.location.search).get('q') || '';
 
@@ -1033,7 +1034,10 @@
     var selectedDepartment = elements.department.value.toLocaleLowerCase();
     var matches = cityListings.filter(function (listing) {
       var departmentMatches = !selectedDepartment
-        || String(listing.department || '').toLocaleLowerCase() === selectedDepartment;
+        || String(listing.department || '').toLocaleLowerCase() === selectedDepartment
+        || (selectedDepartment === 'remote' && [listing.city, listing.country, listing.title].some(function (v) {
+          return String(v || '').toLocaleLowerCase().includes('remote');
+        }));
       var searchableText = [
         listing.title,
         listing.department,

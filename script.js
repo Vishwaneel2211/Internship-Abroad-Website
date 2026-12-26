@@ -822,16 +822,17 @@
     const departmentOptions = $('#internship-department-options', internshipSearchSection);
     if (departmentOptions) {
       departmentOptions.replaceChildren(
-        ...DOMAIN_DATA.map(domain => {
+        ...[...DOMAIN_DATA.map(domain => domain.name), 'Remote'].map(name => {
           const opt = document.createElement('option');
-          opt.value = domain.name;
+          opt.value = name;
           return opt;
         })
       );
     } else if (departmentFilter && departmentFilter.tagName === 'SELECT') {
       departmentFilter.replaceChildren(
         new Option('All departments', 'all'),
-        ...DOMAIN_DATA.map(domain => new Option(domain.name, domain.name))
+        ...DOMAIN_DATA.map(domain => new Option(domain.name, domain.name)),
+        new Option('Remote', 'Remote')
       );
     }
     const cityUtils = window.InternAbroadCityUtils;
@@ -896,7 +897,7 @@
             listing.country.toLowerCase() === selectedLocation.country.toLowerCase()
             && (!selectedLocation.city || listing.city.toLowerCase() === selectedLocation.city.toLowerCase())
           ))
-          && (!departmentQuery || departmentQuery === 'all' || String(listing.department || '').toLowerCase().includes(departmentQuery))
+          && (!departmentQuery || departmentQuery === 'all' || String(listing.department || '').toLowerCase().includes(departmentQuery) || (departmentQuery === 'remote' && [listing.city, listing.country, listing.title].some(v => String(v || '').toLowerCase().includes('remote'))))
           && (!durationQuery || listing.duration.toLowerCase().includes(durationQuery));
       });
 

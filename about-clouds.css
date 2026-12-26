@@ -11,7 +11,7 @@
 }
 
 /* reading comfort: no stretched gaps between words, a clear lead paragraph */
-.home-page #about .about-content>p:not(.eyebrow){text-align:left;max-width:58ch;text-wrap:pretty}
+.home-page #about .about-content>p:not(.eyebrow){text-align:justify;text-justify:inter-word;max-width:560px}
 .home-page #about .about-content h2{font-size:clamp(2.3rem,3.9vw,3.4rem);line-height:1.05;letter-spacing:-.02em}
 .home-page #about .about-content>p.about-intro:not(.eyebrow){font-size:clamp(1.15rem,1.5vw,1.32rem);line-height:1.55;font-weight:700;color:#0b2559!important}
 .home-page #about .about-content>p:not(.eyebrow):not(.about-intro){font-size:1.05rem;line-height:1.7;margin-top:1rem;color:#43546b}

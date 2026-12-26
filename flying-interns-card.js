@@ -355,7 +355,7 @@ const openAlbum=(f,li)=>{const pics=packAlbum().filter(m=>m.complete&&m.naturalW
   const box=document.createElement('span');box.className='home-city';box.append(...pics);li.querySelector('.shade').before(box);
   f.home={box,pics,t:0};leaf(f,0)};
 const FADE=.7;
-const credit=(html='')=>{const c=$('credit');if(c.now!==html)c.innerHTML=c.now=html};
+const credit=()=>{const c=$('credit');if(c){c.innerHTML='';c.hidden=true;}};
 // Returns true while Mumbai still fills the window
 const leaf=(f,ms)=>{const h=f.home,n=h.pics.length;h.t+=Math.min(ms,100)/1000;
   h.pics.forEach((m,i)=>{const t=h.t-i*MUMBAI_SECONDS,end=i===n-1?1-ramp(t,MUMBAI_SECONDS,MUMBAI_SECONDS+FADE):t<MUMBAI_SECONDS+FADE?1:0;
