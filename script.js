@@ -2079,10 +2079,10 @@
   };
   window.InternAbroadTriangleHeaders.apply(document);
 
-  /* ---- lead capture pop-up (opens 1 min 40 sec after the visit starts) connected to Supabase ---- */
+  /* ---- lead capture pop-up (opens 3 min after the visit starts) connected to Supabase ---- */
   (() => {
     if (document.getElementById('form') || /[?&]ia-preview=1/.test(location.search)) return;
-    const DELAY_MS = 100000; // 1 minute 40 seconds
+    const DELAY_MS = 180000; // 3 minutes
     const OPENED_KEY = 'ia_site_opened_at';
     const DONE_KEY = 'ia_lead_popup_done';
     const readSession = key => {
