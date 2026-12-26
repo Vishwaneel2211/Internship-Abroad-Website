@@ -9,17 +9,56 @@ if(typeof window==='undefined'||customElements.get('flying-interns-card'))return
 // EDIT HERE: country, city, airport, latitude, longitude, distance in km, flight time, time zone
 // UAE and Malaysia match the original site. The other flight times are estimates to confirm
 // (Miami, Berlin and Dammam have no nonstop flight from Mumbai: their times are estimated flying time).
+//
+// WINDOW VIDEOS: each route also has
+//   videoUrl         loops in the centre window
+//   landingVideoUrl  loops after landing or "Skip to landing" ('' or a missing file = keeps videoUrl)
+//   posterUrl        the landmark: side windows, the landing, and the picture that stays
+//   airportUrl       shown for a moment after touchdown ('' or a missing file = straight to the landmark)
+//   posterCredit, airportCredit   see PHOTO CREDITS below
+// Upload files with these names, or change the paths. A route with no files keeps its drawn city.
+// Best video: MP4 (H.264), no sound track, 5-15 s, 540x756 (5:7 portrait), 24-30 fps, under about 1.5 MB, "fast start" on.
+// Best poster: JPG or WebP, 540x756, under 80 KB, ideally the first frame of the video.
+// MUMBAI OPENING: every flight starts with these pictures, then the plane, then the destination.
+// Add, remove or reorder them freely (540x756 JPG is ideal). A missing picture is skipped.
+// PHOTO CREDITS: by(photographer, page, licence, title) makes the small line shown with a photo.
+// Those photos' licences require it: only remove a credit together with its photo.
+const by=(who,page,lic,title)=>`Photo: <a href="${page}" title="${title} (cropped, colour adjusted)" target="_blank" rel="noopener">${who}</a>, <a href="https://creativecommons.org/licenses/by/${lic}/" target="_blank" rel="noopener license">CC BY ${lic}</a>`;
+const WIKI='https://commons.wikimedia.org/wiki/File:',FLICKR='https://www.flickr.com/photos/';
+const MUMBAI=[
+{src:'/images/bom-1.jpg'}, // Gateway of India in the evening
+{src:'/images/bom-2.jpg',credit:by('Sailko',WIKI+'Mumbai,_aeroporto,_terminal_2,_zona_del_check-in,_01.jpg','3.0','Mumbai, aeroporto, terminal 2, zona del check-in, 01')}]; // Mumbai Airport, Terminal 2
+const MUMBAI_SECONDS=2.4; // seconds per picture
 const DESTINATIONS=[
-['Canada','Toronto','YYZ',43.7,-79.6,12500,'15h 30m','America/Toronto'],
-['UAE','Dubai','DXB',25.3,55.4,1930,'2h 50m','Asia/Dubai'],
-['USA','Miami','MIA',25.8,-80.3,14250,'17h 50m','America/New_York'],
-['Germany','Berlin','BER',52.4,13.5,6300,'8h 35m','Europe/Berlin'],
-['Greece','Athens','ATH',37.9,23.9,5150,'7h 35m','Europe/Athens'],
-['Turkey','Istanbul','IST',41.3,28.8,4850,'7h 00m','Europe/Istanbul'],
-['Malaysia','Kuala Lumpur','KUL',2.8,101.7,3600,'4h 55m','Asia/Kuala_Lumpur'],
-['Singapore','Singapore','SIN',1.4,104,3900,'5h 25m','Asia/Singapore'],
-['Saudi Arabia','Dammam','DMM',26.5,49.8,2500,'3h 25m','Asia/Riyadh'],
-['GCC','Doha','DOH',25.3,51.6,2300,'3h 35m','Asia/Qatar']];
+['Canada','Toronto','YYZ',43.7,-79.6,12500,'15h 30m','America/Toronto',
+ {videoUrl:'/videos/yyz-skyline.mp4',landingVideoUrl:'/videos/yyz-landing.mp4',posterUrl:'/images/yyz-poster.jpg',airportUrl:'/images/yyz-airport.jpg',
+  airportCredit:by('AcidBomber at English Wikipedia',WIKI+'Pearson_International.JPG','3.0','Pearson International'),
+  posterCredit:by('MSVG',FLICKR+'13907834@N00/4940352380','2.0','Toronto')}],
+['UAE','Dubai','DXB',25.3,55.4,1930,'2h 50m','Asia/Dubai',
+ {videoUrl:'/videos/dxb-skyline.mp4',landingVideoUrl:'/videos/dxb-landing.mp4',posterUrl:'/images/dxb-poster.jpg',airportUrl:'/images/dxb-airport.jpg'}],
+['USA','Miami','MIA',25.8,-80.3,14250,'17h 50m','America/New_York',
+ {videoUrl:'/videos/mia-skyline.mp4',landingVideoUrl:'/videos/mia-landing.mp4',posterUrl:'/images/mia-poster.jpg',airportUrl:'/images/mia-airport.jpg',
+  airportCredit:by('Jeff Kern',FLICKR+'35602564@N00/33735164821','2.0','Miami International Airport Terminal D at sunset')}],
+['Germany','Berlin','BER',52.4,13.5,6300,'8h 35m','Europe/Berlin',
+ {videoUrl:'/videos/ber-skyline.mp4',landingVideoUrl:'/videos/ber-landing.mp4',posterUrl:'/images/ber-poster.jpg',airportUrl:'/images/ber-airport.jpg'}],
+['Greece','Athens','ATH',37.9,23.9,5150,'7h 35m','Europe/Athens',
+ {videoUrl:'/videos/ath-skyline.mp4',landingVideoUrl:'/videos/ath-landing.mp4',posterUrl:'/images/ath-poster.jpg',airportUrl:'/images/ath-airport.jpg',
+  airportCredit:by('Netuser',FLICKR+'7989328@N02/6578031851','2.0','Athens International Airport')}],
+['Turkey','Istanbul','IST',41.3,28.8,4850,'7h 00m','Europe/Istanbul',
+ {videoUrl:'/videos/ist-skyline.mp4',landingVideoUrl:'/videos/ist-landing.mp4',posterUrl:'/images/ist-poster.jpg',airportUrl:'/images/ist-airport.jpg',
+  airportCredit:by('Sharon Hahn Darlin',WIKI+'Istanbul_Airport_(IST)_Turkey,_interior,_2_February_2022_.jpg','2.0','Istanbul Airport (IST) Turkey, interior, 2 February 2022')}],
+['Malaysia','Kuala Lumpur','KUL',2.8,101.7,3600,'4h 55m','Asia/Kuala_Lumpur',
+ {videoUrl:'/videos/kul-skyline.mp4',landingVideoUrl:'/videos/kul-landing.mp4',posterUrl:'/images/kul-poster.jpg',airportUrl:'/images/kul-airport.jpg',
+  posterCredit:by('Leshaines123',FLICKR+'46018453@N06/23652156079','2.0','Petronas Towers Kuala Lumpur')}],
+['Singapore','Singapore','SIN',1.4,104,3900,'5h 25m','Asia/Singapore',
+ {videoUrl:'/videos/sin-skyline.mp4',landingVideoUrl:'/videos/sin-landing.mp4',posterUrl:'/images/sin-poster.jpg',airportUrl:'/images/sin-airport.jpg',
+  airportCredit:by('George Tan',WIKI+'Singapore_Changi_Airport_with_Jewel_in_the_background.jpg','2.0','Singapore Changi Airport with Jewel in the background')}],
+['Saudi Arabia','Dammam','DMM',26.5,49.8,2500,'3h 25m','Asia/Riyadh',
+ {videoUrl:'/videos/dmm-skyline.mp4',landingVideoUrl:'/videos/dmm-landing.mp4',posterUrl:'/images/dmm-poster.jpg',airportUrl:'/images/dmm-airport.jpg',
+  airportCredit:by('Francisco Anzola',WIKI+'Empty_DMM_airport_terminal_(31214713321).jpg','2.0','Empty DMM airport terminal'),
+  posterCredit:by('Ali Lajami',WIKI+'King_Abdulaziz_Center_for_World_Culture_(Ithra)_(cropped).png','2.0','King Abdulaziz Center for World Culture (Ithra)')}],
+['GCC','Doha','DOH',25.3,51.6,2300,'3h 35m','Asia/Qatar',
+ {videoUrl:'/videos/doh-skyline.mp4',landingVideoUrl:'/videos/doh-landing.mp4',posterUrl:'/images/doh-poster.jpg',airportUrl:'/images/doh-airport.jpg'}]];
 
 const FLAGS={
 YYZ:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJmbGFnLWljb25zLWNhIiB2aWV3Qm94PSIwIDAgNjQwIDQ4MCI+CiAgPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTE1MC4yIDBoMzM5Ljd2NDgwSDE1MC4yeiIvPgogIDxwYXRoIGZpbGw9IiNkNTJiMWUiIGQ9Ik0wIDBoMTUwLjJ2NDgwSDB6bTQ4OS45IDBINjQwdjQ4MEg0ODkuOXpNMzI2LjIgMzc0bC0zLTU5LjdhNi42IDYuNiAwIDAgMSA3LjYtNi44bDU5LjUgMTAuNC04LTIyLjFhNSA1IDAgMCAxIDEuMy01bDY1LjItNTIuOC0xNC44LTdhNC41IDQuNSAwIDAgMS0yLjQtNS41bDEzLTM5LjYtMzcuNiA4YTQuNSA0LjUgMCAwIDEtNS0yLjZsLTcuMy0xNy4xLTI5LjMgMzEuNGE0LjUgNC41IDAgMCAxLTcuNy00bDE0LjEtNzIuOC0yMi42IDEzLjFhNC41IDQuNSAwIDAgMS02LjMtMS45TDMyMCA5NWwtMjMgNDUuMWE0LjUgNC41IDAgMCAxLTYuMyAybC0yMi42LTEzLjIgMTQuMSA3Mi45YTQuNSA0LjUgMCAwIDEtNy43IDMuOWwtMjkuMy0zMS40LTcuMiAxN2E0LjUgNC41IDAgMCAxLTUgMi43bC0zNy42LTggMTIuOSAzOS42YTQuNSA0LjUgMCAwIDEtMi40IDUuNWwtMTQuNyA2LjkgNjUuMiA1Mi43YTUgNSAwIDAgMSAxLjQgNWwtOCAyMi4yIDU5LjQtMTAuNGE2LjYgNi42IDAgMCAxIDcuNyA2LjhsLTMuMSA1OS43eiIvPgo8L3N2Zz4K",
@@ -54,9 +93,16 @@ h2{font:700 clamp(21px,4.5cqw,29px)/1.12 var(--big);letter-spacing:-.03em}h2 em{
 .win{display:block;width:var(--w);aspect-ratio:5/7;padding:calc(var(--w)*.05);border-radius:46%/35%;background:linear-gradient(160deg,#b9c6e0,#fff 45%);box-shadow:0 0 0 6px #f1f5fd,0 0 0 8px #ffffff38,0 10px 20px 5px #04102e80;transition:transform .6s cubic-bezier(.3,.9,.3,1),box-shadow .6s}
 .on .win{box-shadow:0 0 0 6px #fff,0 0 0 9px var(--orange),0 0 40px 10px #f9731659}
 .row li:not(.on) .win{transform:scale(.86)}
-.pane{position:relative;display:block;height:100%;overflow:hidden;border-radius:45%/34%;background:#6cbcf5;box-shadow:0 0 0 2px #8fa0c4}
+.pane{position:relative;isolation:isolate;display:block;height:100%;overflow:hidden;border-radius:45%/34%;background:#6cbcf5;box-shadow:0 0 0 2px #8fa0c4}
 .pane::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 7px 11px #0b255966,inset 0 -3px 6px #fff6}
 .view{display:block;height:100%}.pane svg{display:block;width:100%;height:100%}
+.film{position:absolute;inset:0;border-radius:inherit}
+.snap,.clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;opacity:0;transition:opacity .5s;pointer-events:none}.snap.ready,.clip.ready{opacity:1}
+.film{transform:scale(1.1)}
+.home-city{position:absolute;inset:0;border-radius:inherit;overflow:hidden}.home-city img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:transform,opacity}
+.flight{position:absolute;inset:0;border-radius:inherit;overflow:hidden}.flight canvas{display:block;width:100%;height:100%}
+.on .snap{animation:breathe 18s ease-in-out infinite alternate}@keyframes breathe{to{transform:scale(1.09)}}
+.live .view{visibility:hidden;transition:visibility 0s .5s}
 .shade{position:absolute;inset:0;background:repeating-linear-gradient(#eaf0fb 0 15px,#d5dff2 15px 17px);border-bottom:9px solid #b9c7e2;transform:translateY(-46%);transition:transform .9s cubic-bezier(.6,0,.2,1)}
 .shade::after{content:"";position:absolute;left:36%;right:36%;bottom:-6px;height:3px;border-radius:2px;background:var(--orange)}
 .on .shade{transform:translateY(-103%);transition-delay:.15s}
@@ -75,7 +121,8 @@ h3{margin:0;font:700 clamp(29px,6.4cqw,42px)/1.1 var(--big);letter-spacing:-.04e
 .ctl img{justify-self:end;width:32px;height:24px;border-radius:4px}
 .ctl button{min-height:44px;padding:0 22px;border-radius:22px;background:var(--burnt);color:#fff;font-weight:800;box-shadow:0 5px 18px #f9731659}
 .ctl p{font-weight:600;font-size:15px;line-height:1.25}
-.seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px auto 0;padding-inline:clamp(8px,4cqw,28px)}
+.ctl small{position:absolute;left:0;right:0;top:calc(100% + 1px);font:600 12px/14px var(--txt);text-align:center;white-space:nowrap}.ctl small a{text-underline-offset:2px}
+.seats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:17px auto 0;padding-inline:clamp(8px,4cqw,28px)}
 .seat{overflow:hidden;padding:0 9% 12px;border-radius:32px 32px 0 0;background:linear-gradient(90deg,#173b94,#2657c9 14% 86%,#173b94);box-shadow:inset 0 4px 0 #5f8af0}
 .cloth{display:flex;flex-direction:column-reverse;background:#fff;color:var(--ink);border-radius:0 0 12px 12px;padding:12px 2px 8px;text-align:center;box-shadow:0 3px 0 var(--orange)}
 .cloth dd{font:700 clamp(17px,4cqw,25px)/1.1 var(--big);letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -95,10 +142,118 @@ const HTML=`<section class="card" id="card" aria-label="Flying interns worldwide
 <ul class="row" id="row"></ul>
 <div class="name"><button id="prev" type="button" aria-label="Previous destination"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h3 id="country" aria-live="polite"></h3><button id="next" type="button" aria-label="Next destination"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
 <div class="trip"><b>BOM<small>Mumbai</small></b><svg class="arc" viewBox="0 0 440 74" aria-hidden="true"><path class="all" id="all" d="M8 66Q220-34 432 66"/><path class="done" id="done" d="M8 66Q220-34 432 66" pathLength="1"/><path class="jet" id="jet" d="M0-19c2 0 3 3 3 6v7l15 10v4L3 4v8l5 4v3l-8-2-8 2v-3l5-4V4l-15 4V4L-3-6v-7c0-3 1-6 3-6z"/></svg><b><span id="code"></span><small id="city"></small></b></div>
-<div class="ctl"><img id="flag" alt=""><button id="fly" type="button">Fly there</button><p id="phase" role="status"></p></div>
+<div class="ctl"><img id="flag" alt=""><button id="fly" type="button">Fly there</button><p id="phase" role="status"></p><small id="credit"></small></div>
 <dl class="seats"><div class="seat"><div class="cloth"><dt id="l1"></dt><dd id="km"></dd></div></div><div class="seat"><div class="cloth"><dt id="l2"></dt><dd id="air"></dd></div></div><div class="seat"><div class="cloth"><dt id="there"></dt><dd id="now"></dd></div></div></dl>
 <nav class="acts" aria-label="Explore internships"><a id="toDest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1a8 8 0 00-8 8c0 6 8 14 8 14s8-8 8-14a8 8 0 00-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z"/></svg>Destinations</a><a id="toDept"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L1 7l11 6 11-6zM3.600 10.600L1 12l11 6 11-6-2.600-1.400L12 15.200zM3.600 15.600L1 17l11 6 11-6-2.600-1.400L12 20.200z"/></svg>12 Departments</a></nav>
 </section>`;
+
+/* The view from the seat, ray-traced on the graphics chip: runway, coast, sky and real volumes of cloud.
+   X distance flown (km), H height (km), B horizon tilt, P where we look, V speed, W white-out, A how far the clouds have parted */
+const VIEW=`precision highp float;
+uniform vec2 R;uniform sampler2D N;uniform float T,X,H,B,P,V,W,A,M,Q,F,L;uniform vec3 C;uniform sampler2D U;
+float n3(vec3 x){vec3 p=floor(x),f=fract(x);f=f*f*(3.-2.*f);vec2 g=texture2D(N,(p.xy+vec2(37.,239.)*p.z+f.xy+.5)/256.).yx;return mix(g.x,g.y,f.z);}
+float n2(vec2 x){return n3(vec3(x,7.));}
+float fb(vec2 p){return n2(p)*.5+n2(p*2.1+9.)*.27+n2(p*4.3+3.)*.15+n2(p*8.9)*.08;}
+vec3 SUN;
+float den(vec3 p,float fine){float y=(p.y-1.5)/1.35;if(y<0.||y>1.)return 0.;
+ float b=n3(p*vec3(.75,1.1,.75))*.46+n3(p*1.9+4.)*.27+n3(p*4.3)*.14;
+ b+=fine>.5?n3(p*9.6)*.08+n3(p*21.)*.045:.06;
+ float e=smoothstep(0.,.18,y)*smoothstep(1.,.3,y);return clamp((b-.66+.25*e)*5.5,0.,1.);}
+vec3 sky(vec3 d){float u=max(d.y,0.);vec3 c=mix(vec3(.80,.885,.955),vec3(.16,.41,.76),pow(u,.5)*1.12);
+ c=mix(c,vec3(.10,.27,.60),smoothstep(2.,4.4,H)*smoothstep(.05,.7,u)*.6);
+ float s=max(dot(d,SUN),0.);return c+vec3(1.,.86,.62)*(pow(s,6.)*.13+pow(s,60.)*.22);}
+vec3 land(vec3 o,vec3 d){float t=o.y/-d.y;vec3 q=o+d*t;float z=-q.z;
+ // seen from height: city blocks, green and the coast
+ float g=fb(q.xz*1.7),k=fb(q.xz*13.+3.),m=n2(q.xz*70.);
+ // rooftops on a street grid that turns from district to district, broken up by parks
+ float an=floor(n2(q.xz*.8+20.)*7.)*.55;vec2 r2=mat2(cos(an),-sin(an),sin(an),cos(an))*q.xz*vec2(19.,26.);vec2 id=floor(r2),fr=fract(r2);
+ float rf=n2(id*3.7+.5),st=smoothstep(.0,.16,fr.x)*smoothstep(.0,.16,fr.y),fd=exp(-t*.16);
+ vec3 c=mix(vec3(.49,.485,.47),mix(vec3(.50,.45,.41),vec3(.80,.79,.76),rf),(.35+.65*st));c=mix(vec3(.60,.59,.565),c,.25+.75*fd);
+ c=mix(c,mix(vec3(.27,.33,.24),vec3(.36,.40,.29),m),smoothstep(.56,.66,g+k*.12)*.85);c*=.9+.2*k;
+ c=mix(c,vec3(.17,.35,.44)+.04*k,smoothstep(4.6,4.75,z+g*2.2));
+ // close up: tarmac, painted line and grass, smeared sideways by speed
+ if(z<1.2){float fx=1./(1.+V*26.);
+  float a=n2(vec2(q.x*2600.*fx,z*2600.)),b=n2(vec2(q.x*420.*fx,z*900.)),h=n2(vec2(q.x*60.,z*90.));
+  float near=exp(-t*16.);
+  vec3 tar=vec3(.33,.335,.345)*(.86+.2*b+.2*(a-.5)*near);
+  vec3 gr=mix(vec3(.36,.40,.25),vec3(.52,.50,.34),h*.75+b*.25)*(.82+.2*b+.25*(a-.5)*near);
+  vec3 l=mix(tar,gr,smoothstep(.0285,.0295,z));
+  l=mix(l,vec3(.90),smoothstep(.0235,.0239,z)*smoothstep(.0252,.0248,z)*.9);
+  l=mix(l,tar*1.12,smoothstep(.115,.118,z)*smoothstep(.146,.143,z));
+  c=mix(l,c,smoothstep(.35,1.2,z));}
+ return mix(c,vec3(.775,.86,.93),1.-exp(-t*.14));}
+// The jet, in metres: nose +x, up +y. Signed distances, so every curve is a real surface
+float wing(vec3 p){float s=clamp(p.z,0.,17.),k=s/17.,ch=mix(6.4,1.7,k)+max(0.,5.5-s)*.28,le=5.2-.5*s,c=clamp((le-p.x)/ch,0.,1.),y=p.y+1.05-.085*s-F*k*k*1.7;
+ return max(max(abs(y)-ch*.15*sqrt(c+.0005)*(1.-c)-.015,max(p.x-le,le-ch-p.x)),p.z-17.)*.62;}
+float slab(float x,float y,float t,float le,float ch,float v,float hgt){return max(max(abs(t)-.05-ch*.035*max(0.,1.-abs((le-x)/ch*2.-.8)),max(x-le,le-ch-x)*.8),max(-v,v-1.)*hgt)*.8;}
+vec2 jet(vec3 p){vec3 a=vec3(p.x,p.y,abs(p.z));vec2 b=vec2(wing(a),2.);
+ float v=(a.y-.4-F*1.7)/2.3,d=slab(a.x,a.y,a.z-17.-.45*v,-3.3-1.5*v,mix(1.7,.65,clamp(v,0.,1.)),v,2.3);if(d<b.x)b=vec2(d,5.);
+ // engines
+ vec3 e=a-vec3(4.2,-2.45,5.7);float ex=e.x/2.3,er=1.12-.16*ex*ex-.22*max(0.,-ex);d=max(length(e.yz)-er,abs(e.x)-2.3);d=max(d,-max(length(e.yz)-er+.13,1.5-e.x));d*=.85;if(d<b.x)b=vec2(d,3.);
+ d=max(max(abs(e.z)-.12,abs(e.x+.9)-1.9),abs(e.y-1.15)-.5)*.8;if(d<b.x)b=vec2(d,2.);
+ if(M<.5)return b;
+ float n=clamp((p.x-11.5)/6.6,0.,1.),t=clamp((-7.-p.x)/12.,0.,1.),rr=2.02*sqrt(max(1.-n*n,0.))*mix(1.,.13,t*t*(1.6-.6*t)),cy=-.35*n*n+1.25*t*t;
+ d=max((length(vec2(p.y-cy,p.z))-rr)*.72,abs(p.x+.45)-18.55);if(d<b.x)b=vec2(d,1.);
+ v=(p.y-1.7)/6.1;d=slab(p.x,p.y,p.z,-11.8-4.9*v,mix(5.7,2.2,clamp(v,0.,1.)),v,6.1);if(d<b.x)b=vec2(d,4.);
+ v=a.z/6.3;d=slab(a.x,a.z,a.y-1.25-.09*a.z,-14.2-3.4*v,mix(3.7,1.5,clamp(v,0.,1.)),v,6.3);if(d<b.x)b=vec2(d,6.);
+ return b;}
+vec3 paint(vec3 q,vec3 n,float id,vec3 d,vec3 su){
+ vec3 navy=vec3(.045,.12,.33),org=vec3(.98,.42,.05),k=vec3(.93,.94,.96);float gl=.35;
+ if(id<1.5){float y=q.y;k=mix(vec3(.70,.73,.78),k,smoothstep(-1.3,-.9,y));
+  float w=clamp((3.-q.x)/20.,0.,1.),m=-1.55+w*w*4.6;k=mix(k,org,smoothstep(m+.62,m+.52,y)*smoothstep(3.,1.,q.x));k=mix(k,navy,smoothstep(m+.08,m,y)*smoothstep(1.5,-1.,q.x));
+  float wx=abs(fract(q.x/.62)-.5),win=smoothstep(.30,.24,wx)*smoothstep(.27,.21,abs(y-.42))*step(-13.5,q.x)*step(q.x,12.6);k=mix(k,vec3(.05,.07,.11),win);
+  float cp=smoothstep(14.7,14.85,q.x)*smoothstep(16.75,16.6,q.x)*smoothstep(.42,.5,y)*smoothstep(1.28,1.2,y-(15.7-q.x)*.38);k=mix(k,vec3(.03,.05,.08),cp);gl+=.6*max(cp,win);
+  if(q.z>0.){vec2 tx=vec2((q.x+.6)/11.4,(y-.86)/1.06);if(tx.x>0.&&tx.x<1.&&tx.y>0.&&tx.y<1.){vec4 l=texture2D(U,tx);k=mix(k,l.rgb/max(l.a,.01),l.a);}}
+  float dr=smoothstep(.05,.02,abs(abs(q.x-13.3)-.42))*step(abs(y),1.05);k*=1.-.22*dr;}
+ else if(id<2.5){k=vec3(.77,.795,.83);float s=abs(q.z),ch=mix(6.4,1.7,s/17.)+max(0.,5.5-s)*.28,c=(5.2-.5*s-q.x)/ch;
+  k=mix(k,vec3(.93,.945,.96),smoothstep(.10,.07,c));k*=1.-.35*smoothstep(.012,.004,abs(c-.70))*step(3.,s);k*=1.-.16*smoothstep(.01,.003,abs(c-.16));
+  k*=1.-.28*smoothstep(.05,.02,abs(fract(s/3.4)-.5)*3.4)*smoothstep(.68,.71,c);k*=.96+.05*n2(q.xz*vec2(3.,.8));gl=.25;}
+ else if(id<3.5){vec3 e=vec3(q.x-4.2,q.y+2.45,abs(q.z)-5.7);float rd=length(e.yz);k=mix(navy,vec3(.86,.88,.91),smoothstep(1.75,1.8,e.x));k=mix(k,org,smoothstep(1.35,1.4,e.x)*smoothstep(1.7,1.65,e.x));
+  if(e.x<1.7&&n.x>.6&&rd<.95){float an=atan(e.y,e.z);k=vec3(.10,.11,.13)*(.7+.6*step(.5,fract(an*3.5+rd*.6+T*3.)));k=mix(k,vec3(.8),step(rd,.24));gl=.1;}if(n.x<-.6)k=vec3(.15);}
+ else if(id<4.5){float g=q.y-1.7+(q.x+15.)*.42;k=mix(navy,org,smoothstep(2.0,2.06,g)*smoothstep(3.5,3.44,g));k=mix(k,vec3(.95),smoothstep(3.5,3.56,g)*smoothstep(3.85,3.79,g));}
+ else if(id<5.5)k=org;
+ float df=max(dot(n,su),0.),up=n.y*.5+.5;
+ if(df>0.){float t=.35,sh=1.;for(int i=0;i<11;i++){float h=jet(q+su*t).x;sh=min(sh,9.*h/t);t+=clamp(h,.25,2.2);if(sh<.02)break;}df*=clamp(sh,0.,1.);}
+ vec3 am=mix(vec3(.62,.67,.74),vec3(.40,.55,.80),up);vec3 o=k*(am*.62+vec3(1.,.93,.80)*df*.98);
+ vec3 rf=reflect(d,n);float fr=.03+.97*pow(1.-max(dot(-d,n),0.),5.);o=mix(o,mix(vec3(.84,.88,.94),vec3(.35,.56,.86),smoothstep(-.05,.5,rf.y)),clamp(fr*gl*1.5,0.,.75));
+ return o+vec3(1.,.95,.85)*pow(max(dot(rf,su),0.),60.)*gl*1.6*step(.01,df);}
+void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.y,u0=u;bool ext=M>.5;SUN=ext?normalize(vec3(.30,.62,.72)):vec3(-.52,.5,-.69);float cb=cos(B),sb=sin(B);u=mat2(cb,-sb,sb,cb)*u;
+ vec3 d=normalize(vec3(u.x*.82,u.y*.82+P,-1.)),o=vec3(X,H,0.);
+ // where the jet is seen from: a chase camera, or a seat over the wing
+ vec3 jo,jd,su=SUN;
+ if(ext){vec3 f=normalize(vec3(C.x/length(C)*7.5-.6,.7,0.)-C),rt=normalize(cross(f,vec3(0.,1.,0.))),upv=cross(rt,f);d=normalize(f*1.22+rt*u.x+upv*u.y);
+  float cq=cos(Q),sq=sin(Q);mat3 ro=mat3(1.,0.,0.,0.,cq,sq,0.,-sq,cq);jo=ro*C;jd=ro*d;su=ro*SUN;}
+ else{float g=smoothstep(0.,.5,A);su=normalize(vec3(-.30,.80,.52));jo=vec3(-3.9-1.5*g,1.15+.5*g,-2.3);jd=normalize(vec3(u0.x*.82-.16*g,u0.y*.82-.12+.17*g,-1.));}
+ float jt=ext?max(length(C)-24.,1.):.6,hit=0.,far=ext?length(C)+24.:26.;vec2 jm;
+ for(int i=0;i<76;i++){jm=jet(jo+jd*jt);if(jm.x<.0012*jt){hit=1.;break;}jt+=jm.x;if(jt>far)break;}
+ vec3 c;
+ if(d.y<-.0004)c=land(o,d);else{c=sky(d);float t=(9.-H)/max(d.y,.02);vec2 q=(o+d*t).xz;float w=fb(q*vec2(.10,.26))*.7+fb(q*vec2(.5,.9))*.3;c=mix(c,vec3(.97,.98,1.),smoothstep(.5,.78,w)*.42*smoothstep(.03,.22,d.y));}
+ // tree line and towers beyond the airfield
+ if(H<1.4){vec2 e=d.xy/-d.z;vec3 hz=vec3(.775,.86,.93);
+  float x=X+e.x*2.6,y=H+e.y*2.6,i=floor(x*17.),v=n2(vec2(i*3.7,1.5)),hh=.02+.21*v*v*smoothstep(.36,.62,n2(vec2(x*1.4,4.)));
+  if(y<hh&&y>-.02){float wn=step(.45,fract(y*240.))*.07;c=mix(vec3(.50,.55,.61)+.13*n2(vec2(i*9.1,8.))-wn,hz,.42);}
+  x=X+e.x*.9;y=H+e.y*.9;hh=.007+.012*n2(vec2(x*46.,2.))+.006*n2(vec2(x*190.,5.));
+  if(y<hh&&y>-.004)c=mix(vec3(.17,.24,.14)*(.7+.6*n2(vec2(x*260.,y*420.))),hz,.13);}
+ // clouds: walk the ray through the layer, lit from the sun
+ float lo=1.5,hi=2.85,t0=0.,t1=26.;float iy=1./(abs(d.y)<1e-4?1e-4:d.y),a=(lo-H)*iy,b=(hi-H)*iy;t0=max(min(a,b),0.);t1=min(max(a,b),26.);
+ if(t1>t0){float j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))+T*7.3),t=t0+.05*j,tr=1.;vec3 s=vec3(0.);
+  for(int i=0;i<54;i++){if(t>t1||tr<.02)break;float dt=max(.045,t*.05);vec3 q=o+d*(t+dt*j*.9);float n=den(q,t<9.?1.:0.);
+   if(n>.004){float sh=den(q+SUN*.13,0.)+den(q+SUN*.34,0.)*.8,l=exp(-sh*1.55),h=(q.y-lo)/1.35;
+    vec3 k=mix(vec3(.50,.59,.73),vec3(.70,.78,.89),h)*.98+vec3(.56,.50,.41)*l*(.45+.65*h);
+    k=mix(k,vec3(.80,.885,.955),1.-exp(-t*.075));float al=1.-exp(-n*dt*13.);s+=k*al*tr;tr*=1.-al;}
+   t+=dt;}
+  c=c*tr+s;}
+ if(ext&&hit<.5){for(int i=0;i<2;i++){vec2 l=vec2(-2.45,i==0?5.7:-5.7);vec2 a2=jd.yz,b2=jo.yz-l;float tt=-dot(a2,b2)/dot(a2,a2);if(tt>0.){vec3 q=jo+jd*tt;float dd=length(q.yz-l),w=.32+.018*max(-q.x,0.);
+   c=mix(c,vec3(.97,.98,1.),.62*exp(-dd*dd/(w*w))*smoothstep(-13.,-30.,q.x)*exp(q.x*.006));}}}
+ float f=fb(u*1.3+vec2(T*.55,T*-.12)),f2=fb(u*3.1+vec2(T*.9,2.));
+ c=mix(c,mix(vec3(.80,.86,.93),vec3(1.),f*.75+f2*.35),W);
+ c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),.32);
+ float o2=1.-smoothstep(f*.62+f2*.1,f*.62+f2*.1+.28,A);gl_FragColor=vec4(c*o2,o2);
+ if(hit>.5){vec3 q=jo+jd*jt;vec2 e=vec2(.0016*jt+.004,0.);float h=jet(q).x;vec3 n=normalize(vec3(jet(q+e.xyy).x,jet(q+e.yxy).x,jet(q+e.yyx).x)-h);
+  vec3 k=paint(q,n,jm.y,jd,su);k=clamp(k,0.,1.);k=mix(k,k*k*(3.-2.*k),.22);
+  float w=ext?W:W*.82*(1.-A);k=mix(k,mix(vec3(.80,.86,.93),vec3(1.),f*.75+f2*.35),w);
+  gl_FragColor=mix(gl_FragColor,vec4(k,1.),L);}
+}`;
 
 // Returns a function that stops every timer and observer
 const mount=(root,host)=>{
@@ -166,7 +321,7 @@ DOH:k=>k.far([[8,238,26],[38,216,22],[240,210,26],[270,234,28]],'#b9d6e4')+k.t(2
  +k.p('M140 340V146q0-34 24-44q24 10 24 44v194z','#c9b48e')+k.r(163,66,2.5,38,'#c9b48e')+k.p('M170 340V104q18 12 18 42v194z','#a8926d')+k.l(143,150,42,182,6,15)+k.t(200,196,34,'#7fa6c6')+k.p('M200 196l34-30v30z','#7fa6c6')
  +k.sea('#1a9fb0')+k.p('M52 356h96q-8 22-24 22H76q-16 0-24-22z','#8a5532')+k.r(98,292,4,66,'#5f3a22')+k.p('M104 296Q148 324 146 350H104z','#fffaf0')+k.p('M96 306Q70 330 66 350h30z','#ffe9c9')};
 
-const D=DESTINATIONS.map(([name,city,code,lat,lon,km,air,tz])=>({name,city,code,lat,lon,km,air,tz}));
+const D=DESTINATIONS.map(([name,city,code,lat,lon,km,air,tz,media])=>({name,city,code,lat,lon,km,air,tz,...media}));
 
 // Height of the sun over each city decides its sky
 const sun=(d,t)=>{const q=Math.PI/180,n=(t-Date.UTC(t.getUTCFullYear(),0,0))/864e5,dec=-23.44*Math.cos(2*Math.PI*(n+10)/365)*q;
@@ -181,20 +336,119 @@ const scene=(d,s,id,extra='')=>{const K=SKY[s.ph],k=kit(s.ph),n=s.ph==='night';
  <g class="wing"><path d="M300 344L166 384q-10 4 0 7L300 420z" fill="${k.c('#e4e1ec')}"/><path d="M300 378L170 388q-8 1-4 3L300 420z" fill="${k.c('#b9b4c8')}"/><path d="M172 392q-16-6-24-36l12-2q6 22 22 28z" fill="${k.c('#f97316')}"/></g></svg>`};
 
 const time=(d,t)=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:d.tz}).format(t);
-$('row').innerHTML=D.map((d,i)=>`<li><button class="win" type="button" data-i="${i}" aria-label="${d.name}"><span class="pane"><span class="view"></span><span class="shade"></span></span></button></li>`).join('');
+$('row').innerHTML=D.map((d,i)=>`<li><button class="win" type="button" data-i="${i}" aria-label="${d.name}"><span class="pane"><span class="view"></span><span class="film"></span><span class="shade"></span></span></button></li>`).join('');
 const row=$('row'),wins=[...row.children];
 let cur=-1,timer=0,moving=0,boot=0,seen=false,flown=false;
 
 const skies=()=>{const t=new Date();D.forEach((d,i)=>{const s=sun(d,t),key=s.ph+Math.round(s.alt/3);
   if(d.key!==key&&!(fly&&fly.i===i)){d.key=key;wins[i].querySelector('.view').innerHTML=scene(d,s,'s'+i)}});
   if(cur>=0&&!fly)$('now').textContent=time(D[cur],t)};
-const show=i=>{if(i===cur)return;cur=i;const d=D[i];
+const show=i=>{if(i===cur)return;depart();cur=i;const d=D[i];
   wins.forEach((w,j)=>w.classList.toggle('on',j===i));$('count').textContent=`Route ${i+1} of ${D.length}`;
   $('country').textContent=d.name;$('flag').src=FLAGS[d.code];$('code').textContent=d.code;$('city').textContent=d.city;
-  endFly();rest(0,'Ready at Mumbai','Fly there')};
+  endFly();rest(0,'Ready at Mumbai','Fly there');posters();film(false,250)};
+
+/* Mumbai before take-off: each picture drifts slowly closer and melts into the next, the last one into the runway */
+let album;
+const packAlbum=()=>album||=MUMBAI.map(u=>{const m=new Image();m.alt='';m.decoding='async';m.src=u.src;m.credit=u.credit||'';return m});
+const openAlbum=(f,li)=>{const pics=packAlbum().filter(m=>m.complete&&m.naturalWidth);if(!pics.length)return;
+  const box=document.createElement('span');box.className='home-city';box.append(...pics);li.querySelector('.shade').before(box);
+  f.home={box,pics,t:0};leaf(f,0)};
+const FADE=.7;
+const credit=(html='')=>{const c=$('credit');if(c.now!==html)c.innerHTML=c.now=html};
+// Returns true while Mumbai still fills the window
+const leaf=(f,ms)=>{const h=f.home,n=h.pics.length;h.t+=Math.min(ms,100)/1000;
+  h.pics.forEach((m,i)=>{const t=h.t-i*MUMBAI_SECONDS,end=i===n-1?1-ramp(t,MUMBAI_SECONDS,MUMBAI_SECONDS+FADE):t<MUMBAI_SECONDS+FADE?1:0;
+    m.style.opacity=i?Math.min(ramp(t,0,FADE),end):end;
+    m.style.transform=`translateX(${(i%2?-1:1)*(1.6-t*.8)}%) scale(${1.07+Math.max(t,0)*.028})`});
+  credit(h.pics[Math.min(n-1,Math.floor(h.t/MUMBAI_SECONDS))].credit);
+  if(h.t>=n*MUMBAI_SECONDS+FADE){h.box.remove();f.home=null;credit()}
+  return h.t<n*MUMBAI_SECONDS};
+
+/* The realistic flight. One canvas, moved to whichever window is flying; null if this device cannot draw it */
+let eye;
+const lens=()=>{if(eye!==undefined)return eye;eye=null;
+  const box=document.createElement('span');box.className='flight';box.innerHTML='<canvas></canvas>';
+  const cv=box.firstChild,g=cv.getContext('webgl',{alpha:true,antialias:false,depth:false,powerPreference:'low-power'});if(!g)return null;
+  const pr=g.createProgram();for(const [t,src] of [[g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'],[g.FRAGMENT_SHADER,VIEW]]){const h=g.createShader(t);g.shaderSource(h,src);g.compileShader(h);g.attachShader(pr,h)}
+  g.linkProgram(pr);if(!g.getProgramParameter(pr,g.LINK_STATUS))return null;g.useProgram(pr);
+  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+  const at0=g.getAttribLocation(pr,'a');g.enableVertexAttribArray(at0);g.vertexAttribPointer(at0,2,g.FLOAT,false,0,0);
+  // noise the clouds are carved from: green is red shifted, so one lookup gives two layers
+  const px=new Uint8Array(65536*4);let z=77;for(let i=0;i<65536;i++){z=(z*1664525+1013904223)>>>0;px[i*4]=z>>>24;px[i*4+3]=255}
+  for(let y=0;y<256;y++)for(let x=0;x<256;x++)px[(y*256+x)*4+1]=px[(((y-239+256)&255)*256+((x-37+256)&255))*4];
+  g.bindTexture(g.TEXTURE_2D,g.createTexture());g.texImage2D(g.TEXTURE_2D,0,g.RGBA,256,256,0,g.RGBA,g.UNSIGNED_BYTE,px);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);
+  // the name on the fuselage
+  const tc=document.createElement('canvas');tc.width=1024;tc.height=96;const x2=tc.getContext('2d');x2.font='700 88px Poppins,"Segoe UI",sans-serif';x2.textBaseline='middle';const w1=x2.measureText('Intern').width,w2=x2.measureText('Abroads').width,sc=Math.min(1,1010/(w1+w2));
+  x2.scale(sc,1);x2.fillStyle='#0b2559';x2.fillText('Intern',4,52);x2.fillStyle='#f97316';x2.fillText('Abroads',4+w1,52);
+  g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,g.createTexture());g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,tc);
+  for(const [k,v] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v);
+  g.uniform1i(g.getUniformLocation(pr,'U'),1);g.uniform1i(g.getUniformLocation(pr,'N'),0);g.activeTexture(g.TEXTURE0);
+  const un={};for(const n of 'RTXHBPVWAMQFLC')un[n]=g.getUniformLocation(pr,n);
+  cv.addEventListener('webglcontextlost',()=>{box.remove();eye=null});
+  const size=w=>{cv.width=Math.round(w);cv.height=Math.round(w*1.4);g.viewport(0,0,cv.width,cv.height)};
+  size(matchMedia('(pointer:coarse)').matches?230:340);
+  return eye={box,cv,g,un,size,slow:0}};
+// The cut: seat over the wing for take-off, chase camera above the clouds, back to the seat for the landing
+const soar=(f,p,ms)=>{const e=eye,g=e.g,s=f.t/1000,out=p>.255&&p<.665,rl=ramp(p,0,.125),up=ramp(p,.115,.30);
+  // a phone that struggles gets a smaller picture rather than a jerky one
+  if(ms>38&&++e.slow>12&&e.cv.width>120){e.slow=0;e.size(e.cv.width*.78)}
+  const v=out?.42:.006+.078*rl+.5*ramp(p,.17,.25);f.x=(f.x||0)+v*Math.min(ms,100)/1000;
+  const rumble=rl*(1-ramp(p,.11,.135)),bump=(Math.sin(s*47)+Math.sin(s*71))*.0011*rumble,bank=ramp(p,.165,.20)*(1-ramp(p,.235,.26));
+  const W=Math.max(ramp(p,.215,.25)*(1-ramp(p,.262,.315)),ramp(p,.605,.655)),A=ramp(p,.675,.84);
+  // the chase camera swings from behind the tail round to the nose
+  const c=(p-.255)/.41,a=-1.12+2.16*(c*.4+.6*ramp(c,0,1)),far=33+6.5*Math.sin(Math.PI*c)**2-3*c,hi=10-9.5*c;
+  const set={T:s,X:f.x+20,H:out?3.45+.35*Math.sin(c*3):.0042+3.2*up**1.5,B:out?0:.14*ramp(p,.10,.145)*(1-ramp(p,.60,.62))+bump*.5,P:-.09-.17*bank+bump,V:v,W,A,M:out?1:0,
+    Q:out?.30*(1-ramp(c,0,.5))-.10*Math.sin(c*5):0,F:.25+.75*ramp(p,.10,.17)+.05*Math.sin(s*2.3)+bump*22,L:p>.67?1-ramp(p,.955,.995):1};
+  for(const k in set)g.uniform1f(e.un[k],set[k]);
+  g.uniform3f(e.un.C,Math.sin(a)*far,hi,Math.cos(a)*far);g.uniform2f(e.un.R,e.cv.width,e.cv.height);g.drawArrays(g.TRIANGLES,0,3);
+  // arriving: the city settles into view, with a small jolt as the wheels touch
+  const k=ramp(p,.66,.96),jolt=p>.945?Math.sin(s*60)*.5*Math.exp(-(p-.945)*90):0,m=`translate(${(4.4*(1-k)).toFixed(2)}%,${(3.6*(1-k)+jolt).toFixed(2)}%) scale(1.1)`;
+  f.film.style.transform=f.view.style.transform=m};
+
+/* Real footage, layered over the drawn city. Only the centre window ever plays a video */
+const broken=new Set();let arriving=false,filmTimer=0;
+const box=i=>wins[i].querySelector('.film');
+const posters=()=>[cur-1,cur,cur+1].forEach(n=>{const i=(n+D.length)%D.length,u=D[i].posterUrl;
+  if(!u||broken.has(u)||box(i).querySelector('.snap'))return;
+  const m=new Image();m.className='snap';m.alt='';m.decoding='async';m.onload=()=>m.classList.add('ready');m.onerror=()=>{broken.add(u);m.remove()};m.src=u;box(i).prepend(m)});
+const drop=v=>{v.onerror=v.oncanplay=null;v.pause();v.removeAttribute('src');v.load();v.remove()};
+// Fade the old video out, then free it
+const retire=v=>{if(v.gone)return;v.gone=true;v.classList.remove('ready');setTimeout(()=>drop(v),600)};
+const roll=v=>v.play().then(()=>{if(v.gone||!v.isConnected)return;v.classList.add('ready');const w=v.closest('li');w.classList.add('live');if(w===wins[cur]&&!stopover&&!fly)credit();
+  // the previous video stays underneath until the new one covers it
+  setTimeout(()=>{if(!v.gone)w.querySelectorAll('.clip').forEach(o=>o!==v&&!o.gone&&o.compareDocumentPosition(v)&4&&(o.gone=true,drop(o)))},600)}).catch(()=>{});
+const film=(landing,wait=0)=>{arriving=landing;clearTimeout(filmTimer);
+  wins.forEach((w,j)=>{if(j!==cur){w.classList.remove('live');w.querySelectorAll('.clip').forEach(retire)}});
+  filmTimer=setTimeout(screen,wait)};
+const screen=()=>{const d=D[cur],li=wins[cur];
+  if(!seen||calm.matches||navigator.connection?.saveData)return;
+  const url=(arriving?[d.landingVideoUrl,d.videoUrl]:[d.videoUrl]).find(u=>u&&!broken.has(u)),clips=[...li.querySelectorAll('.clip')].filter(v=>!v.gone),top=clips.at(-1);
+  if(!url){li.classList.remove('live');clips.forEach(retire);return}
+  if(top&&top.url===url)return void roll(top);
+  const v=document.createElement('video');v.className='clip';v.url=url;
+  for(const a of['autoplay','muted','loop','playsinline'])v.setAttribute(a,'');
+  v.muted=true;v.preload='metadata';v.tabIndex=-1;v.setAttribute('aria-hidden','true');
+  v.oncanplay=()=>{v.oncanplay=null;if(seen)roll(v)};
+  v.onerror=()=>{broken.add(url);drop(v);if(wins[cur]===li)screen()};
+  v.src=url;box(cur).append(v)};
+const holdFilm=()=>{clearTimeout(filmTimer);root.querySelectorAll('.clip').forEach(v=>v.pause())};
+
+// Credit for the landmark, whenever it is what the centre window shows
+const sight=()=>{const d=D[cur];credit(broken.has(d.posterUrl)||wins[cur].classList.contains('live')?'':d.posterCredit)};
+/* Touchdown: the airport fills the window for a moment, then melts into the landmark */
+let stopover=null;
+const depart=()=>{if(stopover){stopover.remove();stopover=null}};
+const terminal=d=>{if(!d.airportUrl||calm.matches)return;if(!d.hall){d.hall=new Image();d.hall.alt='';d.hall.decoding='async';d.hall.src=d.airportUrl}return d.hall};
+const arrive=()=>{const d=D[cur],m=terminal(d);if(!m||!m.complete||!m.naturalWidth)return false;
+  const b=stopover=document.createElement('span'),time=(MUMBAI_SECONDS+FADE)*1000,edge=FADE/(MUMBAI_SECONDS+FADE);b.className='home-city';m.style.opacity=1;b.append(m);wins[cur].querySelector('.shade').before(b);credit(d.airportCredit);
+  m.animate([{transform:'scale(1.07)'},{transform:'scale(1.15)'}],{duration:time,fill:'both'});
+  b.animate([{opacity:0},{opacity:1,offset:edge},{opacity:1,offset:1-edge},{opacity:0}],{duration:time,fill:'both',easing:'linear'}).onfinish=()=>{if(stopover===b){depart();sight()}};
+  return true};
 
 /* The flight */
-const MUM={code:'BOM',lat:19.1,lon:72.9},LONG=13000;let fly=null;
+const MUM={code:'BOM',lat:19.1,lon:72.9},LONG=19000;let fly=null;
 const mumbai=k=>k.far([[6,236,30],[40,210,24],[232,200,26],[262,228,34]],'#a9cfe8')+k.t(20,258,34,'#e9c9a8')+k.t(58,232,24,'#8fb4d6')+k.t(216,222,28,'#e8edf3')+k.t(250,254,40,'#d8a48c')
  +k.r(78,238,144,102,'#e3b878')+k.r(70,230,160,12,'#f0cd92')+k.r(108,212,84,20,'#e3b878')+k.p('M116 212q2-34 34-40q32 6 34 40z','#f0cd92')+k.r(148.5,160,3,14,'#b98544')
  +[74,108,182,216].map(x=>k.r(x,204,12,136,'#d3a462')+k.p(`M${x-2} 204q1-14 8-20q7 6 8 20z`,'#f0cd92')).join('')+k.p('M126 340V282q2-24 24-32q22 8 24 32v58z','#7d5230')+[90,196].map(x=>k.p(`M${x} 340v-40q1-12 8-16q7 4 8 16v40z`,'#7d5230')).join('')
@@ -205,13 +459,13 @@ const plot=q=>{const a=arc.getPointAtLength(arcLen*q),b=arc.getPointAtLength(arc
   $('jet').setAttribute('transform',`translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI+90})`);$('done').style.strokeDasharray=`${q} 2`;$('done').style.opacity=q>.005?1:0};
 const say=(t,b)=>{if($('phase').textContent!==t)$('phase').textContent=t;if(b)$('fly').textContent=b};
 const seats=(a,b,c,d,e,f)=>{['km','l1','air','l2','now','there'].forEach((id,i)=>{const v=[a,b,c,d,e,f][i];if($(id).textContent!==v)$(id).textContent=v})};
-const rest=(q,t,b)=>{const d=D[cur];plot(q);say(t,b);seats(d.km.toLocaleString('en-US')+' km','from Mumbai',d.air,'in the air',time(d,new Date()),'local time')};
-const endFly=()=>{if(!fly)return;const f=fly;fly=null;clearTimeout(f.to);f.li.classList.remove('shut');f.view.innerHTML=scene(D[f.i],sun(D[f.i],new Date()),'s'+f.i)};
-const landed=()=>{endFly();rest(1,`Landed in ${D[cur].city}`,'Fly again');if(timer)timer=setTimeout(leg,3500)};
-const start=()=>{clearTimeout(boot);endFly();const i=cur,li=wins[i],d=D[i],f=fly={i,li,view:li.querySelector('.view'),t:0,last:0};
+const rest=(q,t,b)=>{const d=D[cur];plot(q);say(t,b);seats(d.km.toLocaleString('en-US')+' km','from Mumbai',d.air,'in the air',time(d,new Date()),'local time');sight()};
+const endFly=()=>{if(!fly)return;const f=fly;fly=null;clearTimeout(f.to);f.li.classList.remove('shut');if(eye)eye.box.remove();if(f.home){f.home.box.remove();f.home=null}credit();if(f.film)f.film.style.transform=f.view.style.transform='';f.view.innerHTML=scene(D[f.i],sun(D[f.i],new Date()),'s'+f.i)};
+const landed=()=>{endFly();film(true);rest(1,`Landed in ${D[cur].city}`,'Fly again');const hall=arrive();if(timer)timer=setTimeout(leg,hall?6000:3500)};
+const start=()=>{clearTimeout(boot);endFly();depart();sight();const i=cur,li=wins[i],d=D[i],f=fly={i,li,view:li.querySelector('.view'),t:0,last:0};
   const [h,m]=d.air.match(/\d+/g).map(Number);f.min=h*60+m;
-  plot(0);say('Boarding in Mumbai','Skip to landing');li.classList.add('shut');
-  f.to=setTimeout(()=>{if(fly!==f)return;if(!calm.matches)board(f,d);li.classList.remove('shut');requestAnimationFrame(t=>{f.last=t;frame(f,t)})},650)};
+  plot(0);say('Boarding in Mumbai','Skip to landing');li.classList.add('shut');film(false,450);terminal(d);
+  f.to=setTimeout(()=>{if(fly!==f)return;if(!calm.matches){if(lens()){f.film=li.querySelector('.film');li.querySelector('.shade').before(eye.box);soar(f,0,0);openAlbum(f,li)}else board(f,d)}li.classList.remove('shut');requestAnimationFrame(t=>{f.last=t;frame(f,t)})},650)};
 const board=(f,d)=>{const now=new Date(),a=sun(MUM,now),b=sun(d,now),A=SKY[a.ph],B=SKY[b.ph],k=kit(a.ph);
   const puff=(n,c)=>`<g class="${c}">${Array.from({length:n},()=>cloud(0,0,1,'inherit')).join('')}</g>`;
   f.view.innerHTML=scene(d,b,'s'+f.i,`<defs><linearGradient id="bom" x2="0" y2="1"><stop stop-color="${A[0]}"/><stop offset=".45" stop-color="${A[1]}"/><stop offset=".8" stop-color="${A[2]}"/></linearGradient></defs>`
@@ -220,7 +474,7 @@ const board=(f,d)=>{const now=new Date(),a=sun(MUM,now),b=sun(d,now),A=SKY[a.ph]
   f.el={sky:q('osky'),home:q('home'),dash:q('dash'),mid:q('mid'),deck:q('deck'),fog:q('fog'),city:q('city'),low:q('low'),wing:q('wing')};
   // the arriving city has to sit above the departing sky
   q('up').replaceWith(f.el.city);f.A=A[5];f.B=B[5];paint(f,0)};
-const paint=(f,p)=>{const e=f.el;if(!e)return;const s=p*LONG/1000,roll=ramp(p,.02,.16),climb=ramp(p,.12,.34),down=ramp(p,.7,.96),cruise=ramp(p,.2,.36)*(1-ramp(p,.66,.82)),mixq=ramp(p,.36,.64),tint=mix(f.A,f.B,mixq);
+const paint=(f,p)=>{const e=f.el;if(!e||f.li.classList.contains('live'))return;const s=p*LONG/1000,roll=ramp(p,.02,.16),climb=ramp(p,.12,.34),down=ramp(p,.7,.96),cruise=ramp(p,.2,.36)*(1-ramp(p,.66,.82)),mixq=ramp(p,.36,.64),tint=mix(f.A,f.B,mixq);
   e.sky.setAttribute('opacity',1-mixq);
   e.home.setAttribute('transform',`translate(${-46*roll} ${430*climb}) translate(${23*roll} 0)`);e.dash.setAttribute('stroke-dashoffset',900*roll*roll+s*60*roll);
   e.city.setAttribute('transform',`translate(${50*(1-down)} ${430*(1-down)})`);
@@ -233,11 +487,12 @@ const paint=(f,p)=>{const e=f.el;if(!e)return;const s=p*LONG/1000,roll=ramp(p,.0
   e.fog.setAttribute('opacity',.8*(Math.exp(-(((p-.27)/.045)**2))+Math.exp(-(((p-.76)/.045)**2))));
   const bank=-9*ramp(p,.12,.2)*(1-ramp(p,.3,.4))+6*ramp(p,.68,.76)*(1-ramp(p,.9,1))+Math.sin(s*1.7)*.8*air;
   e.wing.setAttribute('transform',`rotate(${bank} 330 400)`)};
-const frame=(f,t)=>{if(fly!==f)return;if(!seen){f.wait=true;return}f.t+=Math.min(t-f.last,100);f.last=t;const p=Math.min(f.t/LONG,1),d=D[f.i];
+const frame=(f,t)=>{if(fly!==f)return;if(!seen){f.wait=true;return}const ms=t-f.last;if(f.home&&leaf(f,ms)){f.last=t;if(eye)soar(f,0,0);requestAnimationFrame(n=>frame(f,n));return}f.t+=Math.min(ms,100);f.last=t;const p=Math.min(f.t/LONG,1),d=D[f.i];
   const q=.5*ramp(p,.1,.98)+.5*Math.min(Math.max((p-.1)/.88,0),1),alt=ramp(p,.12,.38)*(1-ramp(p,.66,.97))*37000,left=Math.round(f.min*(1-q));
-  paint(f,p);plot(q);
+  if(f.film&&eye)soar(f,p,ms);else paint(f,p);plot(q);
   say(p<.13?'Taking off from Mumbai':p<.36?'Climbing':p<.67?'Cruising':p<.9?`Descending to ${d.city}`:'Landing');
   seats((Math.round(d.km*(1-q)/10)*10).toLocaleString('en-US')+' km','to go',`${Math.floor(left/60)}h ${String(left%60).padStart(2,'0')}m`,'left',(Math.round(alt/100)*100).toLocaleString('en-US')+' ft','altitude');
+  p>.74?sight():credit();
   p<1?requestAnimationFrame(n=>frame(f,n)):landed()};
 const at=i=>wins[i].offsetLeft+wins[i].offsetWidth/2-row.clientWidth/2;
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
@@ -268,9 +523,11 @@ const ro=new ResizeObserver(()=>go(cur,true));ro.observe(row);
 // First flight starts when the card is on screen; flights pause while it is off screen
 const io=new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;
   if(seen&&!flown){flown=true;if(!calm.matches)boot=setTimeout(start,900)}
+  if(seen&&!calm.matches)packAlbum();
+  seen?screen():holdFilm();
   if(seen&&fly&&fly.wait){const f=fly;f.wait=false;requestAnimationFrame(t=>{f.last=t;frame(f,t)})}},{threshold:.35});
 io.observe($('card'));
-return()=>{clearInterval(clock);clearTimeout(boot);clearTimeout(timer);clearTimeout(moving);if(fly)clearTimeout(fly.to);fly=null;moving=0;ro.disconnect();io.disconnect()};
+return()=>{clearInterval(clock);clearTimeout(boot);clearTimeout(timer);clearTimeout(moving);clearTimeout(filmTimer);root.querySelectorAll('.clip').forEach(drop);if(eye)eye.g.getExtension('WEBGL_lose_context')?.loseContext();if(fly)clearTimeout(fly.to);fly=null;moving=0;ro.disconnect();io.disconnect()};
 };
 
 const fonts=()=>{if([...document.fonts].some(f=>/poppins/i.test(f.family))||document.getElementById('fi-fonts'))return;
