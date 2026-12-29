@@ -2079,10 +2079,11 @@
   };
   window.InternAbroadTriangleHeaders.apply(document);
 
-  /* ---- lead capture pop-up (opens 3 min after the visit starts) connected to Supabase ---- */
+  /* ---- lead capture pop-up (opens 3 min after the visit starts) connected to Supabase & mail ---- */
   (() => {
     if (document.getElementById('form') || /[?&]ia-preview=1/.test(location.search)) return;
     const DELAY_MS = 180000; // 3 minutes
+    const MAIL_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzlVhZg2GBpNEgC8AGGMkIGwKCIlcGVqn56h1z5F15HHN24KcGeYc58Qqs7XA2SuxTO/exec';
     const OPENED_KEY = 'ia_site_opened_at';
     const DONE_KEY = 'ia_lead_popup_done';
     const readSession = key => {
@@ -2104,6 +2105,30 @@
       const h = { apikey: cfg.key || '', ...extra };
       if ((cfg.key || '').startsWith('eyJ')) h.Authorization = 'Bearer ' + cfg.key;
       return h;
+    };
+
+    const sendLeadPopupMail = async ({ fullName, phone, email, state, city, sourcePage }) => {
+      try {
+        const fields = [
+          { label: 'Source', value: `Website Callback Pop-up (${sourcePage})` },
+          { label: 'Full name', value: fullName },
+          { label: 'Mobile (WhatsApp)', value: phone },
+          { label: 'Email', value: email },
+          { label: 'State', value: state },
+          { label: 'City', value: city },
+          { label: 'Submitted at', value: new Date().toISOString() }
+        ];
+        const res = await fetch(MAIL_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ name: fullName, email, fields, files: [] }),
+          signal: AbortSignal.timeout(15000)
+        });
+        const mailResult = await res.json();
+        if (!mailResult.ok) throw new Error(mailResult.error || 'Mail script error');
+      } catch (mailErr) {
+        console.error('Lead pop-up email failed:', mailErr);
+      }
     };
 
     // Country calling codes for the pop-up phone field: ISO|Name|Dial code
@@ -2348,6 +2373,7 @@
             console.error('Supabase enquiry error:', result.status, result.text);
             throw new Error(`HTTP ${result.status}`);
           }
+          await sendLeadPopupMail({ fullName, phone, email, state, city, sourcePage });
           writeSession(DONE_KEY, '1');
           leadForm.reset();
           leadForm.hidden = true;
