@@ -2079,11 +2079,11 @@
   };
   window.InternAbroadTriangleHeaders.apply(document);
 
-  /* ---- lead capture pop-up (opens 3 min after the visit starts) connected to Supabase & mail ---- */
+  /* ---- lead capture pop-up (opens 1 min after the visit starts) connected to Supabase & mail ---- */
   (() => {
     if (document.getElementById('form') || /[?&]ia-preview=1/.test(location.search)) return;
-    const DELAY_MS = 180000; // 3 minutes
-    const MAIL_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzlVhZg2GBpNEgC8AGGMkIGwKCIlcGVqn56h1z5F15HHN24KcGeYc58Qqs7XA2SuxTO/exec';
+    const DELAY_MS = 60000; // 1 minute
+    const MAIL_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxO6c2AHz1VR3jJ3pwyQt1hrmAYWEVk-ivQKan_dU-GdBS0I_tI9VMPhvWPYSncnQtp/exec';
     const OPENED_KEY = 'ia_site_opened_at';
     const DONE_KEY = 'ia_lead_popup_done';
     const readSession = key => {
