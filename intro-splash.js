@@ -18,7 +18,7 @@
     homeOnly: true,
     oncePerSession: true,
     holdMs: 4350,
-    fadeMs: 650,
+    fadeMs: 1850,
     colors: {
       paper: '#f5f1e8',
       ink: '#0b1e3f',
@@ -52,9 +52,23 @@
   style.textContent = [
     'html.ia-lock{overflow:hidden}',
     '#ia-splash{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;',
+    'background:transparent;color:' + CFG.colors.ink + ';font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;',
+    'overflow:hidden;perspective:1400px}',
+    '.ia-sheet{position:fixed;inset:0;display:grid;place-items:center;',
     'background:radial-gradient(circle at 50% 48%,#faf7f1 0%,' + CFG.colors.paper + ' 70%,#e9e2d4 100%);',
-    'color:' + CFG.colors.ink + ';font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;',
-    'overflow:hidden;perspective:1400px;opacity:1;will-change:opacity,transform}',
+    '-webkit-mask-image:linear-gradient(108deg,transparent 0%,transparent 32%,rgba(0,0,0,.35) 44%,#000 56%,#000 100%);',
+    'mask-image:linear-gradient(108deg,transparent 0%,transparent 32%,rgba(0,0,0,.35) 44%,#000 56%,#000 100%);',
+    '-webkit-mask-size:280% 100%;mask-size:280% 100%;',
+    '-webkit-mask-position:100% 0;mask-position:100% 0;',
+    'will-change:mask-position,opacity}',
+    '.ia-dust{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:0;transition:opacity .15s ease}',
+    '#ia-splash.is-exiting{pointer-events:none}',
+    '#ia-splash.is-exiting .ia-dust{opacity:1}',
+    '#ia-splash.is-exiting .ia-sheet{',
+    '-webkit-mask-position:0% 0;mask-position:0% 0;opacity:0;',
+    'transition:-webkit-mask-position 1.35s cubic-bezier(.32,0,.22,1),mask-position 1.35s cubic-bezier(.32,0,.22,1),opacity .55s ease .85s}',
+    '#ia-splash.is-exiting .ia-stage,#ia-splash.is-exiting .ia-sky-lane,#ia-splash.is-exiting .ia-crop,#ia-splash.is-exiting .ia-skip{',
+    'filter:blur(1.5px);transition:filter 1.1s ease}',
 
     '.ia-grid{position:fixed;inset:-20%;z-index:1;pointer-events:none;opacity:.35;',
     'background-image:linear-gradient(to right,' + CFG.colors.rule + ' 1px,transparent 1px),',
@@ -84,6 +98,18 @@
     '.ia-stage{position:relative;z-index:3;width:min(92vw,960px);padding:24px 20px;',
     'display:flex;flex-direction:column;align-items:center;text-align:center;',
     'transform-style:preserve-3d;will-change:transform,opacity}',
+
+    '.ia-welcome{display:flex;align-items:center;justify-content:center;gap:14px;',
+    'width:min(420px,82vw);margin:0 auto clamp(14px,2.4vh,24px);',
+    'opacity:0;transform:translateY(14px);',
+    'transition:opacity .6s ease .06s,transform .78s cubic-bezier(.16,1,.3,1) .06s}',
+    '.ia-welcome-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,' + CFG.colors.rule + ');',
+    'transform:scaleX(0);transform-origin:right;transition:transform .8s cubic-bezier(.16,1,.3,1) .14s}',
+    '.ia-welcome-line--r{background:linear-gradient(90deg,' + CFG.colors.rule + ',transparent);transform-origin:left}',
+    '.ia-welcome-text{font-family:"Fraunces",Georgia,serif;font-weight:600;font-style:italic;',
+    'font-size:clamp(1.65rem,3.6vw,2.7rem);line-height:1;letter-spacing:.03em;color:' + CFG.colors.ink + '}',
+    '#ia-splash.is-ready .ia-welcome{opacity:1;transform:none}',
+    '#ia-splash.is-ready .ia-welcome-line{transform:scaleX(1)}',
 
     '.ia-top{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;',
     'font-size:11px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;',
@@ -196,6 +222,7 @@
   box.id = 'ia-splash';
   box.setAttribute('role', 'presentation');
   box.innerHTML = [
+    '<div class="ia-sheet">',
     '<div class="ia-grid"></div>',
     '<div class="ia-crop ia-crop--tl"></div>',
     '<div class="ia-crop ia-crop--tr"></div>',
@@ -240,6 +267,11 @@
     '</div>',
 
     '<div class="ia-stage">',
+      '<div class="ia-welcome">',
+        '<span class="ia-welcome-line" aria-hidden="true"></span>',
+        '<span class="ia-welcome-text">Welcome</span>',
+        '<span class="ia-welcome-line ia-welcome-line--r" aria-hidden="true"></span>',
+      '</div>',
       '<div class="ia-top">',
         '<span>NEXT DEPARTURE</span>',
         '<span class="ia-city-box"><span class="ia-city" id="iaCity">' + CFG.cities[0] + '</span></span>',
@@ -316,7 +348,9 @@
       '<div class="ia-tag">' + CFG.tagline + '</div>',
       '<div class="ia-rule"><i></i></div>',
     '</div>',
-    '<button type="button" class="ia-skip">Enter site</button>'
+    '<button type="button" class="ia-skip">Enter site</button>',
+    '</div>',
+    '<canvas class="ia-dust" aria-hidden="true"></canvas>'
   ].join('');
 
   root.classList.add('ia-lock');
@@ -326,8 +360,10 @@
   var grid = box.querySelector('.ia-grid');
   var skipBtn = box.querySelector('.ia-skip');
   var cityEl = box.querySelector('#iaCity');
+  var dustCanvas = box.querySelector('.ia-dust');
 
-  var targetX = 0, targetY = 0, curX = 0, curY = 0, rafId = 0, exiting = false, done = false;
+  var targetX = 0, targetY = 0, curX = 0, curY = 0, rafId = 0, dustRafId = 0, exiting = false, done = false;
+  var fadeTimer = 0;
 
   function onMove(e) {
     targetX = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -370,8 +406,10 @@
     if (done) return;
     done = true;
     cancelAnimationFrame(rafId);
+    cancelAnimationFrame(dustRafId);
     clearInterval(cityTimer);
     clearTimeout(exitTimer);
+    clearTimeout(fadeTimer);
     clearTimeout(killTimer);
     window.removeEventListener('pointermove', onMove);
     document.removeEventListener('keydown', onKey);
@@ -379,19 +417,104 @@
     root.classList.remove('ia-lock');
   }
 
+  function runDustSnap() {
+    var w = window.innerWidth, h = window.innerHeight;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dustCanvas.width = Math.round(w * dpr);
+    dustCanvas.height = Math.round(h * dpr);
+    var ctx = dustCanvas.getContext('2d');
+    if (!ctx) return;
+    ctx.scale(dpr, dpr);
+
+    var stageRect = stage.getBoundingClientRect();
+    var ashColors = ['#d8ceba', '#e9e2d4', '#5d6d88', CFG.colors.ink, '#243b61', CFG.colors.orange];
+    var flakes = [];
+    var total = 480;
+
+    for (var i = 0; i < total; i++) {
+      var onStage = i < 240 && stageRect.width > 0;
+      var x = onStage
+        ? stageRect.left + Math.random() * stageRect.width
+        : Math.random() * w;
+      var y = onStage
+        ? stageRect.top + Math.random() * stageRect.height
+        : Math.random() * h;
+      var nx = Math.max(0, Math.min(1, x / w));
+      // Trigger each flake as the diagonal dissolve wave reaches its X position
+      var delayMs = nx * 1150 + (y / h) * 140 + Math.random() * 140;
+      flakes.push({
+        x: x,
+        y: y,
+        vx: 1.1 + Math.random() * 2.4,
+        vy: -0.6 - Math.random() * 1.9,
+        size: 1.2 + Math.random() * (onStage ? 2.8 : 2.3),
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.12,
+        seed: Math.random() * 10,
+        alpha: 0.78 + Math.random() * 0.22,
+        decay: 0.014 + Math.random() * 0.012,
+        delay: delayMs,
+        color: onStage
+          ? ashColors[2 + (i % 4)]
+          : ashColors[i % 3]
+      });
+    }
+
+    var start = performance.now();
+    var last = start;
+    function tickDust(now) {
+      if (done) return;
+      var elapsed = now - start;
+      var dt = Math.min((now - last) / 16.667, 2.5);
+      last = now;
+      ctx.clearRect(0, 0, w, h);
+
+      var active = false;
+      for (var j = 0; j < flakes.length; j++) {
+        var f = flakes[j];
+        if (f.alpha <= 0.01) continue;
+        active = true;
+        if (elapsed < f.delay) continue;
+
+        f.x += (f.vx + Math.sin(elapsed * 0.004 + f.seed) * 0.45) * dt;
+        f.y += (f.vy + Math.cos(elapsed * 0.003 + f.seed) * 0.35) * dt;
+        f.vx += 0.025 * dt;
+        f.vy -= 0.018 * dt;
+        f.rot += f.vrot * dt;
+        f.size *= Math.pow(0.992, dt);
+        f.alpha -= f.decay * dt;
+
+        if (f.alpha <= 0.01) continue;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, f.alpha);
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.fillStyle = f.color;
+        ctx.fillRect(-f.size * 0.5, -f.size * 0.35, f.size, f.size * 0.7);
+        ctx.restore();
+      }
+
+      if (active) {
+        dustRafId = requestAnimationFrame(tickDust);
+      } else {
+        cleanup();
+      }
+    }
+    dustRafId = requestAnimationFrame(tickDust);
+  }
+
   function exitIntro() {
     if (exiting || done) return;
     exiting = true;
     cancelAnimationFrame(rafId);
     clearInterval(cityTimer);
+    clearTimeout(exitTimer);
 
-    var fadeAnim = box.animate([
-      { opacity: 1, transform: 'scale(1)' },
-      { opacity: 0, transform: 'scale(1.025)' }
-    ], { duration: CFG.fadeMs, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-
-    fadeAnim.onfinish = cleanup;
-    setTimeout(cleanup, CFG.fadeMs + 250);
+    stage.style.transition = 'transform .5s cubic-bezier(.22,1,.36,1)';
+    stage.style.transform = 'translate3d(0,0,0) rotateX(0deg) rotateY(0deg)';
+    runDustSnap();
+    box.classList.add('is-exiting');
+    fadeTimer = setTimeout(cleanup, CFG.fadeMs + 250);
   }
 
   function onKey(e) {
@@ -413,5 +536,5 @@
   });
 
   var exitTimer = setTimeout(exitIntro, CFG.holdMs);
-  var killTimer = setTimeout(cleanup, CFG.holdMs + 2200);
+  var killTimer = setTimeout(cleanup, CFG.holdMs + 2600);
 })();
