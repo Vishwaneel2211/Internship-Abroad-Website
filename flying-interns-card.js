@@ -8,7 +8,7 @@ if(typeof window==='undefined'||customElements.get('flying-interns-card'))return
 
 // EDIT HERE: country, city, airport, latitude, longitude, distance in km, flight time, time zone
 // UAE and Malaysia match the original site. The other flight times are estimates to confirm
-// (Miami, Berlin, Dammam and Auckland have no nonstop flight from Mumbai: their times are estimated flying time).
+// (Miami, Berlin, Lisbon, Dublin, Dammam and Auckland have no nonstop flight from Mumbai: their times are estimated flying time).
 //
 // WINDOW VIDEOS: each route also has
 //   videoUrl         loops in the centre window
@@ -55,6 +55,12 @@ const DESTINATIONS=[
  {videoUrl:'/videos/lhr-skyline.mp4',landingVideoUrl:'/videos/lhr-landing.mp4',posterUrl:'/images/lhr-poster.jpg',airportUrl:''}], // no airport photo yet
 ['Switzerland','Zurich','ZRH',47.5,8.6,6540,'8h 50m','Europe/Zurich',
  {videoUrl:'/videos/zrh-skyline.mp4',landingVideoUrl:'/videos/zrh-landing.mp4',posterUrl:'/images/zrh-poster.jpg',airportUrl:''}], // no airport photo yet
+['Italy','Rome','FCO',41.8,12.2,6190,'8h 25m','Europe/Rome',
+ {videoUrl:'/videos/fco-skyline.mp4',landingVideoUrl:'/videos/fco-landing.mp4',posterUrl:'/images/fco-poster.jpg',airportUrl:''}], // no airport photo yet
+['Portugal','Lisbon','LIS',38.8,-9.1,8020,'10h 45m','Europe/Lisbon',
+ {videoUrl:'/videos/lis-skyline.mp4',landingVideoUrl:'/videos/lis-landing.mp4',posterUrl:'/images/lis-poster.jpg',airportUrl:''}], // no airport photo yet
+['Ireland','Dublin','DUB',53.4,-6.2,7600,'10h 15m','Europe/Dublin',
+ {videoUrl:'/videos/dub-skyline.mp4',landingVideoUrl:'/videos/dub-landing.mp4',posterUrl:'/images/dub-poster.jpg',airportUrl:''}], // no airport photo yet
 ['Greece','Athens','ATH',37.9,23.9,5150,'7h 35m','Europe/Athens',
  {videoUrl:'/videos/ath-skyline.mp4',landingVideoUrl:'/videos/ath-landing.mp4',posterUrl:'/images/ath-poster.jpg',airportUrl:'/images/ath-airport.jpg',
   airportCredit:by('Netuser',FLICKR+'7989328@N02/6578031851','2.0','Athens International Airport')}],
@@ -358,8 +364,12 @@ FLAGS.CDG=flag('<path fill="#fff" d="M0 0h640v480H0z"/><path fill="#000091" d="M
 FLAGS.ZRH=flag('<path fill="#d52b1e" d="M0 0h640v480H0z"/><path fill="#fff" d="M275 105h90v90h90v90h-90v90h-90v-90h-90v-90h90z"/>');
 FLAGS.SYD=flag(ensign+star(160,360,72,7,'#fff')+[[480,80],[400,205],[560,180],[480,400]].map(([x,y])=>star(x,y,36,7,'#fff')).join('')+star(520,265,20,5,'#fff'));
 FLAGS.AKL=flag(ensign+[[480,85,36],[405,205,36],[555,180,32],[480,390,42]].map(([x,y,R])=>star(x,y,R,5,'#c8102e','stroke="#fff" stroke-width="9"')).join(''));
+const bands=(a,b,c)=>flag(`<path fill="${b}" d="M0 0h640v480H0z"/><path fill="${a}" d="M0 0h213.3v480H0z"/><path fill="${c}" d="M426.7 0H640v480H426.7z"/>`);
+FLAGS.FCO=bands('#009246','#fff','#ce2b37');FLAGS.DUB=bands('#009a49','#fff','#ff7900');
+// Portugal (coat of arms simplified)
+FLAGS.LIS=flag('<path fill="#da291c" d="M0 0h640v480H0z"/><path fill="#046a38" d="M0 0h256v480H0z"/><circle cx="256" cy="240" r="86" fill="none" stroke="#ffe900" stroke-width="20"/><path fill="none" stroke="#ffe900" stroke-width="11" d="M170 240h172M192 180q64 44 128 0M192 300q64-44 128 0"/><path fill="#fff" stroke="#da291c" stroke-width="15" d="M206 180h100v68q0 48-50 58q-50-10-50-58z"/><path fill="#003399" d="M247 200h18v22h-18zM247 232h18v22h-18zM247 264h18v22h-18zM221 232h18v22h-18zM273 232h18v22h-18z"/>');
 // Plain backup drawings: a skyline by the water, and mountains by a lake
-CITY.JFK=CITY.CDG=CITY.LHR=CITY.SYD=k=>k.far([[8,226,30],[44,206,26],[214,200,28],[256,228,34]],'#a9cfe8')+k.t(24,244,38,'#d8a48c')+k.t(74,206,34,'#8fb4d6')+k.t(122,226,42,'#e9c9a8')+k.t(178,190,32,'#cfd9e6')+k.t(224,238,46,'#8fb4d6')+k.sea('#2387b5');
+CITY.JFK=CITY.CDG=CITY.LHR=CITY.SYD=CITY.FCO=CITY.LIS=CITY.DUB=k=>k.far([[8,226,30],[44,206,26],[214,200,28],[256,228,34]],'#a9cfe8')+k.t(24,244,38,'#d8a48c')+k.t(74,206,34,'#8fb4d6')+k.t(122,226,42,'#e9c9a8')+k.t(178,190,32,'#cfd9e6')+k.t(224,238,46,'#8fb4d6')+k.sea('#2387b5');
 CITY.ZRH=CITY.AKL=k=>k.p('M0 340L62 214L104 268L166 132L224 246L254 206L300 280v60z','#8fa3b8')+k.p('M166 132L190 180L172 172L158 190L142 184z','#f7fafc')+k.p('M0 340Q70 276 150 316T300 300v40z','#5f8f63')+k.sea('#2b86a8');
 const D=DESTINATIONS.map(([name,city,code,lat,lon,km,air,tz,media])=>({name,city,code,lat,lon,km,air,tz,...media}));
 
