@@ -26,7 +26,7 @@ if(typeof window==='undefined'||customElements.get('flying-interns-card'))return
 const by=(who,page,lic,title)=>`Photo: <a href="${page}" title="${title} (cropped, colour adjusted)" target="_blank" rel="noopener">${who}</a>, <a href="https://creativecommons.org/licenses/by/${lic}/" target="_blank" rel="noopener license">CC BY ${lic}</a>`;
 const WIKI='https://commons.wikimedia.org/wiki/File:',FLICKR='https://www.flickr.com/photos/';
 const MUMBAI=[
-{src:'/images/bom-1.jpg'}, // Gateway of India in the evening
+{src:'/images/bom-1.jpg'}, // Gateway of India at sunset
 {src:'/images/bom-2.jpg',credit:by('Sailko',WIKI+'Mumbai,_aeroporto,_terminal_2,_zona_del_check-in,_01.jpg','3.0','Mumbai, aeroporto, terminal 2, zona del check-in, 01')}]; // Mumbai Airport, Terminal 2
 const MUMBAI_SECONDS=2.4; // seconds per picture
 const DESTINATIONS=[
@@ -35,7 +35,7 @@ const DESTINATIONS=[
   airportCredit:by('AcidBomber at English Wikipedia',WIKI+'Pearson_International.JPG','3.0','Pearson International'),
   posterCredit:by('MSVG',FLICKR+'13907834@N00/4940352380','2.0','Toronto')}],
 ['UAE','Dubai','DXB',25.3,55.4,1930,'2h 50m','Asia/Dubai',
- {videoUrl:'/videos/dxb-skyline.mp4',landingVideoUrl:'/videos/dxb-landing.mp4',posterUrl:'/images/dxb-poster.jpg',airportUrl:'/images/dxb-airport.jpg'}],
+ {videoUrl:'/videos/dxb-skyline.mp4',landingVideoUrl:'/videos/dxb-landing.mp4',posterUrl:'/images/dxb-poster.jpg',airportUrl:''}], // lands straight on the Burj Khalifa
 ['Sharjah','Sharjah','SHJ',25.3,55.5,1910,'2h 50m','Asia/Dubai',
  {videoUrl:'/videos/shj-skyline.mp4',landingVideoUrl:'/videos/shj-landing.mp4',posterUrl:'/images/shj-poster.jpg',airportUrl:''}], // no airport photo yet
 ['Ajman','Ajman','SHJ',25.4,55.5,1910,'2h 50m','Asia/Dubai', // Ajman has no passenger airport: flights use Sharjah (SHJ)
