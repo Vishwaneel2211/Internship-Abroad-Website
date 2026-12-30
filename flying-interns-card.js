@@ -77,7 +77,7 @@ const DESTINATIONS=[
  {videoUrl:'/videos/dmm-skyline.mp4',landingVideoUrl:'/videos/dmm-landing.mp4',posterUrl:'/images/dmm-poster.jpg',airportUrl:'/images/dmm-airport.jpg',
   airportCredit:by('Francisco Anzola',WIKI+'Empty_DMM_airport_terminal_(31214713321).jpg','2.0','Empty DMM airport terminal'),
   posterCredit:by('Ali Lajami',WIKI+'King_Abdulaziz_Center_for_World_Culture_(Ithra)_(cropped).png','2.0','King Abdulaziz Center for World Culture (Ithra)')}],
-['GCC','Doha','DOH',25.3,51.6,2300,'3h 35m','Asia/Qatar',
+['Qatar','Doha','DOH',25.3,51.6,2300,'3h 35m','Asia/Qatar',
  {videoUrl:'/videos/doh-skyline.mp4',landingVideoUrl:'/videos/doh-landing.mp4',posterUrl:'/images/doh-poster.jpg',airportUrl:'/images/doh-airport.jpg'}],
 ['Oman','Muscat','MCT',23.6,58.3,1590,'2h 35m','Asia/Muscat',
  {videoUrl:'/videos/mct-skyline.mp4',landingVideoUrl:'/videos/mct-landing.mp4',posterUrl:'/images/mct-poster.jpg',airportUrl:''}], // no airport photo yet
@@ -568,7 +568,7 @@ $('prev').onclick=()=>user(cur-1);$('next').onclick=()=>user(cur+1);
 $('card').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();user(cur+(e.key==='ArrowLeft'?-1:1))}});
 $('tour').onclick=()=>{if(timer)return stop();$('tour').textContent='Stop tour';leg()};
 $('fly').onclick=()=>{if(fly)landed();else{stop();start()}};
-const startAt=Math.max(0,D.findIndex(d=>d.name===(host.getAttribute('start')||'Malaysia')));
+const startAt=Math.max(0,D.findIndex(d=>d.name===host.getAttribute('start'))); // route 1 unless start="..." names another
 skies();go(startAt,true);
 const clock=setInterval(skies,15000);
 const ro=new ResizeObserver(()=>go(cur,true));ro.observe(row);
