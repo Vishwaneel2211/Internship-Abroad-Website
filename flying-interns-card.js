@@ -8,7 +8,7 @@ if(typeof window==='undefined'||customElements.get('flying-interns-card'))return
 
 // EDIT HERE: country, city, airport, latitude, longitude, distance in km, flight time, time zone
 // UAE and Malaysia match the original site. The other flight times are estimates to confirm
-// (Miami, Berlin and Dammam have no nonstop flight from Mumbai: their times are estimated flying time).
+// (Miami, Berlin, Dammam and Auckland have no nonstop flight from Mumbai: their times are estimated flying time).
 //
 // WINDOW VIDEOS: each route also has
 //   videoUrl         loops in the centre window
@@ -36,11 +36,25 @@ const DESTINATIONS=[
   posterCredit:by('MSVG',FLICKR+'13907834@N00/4940352380','2.0','Toronto')}],
 ['UAE','Dubai','DXB',25.3,55.4,1930,'2h 50m','Asia/Dubai',
  {videoUrl:'/videos/dxb-skyline.mp4',landingVideoUrl:'/videos/dxb-landing.mp4',posterUrl:'/images/dxb-poster.jpg',airportUrl:'/images/dxb-airport.jpg'}],
+['Sharjah','Sharjah','SHJ',25.3,55.5,1910,'2h 50m','Asia/Dubai',
+ {videoUrl:'/videos/shj-skyline.mp4',landingVideoUrl:'/videos/shj-landing.mp4',posterUrl:'/images/shj-poster.jpg',airportUrl:''}], // no airport photo yet
+['Ajman','Ajman','SHJ',25.4,55.5,1910,'2h 50m','Asia/Dubai', // Ajman has no passenger airport: flights use Sharjah (SHJ)
+ {videoUrl:'/videos/ajm-skyline.mp4',landingVideoUrl:'/videos/ajm-landing.mp4',posterUrl:'/images/ajm-poster.jpg',airportUrl:''}], // no airport photo yet
+['Abu Dhabi','Abu Dhabi','AUH',24.4,54.7,1970,'3h 05m','Asia/Dubai',
+ {videoUrl:'/videos/auh-skyline.mp4',landingVideoUrl:'/videos/auh-landing.mp4',posterUrl:'/images/auh-poster.jpg',airportUrl:''}], // no airport photo yet
 ['USA','Miami','MIA',25.8,-80.3,14250,'17h 50m','America/New_York',
  {videoUrl:'/videos/mia-skyline.mp4',landingVideoUrl:'/videos/mia-landing.mp4',posterUrl:'/images/mia-poster.jpg',airportUrl:'/images/mia-airport.jpg',
   airportCredit:by('Jeff Kern',FLICKR+'35602564@N00/33735164821','2.0','Miami International Airport Terminal D at sunset')}],
+['New York','New York','JFK',40.6,-73.8,12530,'15h 35m','America/New_York',
+ {videoUrl:'/videos/jfk-skyline.mp4',landingVideoUrl:'/videos/jfk-landing.mp4',posterUrl:'/images/jfk-poster.jpg',airportUrl:''}], // no airport photo yet
 ['Germany','Berlin','BER',52.4,13.5,6300,'8h 35m','Europe/Berlin',
  {videoUrl:'/videos/ber-skyline.mp4',landingVideoUrl:'/videos/ber-landing.mp4',posterUrl:'/images/ber-poster.jpg',airportUrl:'/images/ber-airport.jpg'}],
+['France','Paris','CDG',49,2.5,6990,'9h 25m','Europe/Paris',
+ {videoUrl:'/videos/cdg-skyline.mp4',landingVideoUrl:'/videos/cdg-landing.mp4',posterUrl:'/images/cdg-poster.jpg',airportUrl:''}], // no airport photo yet
+['UK','London','LHR',51.5,-0.5,7210,'9h 45m','Europe/London',
+ {videoUrl:'/videos/lhr-skyline.mp4',landingVideoUrl:'/videos/lhr-landing.mp4',posterUrl:'/images/lhr-poster.jpg',airportUrl:''}], // no airport photo yet
+['Switzerland','Zurich','ZRH',47.5,8.6,6540,'8h 50m','Europe/Zurich',
+ {videoUrl:'/videos/zrh-skyline.mp4',landingVideoUrl:'/videos/zrh-landing.mp4',posterUrl:'/images/zrh-poster.jpg',airportUrl:''}], // no airport photo yet
 ['Greece','Athens','ATH',37.9,23.9,5150,'7h 35m','Europe/Athens',
  {videoUrl:'/videos/ath-skyline.mp4',landingVideoUrl:'/videos/ath-landing.mp4',posterUrl:'/images/ath-poster.jpg',airportUrl:'/images/ath-airport.jpg',
   airportCredit:by('Netuser',FLICKR+'7989328@N02/6578031851','2.0','Athens International Airport')}],
@@ -58,7 +72,15 @@ const DESTINATIONS=[
   airportCredit:by('Francisco Anzola',WIKI+'Empty_DMM_airport_terminal_(31214713321).jpg','2.0','Empty DMM airport terminal'),
   posterCredit:by('Ali Lajami',WIKI+'King_Abdulaziz_Center_for_World_Culture_(Ithra)_(cropped).png','2.0','King Abdulaziz Center for World Culture (Ithra)')}],
 ['GCC','Doha','DOH',25.3,51.6,2300,'3h 35m','Asia/Qatar',
- {videoUrl:'/videos/doh-skyline.mp4',landingVideoUrl:'/videos/doh-landing.mp4',posterUrl:'/images/doh-poster.jpg',airportUrl:'/images/doh-airport.jpg'}]];
+ {videoUrl:'/videos/doh-skyline.mp4',landingVideoUrl:'/videos/doh-landing.mp4',posterUrl:'/images/doh-poster.jpg',airportUrl:'/images/doh-airport.jpg'}],
+['Oman','Muscat','MCT',23.6,58.3,1590,'2h 35m','Asia/Muscat',
+ {videoUrl:'/videos/mct-skyline.mp4',landingVideoUrl:'/videos/mct-landing.mp4',posterUrl:'/images/mct-poster.jpg',airportUrl:''}], // no airport photo yet
+['Kuwait','Kuwait City','KWI',29.2,48,2760,'4h 00m','Asia/Kuwait',
+ {videoUrl:'/videos/kwi-skyline.mp4',landingVideoUrl:'/videos/kwi-landing.mp4',posterUrl:'/images/kwi-poster.jpg',airportUrl:''}], // no airport photo yet
+['Australia','Sydney','SYD',-33.9,151.2,10160,'12h 15m','Australia/Sydney',
+ {videoUrl:'/videos/syd-skyline.mp4',landingVideoUrl:'/videos/syd-landing.mp4',posterUrl:'/images/syd-poster.jpg',airportUrl:''}], // no airport photo yet
+['New Zealand','Auckland','AKL',-37,174.8,12300,'14h 45m','Pacific/Auckland',
+ {videoUrl:'/videos/akl-skyline.mp4',landingVideoUrl:'/videos/akl-landing.mp4',posterUrl:'/images/akl-poster.jpg',airportUrl:''}]]; // no airport photo yet
 
 const FLAGS={
 YYZ:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJmbGFnLWljb25zLWNhIiB2aWV3Qm94PSIwIDAgNjQwIDQ4MCI+CiAgPHBhdGggZmlsbD0iI2ZmZiIgZD0iTTE1MC4yIDBoMzM5Ljd2NDgwSDE1MC4yeiIvPgogIDxwYXRoIGZpbGw9IiNkNTJiMWUiIGQ9Ik0wIDBoMTUwLjJ2NDgwSDB6bTQ4OS45IDBINjQwdjQ4MEg0ODkuOXpNMzI2LjIgMzc0bC0zLTU5LjdhNi42IDYuNiAwIDAgMSA3LjYtNi44bDU5LjUgMTAuNC04LTIyLjFhNSA1IDAgMCAxIDEuMy01bDY1LjItNTIuOC0xNC44LTdhNC41IDQuNSAwIDAgMS0yLjQtNS41bDEzLTM5LjYtMzcuNiA4YTQuNSA0LjUgMCAwIDEtNS0yLjZsLTcuMy0xNy4xLTI5LjMgMzEuNGE0LjUgNC41IDAgMCAxLTcuNy00bDE0LjEtNzIuOC0yMi42IDEzLjFhNC41IDQuNSAwIDAgMS02LjMtMS45TDMyMCA5NWwtMjMgNDUuMWE0LjUgNC41IDAgMCAxLTYuMyAybC0yMi42LTEzLjIgMTQuMSA3Mi45YTQuNSA0LjUgMCAwIDEtNy43IDMuOWwtMjkuMy0zMS40LTcuMiAxN2E0LjUgNC41IDAgMCAxLTUgMi43bC0zNy42LTggMTIuOSAzOS42YTQuNSA0LjUgMCAwIDEtMi40IDUuNWwtMTQuNyA2LjkgNjUuMiA1Mi43YTUgNSAwIDAgMSAxLjQgNWwtOCAyMi4yIDU5LjQtMTAuNGE2LjYgNi42IDAgMCAxIDcuNyA2LjhsLTMuMSA1OS43eiIvPgo8L3N2Zz4K",
@@ -321,6 +343,24 @@ DOH:k=>k.far([[8,238,26],[38,216,22],[240,210,26],[270,234,28]],'#b9d6e4')+k.t(2
  +k.p('M140 340V146q0-34 24-44q24 10 24 44v194z','#c9b48e')+k.r(163,66,2.5,38,'#c9b48e')+k.p('M170 340V104q18 12 18 42v194z','#a8926d')+k.l(143,150,42,182,6,15)+k.t(200,196,34,'#7fa6c6')+k.p('M200 196l34-30v30z','#7fa6c6')
  +k.sea('#1a9fb0')+k.p('M52 356h96q-8 22-24 22H76q-16 0-24-22z','#8a5532')+k.r(98,292,4,66,'#5f3a22')+k.p('M104 296Q148 324 146 350H104z','#fffaf0')+k.p('M96 306Q70 330 66 350h30z','#ffe9c9')};
 
+// Sharjah, Ajman and Abu Dhabi share the UAE flag, and the mosque-by-the-sea drawing as their backup
+FLAGS.SHJ=FLAGS.AUH=FLAGS.DXB;CITY.SHJ=CITY.AUH=CITY.DMM;
+// Oman (emblem simplified) and Kuwait: own flags, borrowed backup drawings
+const flag=s=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">${s}</svg>`);
+FLAGS.MCT=flag('<path fill="#fff" d="M0 0h640v160H0z"/><path fill="#db161b" d="M0 160h640v160H0z"/><path fill="#008000" d="M0 320h640v160H0z"/><path fill="#db161b" d="M0 0h160v480H0z"/><g fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"><path d="M40 38l80 84M120 38l-80 84"/><path d="M80 30v52q0 34 28 40"/></g><path fill="#fff" d="M68 24h24v14H68zM56 76h48v14H56z"/>');
+FLAGS.KWI=flag('<path fill="#007a3d" d="M0 0h640v160H0z"/><path fill="#fff" d="M0 160h640v160H0z"/><path fill="#ce1126" d="M0 320h640v160H0z"/><path d="M0 0l160 160v160L0 480z"/>');
+CITY.MCT=CITY.DMM;CITY.KWI=CITY.DOH;
+const star=(x,y,R,n,f,more='')=>`<path fill="${f}" ${more} d="M${[...Array(n*2)].map((_,i)=>{const a=Math.PI*i/n,q=i%2?R*(n>5?.45:.4):R;return(x+q*Math.sin(a)).toFixed(1)+' '+(y-q*Math.cos(a)).toFixed(1)}).join('L')}z"/>`;
+const union='<path fill="#012169" d="M0 0h640v480H0z"/><path stroke="#fff" stroke-width="96" d="M0 0l640 480M640 0L0 480"/><path stroke="#c8102e" stroke-width="34" d="M0 0l640 480M640 0L0 480"/><path stroke="#fff" stroke-width="150" d="M320 0v480M0 240h640"/><path stroke="#c8102e" stroke-width="90" d="M320 0v480M0 240h640"/>';
+const ensign='<path fill="#012169" d="M0 0h640v480H0z"/><svg width="320" height="240" viewBox="0 0 640 480">'+union+'</svg>';
+FLAGS.JFK=FLAGS.MIA;FLAGS.LHR=flag(union);
+FLAGS.CDG=flag('<path fill="#fff" d="M0 0h640v480H0z"/><path fill="#000091" d="M0 0h213.3v480H0z"/><path fill="#e1000f" d="M426.7 0H640v480H426.7z"/>');
+FLAGS.ZRH=flag('<path fill="#d52b1e" d="M0 0h640v480H0z"/><path fill="#fff" d="M275 105h90v90h90v90h-90v90h-90v-90h-90v-90h90z"/>');
+FLAGS.SYD=flag(ensign+star(160,360,72,7,'#fff')+[[480,80],[400,205],[560,180],[480,400]].map(([x,y])=>star(x,y,36,7,'#fff')).join('')+star(520,265,20,5,'#fff'));
+FLAGS.AKL=flag(ensign+[[480,85,36],[405,205,36],[555,180,32],[480,390,42]].map(([x,y,R])=>star(x,y,R,5,'#c8102e','stroke="#fff" stroke-width="9"')).join(''));
+// Plain backup drawings: a skyline by the water, and mountains by a lake
+CITY.JFK=CITY.CDG=CITY.LHR=CITY.SYD=k=>k.far([[8,226,30],[44,206,26],[214,200,28],[256,228,34]],'#a9cfe8')+k.t(24,244,38,'#d8a48c')+k.t(74,206,34,'#8fb4d6')+k.t(122,226,42,'#e9c9a8')+k.t(178,190,32,'#cfd9e6')+k.t(224,238,46,'#8fb4d6')+k.sea('#2387b5');
+CITY.ZRH=CITY.AKL=k=>k.p('M0 340L62 214L104 268L166 132L224 246L254 206L300 280v60z','#8fa3b8')+k.p('M166 132L190 180L172 172L158 190L142 184z','#f7fafc')+k.p('M0 340Q70 276 150 316T300 300v40z','#5f8f63')+k.sea('#2b86a8');
 const D=DESTINATIONS.map(([name,city,code,lat,lon,km,air,tz,media])=>({name,city,code,lat,lon,km,air,tz,...media}));
 
 // Height of the sun over each city decides its sky
@@ -507,9 +547,11 @@ const stop=()=>{clearTimeout(boot);clearTimeout(timer);timer=0;$('tour').textCon
 const leg=()=>{go(cur+1);timer=setTimeout(start,1100)};
 const user=i=>{stop();go(i)};
 
-row.addEventListener('scroll',()=>{if(moving)return;let b=0;wins.forEach((w,i)=>{if(Math.abs(at(i)-row.scrollLeft)<Math.abs(at(b)-row.scrollLeft))b=i});show(b)},{passive:true});
-const grab=()=>{stop();if(moving){clearTimeout(moving);moving=0;row.style.scrollSnapType=''}};
-row.addEventListener('pointerdown',grab);row.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))grab()},{passive:true});
+const nearest=()=>{if(moving)return;let b=0;wins.forEach((w,i)=>{if(Math.abs(at(i)-row.scrollLeft)<Math.abs(at(b)-row.scrollLeft))b=i});show(b)};
+row.addEventListener('scroll',nearest,{passive:true});
+// Only a real touch stops a glide: flight-to-about.js sends pretend ones to keep the card waiting
+const grab=e=>{stop();if(moving&&e.isTrusted){clearTimeout(moving);moving=0;row.style.scrollSnapType='';nearest()}};
+row.addEventListener('pointerdown',grab);row.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY))grab(e)},{passive:true});
 const pick=e=>{const b=e.target.closest('[data-i]');if(b&&+b.dataset.i!==cur)user(+b.dataset.i)};
 row.onclick=pick;
 $('prev').onclick=()=>user(cur-1);$('next').onclick=()=>user(cur+1);
