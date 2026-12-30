@@ -18,7 +18,7 @@
     homeOnly: true,
     oncePerSession: true,
     holdMs: 4350,
-    fadeMs: 1850,
+    fadeMs: 3600,
     colors: {
       paper: '#f5f1e8',
       ink: '#0b1e3f',
@@ -66,9 +66,9 @@
     '#ia-splash.is-exiting .ia-dust{opacity:1}',
     '#ia-splash.is-exiting .ia-sheet{',
     '-webkit-mask-position:0% 0;mask-position:0% 0;opacity:0;',
-    'transition:-webkit-mask-position 1.35s cubic-bezier(.32,0,.22,1),mask-position 1.35s cubic-bezier(.32,0,.22,1),opacity .55s ease .85s}',
+    'transition:-webkit-mask-position 3.2s cubic-bezier(.32,0,.22,1),mask-position 3.2s cubic-bezier(.32,0,.22,1),opacity 1.5s ease 1.95s}',
     '#ia-splash.is-exiting .ia-stage,#ia-splash.is-exiting .ia-sky-lane,#ia-splash.is-exiting .ia-crop,#ia-splash.is-exiting .ia-skip{',
-    'filter:blur(1.5px);transition:filter 1.1s ease}',
+    'filter:blur(1.5px);transition:filter 2.9s ease}',
 
     '.ia-grid{position:fixed;inset:-20%;z-index:1;pointer-events:none;opacity:.35;',
     'background-image:linear-gradient(to right,' + CFG.colors.rule + ' 1px,transparent 1px),',
@@ -103,11 +103,13 @@
     'width:min(420px,82vw);margin:0 auto clamp(14px,2.4vh,24px);',
     'opacity:0;transform:translateY(14px);',
     'transition:opacity .6s ease .06s,transform .78s cubic-bezier(.16,1,.3,1) .06s}',
-    '.ia-welcome-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,' + CFG.colors.rule + ');',
+    '.ia-welcome-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,100,20,.45));',
     'transform:scaleX(0);transform-origin:right;transition:transform .8s cubic-bezier(.16,1,.3,1) .14s}',
-    '.ia-welcome-line--r{background:linear-gradient(90deg,' + CFG.colors.rule + ',transparent);transform-origin:left}',
+    '.ia-welcome-line--r{background:linear-gradient(90deg,rgba(255,100,20,.45),transparent);transform-origin:left}',
     '.ia-welcome-text{font-family:"Fraunces",Georgia,serif;font-weight:600;font-style:italic;',
-    'font-size:clamp(1.65rem,3.6vw,2.7rem);line-height:1;letter-spacing:.03em;color:' + CFG.colors.ink + '}',
+    'font-size:clamp(1.65rem,3.6vw,2.7rem);line-height:1;letter-spacing:.03em;padding:0 .08em;',
+    'background:linear-gradient(115deg,#0F2A5C 0%,#143C78 26%,#F97316 68%,#C2410C 100%);',
+    '-webkit-background-clip:text;background-clip:text;color:transparent}',
     '#ia-splash.is-ready .ia-welcome{opacity:1;transform:none}',
     '#ia-splash.is-ready .ia-welcome-line{transform:scaleX(1)}',
 
@@ -441,7 +443,7 @@
         : Math.random() * h;
       var nx = Math.max(0, Math.min(1, x / w));
       // Trigger each flake as the diagonal dissolve wave reaches its X position
-      var delayMs = nx * 1150 + (y / h) * 140 + Math.random() * 140;
+      var delayMs = nx * 2700 + (y / h) * 280 + Math.random() * 240;
       flakes.push({
         x: x,
         y: y,
@@ -452,7 +454,7 @@
         vrot: (Math.random() - 0.5) * 0.12,
         seed: Math.random() * 10,
         alpha: 0.78 + Math.random() * 0.22,
-        decay: 0.014 + Math.random() * 0.012,
+        decay: 0.007 + Math.random() * 0.006,
         delay: delayMs,
         color: onStage
           ? ashColors[2 + (i % 4)]
@@ -536,5 +538,5 @@
   });
 
   var exitTimer = setTimeout(exitIntro, CFG.holdMs);
-  var killTimer = setTimeout(cleanup, CFG.holdMs + 2600);
+  var killTimer = setTimeout(cleanup, CFG.holdMs + CFG.fadeMs + 600);
 })();
